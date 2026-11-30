@@ -357,7 +357,7 @@ namespace Mgt2Localization
         {
             if (string.IsNullOrEmpty(input)) return input;
             if (input.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
-                input = input.Replace("By Enzo", "by zjjans").Replace("by Enzo", "by zjjans");
+                input = input.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
             if (string.Equals(ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase)) return input;
             if (!HasCjkOrFullwidth(input)) return input;
 

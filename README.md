@@ -1,6 +1,7 @@
 # Mad Games Tycoon 2 · Silicon Era (疯狂游戏大亨 2 · 硅谷纪元)
 
-> **by zjjans** · Built upon and integrated with [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
+> **Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79** (由 NexusMods: zjjans、GitHub: Enzo-122、hhx79 提供)
+> Built upon and integrated with [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
 >
 > **100% Native Unity UGUI · Hardware, AI & Tech Empire Modpack · 11 Languages Built-In**
 
@@ -72,5 +73,5 @@
 
 ## 🙏 Credits / 致谢
 
-- Author / Modpack Integration & Native UI & 11-Language Localization: **by "nexusmod" zjjans"Github"Enzo-122 hhx79**
+- Provided by / 整合与制作：**NexusMods: zjjans · GitHub: Enzo-122, hhx79**（由「NexusMods」zjjans、「GitHub」Enzo-122、hhx79 提供）
 - Based on & integrated with **[yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html)** and **MiyoMod**.

@@ -1,6 +1,7 @@
 # 疯狂游戏大亨 2 · 硅谷纪元（终极正式版）
 
-> **署名：by zjjans** · 基于 [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) 与 MiyoMod 整合制作
+> **由「NexusMods」zjjans、「GitHub」Enzo-122、hhx79 提供** · 基于 [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) 与 MiyoMod 整合制作
+
 
 > **全原生 UI · 硬件与科技帝国完整整合包**
 > 本整合包为**纯模组完整包**，需搭配 Steam 原版《Mad Games Tycoon 2》使用（已验证 Steam 构建版本：`20855306`）。

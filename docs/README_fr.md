@@ -1,6 +1,7 @@
 # Mad Games Tycoon 2 · Ère du Silicium (Édition Finale)
 
-> **by zjjans** · Intégré et développé sur la base de [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) et MiyoMod
+> **Proposé par NexusMods : zjjans · GitHub : Enzo-122, hhx79** · Intégré et développé sur la base de [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) et MiyoMod
+
 
 > **Interface 100 % native · Modpack Empire Matériel, IA & Tech**
 > Pack complet **mods uniquement** pour la version Steam de *Mad Games Tycoon 2* (build vérifiée : `20855306`).

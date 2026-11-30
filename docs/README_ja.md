@@ -1,6 +1,7 @@
 # Mad Games Tycoon 2 · シリコン紀元（最終正式版）
 
-> **by zjjans** · [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) および MiyoMod をベースに統合制作
+> **提供：NexusMods: zjjans · GitHub: Enzo-122, hhx79** · [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) および MiyoMod をベースに統合制作
+
 
 > **100%ネイティブUI · ハードウェア＆テック帝国 完全MODパック**
 > Steam版『Mad Games Tycoon 2』専用の**純MOD完全パッケージ**です（動作確認済みSteamビルド：`20855306`）。

@@ -121,7 +121,7 @@ namespace Mgt2Localization
             if (LocalizationEngine.SuppressUiHook || string.IsNullOrEmpty(value)) return;
             if (ShouldSkipUiText(__instance, value)) return;
             if (value.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
-                value = value.Replace("By Enzo", "by zjjans").Replace("by Enzo", "by zjjans");
+                value = value.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
             if (!LocalizationEngine.HasCjkOrFullwidth(value)) return;
 
             LocalizationEngine.RecordOriginalUiText(__instance, value);

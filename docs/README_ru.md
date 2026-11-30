@@ -1,6 +1,7 @@
 # Mad Games Tycoon 2 · Эпоха Кремния (Финальное издание)
 
-> **by zjjans** · Собрано и доработано на базе [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) и MiyoMod
+> **Предоставлено: NexusMods: zjjans · GitHub: Enzo-122, hhx79** · Собрано и доработано на базе [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) и MiyoMod
+
 
 > **100% нативный UI · Полный модпак «Железо, ИИ и Техно-империя»**
 > Полный пакет **только модов** для Steam-версии *Mad Games Tycoon 2* (проверенный билд Steam: `20855306`).

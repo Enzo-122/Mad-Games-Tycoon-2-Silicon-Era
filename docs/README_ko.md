@@ -1,6 +1,7 @@
 # Mad Games Tycoon 2 · 실리콘 시대 (최종 정식판)
 
-> **by zjjans** · [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) 및 MiyoMod 기반으로 통합 제작
+> **제공: NexusMods: zjjans · GitHub: Enzo-122, hhx79** · [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) 및 MiyoMod 기반으로 통합 제작
+
 
 > **100% 네이티브 UI · 하드웨어 & 테크 제국 완전 모드팩**
 > Steam 정품 *Mad Games Tycoon 2* 전용 **순수 모드 완전 패키지**입니다 (검증된 Steam 빌드: `20855306`).

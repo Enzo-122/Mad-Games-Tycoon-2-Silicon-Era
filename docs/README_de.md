@@ -1,6 +1,7 @@
 # Mad Games Tycoon 2 · Silicon Era (Final Edition)
 
-> **by zjjans** · Basierend auf und integriert mit [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) und MiyoMod
+> **Bereitgestellt von NexusMods: zjjans · GitHub: Enzo-122, hhx79** · Basierend auf und integriert mit [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) und MiyoMod
+
 
 > **100 % Native UI · Hardware-, KI- & Tech-Imperium Modpack**
 > Reines **Mod-Komplettpaket** für die Steam-Basisversion von *Mad Games Tycoon 2* (getesteter Steam-Build: `20855306`).
