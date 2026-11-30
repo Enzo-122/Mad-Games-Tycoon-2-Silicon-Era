@@ -126,16 +126,15 @@ namespace Mgt2Localization
             EnsurePublishersLoaded();
         }
 
-        // Load 11-language game franchise dictionary (games.tsv + games_all.tsv: zh-CN \t zh-TW \t en \t fr \t de \t ru \t es \t pt \t it \t ja \t ko)
+        // Load game titles: per user requirement, ALL languages other than zh-CN use English for game titles!
+        // Also add every valid game title into `pairs` (_byFirstChar) so News Feed / dynamic sentences translate them too!
         internal static void InjectGameFranchises(string langDir, string langCode, Dictionary<string, string> exact, List<KeyValuePair<string, string>> pairs)
         {
             if (string.Equals(langCode, "zh-CN", StringComparison.OrdinalIgnoreCase)) return;
             if (string.IsNullOrEmpty(langDir)) return;
 
-            int col = GetGamesColumnIndex(langCode);
-            if (col <= 0) return;
-
-            // Load curated games.tsv first (highest priority), then full games_all.tsv (all 10,854 titles)
+            // Column 2 is always English in both games.tsv and games_all.tsv
+            const int enCol = 2;
             string[] files = { Path.Combine(langDir, "games.tsv"), Path.Combine(langDir, "games_all.tsv") };
             for (int f = 0; f < files.Length; f++)
             {
@@ -149,17 +148,16 @@ namespace Mgt2Localization
                         string line = lines[i];
                         if (string.IsNullOrEmpty(line) || line[0] == '#') continue;
                         string[] cols = line.Split('\t');
-                        if (cols.Length <= col) continue;
+                        if (cols.Length <= enCol) continue;
                         string src = cols[0].Trim();
-                        string dst = cols[col].Trim();
+                        string dst = cols[enCol].Trim();
                         if (string.IsNullOrEmpty(src) || string.IsNullOrEmpty(dst)) continue;
+                        // Skip any untranslated placeholder that still contains CJK
+                        if (LocalizationEngine.HasCjkOrFullwidth(dst)) continue;
                         if (!exact.ContainsKey(src))
                         {
                             exact[src] = dst;
-                            // Add franchise prefixes (from curated games.tsv) into longest-match pairs;
-                            // exact game titles (from games_all.tsv) are O(1) looked up in _exact!
-                            if (f == 0)
-                                pairs.Add(new KeyValuePair<string, string>(src, dst));
+                            pairs.Add(new KeyValuePair<string, string>(src, dst));
                         }
                     }
                 }
