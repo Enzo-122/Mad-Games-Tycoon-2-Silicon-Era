@@ -71,6 +71,13 @@
 
 ---
 
+## ☕ Support / 赞助支持
+
+- If you enjoy this modpack and would like to support future updates, you can support the creator on **[Afdian (爱发电)](https://afdian.com/a/zjjans0122)**!
+- 如果你喜欢本整合包并希望支持后续持续更新与维护，欢迎前往 **[爱发电 (Afdian)](https://afdian.com/a/zjjans0122)** 支持作者，感谢每一份鼓励！
+
+---
+
 ## 🙏 Credits / 致谢
 
 - Provided by / 整合与制作：**NexusMods: zjjans · GitHub: Enzo-122, hhx79**（由「NexusMods」zjjans、「GitHub」Enzo-122、hhx79 提供）
