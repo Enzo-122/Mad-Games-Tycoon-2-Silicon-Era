@@ -72,5 +72,5 @@
 
 ## 🙏 Credits / 致谢
 
-- Author / Modpack Integration & Native UI & 11-Language Localization: **by "nexusmod" zjjans "Github"hhx79**
+- Author / Modpack Integration & Native UI & 11-Language Localization: **by "nexusmod" zjjans"Github"Enzo-122 hhx79**
 - Based on & integrated with **[yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html)** and **MiyoMod**.
