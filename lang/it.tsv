@@ -1,0 +1,422 @@
+# MGT2 Silicon Era Localization Pack - it
+语言设置	Impostazioni lingua
+模组语言	Lingua mod
+跟随游戏语言 (自动)	Segui lingua del gioco (Auto)
+同时切换游戏本体语言	Cambia anche lingua del gioco
+当前生效语言	Lingua attiva
+快捷键：Ctrl+Shift+L 随时切换语言	Scorciatoia: Ctrl+Shift+L per cambiare lingua
+关闭	Chiudi
+关闭 (Esc)	Chiudi (Esc)
+Esc 关闭	Esc per chiudere
+展开	Espandi
+收起	Comprimi
+刷新	Aggiorna
+确认	Conferma
+取消	Annulla
+启用	Attiva
+禁用	Disattiva
+已启用	Attivo
+已禁用	Disattivo
+删除	Elimina
+确认删除	Conferma elimina
+清空	Pulisci
+ROG 黑红电竞	ROG Gaming Nero-Rosso
+苹果银白铝	Apple Alluminio Argento
+联想碳黑商务	Lenovo Carbonio Business
+华硕星河蓝	ASUS Blu Stellare
+华为深空灰	Huawei Grigio Siderale
+机械革命冰蓝	Mechrevo Blu Ghiaccio
+公版双风扇	Founders Doppia Ventola
+ROG 黑红三扇	ROG Tri-Ventola Nero-Rosso
+AMD 信仰三扇	AMD Tri-Ventola Rosso
+银白旗舰双扇	Flagship Bianco-Argento
+涡轮工作站	Blower Workstation
+黑金 AI 算力卡	Calcolo IA Nero-Oro
+自研硬件	Hardware proprio
+开发笔记本电脑	Sviluppa laptop
+开发独立显卡	Sviluppa GPU
+研发中	In R&S
+本周 +	Sett. +
+PC 平台 · 已登陆游戏	Piattaforma PC · Giochi
+PC 平台 · 装机量	Piattaforma PC · Base
+PC 游戏平台已上线 · 装机量	Piattaforma PC attiva · Base
+[笔记本]	[Laptop]
+笔记本·PC	Laptop·PC
+游戏显卡 · 算力显卡	GPU Gaming · GPU Calcolo
+笔记本研发与经营	R&S e gestione laptop
+笔记本研发	R&S Laptop
+立项设计	Progettazione
+产品与 PC 平台	Prodotti e Piattaforma PC
+产线与技术研发	Produzione e R&S
+产品档次	Fascia prodotto
+处理器 CPU	Processore CPU
+内存 RAM	Memoria RAM
+存储 SSD/HDD	Archiviazione SSD/HDD
+屏幕 Display	Schermo
+电池 Battery	Batteria
+散热系统	Raffreddamento
+外观外壳	Scocca / Chassis
+外采通用显卡	GPU generica esterna
+（组装免外采显卡费）	 (Senza costi GPU esterna)
+整机 BOM	Costo BOM
+组装支出	Costo assemblaggio
+综合性能	Prestazioni
+当代	Media epoca
+定位：	Fascia: 
+散热充足	Raffredd. OK
+散热受限	Limite termico
+共享组装产线	Linea assemblaggio
+新一代笔记本零件技术研发	R&S componenti laptop
+笔记本组装产线已扩建！	Linea assemblaggio ampliata!
+当前产线等级	Livello linea
+每周最大组装产能	Capacità sett. max
+当前全部零件档位已解锁。	Tutti i livelli sbloccati.
+当前已解锁零件档位	Livello sbloccato
+研究室状态：	Stato lab: 
+发售价($)	Prezzo ($)
+当前还没有已立项或已发售的自研笔记本，请先在「立项设计」页启动研发。	Nessun laptop ancora. Avvia un progetto in 'Progettazione'.
+独立显卡研发与制造	R&S e produzione GPU
+显卡立项研发	Progettazione GPU
+产线与在售显卡	Produzione e GPU attive
+共享显卡制造产线	Linea produzione GPU
+单张成本	Costo unitario
+发售价	Prezzo vendita
+单张毛利	Margine unitario
+档内周需求	Domanda sett.
+研发启动费	Costo avvio R&S
+Super 改款	Refresh Super
+驱动优化	Ottimizzazione driver
+调拨 10 张至 AI 机房	Invia 10 a Farm IA
+满产	Lotto max
+当前还没有已立项或已发售的自研显卡，请先在「显卡立项研发」页启动项目。	Nessuna GPU ancora. Avvia un progetto in 'Progettazione GPU'.
+机身 Chassis	Scocca
+机型名称	Nome modello
+模型名称	Nome modello IA
+技术路线	Percorso tech
+经营总览	Panoramica
+科技产业 · AI 算力与经营总览	Industria Tech · Calcolo IA e Panoramica
+官方电竞赛事赞助管理	Gestione Sponsorizzazione Esports
+公布新赛季	Avvia stagione
+关闭赞助	Termina sponsor
+恢复销售	Riprendi vendite
+停止销售	Ferma vendite
+停产	Interrompi
+归档	Archivia
+降价 5%	Prezzo -5%
+涨价 5%	Prezzo +5%
+扩建产线	Amplia linea
+媒体试玩	Anteprima stampa
+零售展示	Vetrina negozi
+免费	Gratis
+旗舰级	Top di gamma
+高端旗舰	Fascia alta
+主流级	Fascia media
+入门级	Fascia base
+留空采用建议价	Vuoto = consigliato
+基础 /周	Base /sett
+标准 /周	Standard /sett
+大型 /周	Grande /sett
+世界赛	Mondiali
+立即研发	Avvia R&S
+取消研发	Annulla R&S
+预约首发	Prenota Giorno 1
+取消预约	Annulla prenot.
+立即首发入库	Aggiungi Giorno 1
+就绪 · 产业数据随游戏存档自动保存。	Pronto · Dati salvati automaticamente col gioco.
+就绪 · 所有运营指令自动同步并随存档保存。	Pronto · Tutte le operazioni sincronizzate e salvate.
+就绪 · 显卡研发占用硬件工程部，由工程师技能推进。	Pronto · R&S GPU usa laboratorio hardware e ingegneri.
+当前没有符合条件的自研竞技/联机作品。	Nessun gioco competitivo/online idoneo.
+当前没有开发中、发售 4 周内或在册的自有作品。	Nessun gioco in sviluppo, <4 sett. o in catalogo.
+当前没有开发中或待发售的自研买断制作品可安排宣传。	Nessun gioco a pagamento in arrivo da promuovere.
+当前年代尚未开放此宣传渠道。	Questo canale marketing non è ancora disponibile.
+发售后 4 周内可入库	Idoneo entro 4 sett.
+发售后首周将自动转入首发目录	Entra auto nel catalogo Giorno 1
+发售前可预约，发售后 4 周内可正式首发入库。	Prenota prima o aggiungi entro 4 sett. dal lancio.
+成本-8%	Costo -8%
+累计	Totale
+当前年份（	Anno attuale (
+尚未解锁此类显卡业务（游戏显卡 1996 年起，算力显卡 2008 年起）。	Non sbloccato (Gaming dal 1996, Calcolo dal 2008).
+AI 模型与算力机房	Modelli IA e Data Center
+自有算力机房	Data center proprio
+自有算力	Calcolo proprio
+AI 算力消耗	Uso calcolo IA
+外部租用	Noleggio cloud
+租金倍率	Molt. noleggio
+AI 核心研发辅助	Assistenza R&S IA
+AI 美术/音效加速	Acceleraz. IA Arte/Audio
+AI 自动质检 (QA)	QA Automatico IA
+● API 开放	● API Aperta
+API 关闭	API Chiusa
+● 订阅开放	● Abb. Aperto
+订阅关闭	Abb. Chiuso
+● 企业合约	● Aziendale
+本周核心财务与产业链闭环	Finanze e filiera settimanale
+已收购科技子公司协同	Sinergia sussidiarie tech
+打开完整 AI/运营终端	Apri terminale IA e Operazioni
+发行与运营中心 · 发售策划 / 在线赛季 / 工作室协作	Publishing & Ops · Lancio / Stagioni / Studi
+发售策划	Piano di lancio
+赛季运营	Stagioni online
+工作室自动协作	Collab. auto studi
+安排首发宣传	Pianifica campagna
+定向推广	Marketing mirato
+广泛推广	Marketing di massa
+危机公关	PR di crisi
+自动协作中	Collab. auto attiva
+订阅目录 · 首发入库与预约 (Day-1)	Abbonamento · Uscite Giorno 1 e Prenotazioni
+订阅首发预约	Abbonamento Giorno 1
+订阅目录 · 曝光 +8%	In catalogo · Visibilità +8%
+订阅目录 · 未加入	Non in catalogo
+首发在册 +40%	Giorno 1 Attivo +40%
+已预约首发	Giorno 1 Prenotato
+电竞赞助	Sponsorizzazione Esports
+官方电竞赞助	Sponsorizzazione Ufficiale Esports
+电竞留存 +	Ritenzione Esports +
+股市（F8）	Borsa (F8)
+股市行情与交易终端	Terminale di Borsa
+股市·显卡·发行	Borsa · GPU · Ops
+全部公司	Tutte le aziende
+我的持仓	Mio portafoglio
+总市值	Capitalizzazione
+买入	Acquista
+卖出	Vendi
+全部卖出	Vendi tutto
+上市申请	Richiesta IPO
+搜索中文名或英文名	Cerca azienda...
+没有匹配的公司	Nessuna azienda trovata
+未选择公司	Nessuna azienda selezionata
+选择一家公司后可交易	Seleziona un'azienda
+家上市公司	aziende quotate
+家持仓 · 合计	posizioni · Totale
+模组控制台  ·  MGT2 COMMAND CENTER	CENTRO COMANDO MOD
+模组菜单 by zjjans	Menu Mod by zjjans
+核心商业与金融终端	Business e Finanza
+显卡与 AI 算力经营	Business GPU e IA
+显卡与 AI 经营	GPU e IA
+经营中心	Centro affari
+经营趋势	Tendenze
+经营趋势图表	Grafici tendenze
+经营趋势 · 52 周现金 / 净收支曲线	Trend 52 sett. Cassa / Netto
+模组管理器	Gestore mod
+模组插件管理器	Gestore plugin
+模组配置	Config. mod
+模组工具	Strumenti mod
+模组管理菜单	Menu gestione mod
+系统工具	Strumenti sistema
+快捷附加模块	Moduli rapidi
+周边商品	Merchandising
+浏览存档	Gestore salvataggi
+员工模组设置	Impostazioni staff
+员工设置	Staff
+数值调优	Bilanciamento
+数值调整（Extras）	Regolazioni (Extras)
+游戏开发速度	Velocità sviluppo
+最低媒体评分	Voto minimo
+数据校验与热重载	Verifica e ricarica
+重新扫描	Riscansiona
+管理插件	Plugin
+状态与开关	Stato e opzioni
+总开关	Interruttore generale
+启用模块	Attiva modulo
+[在售]	[In vendita]
+[开发中]	[In svil.]
+[已停产]	[Fuori prod.]
+[已停售]	[Non in vendita]
+[已下架/组装中]	[Sospeso / Assembl.]
+[Super 改款中]	[Refresh Super]
+[生效]	[Attivo]
+[无加成]	[Nessun bonus]
+[亏损预警]	[Allerta perdita]
+可触达玩家	Giocatori raggiungibili
+媒体评分	Voto stampa
+累计收入	Ricavi totali
+累计销量	Vendite totali
+装机量	Base installata
+周销量	Vendite sett.
+本周已用	Usato questa sett.
+当前赛季留存	Ritenzione stagione
+首发宣传支出	Spesa promo
+首周原始需求	Domanda base S1
+额外需求	Domanda extra
+赛季累计净额	Netto stagioni
+首发计划	Piani lancio
+现金	Contanti
+资金	Fondi
+性能	Prest.
+带宽	Banda
+功耗	TDP
+生态	Eco
+库存	Scorte
+利润	Profitto
+成本	Costo
+销量	Vendite
+口碑	Reputazione
+返修	RMA
+工程师	Ingegneri
+平台	Piattaforma
+经营	Gestione
+开发	Sviluppo
+员工	Personale
+硬件	Hardware
+显卡	GPU
+笔记本	Laptop
+算力	Calcolo
+游戏	Gioco
+目标：	Obiettivo: 
+服务在线	Servizio online
+未就绪	Non pronto
+正在硬件工程部推进！	è in sviluppo nel laboratorio hardware!
+/周	/sett
+ 周	 sett.
+ 年	
+ 张	 pz.
+ 台	 pz.
+ 家	
+ 款	
+ 个	
+ 部	
+ 份	
+ 分	 pt
+ 单位	 unità
+快捷键：Ctrl+H 呼出控制台  ·  Esc 关闭当前面板  ·  F8 股市  ·  Ctrl+Shift+Ins 显卡/AI	Tasti: Ctrl+H Console · Esc Chiudi · F8 Borsa · Ctrl+Shift+Ins GPU/IA
+实时 K 线、市值排行、买入卖出与 IPO 股权管理	Grafici live, capitalizzazione, trading e gestione IPO
+游戏显卡 / 算力显卡研发制造、自有机房与 AI 模型服务	R&S GPU Gaming/Calcolo, data center e servizi IA
+笔记本硬件业务	Business laptop
+零件选型、整机组装、定位定价与销量追踪	Componenti, assemblaggio, prezzi e vendite
+52 周公司现金流与每周净收支曲线分析	Flusso di cassa 52 sett. e andamento saldo netto
+发行与运营扩展	Publishing e Operazioni
+发售策划 · 在线赛季	Lancio · Stagioni
+工作室协作	Collab. Studi
+订阅目录 [Y]	Abbonamento [Y]
+周边商品 [F12]	Merch [F12]
+电竞联赛 [F4]	Lega Esports [F4]
+二手市场 [F10]	Usato [F10]
+员工与工作室增强	Staff e Studi
+MiyoMod 员工与工作室菜单	Menu Staff MiyoMod
+员工无需求、动力锁定、工资倍率、满属性与成长配置	Nessun bisogno, motivazione fissa, salari e stat max
+工作室自动协作派工	Assegnazione auto studi
+为美术 / 音频 / 动捕 / 质检室配置自动辅助开发室与预算	Assegna sale Arte / Audio / Mocap / QA e budget
+MiyoMod 总设置菜单	Impostazioni MiyoMod
+工作室、优化与封面、数值调整、科技树与独立游戏模式	Studio, ottimizzazione, tweak, tech tree e modalità indie
+存档浏览器与备份	Salvataggi e Backup
+存档浏览与备份	Salvataggi e Backup
+存档浏览器	Browser salvataggi
+快速浏览本地存档、一键备份与二段确认安全删除	Sfoglia salvataggi, backup rapido ed elimina sicuro
+在线校验配置表并热重载文本/参数（平台与发行商表需重启）	Valida e ricarica tabelle (piattaforme = riavvio)
+打开股市	Apri Borsa
+打开业务	Apri Gestione
+查看趋势	Vedi Trend
+打开菜单	Apri Menu
+打开协作	Apri Collab.
+打开设置	Apri Opzioni
+打开面板	Apri Pannello
+打开插件目录	Cartella plugin
+打开存档目录	Cartella salvataggi
+打开趋势图	Apri Grafico
+返回控制台 (Esc)	Torna a Console (Esc)
+关闭当前面板（Esc）	Chiudi (Esc)
+立即运行状态检测	Verifica stato
+Miyo 员工项	Staff Miyo
+存档·插件·热载	Save·Mod·Ricarica
+开发与评分	Svil. e Voti
+电竞联赛	Lega Esports
+二手市场	Mercato usato
+订阅目录 · 业务概览	Abbonamento · Panoramica
+订阅目录 · 终端概览	Abbonamento · Terminale
+订阅目录 · 状态	Abbonamento · Stato
+订阅目录总览	Panoramica Abbonamento
+将最近发售作品加入 / 移出订阅目录 (T)	Aggiungi / Rimuovi ultimo gioco in abbonamento (T)
+插件自检 · 模拟样本	Autotest plugin · Campione
+● 启用中	● Attivo
+○ 已禁用	○ Disattivo
+（重启游戏后生效）	 (Richiede riavvio)
+（本管理器）	 (Questo gestore)
+模组管理器 · 启用 / 禁用插件	Gestore Mod · Attiva / Disattiva
+备份	Backup
+已备份 →	Backup salvato ->
+已删除	Eliminato
+工具	Strumenti
+数值	Valori
+打开	Apri
+倍率	Molt
+公司概览	Panoramica azienda
+股价走势	Andamento titolo
+股票上市申请	Richiesta IPO
+当前没有持仓	Nessuna posizione
+持仓市值	Valore portafoglio
+成本缺失	Costo N/D
+浮亏 −	Perdita -
+浮盈 +	Guadagno +
+现金曲线（蓝色，越低越接近区间底部）	Curva cassa (Blu)
+每周净收支（绿 = 盈利，红 = 亏损）	Netto sett. (Verde = Utile, Rosso = Perdita)
+自有 IP 本周销量（前 5）	Top 5 vendite sett. IP proprie
+还没有已发售的自有作品。	Nessun gioco rilasciato.
+单周振幅峰值	Picco settimanale
+最近一周	Ultima sett.
+周均净收支	Media netta/sett.
+最低	Min
+最高	Max
+样本	Campioni
+评分	Voto
+本周	Sett.
+股市 (F8)	Borsa (F8)
+查看已加载插件列表并管理启用 / 禁用状态	Visualizza plugin caricati e attiva/disattiva
+运行检查	Verifica
+销量倍率已由 MiyoMod「数值调整 → 销量」接管，这里不再重复提供。	Il moltiplicatore vendite è gestito da MiyoMod (Regolazioni -> Vendite).
+改动即时写入 BepInEx\config\mgt2.extras.cfg，下一周结算生效。	Salvato in BepInEx\config\mgt2.extras.cfg, attivo dalla prossima settimana.
+在线赛季	Stagioni online
+四周复盘与危机公关	Report 4 sett. e PR Crisi
+发行一款 MMO、免费游戏或含「在线多人游戏」的作品后即可筹备在线赛季。	Pubblica un MMO, F2P o gioco multigiocatore online per gestire stagioni.
+需要至少 1 间开发室和 1 间图形/音效/QA 工作室，才能配置自动协作。	Richiede almeno 1 sala sviluppo e 1 studio Grafica/Audio/QA.
+新公司已开始。1996 年开放早期游戏卡，2008 年开放算力卡，2015 年开放 AI。	Nuova azienda avviata. GPU Gaming dal 1996, Calcolo dal 2008, IA dal 2015.
+收购协同	Sinergia Acquisizioni
+切至独立显卡	Vai alle GPU
+切至发行运营	Vai a Ops
+行业周期 · 市场平稳	Ciclo · Mercato stabile
+行业周期	Ciclo industriale
+在线运行中	Online attivo
+切换为休眠	Metti in standby
+切换为在线	Metti online
+在线	Online
+休眠	Standby
+显卡周收入	Ricavi GPU/sett.
+显卡周净额	Netto GPU/sett.
+AI 周收入	Ricavi IA/sett.
+AI 周净额	Netto IA/sett.
+游戏卡累计保有量	GPU Gaming attive tot.
+PC/笔记本游戏生态增益	Bonus eco giochi PC/Laptop
+显卡品牌口碑	Reputazione GPU
+显卡口碑	Rep. GPU
+上周 RMA	RMA sett. scorsa
+AI 模型	Modelli IA
+协同子公司	Sussidiarie
+轻量模型	Modello leggero
+通用大模型	LLM Generale
+旗舰前沿模型	Modello Frontier
+启动 AI 模型训练 · 支付	Avvia training IA · Paga
+显卡研发费减免	Sconto R&S GPU
+制造成本减免	Sconto produzione
+游戏卡需求	Domanda GPU Gaming
+算力卡需求	Domanda GPU Calcolo
+在股市中收购 Nvidia / AMD / OpenAI 等科技公司后，这里会自动激活产业链协同加成。	Acquisisci Nvidia, AMD o OpenAI in Borsa per attivare le sinergie di filiera.
+硬件部 ·	Lab. Hardware ·
+硬件工程部	Lab. Hardware
+需要空闲且有在岗员工的硬件工程部。	Richiede un laboratorio hardware libero con staff.
+游戏显卡 (1996+)	GPU Gaming (1996+)
+算力显卡 (2008+)	GPU Calcolo (2008+)
+显卡名称	Nome GPU
+研发方案	Piano R&S
+自定义技术路线	Percorso tech pers.
+显存容量	Memoria VRAM
+在硬件工程部启动显卡研发 · 支付	Avvia R&S GPU nel lab. · Paga
+在硬件工程部启动笔记本研发 · 支付	Avvia R&S Laptop nel lab. · Paga
+目录加成	Bonus catalogo
+普通分流	Cannib. standard
+首发分流	Cannib. Giorno 1
+前四周	Prime 4 sett.
+每周预计	Stima sett.
+当前档还没有可显示的订阅作品。	Nessun gioco in abbonamento in questo salvataggio.
+T · 将最近发售的自有作品加入或移出目录	T · Aggiungi o rimuovi il tuo ultimo gioco dal catalogo
+目录	Catalogo
+在售	In vendita
+上限	Limite
+周约	sett. ca.

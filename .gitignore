@@ -1,0 +1,12 @@
+*.zip
+*.7z
+*.rar
+*.dll
+*.pdb
+*.log
+bin/
+obj/
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store

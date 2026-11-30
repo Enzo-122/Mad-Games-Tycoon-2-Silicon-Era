@@ -1,0 +1,50 @@
+# Mad Games Tycoon 2 · Ère du Silicium (Édition Finale)
+
+> **by zjjans** · Intégré et développé sur la base de [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) et MiyoMod
+
+> **Interface 100 % native · Modpack Empire Matériel, IA & Tech**
+> Pack complet **mods uniquement** pour la version Steam de *Mad Games Tycoon 2* (build vérifiée : `20855306`).
+
+---
+
+## Présentation
+
+**Ère du Silicium** transforme *Mad Games Tycoon 2* en un véritable **empire technologique et vidéoludique** : **PC portables maison (plateformes PC natives), cartes graphiques Gaming & Calcul IA, fermes de calcul IA, campagnes de lancement, saisons en ligne, abonnements Jour 1, e-sport officiel, produits dérivés, marché de l'occasion et bourse réaliste**.
+
+L'ensemble des fenêtres a été reconstruit en **Unity UGUI 100 % natif**, avec **12 châssis matériels illustrés**, une **localisation intégrée en 11 langues** et une synchronisation multijoueur optimisée.
+
+---
+
+## Nouveautés principales
+
+- **Laboratoire matériel · PC portables (dès 1985)** : Conception en laboratoire avec ingénieurs, **6 châssis de marque** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), intégration native comme plateforme PC concurrente, réputation, RMA, upgrades et synergie GPU.
+- **Cartes graphiques & Cartes de calcul IA** : GPU Gaming (dès 1996) et Calcul IA (dès 2008), **6 designs isométriques**, production par lots (`1 000` / `5 000` / `Max`), optimisation pilotes, révisions **Super**, et bonus écosystème PC.
+- **Fermes IA & Écosystème Tech** : Transfert de cartes de calcul, entraînement de modèles IA, revenus **API / Abonnements / Contrats entreprises**, assistance IA au développement, cycles industriels et synergies de filiales acquises.
+- **Édition, Saisons & Studios** : Planification de lancement avec bilan sur 4 semaines et RP de crise, gestion des saisons en ligne (rétention, confiance, fatigue) et coopération automatique des studios.
+- **Abonnements, E-sport & Marchés** : Catalogue d'abonnement avec réservation **Jour 1**, parrainage e-sport officiel, merchandising et marché de l'occasion.
+- **Bourse réaliste (`F8`)** : Recherche d'entreprises, capitalisation totale, portefeuille, glissement d'ordres (slippage), calibrage historique **1976 / 2020** et synchronisation multijoueur.
+- **11 langues en jeu** : Suit automatiquement la langue du jeu, ou changement instantané via **`Ctrl + Shift + L`** ou le bouton **Language** dans le menu Options.
+
+---
+
+## Raccourcis clavier
+
+| Raccourci | Fonction |
+| --- | --- |
+| `F8` | Bourse réaliste |
+| `F9` | R&D et gestion PC portables |
+| `Ctrl + Shift + Ins` | R&D et fabrication GPU / Calcul |
+| `Shift + Y` | Abonnement Jour 1 (pré-réservation) |
+| `Y` / `T` | Catalogue d'abonnement / Ajout rapide |
+| `Ctrl + Shift + F7` | Parrainage E-sport officiel |
+| `G` / `F1` | Graphiques de tendances / Config. mods |
+| `Ctrl + Shift + L` | Sélecteur de langue (11 langues) |
+| `Échap` | Fermer la fenêtre active |
+
+---
+
+## Installation
+
+1. Quittez le jeu et sauvegardez vos parties ainsi que `BepInEx/config`.
+2. Extrayez tout le contenu de l'archive dans `Steam\steamapps\common\Mad Games Tycoon 2\` en remplaçant les fichiers existants (`BepInEx` au même niveau que `Mad Games Tycoon 2.exe`).
+3. Lancez depuis Steam. En multijoueur, tous les joueurs doivent utiliser exactement le même pack.

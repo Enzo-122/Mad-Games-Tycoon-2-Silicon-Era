@@ -1,2 +1,76 @@
-# Mad-Games-Tycoon-2-Silicon-Era
-整合包简介  《疯狂游戏大亨 2 · 硅谷纪元》 在保留原版核心乐趣的基础上，将游戏版图从单纯的“游戏开发商”全面拓展为横跨 游戏研发发行、自研笔记本 PC 平台、独立显卡与算力卡制造、AI 大模型机房、订阅制服务、官方电竞赛事、衍生周边与真实资本市场 的完整科技帝国。  全整合包已完成 100% 游戏内置原生 UGUI 视觉重塑、12 套专属品牌硬件外壳绘制 与 全链路联机同步及性能优化，开箱即玩、流畅稳定。
+# Mad Games Tycoon 2 · Silicon Era (疯狂游戏大亨 2 · 硅谷纪元)
+
+> **by zjjans** · Built upon and integrated with [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
+>
+> **100% Native Unity UGUI · Hardware, AI & Tech Empire Modpack · 11 Languages Built-In**
+
+---
+
+### 🌍 Read in Your Language / 选择你的语言
+
+[简体中文](docs/README_zh-CN.md) · [繁體中文](docs/README_zh-TW.md) · [English](docs/README_en.md) · [Français](docs/README_fr.md) · [Deutsch](docs/README_de.md) · [Русский](docs/README_ru.md) · [Español](docs/README_es.md) · [Português](docs/README_pt.md) · [Italiano](docs/README_it.md) · [日本語](docs/README_ja.md) · [한국어](docs/README_ko.md)
+
+---
+
+### ⬇️ Download / 下载整合包
+
+👉 **[Download Latest Release (v1.0.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+
+> Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
+> 本整合包为**纯模组完整包**，需搭配 Steam 正版《Mad Games Tycoon 2》使用。
+
+---
+
+## ✨ Highlights / 核心特色
+
+- **💻 In-House Laptops as Native PC Platforms (1985+)** — Hardware Lab engineer-driven R&D, **6 branded laptop shells** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), full vanilla PC platform market share, revenue/cost/RMA/upgrade tracking, and GPU synergy.
+  - **自研笔记本（原生 PC 平台）**：硬件工程部立项、6 款专属品牌外壳、全面接入原版 PC 平台装机量与营业额系统。
+- **🎮 Discrete Gaming GPUs (1996+) & AI Compute Cards (2008+)** — **6 isometric GPU designs**, batch production (`1,000 / 5,000 / Max`), Driver Optimization, **Super Refresh**, Brand Reputation, RMA control, and PC game ecosystem bonuses.
+  - **独立游戏显卡与算力卡**：6 款等轴显卡外观、批量排产、驱动优化、Super 改款与 PC 游戏生态加成。
+- **🤖 AI Data Centers & Tech Ecosystem** — Transfer Compute GPUs to your AI farm, train LLMs, monetize via **API / Subscriptions / Enterprise Contracts**, enable **AI-Assisted Dev**, dynamic Industry Cycles & acquired tech subsidiary synergies.
+  - **AI 算力机房与科技商业**：调拨算力卡训练大模型，支持 API/订阅/企业合约变现与 AI 辅助研发。
+- **📈 Publishing, Live Seasons, Day-1 Subscriptions, Esports & Real Stock Market (`F8`)** — 4-week launch reviews & Crisis PR, Online Seasons, Studio Auto-Collab, Day-1 Subscription Pre-Booking, Official Esports Sponsorship, Merch & Aftermarket, Stock Terminal with slippage & 1976/2020 historical calibration + full multiplayer sync.
+  - **发行、赛季、订阅、电竞与真实股市**：发售复盘与危机公关、在线赛季、工作室自动协作、Day-1 首发预约订阅、官方电竞赞助、周边/二手市场及 `F8` 真实股市与联机同步。
+- **🎨 100% Native Unity UGUI & 11-Language Global Localization** — All core windows rebuilt in vanilla-styled Unity UGUI; **11 languages** switchable live in-game (`Ctrl + Shift + L` or Options menu button), covering **4,089 companies** and **10,838+ game titles**.
+  - **100% 原生 UGUI 与 11 国语言实时切换**：六大核心窗口与右侧销量栏全原生化，内置 11 国语言（含 4,089 家公司与 10,838+ 部游戏标题全覆盖）。
+
+---
+
+## ⌨️ Hotkeys / 快捷键一览
+
+| Hotkey | Function | 功能 |
+| --- | --- | --- |
+| `F8` | Real Stock Market Terminal | 真实股市系统 |
+| `F9` | Laptop R&D & Business | 自研笔记本研发与经营 |
+| `Ctrl + Shift + Ins` | Discrete GPU & Compute Card R&D | 独立游戏显卡 / 算力卡研发制造 |
+| `Shift + Y` | Subscription Day-1 Pre-Booking | 订阅 Day-1 首发入库与预约 |
+| `Y` / `T` | Subscription Catalog / Toggle Latest Game | 订阅目录 / 快速入库或移出 |
+| `Ctrl + Shift + F7` | Official Esports Sponsorship | 官方电竞赛事赞助 |
+| `G` | Business Trend Charts | 经营趋势图表 |
+| `F1` | Mod Configuration Manager | 模组配置管理器 |
+| `Ctrl + Shift + L` | 11-Language Switcher | 11 国语言选择器 |
+| `Esc` | Close Active Mod Window | 关闭当前模组窗口 |
+
+---
+
+## 📦 Installation / 安装方法
+
+1. Exit the game and back up your saves and `BepInEx/config`. / 退出游戏并备份存档及 `BepInEx/config`。
+2. Download the ZIP from **[Releases](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)** and extract all top-level files into `Steam\steamapps\common\Mad Games Tycoon 2\` (overwrite when prompted so `Mad Games Tycoon 2.exe` and `BepInEx` are in the same folder). / 下载 Releases 中的完整包解压覆盖至游戏根目录。
+3. Launch via Steam. For multiplayer, all players must install the exact same package. / 从 Steam 启动；多人联机须确保房主与客机安装一致的版本。
+
+---
+
+## 📂 Repository Structure / 仓库结构
+
+- `docs/` — Full installation & feature guides in all **11 languages**
+- `lang/` — Editable `.tsv` localization packs (421 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
+- `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
+- `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
+
+---
+
+## 🙏 Credits / 致谢
+
+- Author / Modpack Integration & Native UI & 11-Language Localization: **by zjjans**
+- Based on & integrated with **[yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html)** and **MiyoMod**.

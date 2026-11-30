@@ -1,0 +1,547 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using LaptopBiz;
+using Mgt2Industry;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Mgt2HardwareNativeUI
+{
+    // 100% Native Unity UGUI window for Laptop Design, Production, PC-Platform Ecosystem & Tech Research.
+    internal static class NativeLaptopWindow
+    {
+        private static readonly string[] CatNames = { "处理器 CPU", "显卡 GPU", "内存 RAM", "存储 SSD/HDD", "屏幕 Display", "电池 Battery", "机身 Chassis" };
+
+        private static GameObject _root;
+        private static RectTransform _bodyParent;
+        private static Text _statusBanner;
+        private static Image _statusBannerBg;
+        private static Text _noticeText;
+        private static Button[] _tabBtns;
+
+        private static int _preferredRoomId = -1;
+        private static int _tab; // 0=Design, 1=Products, 2=Research
+        private static int[] _draftParts = new int[7];
+        private static bool _draftInited;
+        private static string _draftName = "Model 1";
+        private static int _selectedShellIndex = 0;
+        private static string _selectedGpuName = "";
+        private static string _notice = "";
+        private static float _nextAutoRefresh;
+
+        internal static bool IsOpen { get { return _root != null && _root.activeSelf; } }
+
+        internal static void Open(int roomId, int initialTab)
+        {
+            if (!NativeThemeKit.EnsureReady()) return;
+            _preferredRoomId = roomId;
+            _tab = initialTab;
+            _notice = "";
+            EnsureShell();
+            if (!_root.activeSelf)
+            {
+                _root.SetActive(true);
+                _root.transform.SetAsLastSibling();
+                NativeThemeKit.OpenModal();
+            }
+            EnsureDraftValid();
+            Rebuild();
+        }
+
+        internal static void Close()
+        {
+            if (_root != null && _root.activeSelf)
+            {
+                _root.SetActive(false);
+                NativeThemeKit.CloseModal();
+            }
+        }
+
+        internal static void Tick()
+        {
+            if (!IsOpen) return;
+            if (Time.unscaledTime < _nextAutoRefresh) return;
+            _nextAutoRefresh = Time.unscaledTime + 1.0f;
+            if (_tab == 1) Rebuild();
+        }
+
+        private static void EnsureShell()
+        {
+            if (_root) return;
+            RectTransform content;
+            _root = NativeThemeKit.CreateWindowShell("NativeLaptopWindow", "硬件部 · 笔记本电脑研发与经营", 980f, 720f, Close, out content);
+
+            var vlg = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.spacing = 8f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            // Top Tab Bar
+            var tabRow = new GameObject("Tabs", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            tabRow.transform.SetParent(content, false);
+            var tle = tabRow.AddComponent<LayoutElement>();
+            tle.minHeight = 34f; tle.preferredHeight = 34f; tle.flexibleHeight = 0f;
+            var thlg = tabRow.GetComponent<HorizontalLayoutGroup>();
+            thlg.spacing = 6f;
+            thlg.childControlWidth = true; thlg.childControlHeight = true; thlg.childForceExpandWidth = true;
+
+            _tabBtns = new Button[3];
+            string[] labels = { "立项设计", "产品与 PC 平台", "产线与技术研发" };
+            for (int i = 0; i < 3; i++)
+            {
+                int idx = i;
+                _tabBtns[i] = NativeThemeKit.CreateButton(tabRow.transform, labels[i], NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+                {
+                    _tab = idx;
+                    _notice = "";
+                    Rebuild();
+                }, -1f, 34f, 14);
+            }
+
+            // Hardware Room Readiness Status Banner
+            var banner = NativeThemeKit.CreateBanner(content, "正在检测硬件工程部状态...", NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText);
+            _statusBannerBg = banner.GetComponent<Image>();
+            _statusBanner = banner.GetComponentInChildren<Text>();
+
+            // Main Scrollable Body
+            ScrollRect sr;
+            _bodyParent = NativeThemeKit.CreateScrollView(content, out sr);
+            var sle = sr.gameObject.AddComponent<LayoutElement>();
+            sle.minHeight = 240f; sle.flexibleHeight = 1f;
+
+            // Footer Notice Bar
+            var foot = NativeThemeKit.CreatePanel(content, NativeThemeKit.ColCardBg, true);
+            var fle = foot.AddComponent<LayoutElement>();
+            fle.minHeight = 30f; fle.preferredHeight = 30f; fle.flexibleHeight = 0f;
+            var fhlg = foot.AddComponent<HorizontalLayoutGroup>();
+            fhlg.padding = new RectOffset(10, 10, 4, 4);
+            fhlg.childControlWidth = true; fhlg.childControlHeight = true; fhlg.childForceExpandWidth = false;
+            var nGo = NativeThemeKit.CreateText(foot.transform, "就绪 · 笔记本发售后自动注册为自研 PC 游戏平台。", 12, FontStyle.Normal, NativeThemeKit.ColInfoText, TextAnchor.MiddleLeft);
+            nGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            _noticeText = nGo.GetComponent<Text>();
+            NativeThemeKit.CreateText(foot.transform, "Esc 关闭", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted, TextAnchor.MiddleRight);
+
+            _root.SetActive(false);
+        }
+
+        private static void EnsureDraftValid()
+        {
+            for (int c = 0; c < 7; c++)
+            {
+                var avail = LaptopApi.GetAvailableParts(c);
+                if (avail.Length == 0) continue;
+                bool found = false;
+                if (_draftInited)
+                {
+                    for (int i = 0; i < avail.Length; i++) if (avail[i].index == _draftParts[c]) { found = true; break; }
+                }
+                if (!found) _draftParts[c] = avail[avail.Length - 1].index;
+            }
+            _draftInited = true;
+        }
+
+        private static void Rebuild()
+        {
+            if (!_root || !_bodyParent) return;
+            EnsureDraftValid();
+
+            // Update tab button styles
+            for (int i = 0; i < _tabBtns.Length; i++)
+            {
+                bool act = (_tab == i);
+                _tabBtns[i].GetComponent<Image>().color = act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal;
+                _tabBtns[i].GetComponentInChildren<Text>().color = act ? Color.white : NativeThemeKit.ColTextDark;
+            }
+
+            var st = LaptopApi.GetStatus(_preferredRoomId);
+            if (st == null)
+            {
+                _statusBannerBg.color = NativeThemeKit.ColWarnBg;
+                _statusBanner.color = NativeThemeKit.ColWarnText;
+                _statusBanner.text = "请先进入已载入的游戏存档。";
+                return;
+            }
+
+            if (!st.developmentUnlocked)
+            {
+                _statusBannerBg.color = NativeThemeKit.ColWarnBg;
+                _statusBanner.color = NativeThemeKit.ColWarnText;
+                _statusBanner.text = string.Format("尚未解锁 · 笔记本电脑立项将于 {0} 年开放（当前 {1} 年）", st.startYear, st.year);
+            }
+            else if (st.readyRoomId < 0)
+            {
+                _statusBannerBg.color = NativeThemeKit.ColWarnBg;
+                _statusBanner.color = NativeThemeKit.ColWarnText;
+                _statusBanner.text = "硬件工程部未就绪 · " + (string.IsNullOrEmpty(st.roomReason) ? "需要 1 间空闲且有在岗员工的硬件工程部" : st.roomReason);
+            }
+            else
+            {
+                _statusBannerBg.color = NativeThemeKit.ColGoodBg;
+                _statusBanner.color = NativeThemeKit.ColGoodText;
+                _statusBanner.text = string.Format("硬件工程部 #{0} 就绪 · 品牌口碑 {1:0.0}/100 · 周产能 {2} 台 · 上周返修 ${3:N0}",
+                    st.readyRoomId, st.reputation, st.capacity, st.lastWeekRmaCost);
+            }
+
+            if (!string.IsNullOrEmpty(_notice))
+                _noticeText.text = _notice;
+
+            for (int i = _bodyParent.childCount - 1; i >= 0; i--)
+                UnityEngine.Object.Destroy(_bodyParent.GetChild(i).gameObject);
+
+            if (_tab == 0) BuildDesignTab(st);
+            else if (_tab == 1) BuildProductsTab(st);
+            else BuildResearchTab(st);
+        }
+
+        private static void BuildDesignTab(LaptopStatus st)
+        {
+            // Name + Presets row
+            var topCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
+            var tvlg = topCard.AddComponent<VerticalLayoutGroup>();
+            tvlg.padding = new RectOffset(10, 10, 8, 8); tvlg.spacing = 6f;
+            tvlg.childControlWidth = true; tvlg.childControlHeight = true; tvlg.childForceExpandWidth = true;
+
+            var nameRow = MakeRow(topCard.transform, 8f);
+            var lbl = NativeThemeKit.CreateText(nameRow.transform, "机型名称", 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
+            lbl.AddComponent<LayoutElement>().preferredWidth = 76f;
+            var inp = NativeThemeKit.CreateInputField(nameRow.transform, _draftName, "输入笔记本型号名...", 280f, 30f);
+            inp.onValueChanged.AddListener(delegate (string v) { _draftName = v; });
+
+            NativeThemeKit.CreateButton(nameRow.transform, "商务轻薄预设", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+            {
+                ApplyPreset(false); Rebuild();
+            }, 130f, 30f, 13);
+            NativeThemeKit.CreateButton(nameRow.transform, "游戏性能预设", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+            {
+                ApplyPreset(true); Rebuild();
+            }, 130f, 30f, 13);
+
+            // Branded Laptop Shell Appearance Selector (6 real studio-grade isometric shells!)
+            var shellRow = MakeRow(topCard.transform, 6f);
+            var shIconBox = NativeThemeKit.CreatePanel(shellRow.transform, Color.white, true);
+            var shLe = shIconBox.AddComponent<LayoutElement>();
+            shLe.minWidth = 54f; shLe.preferredWidth = 54f; shLe.minHeight = 54f; shLe.preferredHeight = 54f;
+            var shImgGo = new GameObject("ShellPreview", typeof(RectTransform), typeof(Image));
+            shImgGo.transform.SetParent(shIconBox.transform, false);
+            NativeThemeKit.Stretch(shImgGo.GetComponent<RectTransform>(), 3f, 3f);
+            var shImg = shImgGo.GetComponent<Image>();
+            shImg.sprite = LaptopShellAssets.GetSpriteByIndex(_selectedShellIndex);
+            shImg.preserveAspect = true;
+
+            var shCol = new GameObject("ShellBtns", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            shCol.transform.SetParent(shellRow.transform, false);
+            shCol.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            var shVlg = shCol.GetComponent<VerticalLayoutGroup>();
+            shVlg.spacing = 4f; shVlg.childControlWidth = true; shVlg.childControlHeight = true; shVlg.childForceExpandWidth = true;
+            var sr1 = MakeRow(shCol.transform, 4f);
+            var sr2 = MakeRow(shCol.transform, 4f);
+            for (int i = 0; i < LaptopShellAssets.ShellLabels.Length; i++)
+            {
+                int idx = i;
+                bool act = _selectedShellIndex == idx;
+                Transform targetRow = idx < 3 ? sr1.transform : sr2.transform;
+                NativeThemeKit.CreateButton(targetRow, (act ? "● " : "") + LaptopShellAssets.ShellLabels[idx],
+                    act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
+                    act ? Color.white : NativeThemeKit.ColTextDark,
+                    delegate { _selectedShellIndex = idx; Rebuild(); }, -1f, 25f, 11);
+            }
+
+            // Self-developed GPU selector
+            var gpuNames = LaptopApi.GetAvailableGpuNames();
+            var gpuRow = MakeRow(topCard.transform, 6f);
+            var glbl = NativeThemeKit.CreateText(gpuRow.transform, "显卡供应链", 13, FontStyle.Bold, NativeThemeKit.ColInfoText);
+            glbl.AddComponent<LayoutElement>().preferredWidth = 86f;
+            NativeThemeKit.CreateButton(gpuRow.transform, string.IsNullOrEmpty(_selectedGpuName) ? "● 外采通用显卡" : "外采通用显卡",
+                string.IsNullOrEmpty(_selectedGpuName) ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
+                string.IsNullOrEmpty(_selectedGpuName) ? Color.white : NativeThemeKit.ColTextDark,
+                delegate { _selectedGpuName = ""; Rebuild(); }, 135f, 28f, 12);
+            for (int i = 0; i < Math.Min(3, gpuNames.Length); i++)
+            {
+                string gn = gpuNames[i];
+                bool act = _selectedGpuName == gn;
+                NativeThemeKit.CreateButton(gpuRow.transform, (act ? "● " : "") + gn,
+                    act ? NativeThemeKit.ColBtnGreen : NativeThemeKit.ColBtnNormal,
+                    act ? Color.white : NativeThemeKit.ColTextDark,
+                    delegate { _selectedGpuName = gn; Rebuild(); }, 150f, 28f, 12);
+            }
+            if (gpuNames.Length == 0)
+                NativeThemeKit.CreateText(gpuRow.transform, "研发同年代游戏显卡后可纵向联动降本增效", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+
+            // 7 Hardware Component Selectors
+            var partsCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
+            var pvlg = partsCard.AddComponent<VerticalLayoutGroup>();
+            pvlg.padding = new RectOffset(10, 10, 8, 8); pvlg.spacing = 4f;
+            pvlg.childControlWidth = true; pvlg.childControlHeight = true; pvlg.childForceExpandWidth = true;
+
+            for (int c = 0; c < 7; c++)
+            {
+                int cat = c;
+                if (cat == 1 && !string.IsNullOrEmpty(_selectedGpuName))
+                {
+                    var r = MakeRow(partsCard.transform, 8f);
+                    var cl = NativeThemeKit.CreateText(r.transform, CatNames[cat], 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                    cl.AddComponent<LayoutElement>().preferredWidth = 104f;
+                    var sl = NativeThemeKit.CreateText(r.transform, "自研独显联动：" + _selectedGpuName + "（组装免外采显卡费）", 13, FontStyle.Bold, NativeThemeKit.ColGoodText);
+                    sl.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                    continue;
+                }
+                var avail = LaptopApi.GetAvailableParts(cat);
+                if (avail.Length == 0) continue;
+                int pos = 0;
+                for (int i = 0; i < avail.Length; i++) if (avail[i].index == _draftParts[cat]) { pos = i; break; }
+                var cur = avail[pos];
+
+                var row = MakeRow(partsCard.transform, 6f);
+                var cLbl = NativeThemeKit.CreateText(row.transform, CatNames[cat], 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                cLbl.AddComponent<LayoutElement>().preferredWidth = 104f;
+
+                int prevIdx = pos > 0 ? avail[pos - 1].index : cur.index;
+                int nextIdx = pos + 1 < avail.Length ? avail[pos + 1].index : cur.index;
+                NativeThemeKit.CreateButton(row.transform, "◀", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate { _draftParts[cat] = prevIdx; Rebuild(); }, 34f, 26f, 12);
+                var info = NativeThemeKit.CreateText(row.transform, string.Format("{0}  ({1}年 · ${2})", cur.name, cur.year, cur.cost), 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
+                info.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                NativeThemeKit.CreateButton(row.transform, "▶", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate { _draftParts[cat] = nextIdx; Rebuild(); }, 34f, 26f, 12);
+                var perf = NativeThemeKit.CreateText(row.transform, "性能 " + cur.performance.ToString("0"), 12, FontStyle.Bold, NativeThemeKit.ColInfoText, TextAnchor.MiddleRight);
+                perf.AddComponent<LayoutElement>().preferredWidth = 72f;
+            }
+
+            // Preview & Launch CTA Card
+            LaptopPreview prev;
+            string reason;
+            var prevCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
+            var drv = prevCard.AddComponent<VerticalLayoutGroup>();
+            drv.padding = new RectOffset(10, 10, 8, 8); drv.spacing = 6f;
+            drv.childControlWidth = true; drv.childControlHeight = true; drv.childForceExpandWidth = true;
+
+            if (LaptopApi.Preview(_draftName, _draftParts, _selectedGpuName, out prev, out reason) && prev != null)
+            {
+                NativeThemeKit.CreateText(prevCard.transform, string.Format(
+                    "<b>整机 BOM ${0}</b>  ·  组装支出 ${1}  ·  <b>综合性能 {2:0.0}</b>（当代 {3:0}）  ·  定位：{4}",
+                    prev.bomCost, prev.assemblyCost, prev.performance, st.eraPerformance, prev.segment), 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
+                string therm = prev.power > prev.thermalLimit
+                    ? "<color=#B91C1C>散热受限 " + Mathf.RoundToInt(prev.thermalFactor * 100f) + "%</color>"
+                    : "<color=#0F6E3C>散热充足</color>";
+                NativeThemeKit.CreateText(prevCard.transform, string.Format(
+                    "重量 {0:0.00} kg  ·  功耗 {1:0}W / 上限 {2:0}W（{3}）  ·  续航 {4:0.0} 小时",
+                    prev.weight, prev.power, prev.thermalLimit, therm, prev.batteryHours), 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
+                NativeThemeKit.CreateText(prevCard.transform, string.Format(
+                    "建议售价 <b>${0}</b>  ·  单台毛利 ${1}  ·  预计周销 {2:N0} 台  ·  <b>研发启动费 ${3:N0}</b>",
+                    prev.suggestedPrice, prev.grossMargin, prev.weeklySales, prev.researchFee), 13, FontStyle.Normal, NativeThemeKit.ColInfoText);
+
+                var actBtn = NativeThemeKit.CreateButton(prevCard.transform,
+                    "在硬件工程部启动笔记本研发 · 支付 $" + prev.researchFee.ToString("N0", CultureInfo.InvariantCulture),
+                    (st.developmentUnlocked && st.readyRoomId >= 0) ? NativeThemeKit.ColBtnGreen : NativeThemeKit.ColSubtleBg,
+                    (st.developmentUnlocked && st.readyRoomId >= 0) ? Color.white : NativeThemeKit.ColTextMuted,
+                    delegate
+                    {
+                        int pid; string err;
+                        if (LaptopApi.StartDevelopment(_draftName, _draftParts, _selectedGpuName, _preferredRoomId, out pid, out err))
+                        {
+                            LaptopShellAssets.Assign(_draftName, -1, _selectedShellIndex);
+                            _notice = "已立项研发《" + _draftName + "》，正在硬件工程部推进！";
+                            _tab = 1;
+                            Rebuild();
+                        }
+                        else { _notice = "立项失败：" + err; _noticeText.text = _notice; }
+                    }, -1f, 38f, 15);
+                actBtn.interactable = st.developmentUnlocked && st.readyRoomId >= 0;
+            }
+            else
+            {
+                NativeThemeKit.CreateText(prevCard.transform, "配置预览不可用：" + reason, 13, FontStyle.Bold, NativeThemeKit.ColWarnText);
+            }
+        }
+
+        private static void BuildProductsTab(LaptopStatus st)
+        {
+            var prods = LaptopApi.GetProducts();
+            if (prods.Length == 0)
+            {
+                NativeThemeKit.CreateBanner(_bodyParent, "当前还没有已立项或已发售的自研笔记本，请先在「立项设计」页启动研发。", NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText);
+                return;
+            }
+
+            for (int i = prods.Length - 1; i >= 0; i--)
+            {
+                var item = prods[i];
+                int id = item.id;
+                var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
+                var vlg = card.AddComponent<VerticalLayoutGroup>();
+                vlg.padding = new RectOffset(10, 10, 8, 8); vlg.spacing = 5f;
+                vlg.childControlWidth = true; vlg.childControlHeight = true; vlg.childForceExpandWidth = true;
+
+                if (item.developmentPending || item.developmentCancelled)
+                {
+                    float ratio = item.devPointsTotal > 0.001f ? Mathf.Clamp01(item.devPointsDone / item.devPointsTotal) : 0f;
+                    var hr = MakeRow(card.transform, 8f);
+                    var nt = NativeThemeKit.CreateText(hr.transform, "<b>" + item.name + "</b>", 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                    nt.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                    NativeThemeKit.CreateText(hr.transform, item.developmentCancelled ? "已取消" : ("硬件室 #" + item.roomId + " · " + Mathf.RoundToInt(ratio * 100f) + "%"),
+                        13, FontStyle.Bold, item.developmentCancelled ? NativeThemeKit.ColWarnText : NativeThemeKit.ColInfoText);
+
+                    if (item.developmentPending)
+                    {
+                        NativeThemeKit.CreateProgressBar(card.transform, ratio, NativeThemeKit.ColHeaderBlue, 10f);
+                        NativeThemeKit.CreateText(card.transform, string.Format("研发点数 {0:0.0} / {1:0.0} · 研发费 ${2:N0}", item.devPointsDone, item.devPointsTotal, item.developmentCost),
+                            12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+                        if (!string.IsNullOrEmpty(item.pauseReason))
+                            NativeThemeKit.CreateBanner(card.transform, "研发暂停：" + item.pauseReason, NativeThemeKit.ColBadBg, NativeThemeKit.ColBadText);
+                        NativeThemeKit.CreateButton(card.transform, "取消研发（退还剩余费用 50%）", NativeThemeKit.ColBtnDanger, Color.white, delegate
+                        {
+                            string err;
+                            if (LaptopApi.CancelDevelopment(id, out err)) { _notice = "已取消《" + item.name + "》研发并释放硬件部。"; Rebuild(); }
+                            else { _notice = err; _noticeText.text = err; }
+                        }, 240f, 28f, 12);
+                    }
+                    continue;
+                }
+
+                // On-market / launched laptop card
+                var hRow = MakeRow(card.transform, 8f);
+                var prodSprite = LaptopShellAssets.GetSpriteForLaptop(item.platformId, item.name);
+                if (prodSprite != null)
+                {
+                    var icGo = new GameObject("ShellIcon", typeof(RectTransform), typeof(Image));
+                    icGo.transform.SetParent(hRow.transform, false);
+                    var ile = icGo.AddComponent<LayoutElement>();
+                    ile.minWidth = 36f; ile.preferredWidth = 36f; ile.minHeight = 36f; ile.preferredHeight = 36f;
+                    var iImg = icGo.GetComponent<Image>();
+                    iImg.sprite = prodSprite; iImg.preserveAspect = true;
+                }
+                string statusTag = item.onMarket ? "<color=#0F6E3C>[在售]</color>" : (item.discontinued ? "<color=#64748B>[已停产]</color>" : "<color=#B45309>[已下架/组装中]</color>");
+                var titleT = NativeThemeKit.CreateText(hRow.transform, "<b>" + item.name + "</b>  " + statusTag, 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                titleT.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                NativeThemeKit.CreateText(hRow.transform, string.Format("性能 {0:0.0} · 续航 {1:0.0}h · {2:0.00}kg", item.performance, item.batteryHours, item.weight),
+                    12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+
+                // PC Platform Games Banner
+                if (item.platformId > 0)
+                {
+                    var games = LaptopPlatforms.GetGames(item.platformId);
+                    string gDesc;
+                    if (games.Length == 0) gDesc = "PC 游戏平台已上线 · 装机量 " + item.unitsSold.ToString("N0") + " 台（开发新游戏时可选登陆此笔记本）";
+                    else
+                    {
+                        var names = new List<string>();
+                        for (int k = 0; k < Math.Min(4, games.Length); k++) names.Add("《" + games[k].Name + "》");
+                        gDesc = "PC 平台 · 装机量 " + item.unitsSold.ToString("N0") + " 台 · 已登陆 " + games.Length + " 款游戏：" + string.Join("、", names.ToArray());
+                    }
+                    NativeThemeKit.CreateBanner(card.transform, gDesc, NativeThemeKit.ColGoodBg, NativeThemeKit.ColGoodText);
+                }
+
+                // 12-week mini bar chart
+                if (item.weeklySalesHistory != null && item.weeklySalesHistory.Length > 0)
+                    NativeThemeKit.CreateMiniBarChart(card.transform, item.weeklySalesHistory, new Color32(96, 165, 250, 240), NativeThemeKit.ColHeaderBlue, 28f);
+
+                NativeThemeKit.CreateText(card.transform, string.Format(
+                    "售价 <b>${0:N0}</b>  ·  库存 {1:N0}  ·  上周销量 {2:N0}  ·  累计 {3:N0} 台  ·  累计收入 ${4:N0}  ·  净收支 ${5:N0}",
+                    item.price, item.stock, item.lastWeekSales, item.unitsSold, item.revenue, item.totalProfit),
+                    12, FontStyle.Normal, NativeThemeKit.ColTextDark);
+
+                // Action Buttons Row
+                var btnRow = MakeRow(card.transform, 5f);
+                NativeThemeKit.CreateButton(btnRow.transform, "降价 5%", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+                { string e; LaptopApi.SetPrice(id, Mathf.Max(50, Mathf.RoundToInt(item.price * 0.95f)), out e); _notice = string.IsNullOrEmpty(e) ? "已调整售价。" : e; Rebuild(); }, 76f, 26f, 12);
+                NativeThemeKit.CreateButton(btnRow.transform, "涨价 5%", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+                { string e; LaptopApi.SetPrice(id, Mathf.RoundToInt(item.price * 1.05f), out e); _notice = string.IsNullOrEmpty(e) ? "已调整售价。" : e; Rebuild(); }, 76f, 26f, 12);
+                NativeThemeKit.CreateButton(btnRow.transform, item.onMarket ? "下架" : "上架", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+                { string e; LaptopApi.SetMarket(id, !item.onMarket, out e); _notice = string.IsNullOrEmpty(e) ? "已更新销售状态。" : e; Rebuild(); }, 64f, 26f, 12);
+                NativeThemeKit.CreateButton(btnRow.transform, item.clearanceMode ? "停止清仓" : "清仓大促",
+                    item.clearanceMode ? NativeThemeKit.ColWarnBg : NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+                    { string e; LaptopApi.SetClearance(id, !item.clearanceMode, out e); _notice = string.IsNullOrEmpty(e) ? "已更新清仓状态。" : e; Rebuild(); }, 86f, 26f, 12);
+                if (!item.discontinued && item.optimizations < 3)
+                {
+                    NativeThemeKit.CreateButton(btnRow.transform, "性能+8%", NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText, delegate
+                    { string e; LaptopApi.Optimize(id, "performance", out e); _notice = string.IsNullOrEmpty(e) ? "已完成性能优化。" : e; Rebuild(); }, 80f, 26f, 12);
+                    NativeThemeKit.CreateButton(btnRow.transform, "成本-8%", NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText, delegate
+                    { string e; LaptopApi.Optimize(id, "cost", out e); _notice = string.IsNullOrEmpty(e) ? "已完成成本优化。" : e; Rebuild(); }, 80f, 26f, 12);
+                }
+                if (!item.discontinued)
+                {
+                    NativeThemeKit.CreateButton(btnRow.transform, "停产", NativeThemeKit.ColBadBg, NativeThemeKit.ColBadText, delegate
+                    { string e; LaptopApi.Discontinue(id, out e); _notice = string.IsNullOrEmpty(e) ? "已停产该机型。" : e; Rebuild(); }, 60f, 26f, 12);
+                }
+            }
+        }
+
+        private static void BuildResearchTab(LaptopStatus st)
+        {
+            var capCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
+            var cv = capCard.AddComponent<VerticalLayoutGroup>();
+            cv.padding = new RectOffset(12, 12, 10, 10); cv.spacing = 6f;
+            cv.childControlWidth = true; cv.childControlHeight = true; cv.childForceExpandWidth = true;
+            NativeThemeKit.CreateText(capCard.transform, "<b>共享组装产线</b>", 15, FontStyle.Bold, NativeThemeKit.ColTextDark);
+            NativeThemeKit.CreateText(capCard.transform, string.Format("当前产线等级 Lv.{0} · 每周最大组装产能 {1:N0} 台", st.capacityLevel, st.capacity), 13, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+            if (st.capacityUpgradeCost > 0)
+            {
+                NativeThemeKit.CreateButton(capCard.transform, "扩建笔记本组装产线 · 支付 $" + st.capacityUpgradeCost.ToString("N0"), NativeThemeKit.ColBtnGreen, Color.white, delegate
+                {
+                    string e;
+                    if (LaptopApi.UpgradeCapacity(out e)) { _notice = "笔记本组装产线已扩建！"; Rebuild(); }
+                    else { _notice = e; _noticeText.text = e; }
+                }, 280f, 34f, 14);
+            }
+
+            var resCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
+            var rv = resCard.AddComponent<VerticalLayoutGroup>();
+            rv.padding = new RectOffset(12, 12, 10, 10); rv.spacing = 6f;
+            rv.childControlWidth = true; rv.childControlHeight = true; rv.childForceExpandWidth = true;
+            NativeThemeKit.CreateText(resCard.transform, "<b>新一代笔记本零件技术研发</b>", 15, FontStyle.Bold, NativeThemeKit.ColTextDark);
+            NativeThemeKit.CreateText(resCard.transform, string.Format("当前已解锁零件档位 Tier {0} · 研究室状态：{1}",
+                st.effectiveTier, st.researchRoomAvailable ? "已就绪" : "需要建造研究室"), 13, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+            if (st.researchTier > 0)
+            {
+                NativeThemeKit.CreateBanner(resCard.transform, string.Format("正在研发 Tier {0} 新世代零件 · 剩余 {1} 周", st.researchTier, st.researchWeeksLeft), NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText);
+            }
+            else if (st.researchCost > 0)
+            {
+                NativeThemeKit.CreateButton(resCard.transform, "启动新一代零件研发 · 支付 $" + st.researchCost.ToString("N0"), NativeThemeKit.ColBtnActive, Color.white, delegate
+                {
+                    string e;
+                    if (LaptopApi.StartResearch(out e)) { _notice = "新一代零件技术研发已启动！"; Rebuild(); }
+                    else { _notice = e; _noticeText.text = e; }
+                }, 280f, 34f, 14);
+            }
+            else
+            {
+                NativeThemeKit.CreateBanner(resCard.transform, "当前全部零件档位已解锁。", NativeThemeKit.ColGoodBg, NativeThemeKit.ColGoodText);
+            }
+        }
+
+        private static void ApplyPreset(bool gaming)
+        {
+            for (int c = 0; c < 7; c++)
+            {
+                var avail = LaptopApi.GetAvailableParts(c);
+                if (avail.Length == 0) continue;
+                int pick = avail[0].index;
+                float best = float.MinValue;
+                for (int i = 0; i < avail.Length; i++)
+                {
+                    var p = avail[i];
+                    float score = gaming ? p.performance : (p.performance * 0.5f - p.weight * 30f - p.power * 0.4f);
+                    if (score > best) { best = score; pick = p.index; }
+                }
+                _draftParts[c] = pick;
+            }
+            _notice = gaming ? "已应用「游戏性能」推荐配置。" : "已应用「商务轻薄」推荐配置。";
+        }
+
+        private static GameObject MakeRow(Transform parent, float spacing)
+        {
+            var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            go.transform.SetParent(parent, false);
+            var h = go.GetComponent<HorizontalLayoutGroup>();
+            h.spacing = spacing;
+            h.childAlignment = TextAnchor.MiddleLeft;
+            h.childControlWidth = true;
+            h.childControlHeight = true;
+            h.childForceExpandWidth = false;
+            h.childForceExpandHeight = false;
+            return go;
+        }
+    }
+}
