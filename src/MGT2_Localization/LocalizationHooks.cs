@@ -80,6 +80,29 @@ namespace Mgt2Localization
                 }
             }
             catch { }
+
+            // 6. Event-driven language button injection (eliminates periodic FindObjectOfType<Menu_*> polling!)
+            try
+            {
+                var postMenu = typeof(LocalizationHooks).GetMethod("Postfix_MenuEnable", BindingFlags.Static | BindingFlags.NonPublic);
+                if (postMenu != null)
+                {
+                    Type[] menuTypes = { typeof(Menu_Start), typeof(Menu_Options), typeof(Menu_InGameOptions) };
+                    for (int i = 0; i < menuTypes.Length; i++)
+                    {
+                        var mOnEnable = menuTypes[i].GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                        if (mOnEnable != null)
+                            harmony.Patch(mOnEnable, postfix: new HarmonyMethod(postMenu));
+                        else
+                        {
+                            var mStart = menuTypes[i].GetMethod("Start", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                            if (mStart != null)
+                                harmony.Patch(mStart, postfix: new HarmonyMethod(postMenu));
+                        }
+                    }
+                }
+            }
+            catch { }
         }
 
         private static void PatchSafe(Harmony harmony, MethodBase target, string prefixName)
@@ -119,10 +142,17 @@ namespace Mgt2Localization
         private static void Prefix_UiTextSet(Text __instance, ref string value)
         {
             if (LocalizationEngine.SuppressUiHook || string.IsNullOrEmpty(value)) return;
+            // Fast-path: skip ASCII-only HUD/counter strings BEFORE any GetComponent calls!
+            bool hasCjk = LocalizationEngine.HasCjkOrFullwidth(value);
+            if (!hasCjk)
+            {
+                if (value.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
+                    value = value.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
+                return;
+            }
             if (ShouldSkipUiText(__instance, value)) return;
             if (value.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
                 value = value.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
-            if (!LocalizationEngine.HasCjkOrFullwidth(value)) return;
 
             LocalizationEngine.RecordOriginalUiText(__instance, value);
             if (!string.Equals(LocalizationEngine.ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase))
@@ -210,6 +240,17 @@ namespace Mgt2Localization
             if (string.Equals(LocalizationEngine.ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase)) return;
             if (!LocalizationEngine.HasCjkOrFullwidth(__result)) return;
             __result = LocalizationEngine.Translate(__result);
+        }
+
+        private static void Postfix_MenuEnable(MonoBehaviour __instance)
+        {
+            if (__instance == null) return;
+            if (__instance is Menu_Start)
+                NativeLanguageWindow.InjectButtonOn(__instance, "MGT2_LangBtn_Start", new Vector2(-18f, -18f));
+            else if (__instance is Menu_Options)
+                NativeLanguageWindow.InjectButtonOn(__instance, "MGT2_LangBtn_Options", new Vector2(-58f, -14f));
+            else if (__instance is Menu_InGameOptions)
+                NativeLanguageWindow.InjectButtonOn(__instance, "MGT2_LangBtn_InGameOpt", new Vector2(-58f, -14f));
         }
     }
 }

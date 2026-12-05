@@ -56,6 +56,8 @@ namespace Mgt2Localization
         private static string _langDir;
         private static LangInfo _activeInfo = SupportedLanguages[0];
         private static int _lastVanillaLang = -1;
+        private static settingsScript _cachedSettings;
+        private static float _nextSettingsScan;
 
         internal static event Action OnLanguageChanged;
 
@@ -168,22 +170,26 @@ namespace Mgt2Localization
             }
         }
 
+        private static settingsScript GetSettingsCached()
+        {
+            if (_cachedSettings != null) return _cachedSettings;
+            if (Time.unscaledTime < _nextSettingsScan) return null;
+            _nextSettingsScan = Time.unscaledTime + 1.5f;
+            try { _cachedSettings = UnityEngine.Object.FindObjectOfType<settingsScript>(); } catch { }
+            return _cachedSettings;
+        }
+
         private static int ReadVanillaLanguageId()
         {
-            try
-            {
-                var s = UnityEngine.Object.FindObjectOfType<settingsScript>();
-                if (s != null) return s.language;
-            }
-            catch { }
-            return -1;
+            var s = GetSettingsCached();
+            return s != null ? s.language : -1;
         }
 
         private static void ApplyVanillaLanguageId(int langId)
         {
             try
             {
-                var s = UnityEngine.Object.FindObjectOfType<settingsScript>();
+                var s = GetSettingsCached();
                 if (s != null)
                 {
                     if (s.language != langId)

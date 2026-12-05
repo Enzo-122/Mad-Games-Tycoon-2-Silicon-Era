@@ -83,21 +83,26 @@ namespace Mgt2Localization
             PlayClick();
         }
 
+        private static bool _initialStartScanned;
+
         internal static void Tick()
         {
-            if (Time.unscaledTime < _nextInjectScan) return;
+            // One-time startup check for Menu_Start in case it enabled before our Harmony hook attached;
+            // afterwards all injection is 100% event-driven via Postfix_MenuEnable (0.000 ms/frame!).
+            if (_initialStartScanned || Time.unscaledTime < _nextInjectScan) return;
             _nextInjectScan = Time.unscaledTime + 1.0f;
-
-            TryInjectCornerButton<Menu_Start>("MGT2_LangBtn_Start", new Vector2(-18f, -18f));
-            TryInjectCornerButton<Menu_Options>("MGT2_LangBtn_Options", new Vector2(-58f, -14f));
-            TryInjectCornerButton<Menu_InGameOptions>("MGT2_LangBtn_InGameOpt", new Vector2(-58f, -14f));
+            var ms = UnityEngine.Object.FindObjectOfType<Menu_Start>();
+            if (ms != null && ms.gameObject.activeInHierarchy)
+            {
+                _initialStartScanned = true;
+                InjectButtonOn(ms, "MGT2_LangBtn_Start", new Vector2(-18f, -18f));
+            }
         }
 
-        private static void TryInjectCornerButton<T>(string objName, Vector2 offset) where T : MonoBehaviour
+        internal static void InjectButtonOn(MonoBehaviour menu, string objName, Vector2 offset)
         {
             try
             {
-                var menu = UnityEngine.Object.FindObjectOfType<T>();
                 if (menu == null || !menu.gameObject.activeInHierarchy) return;
                 if (menu.transform.Find(objName) != null) return;
 
