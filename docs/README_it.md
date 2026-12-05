@@ -49,3 +49,11 @@ Tutte le finestre principali sono state ricostruite in **Unity UGUI 100% nativo*
 1. Chiudi il gioco ed esegui il backup dei salvataggi e di `BepInEx/config`.
 2. Estrai tutto il contenuto dello ZIP in `Steam\steamapps\common\Mad Games Tycoon 2\` sovrascrivendo i file (`BepInEx` deve essere accanto a `Mad Games Tycoon 2.exe`).
 3. Avvia da Steam. In multiplayer tutti i giocatori devono usare lo stesso identico pacchetto.
+---
+
+## Supporto e Link
+
+- **Supporta su Ko-fi (Internazionale)**: https://ko-fi.com/enzo122
+- **Supporta su Afdian (Cina)**: https://afdian.com/a/zjjans0122
+- **Repository GitHub**: https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era
+- **Nexus Mods**: https://www.nexusmods.com/madgamestycoon2/mods/48

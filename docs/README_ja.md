@@ -49,3 +49,11 @@
 1. ゲームを終了し、セーブデータと `BepInEx/config` をバックアップしてください。
 2. ZIP内の全ファイルを `Steam\steamapps\common\Mad Games Tycoon 2\` へ上書き展開します（`Mad Games Tycoon 2.exe` と `BepInEx` が同じ階層になるようにしてください）。
 3. Steamから起動します。マルチプレイ時は全員が同一のパッケージを導入してください。
+---
+
+## 支援・関連リンク
+
+- **Ko-fi で支援する（海外向け）**：https://ko-fi.com/enzo122
+- **Afdian（愛発電）で支援する**：https://afdian.com/a/zjjans0122
+- **GitHub リポジトリ**：https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era
+- **Nexus Mods**：https://www.nexusmods.com/madgamestycoon2/mods/48

@@ -49,3 +49,11 @@
 1. 게임을 종료하고 세이브 파일 및 `BepInEx/config` 폴더를 백업하세요.
 2. ZIP 최상위 파일 전체를 `Steam\steamapps\common\Mad Games Tycoon 2\` 경로에 덮어쓰기 압축 해제합니다 (`Mad Games Tycoon 2.exe`와 `BepInEx`가 같은 폴더에 있어야 합니다).
 3. Steam에서 바로 실행하세요. 멀티플레이 시 모든 참가자가 동일한 패키지를 설치해야 합니다.
+---
+
+## 후원 및 링크
+
+- **Ko-fi 후원 (해외 결제)**: https://ko-fi.com/enzo122
+- **Afdian 후원 (중국)**: https://afdian.com/a/zjjans0122
+- **GitHub 저장소**: https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era
+- **Nexus Mods**: https://www.nexusmods.com/madgamestycoon2/mods/48

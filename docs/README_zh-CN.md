@@ -97,3 +97,11 @@
 ## 回退说明
 
 如需卸载或回退至旧版本，请先退出游戏，删除 `BepInEx`、`doorstop_config.ini`、`winhttp.dll` 或还原此前备份的模组文件与配置；若需回退存档状态，请同时还原原版存档及同目录下对应的模组伴随存档文件。
+---
+
+## 赞助支持与发布主页
+
+- **海外赞助 (Ko-fi)**：https://ko-fi.com/enzo122
+- **国内赞助 (爱发电)**：https://afdian.com/a/zjjans0122
+- **GitHub 开源仓库**：https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era
+- **Nexus Mods 主页**：https://www.nexusmods.com/madgamestycoon2/mods/48

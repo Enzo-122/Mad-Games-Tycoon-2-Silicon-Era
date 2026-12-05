@@ -75,3 +75,11 @@
 1. 退出遊戲並備份存檔與 `BepInEx/config`。
 2. 將壓縮包頂層全部檔案解壓至 `Steam\steamapps\common\Mad Games Tycoon 2\` 並覆蓋同名檔案（確認 `Mad Games Tycoon 2.exe` 與 `BepInEx` 位於同一層）。
 3. 直接從 Steam 啟動即可。多人連線時房主與客機須安裝完全一致的整合包。
+---
+
+## 贊助支持與發布主頁
+
+- **海外贊助 (Ko-fi)**：https://ko-fi.com/enzo122
+- **中文贊助 (愛發電)**：https://afdian.com/a/zjjans0122
+- **GitHub 開源倉庫**：https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era
+- **Nexus Mods 主頁**：https://www.nexusmods.com/madgamestycoon2/mods/48
