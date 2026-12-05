@@ -69,13 +69,14 @@
 - `lang/` — Editable `.tsv` localization packs (421 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
+- `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
 
 ---
 
 ## ☕ Support / 赞助支持
 
-- If you enjoy this modpack and would like to support future updates, you can support the creator on **[Afdian (爱发电)](https://afdian.com/a/zjjans0122)**!
-- 如果你喜欢本整合包并希望支持后续持续更新与维护，欢迎前往 **[爱发电 (Afdian)](https://afdian.com/a/zjjans0122)** 支持作者，感谢每一份鼓励！
+- **International / 海外玩家**：If you enjoy this modpack and would like to support future updates, you can buy us a coffee on **[Ko-fi](https://ko-fi.com/enzo122)** (PayPal / Credit Card)!
+- **中文玩家 / China**：如果你喜欢本整合包并希望支持后续持续更新与维护，欢迎前往 **[爱发电 (Afdian)](https://afdian.com/a/zjjans0122)** 或 **[Ko-fi](https://ko-fi.com/enzo122)** 支持作者，感谢每一份鼓励！
 
 ---
 
