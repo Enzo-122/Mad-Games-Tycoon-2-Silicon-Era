@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.0.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.0.2 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -70,6 +70,7 @@
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
 - `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
+- `src/MGT2_SiliconEraBalance/` — C# source for the v1.0.2 console/handheld review fix, realistic historical company valuations & AI/GPU management rebalance
 
 ---
 
