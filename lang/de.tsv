@@ -450,3 +450,57 @@ T · 将最近发售的自有作品加入或移出目录	T · Neuestes eigenes S
 单台毛利	Stückmarge
 预计周销	Prognose/Wo.
 年 · $	 · $
+硅谷纪元 · 企业运营中心（子公司与众筹）	Silicon Era · Management-Zentrale (Tochterfirmen & Crowdfunding)
+子公司主动运营 (Ctrl+Shift+S)	Aktive Tochterfirmen (Ctrl+Shift+S)
+自定义众筹管理 (Ctrl+Shift+C)	Crowdfunding-Ziele (Ctrl+Shift+C)
+子公司主动运营	Tochterfirmen-Ops
+自定义众筹	Crowdfunding
+运营动态日志	Aktivitätsprotokoll
+全权协同运营	Vollbetrieb & Support
+老游戏与 IP 维护	Patch- & IP-Pflege
+专注自主立项	Autonome Projekte
+仅被动分红	Nur Passiv
+立即批准立项	Projekt freigeben
+研发进行中	In Entwicklung
+启动自定义众筹	Crowdfunding starten
+众筹项目与发售口碑追踪	Crowdfunding-Kampagnen & Release-Bewertung
+0.6x 稳健	0.6x Sicher
+1.0x 基准	1.0x Fair
+1.6x 激进	1.6x Mutig
+2.5x 贪婪	2.5x Gierig
+4.0x 豪赌	4.0x Risiko
+稳健可控	Sicher
+中高风险	Mittleres Risiko
+高反噬风险	Hohes Backlash-Risiko
+极高舆论反噬风险	Extremes Backlash-Risiko
+自定义筹款目标：	Zielbetrag: 
+信任安全基准：	Vertrauensbasis: 
+选择开发中作品（每款限发起一次）：	Spiel in Entwicklung wählen (1x pro Titel):
+筹备与平台宣传费（4%）：	Kampagnenkosten (4%): 
+周期：4 周	Dauer: 4 Wochen
+风险评估：	Risiko: 
+筹款成功率：	Erfolgschance: 
+过度画饼即时反噬风险：	Backlash-Risiko: 
+发售达标评分线：	Nötige Wertung: 
+累计维护补丁：	Patches: 
+累计修复缺陷：	Bugs behoben: 
+IP 声望培育：	IP-Pflege: 
+已批准立项：	Freigegebene Projekte: 
+正在研发：	Entwickelt: 
+空闲待命	Bereit
+子公司维护更新	Tochterfirma-Patch
+子公司 IP 培育	Tochterfirma IP-Pflege
+子公司自主立项	Tochterfirma-Projekt
+众筹正式上线	Crowdfunding gestartet
+众筹成功！	Crowdfunding erfolgreich!
+众筹舆论反噬！	Crowdfunding-Backlash!
+众筹口碑崩盘！	Crowdfunding-Debakel!
+众筹传奇口碑！	Crowdfunding-Legende!
+众筹未达标	Crowdfunding gescheitert
+钱四位显示逗号	4-stellige Währung (100,0000)
+杂项修改	Sonstige Anpassungen
+快捷键：Ctrl+Shift+S 子公司主动运营 · Ctrl+Shift+C 自定义众筹 · Esc 关闭窗口	Hotkeys: Ctrl+Shift+S Tochterfirmen · Ctrl+Shift+C Crowdfunding · Esc Schließen
+当前暂无已收购的在运营子公司。请在原版「发行商/开发商」收购工作室后，在此分配运营指令！	Noch keine aktiven Tochterfirmen. Übernimm Studios im Publisher-Menü, um sie hier zu steuern!
+当前没有可发起新众筹的开发项目（请在开发部门立项新游戏后再开启众筹）。	Keine Spiele in Entwicklung verfügbar (starte zuerst ein Spielprojekt für Crowdfunding).
+子公司主动运营：已收购子公司不再只是被动收钱账户，可自动维护老游戏（除虫/更新/回血热度）、培育旗下 IP 声望，并加速或由你一键批准自主立项开发新作。	Aktive Tochterfirmen: Übernommene Studios patchen alte Spiele, pflegen IPs und starten eigenständig neue Projekte.
+自定义众筹与反噬机制：为开发中游戏自由设定筹款目标。目标越高收益越大，但过度画饼会触发舆论反噬（掉粉、IP 受损），且发售评分低于承诺线将引发支持者口碑崩盘！	Crowdfunding & Backlash: Lege eigene Ziele fest. Höhere Ziele bringen mehr Geld, aber überzogene Versprechen oder schlechte Reviews kosten Fans & IP-Ruf!

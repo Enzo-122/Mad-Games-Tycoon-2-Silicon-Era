@@ -9,6 +9,49 @@
 
 ---
 
+## v1.0.3 (2026-12-07) — Currency Formatting Fix, Active Subsidiary Operations & Custom Crowdfunding Backlash
+## v1.0.3 (2026-12-07) — 货币三位分隔修复、子公司主动运营系统与自定义众筹反噬机制
+
+### English
+
+#### Bug Fix — Standard 3-Digit Currency Formatting (`1,000,000` instead of `100,0000`)
+- **Fixed Forced 4-Digit Chinese Currency Grouping**: Disabled `钱四位显示逗号` by default under `[文本修改]` in `BepInEx/config/MGT2.plugin.modification.cfg`, and added an automatic runtime safeguard in `MGT2_SiliconEraBalance.dll` (`AutoStandardCurrencyForNonChinese = true`) so international players upgrading over older configs automatically get standard 3-digit grouping (`1,000,000` / `1.000.000`) everywhere in the game.
+
+#### New Management System — Active Subsidiary Operations (`MGT2_SiliconEraOps.dll` · `Ctrl + Shift + S`)
+- Turns acquired subsidiaries from passive payout accounts into active operational partners, accessible via **`Ctrl + Shift + S`** or the native **"Subsidiary Ops"** button injected directly into vanilla Subsidiary windows:
+  - **4 Executive Directives per Subsidiary** (saved per save slot): **Full Autonomy & Support**, **Legacy Patch & IP Care**, **Autonomous Dev Focus**, or **Passive Only**.
+  - **Legacy Game Auto-Patching & Live Support**: Subsidiaries periodically patch your older released games (fixing 40%–55% of remaining bugs, incrementing update count, reviving tail hype & sales).
+  - **IP Stewardship & Cultivation**: Subsidiaries actively maintain your owned IPs (`ipPunkte` growth + loyal genre fans) so franchises grow between mainline sequels.
+  - **Autonomous Project Initiation & Executive Greenlight**: Speeds up subsidiary dev cycles and lets you greenlight independent subsidiary projects in one click.
+
+#### New Management System — Custom Crowdfunding Goals & Public Backlash (`Ctrl + Shift + C`)
+- Accessible via **`Ctrl + Shift + C`** or the native **"Crowdfunding"** button injected directly into the vanilla Marketing menu:
+  - **Set Your Own Custom Fundraising Goal**: Adjust freely (`0.6x Safe`, `1.0x Fair`, `1.6x Bold`, `2.5x Greedy`, `4.0x Moonshot`, or `-10% / +10%`) relative to your studio's **Fair Trust Baseline** (computed from fans, hype, IP prestige, and game size).
+  - **Live Risk Dashboard**: Displays **Success Chance %**, **Immediate Over-Promise Backlash Risk %**, and **Required Launch Review Bar (`60%–94%`)**.
+  - **Real Public Backlash ("Crowdfunding Rebound")**: Over-promising risks immediate community backlash (fan loss, hype drop, IP damage). At launch, shipping below the review score promised by your funding goal triggers severe **Fan Loss & IP Reputation Damage**—while exceeding expectations earns a **"Crowdfunding Legend"** trust bonus!
+- **100% Native Unity UGUI + Full 11-Language Support** (54 new UI terms added across all 10 language `.tsv` packs), per-save persistence (`BepInEx/config/SiliconEraOps_Saves/`), zero per-frame scans, and full `[StockSyncFix] READY` integrity.
+
+### 中文
+
+#### Bug 修复 —— 货币显示恢复标准三位分隔（修复海外版显示 `100,0000`）
+- **修复强制四位万进制逗号显示**：将 `BepInEx/config/MGT2.plugin.modification.cfg` 中 `[文本修改]` 下的 `钱四位显示逗号` 默认关闭，并在 `MGT2_SiliconEraBalance.dll` 新增非中文语言自动保护（`AutoStandardCurrencyForNonChinese = true`），即使旧版升级未覆盖配置，国际玩家也能自动恢复标准三位分隔（`1,000,000`）；中文玩家仍可随时在 `F1` 中开启四位分隔。
+
+#### 全新经营玩法 —— 子公司主动运营系统（`MGT2_SiliconEraOps.dll` · `Ctrl + Shift + S`）
+- 让已收购的子公司不再只是“被动收钱账户”，通过 **`Ctrl + Shift + S`** 或原版子公司窗口内置的**「子公司主动运营」**按钮即可管理：
+  - **4 种子公司运营指令（按存档独立保存）**：**全权协同运营**、**老游戏与 IP 维护**、**专注自主立项**、**仅被动分红**。
+  - **自动维护老游戏**：定期为已发售作品推送维护更新（修复 40%~55% 残余缺陷、增加更新次数、回血热度与长尾销量）。
+  - **IP 声望培育**：通过社区活动与衍生企划持续维护旗下 IP（提升 `ipPunkte` 声望并吸引对应类型粉丝）。
+  - **自主立项与一键批准**：大幅缩短子公司立项等待周期，并支持在运营中心一键**「立即批准立项」**启动新作研发。
+
+#### 全新经营玩法 —— 自定义众筹目标与舆论反噬机制（`Ctrl + Shift + C`）
+- 通过 **`Ctrl + Shift + C`** 或原版市场部界面内置的**「自定义众筹」**按钮打开：
+  - **自由设定众筹目标金额**：基于工作室粉丝、热度、IP 与规模计算「信任安全基准」，支持 `0.6x 稳健` ~ `4.0x 豪赌` 档位与 `±10%` 微调。
+  - **实时风险仪表盘**：动态显示**筹款成功率**、**过度画饼即时反噬风险**及**发售达标评分线（60%~94%）**。
+  - **真实舆论反噬与口碑封神**：设定过高目标可能当场触发玩家声讨（掉粉、IP 受损、热度骤降）；游戏正式发售时若评分低于众筹承诺线，将引发**大规模掉粉与 IP 声望重创**；若超额兑现高目标，则赢得**「众筹传奇口碑」**（额外粉丝与 IP 声望奖励）！
+- **100% 原生 Unity UGUI + 11 国语言全覆盖**（全部 10 个语言包新增 54 条双语词条），独立分槽位存档，零每帧全场景扫描，完整保留 v1.0.1 帧率优化与联机同步校验。
+
+---
+
 ## v1.0.2 (2026-12-06) — Console Fix, Realistic Valuations & Management Depth Rebalance
 ## v1.0.2 (2026-12-06) — 主机/掌机发售修复、真实企业估值与 AI/硬件经营深度强化
 

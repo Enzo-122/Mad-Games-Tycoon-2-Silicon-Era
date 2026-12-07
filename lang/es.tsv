@@ -450,3 +450,57 @@ T · 将最近发售的自有作品加入或移出目录	T · Añadir o quitar t
 单台毛利	Margen/ud.
 预计周销	Est. semanal
 年 · $	 · $
+硅谷纪元 · 企业运营中心（子公司与众筹）	Silicon Era · Centro Ejecutivo (Filiales y Crowdfunding)
+子公司主动运营 (Ctrl+Shift+S)	Operaciones Filiales (Ctrl+Shift+S)
+自定义众筹管理 (Ctrl+Shift+C)	Crowdfunding Pers. (Ctrl+Shift+C)
+子公司主动运营	Op. Filiales
+自定义众筹	Crowdfunding
+运营动态日志	Registro operativo
+全权协同运营	Operación Completa
+老游戏与 IP 维护	Parches y Gestión IP
+专注自主立项	Proyectos Autónomos
+仅被动分红	Solo Pasivo
+立即批准立项	Aprobar proyecto
+研发进行中	En desarrollo
+启动自定义众筹	Iniciar Crowdfunding
+众筹项目与发售口碑追踪	Campañas Crowdfunding y seguimiento
+0.6x 稳健	0.6x Seguro
+1.0x 基准	1.0x Justo
+1.6x 激进	1.6x Ambicioso
+2.5x 贪婪	2.5x Codicioso
+4.0x 豪赌	4.0x Apuesta
+稳健可控	Seguro
+中高风险	Riesgo medio
+高反噬风险	Alto riesgo de rechazo
+极高舆论反噬风险	Riesgo extremo
+自定义筹款目标：	Meta: 
+信任安全基准：	Base de confianza: 
+选择开发中作品（每款限发起一次）：	Elegir juego en desarrollo (1x/título):
+筹备与平台宣传费（4%）：	Costo de campaña (4%): 
+周期：4 周	Duración: 4 semanas
+风险评估：	Riesgo: 
+筹款成功率：	Éxito: 
+过度画饼即时反噬风险：	Riesgo de rechazo: 
+发售达标评分线：	Nota requerida: 
+累计维护补丁：	Parches: 
+累计修复缺陷：	Bugs corregidos: 
+IP 声望培育：	IP cultivada: 
+已批准立项：	Proyectos aprobados: 
+正在研发：	Desarrollando: 
+空闲待命	En espera
+子公司维护更新	Parche de filial
+子公司 IP 培育	Gestión IP filial
+子公司自主立项	Proyecto autónomo
+众筹正式上线	Crowdfunding activo
+众筹成功！	¡Crowdfunding financiado!
+众筹舆论反噬！	¡Reacción negativa!
+众筹口碑崩盘！	¡Desastre de lanzamiento!
+众筹传奇口碑！	¡Leyenda del Crowdfunding!
+众筹未达标	Crowdfunding fallido
+钱四位显示逗号	Formato 4 dígitos (100,0000)
+杂项修改	Modificaciones varias
+快捷键：Ctrl+Shift+S 子公司主动运营 · Ctrl+Shift+C 自定义众筹 · Esc 关闭窗口	Atajos: Ctrl+Shift+S Filiales · Ctrl+Shift+C Crowdfunding · Esc Cerrar
+当前暂无已收购的在运营子公司。请在原版「发行商/开发商」收购工作室后，在此分配运营指令！	Aún no tienes filiales activas. ¡Adquiere un estudio para dirigir sus operaciones aquí!
+当前没有可发起新众筹的开发项目（请在开发部门立项新游戏后再开启众筹）。	No hay juegos en desarrollo elegibles (inicia primero un proyecto de juego).
+子公司主动运营：已收购子公司不再只是被动收钱账户，可自动维护老游戏（除虫/更新/回血热度）、培育旗下 IP 声望，并加速或由你一键批准自主立项开发新作。	Operaciones Filiales: Tus filiales parchean juegos antiguos, cultivan tus IP e inician proyectos independientes.
+自定义众筹与反噬机制：为开发中游戏自由设定筹款目标。目标越高收益越大，但过度画饼会触发舆论反噬（掉粉、IP 受损），且发售评分低于承诺线将引发支持者口碑崩盘！	Crowdfunding y Rechazo: Define tu meta. Prometer de más o lanzar con baja nota provoca pérdida de fans y daño a la IP.

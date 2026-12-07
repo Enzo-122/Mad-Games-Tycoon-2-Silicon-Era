@@ -31,7 +31,7 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.0.2")]
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.0.3")]
     public sealed class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -43,6 +43,7 @@ namespace Mgt2SiliconEraBalance
         private static ConfigEntry<float> CfgValuationScale;
         private static ConfigEntry<bool> CfgEnableAiManagementBoost;
         private static ConfigEntry<bool> CfgEnableGpuEcosystemBoost;
+        private static ConfigEntry<bool> CfgAutoStandardCurrencyForNonChinese;
 
         // Cached reflection: Menu_KonsolenReview private fields
         private static FieldInfo _fiRevPs;
@@ -117,12 +118,17 @@ namespace Mgt2SiliconEraBalance
                 "Strengthens AI Dev Assist (dev speed, quality, bug reduction, QA, localization, and hardware R&D) scaling with your trained AI model tier and owned compute.");
             CfgEnableGpuEcosystemBoost = Config.Bind("Management", "EnableGpuEcosystemBoost", true,
                 "Strengthens GPU ecosystem PC game sales demand (up to +40%), in-house GPU driver quality bonus, and studio hardware/AI hype synergy.");
+            CfgAutoStandardCurrencyForNonChinese = Config.Bind("Display", "AutoStandardCurrencyForNonChinese", true,
+                "Automatically ensures 4-digit Chinese currency grouping (100,0000) from MGT2.plugin.modification is disabled when playing in non-Chinese languages, restoring standard 3-digit (1,000,000) formatting.");
         }
 
         private void Start()
         {
             CacheVanillaReflection();
             CacheModReflection();
+
+            if (CfgAutoStandardCurrencyForNonChinese.Value)
+                EnsureStandardCurrencyIfNonChinese();
 
             int patched = 0;
             if (CfgEnableConsoleFix.Value)
@@ -132,9 +138,45 @@ namespace Mgt2SiliconEraBalance
             if (CfgEnableAiManagementBoost.Value || CfgEnableGpuEcosystemBoost.Value)
                 patched += PatchManagementSystems();
 
-            Log.LogInfo("MGT2 Silicon Era Balance 1.0.2 active (applied " + patched + " patches: ConsoleFix="
+            Log.LogInfo("MGT2 Silicon Era Balance 1.0.3 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
                 + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value + ").");
+        }
+
+        private static void EnsureStandardCurrencyIfNonChinese()
+        {
+            try
+            {
+                string activeLang = null;
+                var tLoc = FindType("Mgt2Localization.LocalizationEngine");
+                if (tLoc != null)
+                {
+                    const BindingFlags sbf = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                    var pLang = tLoc.GetProperty("ActiveLang", sbf);
+                    var fLang = tLoc.GetField("ActiveLang", sbf);
+                    if (pLang != null) activeLang = pLang.GetValue(null, null) as string;
+                    else if (fLang != null) activeLang = fLang.GetValue(null) as string;
+                }
+                if (string.Equals(activeLang, "zh-CN", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(activeLang, "zh-TW", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                var tMod1 = FindType("MGT2_plugin_modification.Mod1");
+                var tModFunc = FindType("MGT2_plugin_modification.ModFunction");
+                if (tMod1 == null || tModFunc == null) return;
+                const BindingFlags bf = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                var fDict = tMod1.GetField("optimizeConfigBool", bf);
+                var fKey = tModFunc.GetField("F9", bf);
+                if (fDict == null || fKey == null) return;
+                var dict = fDict.GetValue(null) as Dictionary<string, ConfigEntry<bool>>;
+                var key = fKey.GetValue(null) as string;
+                if (dict != null && !string.IsNullOrEmpty(key) && dict.ContainsKey(key) && dict[key] != null && dict[key].Value)
+                {
+                    dict[key].Value = false;
+                    Log.LogInfo("Disabled 4-digit Chinese currency grouping for non-Chinese language (" + (activeLang ?? "default") + ").");
+                }
+            }
+            catch { }
         }
 
         private static Type FindType(string fullName)
