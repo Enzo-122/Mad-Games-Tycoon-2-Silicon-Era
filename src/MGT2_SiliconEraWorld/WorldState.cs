@@ -1,0 +1,346 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using BepInEx;
+
+namespace Mgt2SiliconEraWorld
+{
+    public enum PatentCategory
+    {
+        GameplayMechanic = 0,
+        GraphicsRendering = 1,
+        OnlineAiMiddleware = 2,
+        HardwareControl = 3
+    }
+
+    public sealed class PatentRecord
+    {
+        public int Id;
+        public string Name = "";
+        public PatentCategory Category;
+        public int YearFiled;
+        public int ExpiresYear;
+        public bool OpenLicensing = true; // true = earn weekly royalties + goodwill; false = exclusive quality edge + enforcement
+        public int ActiveLicensees;
+        public long TotalRoyalties;
+        public int EnforceCooldownWeeks;
+    }
+
+    public enum IpDealType
+    {
+        CrossStudioCrossover = 0,
+        AnimeFilmAdaptation = 1,
+        HardwareCoBrand = 2
+    }
+
+    public sealed class IpDealRecord
+    {
+        public int Id;
+        public int IpGameId;
+        public string IpName = "";
+        public int PartnerId;
+        public string PartnerName = "";
+        public IpDealType DealType;
+        public int WeeksLeft;
+        public long WeeklyRoyalty;
+        public long TotalEarned;
+        public bool Completed;
+    }
+
+    public enum RivalArchetype
+    {
+        PrestigeAuteur = 0,
+        BlockbusterTitan = 1,
+        HardwareWarlord = 2,
+        LiveServiceMogul = 3,
+        IndiePurist = 4
+    }
+
+    public sealed class RivalProfile
+    {
+        public int PublisherId;
+        public string Name = "";
+        public RivalArchetype Archetype;
+        public int Relation; // -100 .. +100
+        public string Agenda = "";
+        public int LastActionWeek;
+    }
+
+    public enum PostKind
+    {
+        PressReview = 0,
+        RivalReaction = 1,
+        CommunityThread = 2,
+        RivalHeadline = 3,
+        IndustryEvent = 4
+    }
+
+    public sealed class CommunityPost
+    {
+        public int Year;
+        public int Week;
+        public PostKind Kind;
+        public string Author = "";
+        public string Title = "";
+        public string Body = "";
+        public int Sentiment; // -1 Negative/Backlash, 0 Neutral/Mixed, +1 Positive
+        public int Upvotes;
+        public bool FromLlm;
+    }
+
+    public sealed class IndustryEventDilemma
+    {
+        public int Id;
+        public int EventTypeId;
+        public string Title = "";
+        public string Description = "";
+        public string ChoiceAText = "";
+        public string ChoiceBText = "";
+        public string ChoiceCText = "";
+        public int TargetPublisherId;
+        public string TargetName = "";
+        public long ScaleAmount;
+        public int WeeksRemaining = 8;
+        public bool Resolved;
+        public string ResolutionText = "";
+    }
+
+    internal static class WorldState
+    {
+        internal static readonly List<PatentRecord> Patents = new List<PatentRecord>();
+        internal static readonly List<IpDealRecord> IpDeals = new List<IpDealRecord>();
+        internal static readonly Dictionary<int, RivalProfile> Rivals = new Dictionary<int, RivalProfile>();
+        internal static readonly List<CommunityPost> Feed = new List<CommunityPost>();
+        internal static readonly List<IndustryEventDilemma> Events = new List<IndustryEventDilemma>();
+
+        internal static int NextId = 100;
+        internal static int WeeksUntilNextEvent = 6;
+        internal static int CurrentSlot = -1;
+
+        private const int MaxFeed = 45;
+        private const int MaxEvents = 12;
+
+        internal static void Reset()
+        {
+            Patents.Clear();
+            IpDeals.Clear();
+            Rivals.Clear();
+            Feed.Clear();
+            Events.Clear();
+            NextId = 100;
+            WeeksUntilNextEvent = 6;
+        }
+
+        internal static int AllocId()
+        {
+            return ++NextId;
+        }
+
+        internal static void AddPost(CommunityPost post)
+        {
+            if (post == null) return;
+            Feed.Insert(0, post);
+            if (Feed.Count > MaxFeed)
+                Feed.RemoveRange(MaxFeed, Feed.Count - MaxFeed);
+        }
+
+        internal static void AddEvent(IndustryEventDilemma ev)
+        {
+            if (ev == null) return;
+            Events.Insert(0, ev);
+            if (Events.Count > MaxEvents)
+                Events.RemoveRange(MaxEvents, Events.Count - MaxEvents);
+        }
+
+        internal static int CountPendingEvents()
+        {
+            int c = 0;
+            for (int i = 0; i < Events.Count; i++)
+                if (!Events[i].Resolved) c++;
+            return c;
+        }
+
+        private static string GetSavePath(int slot)
+        {
+            string dir = Path.Combine(Paths.ConfigPath, "SiliconEraWorld_Saves");
+            if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            return Path.Combine(dir, "slot_" + slot + ".tsv");
+        }
+
+        private static string Esc(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return s.Replace("\\", "\\\\").Replace("\t", " ").Replace("\r", " ").Replace("\n", " | ");
+        }
+
+        internal static void SaveSlot(int slot)
+        {
+            try
+            {
+                CurrentSlot = slot;
+                var sb = new StringBuilder();
+                sb.AppendLine("VER\t1\t" + NextId + "\t" + WeeksUntilNextEvent);
+
+                for (int i = 0; i < Patents.Count; i++)
+                {
+                    var p = Patents[i];
+                    sb.Append("PAT\t").Append(p.Id).Append('\t').Append(Esc(p.Name)).Append('\t')
+                      .Append((int)p.Category).Append('\t').Append(p.YearFiled).Append('\t')
+                      .Append(p.ExpiresYear).Append('\t').Append(p.OpenLicensing ? 1 : 0).Append('\t')
+                      .Append(p.ActiveLicensees).Append('\t').Append(p.TotalRoyalties).Append('\t')
+                      .Append(p.EnforceCooldownWeeks).AppendLine();
+                }
+
+                for (int i = 0; i < IpDeals.Count; i++)
+                {
+                    var d = IpDeals[i];
+                    sb.Append("DEAL\t").Append(d.Id).Append('\t').Append(d.IpGameId).Append('\t')
+                      .Append(Esc(d.IpName)).Append('\t').Append(d.PartnerId).Append('\t')
+                      .Append(Esc(d.PartnerName)).Append('\t').Append((int)d.DealType).Append('\t')
+                      .Append(d.WeeksLeft).Append('\t').Append(d.WeeklyRoyalty).Append('\t')
+                      .Append(d.TotalEarned).Append('\t').Append(d.Completed ? 1 : 0).AppendLine();
+                }
+
+                foreach (var kv in Rivals)
+                {
+                    var r = kv.Value;
+                    sb.Append("RIV\t").Append(r.PublisherId).Append('\t').Append(Esc(r.Name)).Append('\t')
+                      .Append((int)r.Archetype).Append('\t').Append(r.Relation).Append('\t')
+                      .Append(Esc(r.Agenda)).Append('\t').Append(r.LastActionWeek).AppendLine();
+                }
+
+                for (int i = 0; i < Feed.Count; i++)
+                {
+                    var f = Feed[i];
+                    sb.Append("POST\t").Append(f.Year).Append('\t').Append(f.Week).Append('\t')
+                      .Append((int)f.Kind).Append('\t').Append(Esc(f.Author)).Append('\t')
+                      .Append(Esc(f.Title)).Append('\t').Append(Esc(f.Body)).Append('\t')
+                      .Append(f.Sentiment).Append('\t').Append(f.Upvotes).Append('\t')
+                      .Append(f.FromLlm ? 1 : 0).AppendLine();
+                }
+
+                for (int i = 0; i < Events.Count; i++)
+                {
+                    var e = Events[i];
+                    sb.Append("EVT\t").Append(e.Id).Append('\t').Append(e.EventTypeId).Append('\t')
+                      .Append(Esc(e.Title)).Append('\t').Append(Esc(e.Description)).Append('\t')
+                      .Append(Esc(e.ChoiceAText)).Append('\t').Append(Esc(e.ChoiceBText)).Append('\t')
+                      .Append(Esc(e.ChoiceCText)).Append('\t').Append(e.TargetPublisherId).Append('\t')
+                      .Append(Esc(e.TargetName)).Append('\t').Append(e.ScaleAmount).Append('\t')
+                      .Append(e.WeeksRemaining).Append('\t').Append(e.Resolved ? 1 : 0).Append('\t')
+                      .Append(Esc(e.ResolutionText)).AppendLine();
+                }
+
+                File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
+            }
+            catch (Exception ex)
+            {
+                if (SiliconEraWorldPlugin.Log != null)
+                    SiliconEraWorldPlugin.Log.LogWarning("WorldState SaveSlot error: " + ex.Message);
+            }
+        }
+
+        internal static void LoadSlot(int slot)
+        {
+            Reset();
+            CurrentSlot = slot;
+            try
+            {
+                string path = GetSavePath(slot);
+                if (!File.Exists(path)) return;
+                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (string.IsNullOrEmpty(lines[i])) continue;
+                    string[] c = lines[i].Split('\t');
+                    if (c.Length < 2) continue;
+
+                    if (c[0] == "VER" && c.Length >= 4)
+                    {
+                        int.TryParse(c[2], out NextId);
+                        int.TryParse(c[3], out WeeksUntilNextEvent);
+                    }
+                    else if (c[0] == "PAT" && c.Length >= 10)
+                    {
+                        var p = new PatentRecord();
+                        int.TryParse(c[1], out p.Id);
+                        p.Name = c[2];
+                        int cat; int.TryParse(c[3], out cat); p.Category = (PatentCategory)cat;
+                        int.TryParse(c[4], out p.YearFiled);
+                        int.TryParse(c[5], out p.ExpiresYear);
+                        p.OpenLicensing = c[6] == "1";
+                        int.TryParse(c[7], out p.ActiveLicensees);
+                        long.TryParse(c[8], out p.TotalRoyalties);
+                        int.TryParse(c[9], out p.EnforceCooldownWeeks);
+                        Patents.Add(p);
+                    }
+                    else if (c[0] == "DEAL" && c.Length >= 11)
+                    {
+                        var d = new IpDealRecord();
+                        int.TryParse(c[1], out d.Id);
+                        int.TryParse(c[2], out d.IpGameId);
+                        d.IpName = c[3];
+                        int.TryParse(c[4], out d.PartnerId);
+                        d.PartnerName = c[5];
+                        int dt; int.TryParse(c[6], out dt); d.DealType = (IpDealType)dt;
+                        int.TryParse(c[7], out d.WeeksLeft);
+                        long.TryParse(c[8], out d.WeeklyRoyalty);
+                        long.TryParse(c[9], out d.TotalEarned);
+                        d.Completed = c[10] == "1";
+                        IpDeals.Add(d);
+                    }
+                    else if (c[0] == "RIV" && c.Length >= 7)
+                    {
+                        var r = new RivalProfile();
+                        int.TryParse(c[1], out r.PublisherId);
+                        r.Name = c[2];
+                        int arc; int.TryParse(c[3], out arc); r.Archetype = (RivalArchetype)arc;
+                        int.TryParse(c[4], out r.Relation);
+                        r.Agenda = c[5];
+                        int.TryParse(c[6], out r.LastActionWeek);
+                        Rivals[r.PublisherId] = r;
+                    }
+                    else if (c[0] == "POST" && c.Length >= 10)
+                    {
+                        var f = new CommunityPost();
+                        int.TryParse(c[1], out f.Year);
+                        int.TryParse(c[2], out f.Week);
+                        int k; int.TryParse(c[3], out k); f.Kind = (PostKind)k;
+                        f.Author = c[4];
+                        f.Title = c[5];
+                        f.Body = c[6];
+                        int.TryParse(c[7], out f.Sentiment);
+                        int.TryParse(c[8], out f.Upvotes);
+                        f.FromLlm = c[9] == "1";
+                        Feed.Add(f);
+                    }
+                    else if (c[0] == "EVT" && c.Length >= 14)
+                    {
+                        var e = new IndustryEventDilemma();
+                        int.TryParse(c[1], out e.Id);
+                        int.TryParse(c[2], out e.EventTypeId);
+                        e.Title = c[3];
+                        e.Description = c[4];
+                        e.ChoiceAText = c[5];
+                        e.ChoiceBText = c[6];
+                        e.ChoiceCText = c[7];
+                        int.TryParse(c[8], out e.TargetPublisherId);
+                        e.TargetName = c[9];
+                        long.TryParse(c[10], out e.ScaleAmount);
+                        int.TryParse(c[11], out e.WeeksRemaining);
+                        e.Resolved = c[12] == "1";
+                        e.ResolutionText = c[13];
+                        Events.Add(e);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (SiliconEraWorldPlugin.Log != null)
+                    SiliconEraWorldPlugin.Log.LogWarning("WorldState LoadSlot error: " + ex.Message);
+            }
+        }
+    }
+}

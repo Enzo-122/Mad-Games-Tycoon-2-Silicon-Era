@@ -1,0 +1,702 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace Mgt2SiliconEraWorld
+{
+    // 100% Native Unity UGUI Living World Hub (Ctrl + Shift + W):
+    // Tab 0: Live Player Community, Press Reviews & Rival Reactions
+    // Tab 1: Game Patent Office & IP Licensing / Cross-Studio Crossovers
+    // Tab 2: Rival Studios, Personalities, Agendas & Executive Diplomacy
+    // Tab 3: Choice-Driven Dynamic Industry Events
+    internal static class NativeWorldHubWindow
+    {
+        private static GameObject _root;
+        private static RectTransform _contentArea;
+        private static Text _statusBanner;
+        private static Image[] _tabImgs;
+        private static Text[] _tabLbls;
+
+        private static Font _font;
+        private static Sprite _roundedSprite;
+        private static Transform _canvasRoot;
+
+        private static int _activeTab;
+        private static float _nextRefresh;
+        private static string _noticeText = "";
+
+        private static int _selectedIpGameId = -1;
+        private static int _selectedPartnerId = -1;
+
+        // Vanilla MGT2 authentic palette
+        private static readonly Color ColBg = new Color32(236, 239, 243, 255);
+        private static readonly Color ColHeader = new Color32(34, 118, 190, 255);
+        private static readonly Color ColCard = new Color32(248, 250, 252, 255);
+        private static readonly Color ColSubtle = new Color32(224, 230, 238, 255);
+        private static readonly Color ColBtn = new Color32(230, 235, 242, 255);
+        private static readonly Color ColBtnActive = new Color32(41, 116, 184, 255);
+        private static readonly Color ColBtnGreen = new Color32(34, 148, 86, 255);
+        private static readonly Color ColBtnWarn = new Color32(214, 130, 24, 255);
+        private static readonly Color ColBtnDanger = new Color32(196, 56, 56, 255);
+        private static readonly Color ColDark = new Color32(28, 36, 46, 255);
+        private static readonly Color ColMuted = new Color32(92, 106, 122, 255);
+        private static readonly Color ColGoodBg = new Color32(214, 246, 226, 255);
+        private static readonly Color ColGoodText = new Color32(14, 102, 56, 255);
+        private static readonly Color ColWarnBg = new Color32(254, 240, 200, 255);
+        private static readonly Color ColWarnText = new Color32(146, 72, 12, 255);
+        private static readonly Color ColBadBg = new Color32(253, 224, 224, 255);
+        private static readonly Color ColBadText = new Color32(168, 30, 30, 255);
+        private static readonly Color ColInfoBg = new Color32(218, 236, 254, 255);
+        private static readonly Color ColInfoText = new Color32(24, 82, 160, 255);
+
+        internal static bool IsOpen
+        {
+            get { return _root != null && _root.activeSelf; }
+        }
+
+        private static bool EnsureThemeReady()
+        {
+            var mS = SiliconEraWorldPlugin.GetMainCached();
+            var gui = mS != null ? mS.guiMain_ : null;
+            if (_canvasRoot == null)
+            {
+                if (gui != null && gui.uiObjects != null)
+                {
+                    for (int i = 0; i < gui.uiObjects.Length; i++)
+                    {
+                        var go = gui.uiObjects[i];
+                        if (go != null && go.transform.parent != null && go.transform.parent.GetComponentInParent<Canvas>() != null)
+                        {
+                            _canvasRoot = go.transform.parent;
+                            break;
+                        }
+                    }
+                }
+                if (_canvasRoot == null)
+                {
+                    var c = UnityEngine.Object.FindObjectOfType<Canvas>();
+                    if (c != null) _canvasRoot = c.transform;
+                }
+            }
+            if (_font == null)
+            {
+                if (_canvasRoot != null)
+                {
+                    var txt = _canvasRoot.GetComponentInChildren<Text>(true);
+                    if (txt != null && txt.font != null) _font = txt.font;
+                }
+                if (_font == null) _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            }
+            if (_roundedSprite == null)
+                _roundedSprite = CreateRoundedSprite(16, 4);
+
+            return _canvasRoot != null;
+        }
+
+        private static Sprite CreateRoundedSprite(int size, int r)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int dx = x < r ? r - x : (x >= size - r ? x - (size - 1 - r) : 0);
+                    int dy = y < r ? r - y : (y >= size - r ? y - (size - 1 - r) : 0);
+                    byte a = (dx * dx + dy * dy <= r * r) ? (byte)255 : (byte)0;
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
+        }
+
+        internal static void InjectEntryButton(Transform parentMenu, string btnName, string label, int tabIdx, Vector2 anchoredPos)
+        {
+            if (parentMenu == null || !EnsureThemeReady()) return;
+            if (parentMenu.Find(btnName) != null) return;
+
+            var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parentMenu, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = new Vector2(168f, 32f);
+
+            var img = go.GetComponent<Image>();
+            img.sprite = _roundedSprite;
+            img.type = Image.Type.Sliced;
+            img.color = ColHeader;
+
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            int captured = tabIdx;
+            btn.onClick.AddListener(delegate { OpenTab(captured); });
+
+            CreateText(go.transform, label, 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, new Vector2(6f, 2f), new Vector2(-6f, -2f));
+        }
+
+        internal static void ToggleTab(int tabIdx)
+        {
+            if (IsOpen && _activeTab == tabIdx) { Close(); return; }
+            OpenTab(tabIdx);
+        }
+
+        internal static void OpenTab(int tabIdx)
+        {
+            if (!EnsureThemeReady()) return;
+            if (_root == null) BuildWindow();
+            _activeTab = tabIdx;
+            _noticeText = "";
+            _root.SetActive(true);
+            _root.transform.SetAsLastSibling();
+            RefreshUi();
+            _nextRefresh = Time.unscaledTime + 1.0f;
+        }
+
+        internal static void Close()
+        {
+            if (_root != null) _root.SetActive(false);
+        }
+
+        internal static void TickWhileOpen()
+        {
+            if (!IsOpen) return;
+            if (Time.unscaledTime >= _nextRefresh)
+            {
+                _nextRefresh = Time.unscaledTime + 1.5f;
+                RefreshUi();
+            }
+        }
+
+        private static void BuildWindow()
+        {
+            _root = new GameObject("MGT2_SiliconEraWorldHub", typeof(RectTransform), typeof(Image));
+            _root.transform.SetParent(_canvasRoot, false);
+            var rt = _root.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(920f, 650f);
+            rt.anchoredPosition = Vector2.zero;
+
+            var bg = _root.GetComponent<Image>();
+            bg.sprite = _roundedSprite;
+            bg.type = Image.Type.Sliced;
+            bg.color = ColBg;
+
+            var ol = _root.AddComponent<Outline>();
+            ol.effectColor = new Color32(42, 58, 78, 220);
+            ol.effectDistance = new Vector2(2f, -2f);
+
+            // Header
+            var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
+            CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（社区热评 / 专利联动 / 宿敌立场 / 随机事件）", 17, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-100f, 0f));
+
+            CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-78f, -14f), new Vector2(-12f, 14f),
+                delegate { Close(); });
+
+            // 4 Tabs
+            var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
+            string[] titles = new string[] { "社区与媒体热评", "专利局与 IP 联动", "行业宿敌与立场", "动态事件中心" };
+            _tabImgs = new Image[4];
+            _tabLbls = new Text[4];
+            float tw = 216f;
+            for (int i = 0; i < 4; i++)
+            {
+                int idx = i;
+                var b = CreateButton(tabBar.transform, titles[i], ColBtn, ColDark, 14,
+                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                    new Vector2(12f + i * (tw + 10f), -16f), new Vector2(12f + i * (tw + 10f) + tw, 16f),
+                    delegate { _activeTab = idx; _noticeText = ""; RefreshUi(); });
+                _tabImgs[i] = b.GetComponent<Image>();
+                _tabLbls[i] = b.GetComponentInChildren<Text>();
+            }
+
+            // Status footer
+            var ban = CreateBox(_root.transform, "Banner", ColCard, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 10f), new Vector2(-12f, 40f));
+            _statusBanner = CreateText(ban.transform, "", 13, FontStyle.Normal, ColMuted, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, new Vector2(10f, 0f), new Vector2(-10f, 0f));
+
+            // Scroll viewport
+            var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(Image), typeof(Mask), typeof(ScrollRect));
+            scrollGo.transform.SetParent(_root.transform, false);
+            var srt = scrollGo.GetComponent<RectTransform>();
+            srt.anchorMin = Vector2.zero;
+            srt.anchorMax = Vector2.one;
+            srt.offsetMin = new Vector2(12f, 48f);
+            srt.offsetMax = new Vector2(-12f, -96f);
+            scrollGo.GetComponent<Image>().color = new Color32(242, 245, 248, 255);
+            scrollGo.GetComponent<Mask>().showMaskGraphic = true;
+
+            var contentGo = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            contentGo.transform.SetParent(scrollGo.transform, false);
+            _contentArea = contentGo.GetComponent<RectTransform>();
+            _contentArea.anchorMin = new Vector2(0f, 1f);
+            _contentArea.anchorMax = new Vector2(1f, 1f);
+            _contentArea.pivot = new Vector2(0.5f, 1f);
+            _contentArea.offsetMin = Vector2.zero;
+            _contentArea.offsetMax = Vector2.zero;
+
+            var vlg = contentGo.GetComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(8, 8, 8, 12);
+            vlg.spacing = 8f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            contentGo.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var sr = scrollGo.GetComponent<ScrollRect>();
+            sr.content = _contentArea;
+            sr.viewport = srt;
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.scrollSensitivity = 32f;
+            sr.movementType = ScrollRect.MovementType.Clamped;
+        }
+
+        private static void RefreshUi()
+        {
+            if (_root == null || _contentArea == null) return;
+
+            int pending = WorldState.CountPendingEvents();
+            string[] titles = new string[]
+            {
+                "社区与媒体热评",
+                "专利局与 IP 联动",
+                "行业宿敌与立场",
+                pending > 0 ? ("动态事件中心 (" + pending + ")") : "动态事件中心"
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                bool sel = (i == _activeTab);
+                _tabImgs[i].color = sel ? ColBtnActive : (i == 3 && pending > 0 ? ColBtnWarn : ColBtn);
+                _tabLbls[i].color = (sel || (i == 3 && pending > 0)) ? Color.white : ColDark;
+                _tabLbls[i].text = titles[i];
+            }
+
+            for (int i = _contentArea.childCount - 1; i >= 0; i--)
+                UnityEngine.Object.Destroy(_contentArea.GetChild(i).gameObject);
+
+            var mS = SiliconEraWorldPlugin.GetMainCached();
+            if (mS == null)
+            {
+                AddInfoCard("游戏尚未进入存档，请先开始或读取存档。", ColWarnBg, ColWarnText, 46f);
+                return;
+            }
+
+            LivingWorldAndAiEngine.EnsureRivalsSeeded(mS);
+            LivingWorldAndAiEngine.DrainLlmQueue();
+
+            if (_activeTab == 0) BuildCommunityTab();
+            else if (_activeTab == 1) BuildPatentsAndIpTab(mS);
+            else if (_activeTab == 2) BuildRivalsTab(mS);
+            else BuildEventsTab(mS);
+
+            _statusBanner.text = string.IsNullOrEmpty(_noticeText)
+                ? "快捷键：Ctrl+Shift+W 行业生态中心 · 可在 F1 配置可选 OpenAI/Ollama 实时 AI 评测接口 · Esc 关闭"
+                : _noticeText;
+        }
+
+        // =====================================================================
+        // TAB 0: LIVE PLAYER COMMUNITY & PRESS REVIEWS
+        // =====================================================================
+        private static void BuildCommunityTab()
+        {
+            string llmMode = SiliconEraWorldPlugin.CfgLlmEnabled.Value
+                ? ("实时 LLM AI 评委已开启（模型：" + SiliconEraWorldPlugin.CfgLlmModel.Value + "）")
+                : "离线动态引擎运行中（可在 F1 → Silicon Era Living World 中开启可选 OpenAI / 本地 Ollama 实时 AI 评测）";
+            AddInfoCard("鲜活行业社区与媒体热评：" + llmMode, ColInfoBg, ColInfoText, 44f);
+
+            if (WorldState.Feed.Count == 0)
+            {
+                AddInfoCard("社区暂时风平浪静。当你或行业大厂发售新作、注册专利、签约联动或爆发行业事件时，媒体锐评与玩家讨论帖将实时刷新于此！", ColCard, ColMuted, 56f);
+                return;
+            }
+
+            for (int i = 0; i < WorldState.Feed.Count; i++)
+            {
+                var p = WorldState.Feed[i];
+                Color bg = p.Sentiment > 0 ? ColGoodBg : (p.Sentiment < 0 ? ColBadBg : ColCard);
+                Color titleCol = p.Sentiment > 0 ? ColGoodText : (p.Sentiment < 0 ? ColBadText : ColDark);
+
+                var card = CreateLayoutCard(bg, 82f);
+                string meta = string.Format("[{0}Y W{1}] {2}{3}   ·   点赞 {4:N0}",
+                    p.Year, p.Week, p.Author, p.FromLlm ? " [LLM]" : "", p.Upvotes);
+                CreateText(card.transform, meta, 11, FontStyle.Bold, ColMuted, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -22f), new Vector2(-12f, -4f));
+                CreateText(card.transform, p.Title, 14, FontStyle.Bold, titleCol, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -44f), new Vector2(-12f, -22f));
+                CreateText(card.transform, p.Body, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 6f), new Vector2(-12f, -44f));
+            }
+        }
+
+        // =====================================================================
+        // TAB 1: GAME PATENTS & IP LICENSING / CROSS-STUDIO CROSSOVERS
+        // =====================================================================
+        private static void BuildPatentsAndIpTab(mainScript mS)
+        {
+            float moatBonus = PatentAndIpEngine.GetExclusiveQualityBonus(mS.year) * 100f;
+            AddInfoCard(string.Format("游戏专利局：已注册有效专利 {0}/12 项 · 当前独家封锁护城河品质加成 +{1:0.0}%（开放授权可收周版税；独家封锁可提升自家游戏品质并发起维权诉讼）。",
+                PatentAndIpEngine.CountActivePatents(mS.year), moatBonus), ColCard, ColDark, 48f);
+
+            // File new patent bar (4 categories)
+            var fileCard = CreateLayoutCard(ColCard, 66f);
+            CreateText(fileCard.transform, "申请原创游戏专利（有效期 12 年）：", 13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
+
+            string[] catLabels = new string[] { "玩法机制专利", "图形渲染专利", "联机与 AI 专利", "硬件交互专利" };
+            float bw = 208f;
+            for (int c = 0; c < 4; c++)
+            {
+                var cat = (PatentCategory)c;
+                long cost = PatentAndIpEngine.GetPatentFilingCost(mS, cat);
+                CreateButton(fileCard.transform, catLabels[c] + " (" + mS.GetMoney(cost, true) + ")",
+                    ColBtnGreen, Color.white, 11,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f),
+                    new Vector2(12f + c * (bw + 8f), 8f), new Vector2(12f + c * (bw + 8f) + bw, 36f),
+                    delegate
+                    {
+                        string msg;
+                        PatentAndIpEngine.FileNewPatent(mS, cat, out msg);
+                        _noticeText = msg;
+                        RefreshUi();
+                    });
+            }
+
+            // Active patents list
+            for (int i = 0; i < WorldState.Patents.Count; i++)
+            {
+                var pat = WorldState.Patents[i];
+                bool expired = pat.ExpiresYear < mS.year;
+                var card = CreateLayoutCard(expired ? ColSubtle : ColCard, 62f);
+                string modeStr = pat.OpenLicensing
+                    ? ("开放授权中（被授权厂商：" + pat.ActiveLicensees + " 家）")
+                    : "独家封锁护城河（自家游戏品质 +3.5%）";
+                CreateText(card.transform, "《" + pat.Name + "》   ·   有效至 " + pat.ExpiresYear + " 年   ·   " + modeStr,
+                    13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -28f), new Vector2(-280f, -6f));
+                CreateText(card.transform, "累计专利版税与维权收益：" + mS.GetMoney(pat.TotalRoyalties, true),
+                    12, FontStyle.Normal, ColMuted, TextAnchor.LowerLeft,
+                    new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 8f), new Vector2(-280f, 30f));
+
+                if (!expired)
+                {
+                    var captured = pat;
+                    CreateButton(card.transform, pat.OpenLicensing ? "改为独家封锁" : "改为开放授权",
+                        ColBtnActive, Color.white, 11,
+                        new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-264f, -14f), new Vector2(-144f, 14f),
+                        delegate
+                        {
+                            captured.OpenLicensing = !captured.OpenLicensing;
+                            _noticeText = "专利《" + captured.Name + "》已切换为" + (captured.OpenLicensing ? "开放授权" : "独家封锁护城河");
+                            RefreshUi();
+                        });
+                    bool canSue = !pat.OpenLicensing && pat.EnforceCooldownWeeks <= 0;
+                    CreateButton(card.transform, pat.EnforceCooldownWeeks > 0 ? ("冷却 " + pat.EnforceCooldownWeeks + "W") : "发起维权诉讼",
+                        canSue ? ColBtnDanger : ColSubtle, canSue ? Color.white : ColMuted, 11,
+                        new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-136f, -14f), new Vector2(-12f, 14f),
+                        delegate
+                        {
+                            string msg;
+                            PatentAndIpEngine.EnforcePatentDispute(mS, captured, out msg);
+                            _noticeText = msg;
+                            RefreshUi();
+                        });
+                }
+            }
+
+            // IP Licensing & Cross-Studio Crossover Section
+            AddSectionTitle("IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）");
+            var ips = PatentAndIpEngine.GetLicensableIps(mS);
+            gameScript selIp = null;
+            for (int i = 0; i < ips.Count; i++)
+                if (ips[i].myID == _selectedIpGameId) { selIp = ips[i]; break; }
+            if (selIp == null && ips.Count > 0) { selIp = ips[0]; _selectedIpGameId = selIp.myID; }
+
+            if (selIp == null)
+            {
+                AddInfoCard("暂无声望达标的旗舰 IP（发售高分原创游戏积累 IP 声望 ≥ 80 后即可开启影视授权与大厂跨界联动）。", ColWarnBg, ColWarnText, 44f);
+            }
+            else
+            {
+                var ipCard = CreateLayoutCard(ColCard, 134f);
+                CreateText(ipCard.transform, "1. 选择旗舰 IP：", 12, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -24f), new Vector2(-12f, -6f));
+                int maxIps = Math.Min(ips.Count, 4);
+                for (int i = 0; i < maxIps; i++)
+                {
+                    var g = ips[i];
+                    string nm = !string.IsNullOrEmpty(g.ipName) ? g.ipName : g.GetNameSimple();
+                    bool cur = g.myID == selIp.myID;
+                    CreateButton(ipCard.transform, nm + " (" + Mathf.RoundToInt(g.ipPunkte) + ")",
+                        cur ? ColBtnActive : ColBtn, cur ? Color.white : ColDark, 11,
+                        new Vector2(0f, 1f), new Vector2(0f, 1f),
+                        new Vector2(12f + i * 214f, -54f), new Vector2(12f + i * 214f + 206f, -28f),
+                        delegate { _selectedIpGameId = g.myID; RefreshUi(); });
+                }
+
+                // Pick rival partner for crossover
+                var rivalList = new List<RivalProfile>(WorldState.Rivals.Values);
+                rivalList.Sort(delegate(RivalProfile a, RivalProfile b) { return b.Relation.CompareTo(a.Relation); });
+                RivalProfile selPartner = null;
+                for (int i = 0; i < rivalList.Count; i++)
+                    if (rivalList[i].PublisherId == _selectedPartnerId) { selPartner = rivalList[i]; break; }
+                if (selPartner == null && rivalList.Count > 0) { selPartner = rivalList[0]; _selectedPartnerId = selPartner.PublisherId; }
+
+                string partnerInfo = selPartner != null
+                    ? ("2. 联动对象：" + selPartner.Name + "（当前关系 " + (selPartner.Relation >= 0 ? "+" : "") + selPartner.Relation + "，关系 ≥ -20 方可签约）")
+                    : "2. 联动对象：暂无可用外部大厂";
+                CreateText(ipCard.transform, partnerInfo, 12, FontStyle.Bold, ColMuted, TextAnchor.MiddleLeft,
+                    new Vector2(0f, 1f), new Vector2(0.75f, 1f), new Vector2(12f, -86f), new Vector2(0f, -60f));
+
+                if (rivalList.Count > 1)
+                {
+                    CreateButton(ipCard.transform, "切换联动大厂", ColSubtle, ColDark, 11,
+                        new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-148f, -86f), new Vector2(-12f, -60f),
+                        delegate
+                        {
+                            int curIdx = rivalList.FindIndex(delegate(RivalProfile x) { return x.PublisherId == _selectedPartnerId; });
+                            _selectedPartnerId = rivalList[(curIdx + 1) % rivalList.Count].PublisherId;
+                            RefreshUi();
+                        });
+                }
+
+                var capIp = selIp;
+                var capPartner = selPartner;
+                CreateButton(ipCard.transform, "发起跨厂联动企划 (16W)", ColBtnGreen, Color.white, 12,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 10f), new Vector2(288f, 40f),
+                    delegate
+                    {
+                        string msg;
+                        PatentAndIpEngine.StartIpDeal(mS, capIp, IpDealType.CrossStudioCrossover, capPartner, out msg);
+                        _noticeText = msg;
+                        RefreshUi();
+                    });
+                CreateButton(ipCard.transform, "签署影视动画改编授权 (20W)", ColBtnActive, Color.white, 12,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(298f, 10f), new Vector2(582f, 40f),
+                    delegate
+                    {
+                        string msg;
+                        PatentAndIpEngine.StartIpDeal(mS, capIp, IpDealType.AnimeFilmAdaptation, null, out msg);
+                        _noticeText = msg;
+                        RefreshUi();
+                    });
+                CreateButton(ipCard.transform, "硬件与周边联名授权 (24W)", ColBtnWarn, Color.white, 12,
+                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(592f, 10f), new Vector2(868f, 40f),
+                    delegate
+                    {
+                        string msg;
+                        PatentAndIpEngine.StartIpDeal(mS, capIp, IpDealType.HardwareCoBrand, null, out msg);
+                        _noticeText = msg;
+                        RefreshUi();
+                    });
+            }
+
+            // Active & past IP deals
+            for (int i = 0; i < WorldState.IpDeals.Count; i++)
+            {
+                var d = WorldState.IpDeals[i];
+                var card = CreateLayoutCard(d.Completed ? ColSubtle : ColGoodBg, 46f);
+                string st = d.Completed ? "已完成" : ("剩余 " + d.WeeksLeft + " 周 · 周版税 " + mS.GetMoney(d.WeeklyRoyalty, true));
+                CreateText(card.transform, "《" + d.IpName + "》× " + d.PartnerName + "   |   " + st + "   |   累计收益：" + mS.GetMoney(d.TotalEarned, true),
+                    12, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-12f, 0f));
+            }
+        }
+
+        // =====================================================================
+        // TAB 2: RIVAL STUDIOS, PERSONALITIES & AGENDAS
+        // =====================================================================
+        private static void BuildRivalsTab(mainScript mS)
+        {
+            AddInfoCard("行业宿敌与动态立场：每家大厂都有独立审美与商业野心，会对你的新作做出真实评价与反制。好感高可签跨厂联动并获盟友力荐；关系恶化则会触发竞品广告狙击与舆论交锋！", ColCard, ColDark, 48f);
+
+            var list = new List<RivalProfile>(WorldState.Rivals.Values);
+            list.Sort(delegate(RivalProfile a, RivalProfile b) { return Math.Abs(b.Relation).CompareTo(Math.Abs(a.Relation)); });
+
+            int show = Math.Min(list.Count, 16);
+            for (int i = 0; i < show; i++)
+            {
+                var r = list[i];
+                Color bg = r.Relation >= 30 ? ColGoodBg : (r.Relation <= -25 ? ColBadBg : ColCard);
+                var card = CreateLayoutCard(bg, 68f);
+
+                string relBadge = r.Relation >= 35 ? "战略盟友" : (r.Relation >= 10 ? "友好" : (r.Relation <= -30 ? "头号宿敌" : (r.Relation < -10 ? "敌对" : "中立观察")));
+                CreateText(card.transform, string.Format("{0}   [{1}]   关系：{2}{3}（{4}）",
+                    r.Name, LivingWorldAndAiEngine.ArchetypeName(r.Archetype), r.Relation >= 0 ? "+" : "", r.Relation, relBadge),
+                    14, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -30f), new Vector2(-260f, -6f));
+
+                CreateText(card.transform, "当前战略野心：" + r.Agenda, 12, FontStyle.Normal, ColMuted, TextAnchor.LowerLeft,
+                    new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 8f), new Vector2(-260f, 32f));
+
+                var capR = r;
+                CreateButton(card.transform, "高层友好互访", ColBtnGreen, Color.white, 12,
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-248f, -15f), new Vector2(-132f, 15f),
+                    delegate
+                    {
+                        _noticeText = LivingWorldAndAiEngine.SendDiplomaticAction(mS, capR, true);
+                        RefreshUi();
+                    });
+                CreateButton(card.transform, "公开行业叫板", ColBtnDanger, Color.white, 12,
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-124f, -15f), new Vector2(-12f, 15f),
+                    delegate
+                    {
+                        _noticeText = LivingWorldAndAiEngine.SendDiplomaticAction(mS, capR, false);
+                        RefreshUi();
+                    });
+            }
+        }
+
+        // =====================================================================
+        // TAB 3: CHOICE-DRIVEN DYNAMIC INDUSTRY EVENTS
+        // =====================================================================
+        private static void BuildEventsTab(mainScript mS)
+        {
+            AddInfoCard("动态行业随机事件：每 9~15 周随机爆发行业风波（主播爆红、大厂挖角、反垄断听证、演示泄露、专利流氓、高管叫板等），你的每一个抉择都会影响口碑、资金与大厂关系。", ColCard, ColDark, 48f);
+
+            if (WorldState.Events.Count == 0)
+            {
+                AddInfoCard("当前暂无行业突发事件（距离下一次行业风波约 " + Math.Max(1, WorldState.WeeksUntilNextEvent) + " 周）。", ColInfoBg, ColInfoText, 46f);
+                return;
+            }
+
+            for (int i = 0; i < WorldState.Events.Count; i++)
+            {
+                var ev = WorldState.Events[i];
+                if (!ev.Resolved)
+                {
+                    var card = CreateLayoutCard(ColWarnBg, 186f);
+                    CreateText(card.transform, "【待决策 · 剩余 " + ev.WeeksRemaining + " 周】" + ev.Title,
+                        15, FontStyle.Bold, ColWarnText, TextAnchor.UpperLeft,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -30f), new Vector2(-12f, -6f));
+                    CreateText(card.transform, ev.Description, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -66f), new Vector2(-12f, -30f));
+
+                    var capEv = ev;
+                    CreateButton(card.transform, "方案 A：" + ev.ChoiceAText, ColBtnActive, Color.white, 12,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -104f), new Vector2(-12f, -72f),
+                        delegate { _noticeText = IndustryEventsEngine.ResolveDilemma(mS, capEv, 0); RefreshUi(); });
+                    CreateButton(card.transform, "方案 B：" + ev.ChoiceBText, ColBtnGreen, Color.white, 12,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -142f), new Vector2(-12f, -110f),
+                        delegate { _noticeText = IndustryEventsEngine.ResolveDilemma(mS, capEv, 1); RefreshUi(); });
+                    CreateButton(card.transform, "方案 C：" + ev.ChoiceCText, ColSubtle, ColDark, 12,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -180f), new Vector2(-12f, -148f),
+                        delegate { _noticeText = IndustryEventsEngine.ResolveDilemma(mS, capEv, 2); RefreshUi(); });
+                }
+                else
+                {
+                    var card = CreateLayoutCard(ColCard, 58f);
+                    CreateText(card.transform, "【已处理】" + ev.Title, 13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
+                    CreateText(card.transform, ev.ResolutionText, 12, FontStyle.Normal, ColMuted, TextAnchor.LowerLeft,
+                        new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 8f), new Vector2(-12f, 28f));
+                }
+            }
+        }
+
+        // =====================================================================
+        // UGUI BUILDER HELPERS
+        // =====================================================================
+        private static GameObject CreateBox(Transform parent, string name, Color col, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = aMin;
+            rt.anchorMax = aMax;
+            rt.offsetMin = oMin;
+            rt.offsetMax = oMax;
+            var img = go.GetComponent<Image>();
+            img.sprite = _roundedSprite;
+            img.type = Image.Type.Sliced;
+            img.color = col;
+            return go;
+        }
+
+        private static GameObject CreateLayoutCard(Color col, float height)
+        {
+            var go = new GameObject("Card", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            go.transform.SetParent(_contentArea, false);
+            var img = go.GetComponent<Image>();
+            img.sprite = _roundedSprite;
+            img.type = Image.Type.Sliced;
+            img.color = col;
+            var le = go.GetComponent<LayoutElement>();
+            le.preferredHeight = height;
+            le.minHeight = height;
+            return go;
+        }
+
+        private static void AddInfoCard(string text, Color bg, Color fg, float height)
+        {
+            var card = CreateLayoutCard(bg, height);
+            CreateText(card.transform, text, 12, FontStyle.Normal, fg, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, new Vector2(12f, 4f), new Vector2(-12f, -4f));
+        }
+
+        private static void AddSectionTitle(string title)
+        {
+            var card = CreateLayoutCard(ColSubtle, 30f);
+            CreateText(card.transform, title, 13, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, new Vector2(10f, 0f), new Vector2(-10f, 0f));
+        }
+
+        private static Text CreateText(Transform parent, string text, int size, FontStyle style, Color col, TextAnchor align,
+            Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
+        {
+            var go = new GameObject("Txt", typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = aMin;
+            rt.anchorMax = aMax;
+            rt.offsetMin = oMin;
+            rt.offsetMax = oMax;
+            var t = go.GetComponent<Text>();
+            t.font = _font;
+            t.fontSize = size;
+            t.fontStyle = style;
+            t.color = col;
+            t.alignment = align;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.text = text;
+            return t;
+        }
+
+        private static Button CreateButton(Transform parent, string label, Color bg, Color fg, int size,
+            Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, UnityAction onClick)
+        {
+            var go = new GameObject("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = aMin;
+            rt.anchorMax = aMax;
+            rt.offsetMin = oMin;
+            rt.offsetMax = oMax;
+            var img = go.GetComponent<Image>();
+            img.sprite = _roundedSprite;
+            img.type = Image.Type.Sliced;
+            img.color = bg;
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            if (onClick != null) btn.onClick.AddListener(onClick);
+            CreateText(go.transform, label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-4f, -2f));
+            return btn;
+        }
+    }
+}

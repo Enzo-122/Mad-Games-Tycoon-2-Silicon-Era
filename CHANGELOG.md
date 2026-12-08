@@ -9,6 +9,56 @@
 
 ---
 
+## v1.1.0 (2026-12-08) — Living World Expansion: Game Patents, IP Crossovers, Dynamic Events & Living Rivals / Community
+## v1.1.0 (2026-12-08) — 行业生态大扩展：游戏专利局、IP 跨厂联动、抉择型随机事件与鲜活宿敌/玩家社区
+
+### English
+
+#### New Expansion — Silicon Era Living World Hub (`MGT2_SiliconEraWorld.dll` · `Ctrl + Shift + W`)
+Built in 100% Native Unity UGUI with native entry buttons inside vanilla Publisher & IP windows, per-save persistence (`BepInEx/config/SiliconEraWorld_Saves/`), full 11-language localization, and zero per-frame scene scans:
+
+1. **Game Patent Office (Open Licensing vs. Exclusive Quality Moats & Disputes)**
+   - File original patents across **4 strategic domains** (Gameplay Mechanics, Graphics Rendering, Online/AI Middleware, Hardware Controls; 12-year term).
+   - Switch any patent anytime between **Open Licensing** (earn recurring weekly royalties as rival studios adopt your tech) and **Exclusive Moat** (gives your own games up to **+14% quality edge** and unlocks **Patent Enforcement Lawsuits** for multi-million settlements—with real rival-hostility & community backlash tradeoffs!).
+2. **IP Licensing & Cross-Studio Crossovers**
+   - Leverage flagship IPs (`IP Prestige >= 80`) across **3 strategic deal tracks**:
+     - **Cross-Studio Crossover (16 Weeks)**: Pitch joint collaborations to real rival studios—**rivals with hostile relations (`< -20`) publicly reject your pitch**, while friendly/neutral partners sign for upfront fees, weekly revenue share, IP prestige (`+28`), and cross-genre fans!
+     - **Anime / Film Adaptation (20 Weeks)**: High upfront fees & royalties with real adaptation-quality risk/reward.
+     - **Hardware & Global Merch Co-Brand (24 Weeks)**: Steady long-term licensing income & IP growth.
+3. **Choice-Driven Dynamic Industry Random Events**
+   - Every 9–15 weeks, executive dilemmas erupt (*Viral Streamer Craze*, *Rival Talent Poaching Raid*, *Antitrust Inquiry*, *Leaked Gameplay Build*, *Patent Troll Ambush*, *Rival CEO Public Taunt*, *Retro Revival Boom*, *Indie Showcase Sponsorship*)—each with **3 strategic choices** affecting cash, fans, hype, IP prestige, and rival relations.
+4. **Living Rival Studios (Distinct Personalities, Tastes & Agendas)**
+   - Up to 20 major unlocked rival studios receive persistent **Personalities** (*Prestige Auteur*, *Blockbuster Titan*, *Hardware Warlord*, *Live-Service Mogul*, *Indie Purist*), live **Agendas**, and **Relations (`-100..+100`)**.
+   - Rivals genuinely judge and react to your launches, launch autonomous counter-marketing blitzes when hostile (`<= -35`), endorse your studio when allied (`>= +45`), and make **independent headlines** when *they* ship hits or flops so the world no longer revolves solely around the player!
+   - Includes **Executive Diplomacy** (*Friendly Summit* / *Public Rivalry*).
+5. **Live Player Community, Press Reviews & Optional Async LLM Integration (BYOK)**
+   - Every major launch generates instant, zero-latency **Press Verdicts**, **Rival Executive Reactions**, and **Player Community Forum Threads** offline out of the box.
+   - **Optional Live LLM Mode (`F1` -> `mgt2.siliconeraworld.cfg`)**: Enable `EnableLiveLlmReviews = true` and point `ApiEndpoint` to any **OpenAI-compatible API** or **local Ollama** (`http://localhost:11434/v1/chat/completions`) to receive live AI-generated press & community commentary in your active language—running strictly asynchronously on background threads so FPS is never impacted!
+
+### 中文
+
+#### 重磅扩展 —— 行业生态中心（`MGT2_SiliconEraWorld.dll` · `Ctrl + Shift + W`）
+100% 原生 Unity UGUI（同时在原版「发行商列表」与「我的 IP / IP 交易」界面内置入口按钮），分槽位独立存档（`BepInEx/config/SiliconEraWorld_Saves/`），11 国语言全覆盖，零每帧全场景扫描：
+
+1. **游戏专利局（开放授权版税 vs 独家封锁护城河 & 专利诉讼）**
+   - 可在**玩法机制 / 图形渲染 / 联机与 AI / 硬件交互**四大领域申请原创游戏专利（有效期 12 年）。
+   - 支持随时切换**「开放授权」**（按周收取全行业授权版税）与**「独家封锁护城河」**（为自家新作提供最高 **+14% 品质加成**，并可发起**专利维权诉讼**赢取巨额赔偿——同时需权衡大厂敌意与社区争议！）。
+2. **IP 授权与跨厂联动合作**
+   - 旗下旗舰 IP（声望 ≥ 80）可开展三大商业合作：
+     - **跨厂联动企划（16 周）**：向外部大厂发起联动——**敌对宿敌（关系 < -20）会公开拒绝你的提案**；友好/中立大厂签约后立即支付首付 + 持续分成，并提升 IP 声望（+28）与跨圈层粉丝！
+     - **影视动画改编授权（20 周）**：高额版权首付与周版税，伴随改编爆红或口碑遇冷的真实博弈。
+     - **硬件与周边全球联名（24 周）**：稳定长线版税收入与品牌溢价。
+3. **抉择型动态行业随机事件**
+   - 每 9~15 周触发行业风波（头部主播爆红、大厂高薪挖角、反垄断听证、实机演示泄露、专利流氓勒索、大厂 CEO 公开阴阳、经典怀旧热潮、独立游戏节赞助等），每起事件均提供 **3 套战略抉择**，全面影响资金、粉丝、热度、IP 声望与大厂关系。
+4. **鲜活行业宿敌（独立性格、审美偏好与战略野心）**
+   - 多达 20 家主要大厂拥有持久化**性格阵营**（匠心口碑派 / 3A 商业巨头 / 平台霸权派 / 长线运营大亨 / 独立硬核派）、实时**战略野心**与**关系度（-100 ~ +100）**。
+   - 大厂会对你的新作做出符合性格的真实锐评并调整立场；关系恶化（≤ -35）将主动发动**竞品宣发狙击**，关系友好（≥ +45）则会**公开力荐你的工作室**；大厂自身发售神作或翻车也会登上业界头条，游戏世界不再只围绕玩家运转！支持**「高层友好互访」**与**「公开行业叫板」**外交博弈。
+5. **动态玩家社区、媒体热评与可选异步 LLM 大模型接口（BYOK）**
+   - 默认开箱即用：离线动态引擎零延迟生成**媒体评鉴、大厂高管锐评、玩家论坛热帖**。
+   - **可选实时 AI 大模型评测（`F1` → `mgt2.siliconeraworld.cfg`）**：开启 `EnableLiveLlmReviews = true` 并填写任意 **OpenAI 兼容接口**或**本地 Ollama**（`http://localhost:11434/v1/chat/completions`），即可异步生成对应当前游戏语言的实时 AI 媒体与玩家评论（后台线程异步请求，绝不卡帧！）。
+
+---
+
 ## v1.0.3 (2026-12-07) — Currency Formatting Fix, Active Subsidiary Operations & Custom Crowdfunding Backlash
 ## v1.0.3 (2026-12-07) — 货币三位分隔修复、子公司主动运营系统与自定义众筹反噬机制
 
