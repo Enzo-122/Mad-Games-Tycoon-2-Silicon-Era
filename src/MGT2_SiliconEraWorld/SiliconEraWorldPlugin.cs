@@ -19,7 +19,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.1.1")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.1.2")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -104,9 +104,13 @@ namespace Mgt2SiliconEraWorld
             patched += PatchPost(typeof(Menu_Stats_ShowMyIPs).GetMethod("Init", bf), "Postfix_ShowIpInit", sbf);
             patched += PatchPost(typeof(Menu_IpHandelMain).GetMethod("Start", bf), "Postfix_IpHandelInit", sbf);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.1.1 active (patched " + patched
+            // v1.1.2: Fix MenuPresentation ESC hijack + always-accessible Top-Bar & NativeHub buttons
+            EscapeKeyGuard.Install(_harmony);
+            SiliconEraDockAndHubBridge.Install(_harmony);
+
+            Log.LogInfo("MGT2 Silicon Era Living World 1.1.2 active (patched " + patched
                 + " hooks; Hotkey: Ctrl+Shift+W = Living World / Patents / Engines / Awards / Events; HUDAlerts="
-                + CfgEnableHudAlerts.Value + "; Optional LLM=" + CfgLlmEnabled.Value + ").");
+                + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled + "; Optional LLM=" + CfgLlmEnabled.Value + ").");
         }
 
         private int PatchPre(MethodBase target, string prefixName, BindingFlags sbf)
@@ -199,9 +203,18 @@ namespace Mgt2SiliconEraWorld
             {
                 NativeWorldHubWindow.ToggleTab(0);
             }
-            else if (NativeWorldHubWindow.IsOpen && Input.GetKeyDown(KeyCode.Escape))
+            else if (Input.GetKeyDown(KeyCode.Escape))
             {
-                NativeWorldHubWindow.Close();
+                if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
+                {
+                    SiliconEraDockAndHubBridge.CloseQuickMenu();
+                    EscapeKeyGuard.MarkModConsumedEscape();
+                }
+                else if (NativeWorldHubWindow.IsOpen)
+                {
+                    NativeWorldHubWindow.Close();
+                    EscapeKeyGuard.MarkModConsumedEscape();
+                }
             }
 
             if (NativeWorldHubWindow.IsOpen)
@@ -234,7 +247,13 @@ namespace Mgt2SiliconEraWorld
             _qualityBoostApplied.Clear();
             WorldState.Reset();
             WorldAlertHud.HideAll();
+            SiliconEraDockAndHubBridge.CloseQuickMenu();
             NativeWorldHubWindow.Close();
+            if (__instance != null && __instance.guiMain_ != null)
+            {
+                var mb = __instance.guiMain_.GetComponentInChildren<GUI_MainButtons>(true);
+                if (mb != null) SiliconEraDockAndHubBridge.TryInjectTopBarNow(mb);
+            }
         }
 
         private static void Prefix_GameCalcReview(gameScript __instance, bool entwicklungsbericht)
@@ -335,25 +354,32 @@ namespace Mgt2SiliconEraWorld
             _qualityBoostApplied.Clear();
             WorldState.LoadSlot(i);
             WorldAlertHud.HideAll();
+            SiliconEraDockAndHubBridge.CloseQuickMenu();
             NativeWorldHubWindow.Close();
+            var mS = GetMainCached();
+            if (mS != null && mS.guiMain_ != null)
+            {
+                var mb = mS.guiMain_.GetComponentInChildren<GUI_MainButtons>(true);
+                if (mb != null) SiliconEraDockAndHubBridge.TryInjectTopBarNow(mb);
+            }
         }
 
         private static void Postfix_PublisherListInit(Menu_Statistics_Publisher __instance)
         {
             if (__instance != null && CfgEnableLivingWorld.Value)
-                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldRivals", "行业生态与宿敌", 2, new Vector2(-180f, -14f));
+                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldRivals", "行业生态与宿敌", 2, new Vector2(-58f, -8f));
         }
 
         private static void Postfix_ShowIpInit(Menu_Stats_ShowMyIPs __instance)
         {
             if (__instance != null && CfgEnablePatentsAndIp.Value)
-                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldPatents", "专利与 IP 联动", 1, new Vector2(-180f, -14f));
+                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldPatents", "专利与 IP 联动", 1, new Vector2(-58f, -8f));
         }
 
         private static void Postfix_IpHandelInit(Menu_IpHandelMain __instance)
         {
             if (__instance != null && CfgEnablePatentsAndIp.Value)
-                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldPatentsTrade", "专利与 IP 联动", 1, new Vector2(-180f, -14f));
+                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldPatentsTrade", "专利与 IP 联动", 1, new Vector2(-58f, -8f));
         }
     }
 }

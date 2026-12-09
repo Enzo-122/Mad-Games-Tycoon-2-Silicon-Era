@@ -119,24 +119,70 @@ namespace Mgt2SiliconEraWorld
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
         }
 
+        internal static Transform FindPopupWindowFrame(Transform parentMenu)
+        {
+            if (parentMenu == null) return null;
+            var wm = parentMenu.Find("WindowMain");
+            if (wm != null) return wm;
+            var mn = parentMenu.Find("Menue");
+            if (mn != null) return mn;
+            for (int i = 0; i < parentMenu.childCount; i++)
+            {
+                var c = parentMenu.GetChild(i);
+                if (c == null) continue;
+                if (c.name == "WindowMain") return c;
+                var sub = c.Find("WindowMain");
+                if (sub != null) return sub;
+            }
+            // Fallback: pick first reasonably sized RectTransform child (dialog box) rather than fullscreen dimmer
+            Transform best = null;
+            float bestArea = 0f;
+            for (int i = 0; i < parentMenu.childCount; i++)
+            {
+                var rt = parentMenu.GetChild(i) as RectTransform;
+                if (rt == null || !rt.gameObject.activeSelf) continue;
+                if (rt.GetComponent<Image>() == null) continue;
+                float w = rt.rect.width;
+                float h = rt.rect.height;
+                if (w >= 260f && w <= 1500f && h >= 180f && h <= 980f)
+                {
+                    float area = w * h;
+                    if (area > bestArea) { bestArea = area; best = rt; }
+                }
+            }
+            return best != null ? best : parentMenu;
+        }
+
         internal static void InjectEntryButton(Transform parentMenu, string btnName, string label, int tabIdx, Vector2 anchoredPos)
         {
             if (parentMenu == null || !EnsureThemeReady()) return;
-            if (parentMenu.Find(btnName) != null) return;
+            Transform target = FindPopupWindowFrame(parentMenu);
+            if (target == null) return;
+
+            var existing = target.Find(btnName);
+            if (existing != null)
+            {
+                existing.SetAsLastSibling();
+                return;
+            }
 
             var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parentMenu, false);
+            go.transform.SetParent(target, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(1f, 1f);
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 1f);
             rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = new Vector2(168f, 32f);
+            rt.sizeDelta = new Vector2(158f, 28f);
 
             var img = go.GetComponent<Image>();
             img.sprite = _roundedSprite;
             img.type = Image.Type.Sliced;
             img.color = ColHeader;
+
+            var ol = go.AddComponent<Outline>();
+            ol.effectColor = new Color32(16, 38, 66, 220);
+            ol.effectDistance = new Vector2(1.2f, -1.2f);
 
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
@@ -145,6 +191,7 @@ namespace Mgt2SiliconEraWorld
 
             CreateText(go.transform, label, 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, new Vector2(6f, 2f), new Vector2(-6f, -2f));
+            go.transform.SetAsLastSibling();
         }
 
         internal static void ToggleTab(int tabIdx)

@@ -9,6 +9,37 @@
 
 ---
 
+## v1.1.2 (2026-12-09) — Hotfix: Fixed ESC Pause/Main Menu Hijack & Added Visible UI Entry Buttons Everywhere
+## v1.1.2 (2026-12-09) — 紧急修复：修复 ESC 键无法打开暂停/主菜单，全面修复并新增所有功能的可见界面按钮
+
+### English
+
+#### Critical Bug Fixes (`MGT2_SiliconEraWorld.dll` v1.1.2 & `MGT2_SiliconEraOps.dll` v1.1.2)
+1. **Fixed `ESC` Key Hijack Blocking the Vanilla Pause / Return to Main Menu Screen (`EscapeKeyGuard`)**
+   - Diagnosed a root-cause bug in legacy `MenuPresentation.dll`: `MenuPresentation.ShortcutDown(KeyCode.Escape)` unconditionally set `modOwnsEscape = true` even when zero mod windows were open, causing vanilla `GUI_Main.Update()` to never receive `KeyCode.Escape`.
+   - Added `EscapeKeyGuard` (zero per-frame overhead, runs only on `ESC` tap): clears `modOwnsEscape` whenever no mod window is open so pressing `ESC` **always closes vanilla dialogs and opens the Pause / Save / Main Menu cleanly**—while still consuming that single `ESC` press cleanly when closing any open mod window!
+2. **Fixed Missing In-Window Buttons Inside All 6 Vanilla Menus (`WindowMain` / `Menue` Placement)**
+   - Vanilla MGT2 popups mount their actual visible dialog frame inside child `WindowMain` or `Menue` (while the root component is a full-screen overlay). Both `MGT2_SiliconEraOps.dll` and `MGT2_SiliconEraWorld.dll` now inject their buttons directly onto the popup's visible `WindowMain` / `Menue` header bar right next to the close button (`Subsidiary Ops`, `Crowdfunding`, `Living World & Rivals`, `Patents & IP`).
+3. **Added Dedicated Top-Bar "Silicon Era" Quick-Launcher + NativeHub "Mod" Menu Integration (`SiliconEraDockAndHubBridge`)**
+   - Injected a sleek native **`Silicon Era` (`硅谷纪元`)** button directly into the main in-game toolbar (`GUI_MainButtons` `HorizontalLayoutGroup`) for 1-click mouse access to **Living World Hub**, **Patents/Engines/Awards**, **Subsidiary Ops**, **Custom Crowdfunding**, and the **11-Language Switcher**—no hotkeys required!
+   - Also added a **`Silicon Era World & Ops`** button row inside the existing top-bar **Mod (`模组`)** Command Center panel (`MGT2_NativeHub`).
+   - Added **+7 new quick-launcher UI terms** across all 10 language `.tsv` packs (594 entries each + Chinese native), verified in live Unity QA with 0 errors and intact `[StockSyncFix] READY version=0.5.4 hooks=28`.
+
+### 中文
+
+#### 关键修复与体验优化（`MGT2_SiliconEraWorld.dll` v1.1.2 & `MGT2_SiliconEraOps.dll` v1.1.2）
+1. **彻底修复 `ESC` 键被占用导致无法打开游戏暂停/返回主菜单的问题（`EscapeKeyGuard`）**
+   - 定位到根因为旧版 `MenuPresentation.dll` 中的 `ShortcutDown(KeyCode.Escape)` 即使在**没有任何模组窗口打开**的情况下，也会无条件把 `modOwnsEscape` 设为 `true`，导致原版 `GUI_Main` 永远收不到 `ESC` 键。
+   - 新增 `EscapeKeyGuard`（仅在按下 `ESC` 当帧触发，零帧率开销）：当所有模组窗口都已关闭时立即释放 `ESC` 给原版游戏，**按下 `ESC` 随时可正常关闭原版弹窗或打开暂停/保存/返回主菜单界面**；当任意模组窗口打开时，按 `ESC` 仍仅关闭当前模组窗口而不会同时弹出暂停菜单。
+2. **修复原版 6 个弹窗中按钮不可见的问题（精准挂载至 `WindowMain` / `Menue` 对话框标题栏）**
+   - 原版子公司、市场营销、发行商列表、我的 IP 与 IP 交易弹窗的根节点是全屏遮罩，实际可见弹窗位于子节点 `WindowMain` 或 `Menue` 下；现已在 `MGT2_SiliconEraOps.dll` 与 `MGT2_SiliconEraWorld.dll` 中统一精准挂载至各弹窗可见标题栏右上角关闭按钮旁，打开即见、一键直达。
+3. **新增顶部主工具栏常驻「硅谷纪元」快捷按钮 + 接入「模组」总控面板（`SiliconEraDockAndHubBridge`）**
+   - 在游戏内主工具栏（`GUI_MainButtons`）直接加入原生**「硅谷纪元」**按钮，鼠标一点即可展开快捷菜单直达**行业生态中心 / 专利引擎评奖 / 子公司主动运营 / 自定义众筹 / 11 国语言切换**，无需死记快捷键。
+   - 同时在原有顶部栏**「模组」**按钮打开的经营面板中新增**「硅谷纪元生态与经营」**快捷入口行。
+   - 同步更新全部 10 套语言包（+7 条，每套达 594 条 + 简体中文原生），实机 Unity QA 全部通过，0 报错、`[StockSyncFix] READY version=0.5.4 hooks=28` 完整无损。
+
+---
+
 ## v1.1.1 (2026-12-09) — Interconnected Systems Phase 1: Floating HUD Alerts, Rival Sales Blitz & Counter-Crush, Proprietary Engine Tradeoffs & Award Lobbying Backlash
 ## v1.1.1 (2026-12-09) — 系统联动第一弹：悬浮 HUD 事件推送、宿敌真实销量狙击与口碑反杀、自研引擎磨合/精通权衡与评奖贿赂反噬
 

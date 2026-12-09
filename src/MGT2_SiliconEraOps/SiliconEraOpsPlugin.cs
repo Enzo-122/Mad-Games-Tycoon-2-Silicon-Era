@@ -19,7 +19,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.0.3")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.1.2")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -29,6 +29,8 @@ namespace Mgt2SiliconEraOps
         private Harmony _harmony;
         private static mainScript _cachedMain;
         private static float _nextMainLookup;
+        private static MethodInfo _miMarkEscape;
+        private static bool _markEscapeResolved;
 
         private void Awake()
         {
@@ -58,8 +60,8 @@ namespace Mgt2SiliconEraOps
             patched += PatchPost(typeof(Menu_Statistics_Tochterfirmen).GetMethod("Init", bf), "Postfix_TochterListInit", sbf);
             patched += PatchPost(typeof(Menu_Marketing_Main).GetMethod("Init", bf), "Postfix_MarketingMainInit", sbf);
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.0.3 active (patched " + patched
-                + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding).");
+            Log.LogInfo("MGT2 Silicon Era Ops 1.1.2 active (patched " + patched
+                + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; WindowMain buttons fixed).");
         }
 
         private int PatchPost(MethodBase target, string postfixName, BindingFlags sbf)
@@ -103,10 +105,37 @@ namespace Mgt2SiliconEraOps
             else if (NativeOpsHubWindow.IsOpen && Input.GetKeyDown(KeyCode.Escape))
             {
                 NativeOpsHubWindow.Close();
+                NotifyEscapeConsumed();
             }
 
             if (NativeOpsHubWindow.IsOpen)
                 NativeOpsHubWindow.TickWhileOpen();
+        }
+
+        private static void NotifyEscapeConsumed()
+        {
+            if (!_markEscapeResolved)
+            {
+                _markEscapeResolved = true;
+                try
+                {
+                    var asms = AppDomain.CurrentDomain.GetAssemblies();
+                    for (int i = 0; i < asms.Length; i++)
+                    {
+                        var t = asms[i].GetType("Mgt2SiliconEraWorld.EscapeKeyGuard", false);
+                        if (t != null)
+                        {
+                            _miMarkEscape = t.GetMethod("MarkModConsumedEscape", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                            break;
+                        }
+                    }
+                }
+                catch { }
+            }
+            if (_miMarkEscape != null)
+            {
+                try { _miMarkEscape.Invoke(null, null); } catch { }
+            }
         }
 
         private static void Postfix_WochenUpdates(mainScript __instance)
@@ -145,19 +174,19 @@ namespace Mgt2SiliconEraOps
         private static void Postfix_TochterMainInit(Menu_Stats_Tochterfirma_Main __instance)
         {
             if (__instance != null && CfgEnableSubsidiaryOps.Value)
-                NativeOpsHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_SubOps_Main", "子公司主动运营", 0, new Vector2(-180f, -14f));
+                NativeOpsHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_SubOps_Main", "子公司主动运营", 0, new Vector2(-58f, -8f));
         }
 
         private static void Postfix_TochterListInit(Menu_Statistics_Tochterfirmen __instance)
         {
             if (__instance != null && CfgEnableSubsidiaryOps.Value)
-                NativeOpsHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_SubOps_List", "子公司主动运营", 0, new Vector2(-180f, -14f));
+                NativeOpsHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_SubOps_List", "子公司主动运营", 0, new Vector2(-58f, -8f));
         }
 
         private static void Postfix_MarketingMainInit(Menu_Marketing_Main __instance)
         {
             if (__instance != null && CfgEnableCrowdfunding.Value)
-                NativeOpsHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_Crowdfund", "自定义众筹", 1, new Vector2(-180f, -14f));
+                NativeOpsHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_Crowdfund", "自定义众筹", 1, new Vector2(-58f, -8f));
         }
     }
 }
