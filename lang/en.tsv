@@ -546,3 +546,42 @@ IP 声望培育：	IP Cultivated:
 行业突发快讯	Breaking Industry Alert
 IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）	IP Licensing & Cross-Studio Crossovers (Requires Own IP Prestige >= 80)
 快捷键：Ctrl+Shift+W 行业生态中心 · 可在 F1 配置可选 OpenAI/Ollama 实时 AI 评测接口 · Esc 关闭	Hotkey: Ctrl+Shift+W Living World Hub · Optional OpenAI/Ollama live AI reviews in F1 · Esc Close
+硅谷纪元 · 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌狙击 / 动态事件）	Silicon Era · Living World Hub (Community / Patents, Engines & Awards / Rival Blitzes / Events)
+专利、引擎与评奖	Patents, Engines & Awards
+行业宿敌与狙击	Rivals & Sales Blitzes
+自研引擎权衡：磨合成本 vs 团队精通护城河（第三方或对外出售引擎保持中性）	Proprietary Engine Tradeoff: Onboarding Curve vs. Mastery Moat (3rd-Party & Sold Engines Stay Neutral)
+游戏专利局（开放授权收周版税 / 独家封锁品质护城河与维权）	Game Patent Office (Open Licensing Royalties vs. Exclusive Quality Moats & Litigation)
+年度游戏大赏公关游说（提高提名与夺奖权重 · 低分强行买奖大概率触发贿赂丑闻反噬！）	Annual Award Lobbying (Boosts Jury Odds · Lobbying Low-Scoring Games Risks Bribery Scandal Backlash!)
+正在进行的宿敌销量狙击战 / 口碑反杀	Active Rival Sales Blitzes & Quality Counter-Crushes
+公关已生效（待颁奖）	Lobby Active (Awaiting Awards)
+评奖公关	Lobby Jury
+反噬风险 0%（口碑过硬）	Backlash Risk 0% (Acclaimed)
+贿赂反噬风险 	Scandal Risk 
+第三方商用引擎（无磨合成本 / 无独家加成）	3rd-Party Engine (No Onboarding Penalty / No Proprietary Bonus)
+公开授权引擎（已对外出售 · 无磨合惩罚 / 无私有护城河）	Publicly Sold Engine (Neutral · No Onboarding Penalty / No Private Moat)
+私有磨合期 Lv.0（开发速度 -14%，Bug +28%）	Private Onboarding Lv.0 (Dev Speed -14%, Bugs +28%)
+私有成长期 Lv.1（开发速度 -7%，Bug +14%）	Private Ramp-Up Lv.1 (Dev Speed -7%, Bugs +14%)
+私有稳定期 Lv.2（磨合完成，品质上限 +2%）	Private Stabilized Lv.2 (No Penalty, Quality +2%)
+私有精通期 Lv.3（速度 +6%，Bug -15%，品质 +4%）	Private Mastery Lv.3 (Speed +6%, Bugs -15%, Quality +4%)
+私有宗师期 Lv.4（速度 +10%，Bug -20%，品质 +7%）	Private Grandmaster Lv.4 (Speed +10%, Bugs -20%, Quality +7%)
+私有护城河 Lv.5+（速度 +15%，Bug -22%，品质 +10%）	Proprietary Moat Lv.5+ (Speed +15%, Bugs -22%, Quality +10%)
+待处理行业事件	Pending Industry Event
+宿敌销量狙击中	Rival Sales Blitz Active
+口碑反杀热卖中	Quality Counter-Crush Surge
+点击打开动态事件中心 [Ctrl+Shift+W]	Click to open Industry Events [Ctrl+Shift+W]
+点击查看战报	Click for Report
+点击查看战况	Click for Details
+点击决策	Click to Decide
+【行业突发事件】	[Industry Event] 
+【宿敌狙击】	[Rival Blitz] 
+【口碑反杀】	[Counter-Crush!] 
+【评奖贿赂丑闻】	[Bribery Scandal!] 
+【年度大赏加冕】	[Award Winner!] 
+【自研引擎磨合完成】	[Engine Stabilized] 
+【自研引擎精通突破】	[Engine Mastery!] 
+【盟友力荐】	[Ally Shoutout] 
+正在狙击你的	 is targeting your 
+对手质量标杆	Rival Quality Bar
+当前实时周销量倍率：	Live Weekly Sales Multiplier: 
+行业宿敌与动态狙击：每家大厂都有独立审美与商业野心。关系 ≤ -30 会对你发动 8 周真实销量狙击（-22%~-32%）；若你的评分高于对手标杆 ≥ 4 分，将触发「口碑反杀」反向暴涨销量 +22%~+35%！	Living Rivals & Sales Blitzes: Each studio has its own taste and agenda. Hostile rivals (<= -30) launch 8-week sales blitzes (-22% to -32%); beat their quality bar by >= 4 pts to trigger a Quality Counter-Crush (+22% to +35% weekly sales surge)!
+尚未研发自有游戏引擎。私有不出售的自研引擎前 2 作会经历团队磨合期（开发较慢、Bug 较多），第 3 作起逐步解锁独家速度与品质上限加成！	No proprietary engine built yet. Private (unsold) in-house engines face an onboarding curve on Games 0-1 (slower dev & more bugs), then unlock exclusive speed & quality mastery from Game 3 onward!

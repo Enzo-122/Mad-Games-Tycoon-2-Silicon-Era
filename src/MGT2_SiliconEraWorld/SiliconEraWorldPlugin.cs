@@ -9,22 +9,26 @@ using UnityEngine;
 
 namespace Mgt2SiliconEraWorld
 {
-    // Mad Games Tycoon 2 - Silicon Era v1.1.0 Living World & Strategic Empire Expansion
+    // Mad Games Tycoon 2 - Silicon Era v1.1.1 Living World & Interconnected Systems Expansion
     // Provided by NexusMods: zjjans | GitHub: Enzo-122, hhx79
     //
     // Features (Ctrl + Shift + W):
-    //  1. Game Patent Office (Open Licensing royalties vs Exclusive Quality Moats & Patent Enforcement)
-    //  2. IP Licensing & Cross-Studio Crossovers (Relationship-gated rival crossovers, Anime/Film, Hardware Co-Brand)
-    //  3. Choice-Driven Dynamic Industry Random Events (8 executive dilemma archetypes, 3 choices each)
-    //  4. Living Rival Studios (5 distinct archetypes, agendas, relations & autonomous reactions)
-    //  5. Live Player Community & Press Reviews (rich offline engine + optional async OpenAI/Ollama BYOK LLM!)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.1.0")]
+    //  1. Game Patent Office & IP Licensing / Cross-Studio Crossovers
+    //  2. Choice-Driven Dynamic Industry Events + Floating Screen-Level HUD Alert Banner & Pending Pill (v1.1.1)
+    //  3. Living Rival Studios + Real 8-Week Rival Sales Blitzes & Quality Counter-Crush + News Broadcasts (v1.1.1)
+    //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
+    //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
+    //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.1.1")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> CfgEnablePatentsAndIp;
         internal static ConfigEntry<bool> CfgEnableRandomEvents;
         internal static ConfigEntry<bool> CfgEnableLivingWorld;
+        internal static ConfigEntry<bool> CfgEnableHudAlerts;
+        internal static ConfigEntry<bool> CfgEnableEngineTradeoffs;
+        internal static ConfigEntry<bool> CfgEnableAwardLobbying;
 
         // Optional BYOK OpenAI-compatible / Local Ollama LLM settings (OFF by default -> zero latency offline engine)
         internal static ConfigEntry<bool> CfgLlmEnabled;
@@ -35,7 +39,13 @@ namespace Mgt2SiliconEraWorld
         private Harmony _harmony;
         private static mainScript _cachedMain;
         private static float _nextMainLookup;
-        private static readonly HashSet<int> _patentBoostApplied = new HashSet<int>();
+        private static readonly HashSet<int> _qualityBoostApplied = new HashSet<int>();
+
+        private struct SellBlitzState
+        {
+            public bool Active;
+            public float OrigBonusAddons;
+        }
 
         private void Awake()
         {
@@ -47,7 +57,13 @@ namespace Mgt2SiliconEraWorld
             CfgEnableRandomEvents = Config.Bind("Gameplay", "EnableDynamicIndustryEvents", true,
                 "Enables choice-driven industry random events every 9-15 weeks.");
             CfgEnableLivingWorld = Config.Bind("LivingWorld", "EnableRivalAgendasAndCommunity", true,
-                "Enables living rival studio personalities, agendas, launch reactions, rival headlines, and live player community threads.");
+                "Enables living rival studio personalities, agendas, real 8-week rival sales blitzes & quality counter-crushes, and live player community threads.");
+            CfgEnableHudAlerts = Config.Bind("LivingWorld", "EnableFloatingHudAlerts", true,
+                "v1.1.1: Displays non-intrusive floating screen-level HUD alert banners and a persistent pending-event pill so you never miss Dynamic Events or Rival Blitzes.");
+            CfgEnableEngineTradeoffs = Config.Bind("Gameplay", "EnableProprietaryEngineTradeoffs", true,
+                "v1.1.1: Private in-house engines start with an onboarding curve (slower dev + more bugs on Games 0-1) and unlock exclusive Mastery bonuses on Games 3+. Sold/3rd-party engines are neutral.");
+            CfgEnableAwardLobbying = Config.Bind("Gameplay", "EnableAwardLobbyingAndBacklash", true,
+                "v1.1.1: Enables annual Mad Games Awards lobbying/bribery with real scandal backlash when lobbying low-scoring games.");
 
             CfgLlmEnabled = Config.Bind("OptionalLLM", "EnableLiveLlmReviews", false,
                 "Optional: Enable live AI-generated press & community reactions via an OpenAI-compatible or local Ollama endpoint (runs asynchronously, never blocks FPS).");
@@ -72,13 +88,25 @@ namespace Mgt2SiliconEraWorld
             patched += PatchPost(typeof(savegameScript).GetMethod("Save", bf, null, new[] { typeof(int) }, null), "Postfix_Save", sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Load", bf, null, new[] { typeof(int) }, null), "Postfix_Load", sbf);
 
+            // v1.1.1: Real Rival Sales Blitz multiplier on gameScript.SellGame() (Prefix + Finalizer guarantees restore!)
+            patched += PatchPreAndFinalizer(typeof(gameScript).GetMethod("SellGame", bf), "Prefix_GameSellGame", "Finalizer_GameSellGame", sbf);
+
+            // v1.1.1: In-House Proprietary Engine Onboarding vs. Mastery on taskGame.Work(float, int)
+            patched += PatchPreAndPost(typeof(taskGame).GetMethod("Work", bf, null, new[] { typeof(float), typeof(int) }, null),
+                "Prefix_TaskGameWork", "Postfix_TaskGameWork", sbf);
+
+            // v1.1.1: Annual Mad Games Awards Lobbying & Bribery Backlash on Menu_Awards.Init()
+            patched += PatchPreAndPost(typeof(Menu_Awards).GetMethod("Init", bf, null, Type.EmptyTypes, null),
+                "Prefix_MenuAwardsInit", "Postfix_MenuAwardsInit", sbf);
+
             // Event-driven native button injection into vanilla Publisher & IP menus (zero per-frame scans!)
             patched += PatchPost(typeof(Menu_Statistics_Publisher).GetMethod("Init", bf), "Postfix_PublisherListInit", sbf);
             patched += PatchPost(typeof(Menu_Stats_ShowMyIPs).GetMethod("Init", bf), "Postfix_ShowIpInit", sbf);
-            patched += PatchPost(typeof(Menu_IpHandelMain).GetMethod("Init", bf), "Postfix_IpHandelInit", sbf);
+            patched += PatchPost(typeof(Menu_IpHandelMain).GetMethod("Start", bf), "Postfix_IpHandelInit", sbf);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.1.0 active (patched " + patched
-                + " hooks; Hotkey: Ctrl+Shift+W = Living World / Patents / IP Crossovers / Events; Optional LLM=" + CfgLlmEnabled.Value + ").");
+            Log.LogInfo("MGT2 Silicon Era Living World 1.1.1 active (patched " + patched
+                + " hooks; Hotkey: Ctrl+Shift+W = Living World / Patents / Engines / Awards / Events; HUDAlerts="
+                + CfgEnableHudAlerts.Value + "; Optional LLM=" + CfgLlmEnabled.Value + ").");
         }
 
         private int PatchPre(MethodBase target, string prefixName, BindingFlags sbf)
@@ -115,6 +143,42 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
+        private int PatchPreAndPost(MethodBase target, string preName, string postName, BindingFlags sbf)
+        {
+            if (target == null) return 0;
+            try
+            {
+                var pre = typeof(SiliconEraWorldPlugin).GetMethod(preName, sbf);
+                var post = typeof(SiliconEraWorldPlugin).GetMethod(postName, sbf);
+                if (pre == null || post == null) return 0;
+                _harmony.Patch(target, prefix: new HarmonyMethod(pre), postfix: new HarmonyMethod(post));
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning("Skip World pre/post " + target.DeclaringType.Name + "." + target.Name + ": " + ex.Message);
+                return 0;
+            }
+        }
+
+        private int PatchPreAndFinalizer(MethodBase target, string preName, string finName, BindingFlags sbf)
+        {
+            if (target == null) return 0;
+            try
+            {
+                var pre = typeof(SiliconEraWorldPlugin).GetMethod(preName, sbf);
+                var fin = typeof(SiliconEraWorldPlugin).GetMethod(finName, sbf);
+                if (pre == null || fin == null) return 0;
+                _harmony.Patch(target, prefix: new HarmonyMethod(pre), finalizer: new HarmonyMethod(fin));
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning("Skip World pre/fin " + target.DeclaringType.Name + "." + target.Name + ": " + ex.Message);
+                return 0;
+            }
+        }
+
         internal static mainScript GetMainCached()
         {
             if (_cachedMain != null) return _cachedMain;
@@ -127,6 +191,7 @@ namespace Mgt2SiliconEraWorld
         private void Update()
         {
             LivingWorldAndAiEngine.DrainLlmQueue();
+            WorldAlertHud.Tick();
 
             bool ctrlShift = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                           && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
@@ -166,23 +231,28 @@ namespace Mgt2SiliconEraWorld
         private static void Postfix_InitNewGame(mainScript __instance)
         {
             _cachedMain = __instance;
-            _patentBoostApplied.Clear();
+            _qualityBoostApplied.Clear();
             WorldState.Reset();
+            WorldAlertHud.HideAll();
             NativeWorldHubWindow.Close();
         }
 
         private static void Prefix_GameCalcReview(gameScript __instance, bool entwicklungsbericht)
         {
             if (entwicklungsbericht || __instance == null || __instance.mS_ == null) return;
-            if (!CfgEnablePatentsAndIp.Value) return;
             if (__instance.developerID != __instance.mS_.myID || __instance.typ_contractGame) return;
-            if (_patentBoostApplied.Contains(__instance.myID)) return;
+            if (_qualityBoostApplied.Contains(__instance.myID)) return;
 
-            float bonus = PatentAndIpEngine.GetExclusiveQualityBonus(__instance.mS_.year);
+            float bonus = 0f;
+            if (CfgEnablePatentsAndIp.Value)
+                bonus += PatentAndIpEngine.GetExclusiveQualityBonus(__instance.mS_.year);
+            if (CfgEnableEngineTradeoffs.Value)
+                bonus += EngineAndAwardEngine.GetProprietaryQualityBonus(__instance);
+
             if (bonus <= 0.001f) return;
 
-            _patentBoostApplied.Add(__instance.myID);
-            float mult = 1f + bonus;
+            _qualityBoostApplied.Add(__instance.myID);
+            float mult = 1f + Mathf.Min(0.24f, bonus);
             __instance.points_gameplay *= mult;
             __instance.points_grafik *= mult;
             __instance.points_technik *= mult;
@@ -192,6 +262,67 @@ namespace Mgt2SiliconEraWorld
         {
             try { LivingWorldAndAiEngine.OnGameReleased(__instance); }
             catch (Exception ex) { Log.LogWarning("LivingWorld OnGameReleased: " + ex.Message); }
+
+            if (__instance != null && __instance.mS_ != null)
+            {
+                try { EngineAndAwardEngine.OnPlayerGameReleased(__instance.mS_, __instance); }
+                catch (Exception ex) { Log.LogWarning("EngineFamiliarity OnPlayerGameReleased: " + ex.Message); }
+            }
+        }
+
+        private static void Prefix_GameSellGame(gameScript __instance, out SellBlitzState __state)
+        {
+            __state = default(SellBlitzState);
+            if (__instance == null || !CfgEnableLivingWorld.Value) return;
+            if (!__instance.isOnMarket || __instance.inDevelopment) return;
+
+            var blitz = WorldState.GetActiveBlitzForGame(__instance.myID);
+            if (blitz == null) return;
+
+            __state.Active = true;
+            __state.OrigBonusAddons = __instance.bonusSellsAddons;
+
+            // Vanilla SellGame computes: loc.2 = bonusSellsUpdates + bonusSellsAddons + addonQuality (clamped >= -0.5),
+            // then multiplies weekly units by (1 + loc.2). Offsetting bonusSellsAddons by (mult - 1) * baseFactor
+            // cleanly scales BOTH physical & digital units, revenue, stock & charts with zero double-accounting!
+            float baseFactor = 1f + Mathf.Max(0f, __instance.bonusSellsUpdates + __instance.bonusSellsAddons + __instance.addonQuality);
+            float delta = (blitz.SalesMultiplier - 1f) * baseFactor;
+            __instance.bonusSellsAddons = __state.OrigBonusAddons + delta;
+        }
+
+        private static Exception Finalizer_GameSellGame(gameScript __instance, SellBlitzState __state, Exception __exception)
+        {
+            if (__state.Active && __instance != null)
+                __instance.bonusSellsAddons = __state.OrigBonusAddons;
+            return __exception;
+        }
+
+        private static void Prefix_TaskGameWork(taskGame __instance, ref float f, int what)
+        {
+            try { EngineAndAwardEngine.OnTaskGameWorkPrefix(__instance, ref f, what); }
+            catch (Exception ex) { Log.LogWarning("EngineWork Prefix: " + ex.Message); }
+        }
+
+        private static void Postfix_TaskGameWork(taskGame __instance, int what)
+        {
+            try { EngineAndAwardEngine.OnTaskGameWorkPostfix(__instance, what); }
+            catch (Exception ex) { Log.LogWarning("EngineWork Postfix: " + ex.Message); }
+        }
+
+        private static void Prefix_MenuAwardsInit(out List<EngineAndAwardEngine.AwardBoostSnapshot> __state)
+        {
+            try { __state = EngineAndAwardEngine.OnMenuAwardsInitPrefix(); }
+            catch (Exception ex)
+            {
+                Log.LogWarning("AwardLobby Prefix: " + ex.Message);
+                __state = null;
+            }
+        }
+
+        private static void Postfix_MenuAwardsInit(Menu_Awards __instance, List<EngineAndAwardEngine.AwardBoostSnapshot> __state)
+        {
+            try { EngineAndAwardEngine.OnMenuAwardsInitPostfix(__instance, __state); }
+            catch (Exception ex) { Log.LogWarning("AwardLobby Postfix: " + ex.Message); }
         }
 
         private static void Postfix_Save(int i)
@@ -201,8 +332,9 @@ namespace Mgt2SiliconEraWorld
 
         private static void Postfix_Load(int i)
         {
-            _patentBoostApplied.Clear();
+            _qualityBoostApplied.Clear();
             WorldState.LoadSlot(i);
+            WorldAlertHud.HideAll();
             NativeWorldHubWindow.Close();
         }
 

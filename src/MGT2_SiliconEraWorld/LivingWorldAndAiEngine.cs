@@ -200,21 +200,22 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
-        // Weekly living-world pulse: hostile rivals can act against player; friendly allies can shoutout!
+        // Weekly living-world pulse: tick active sales blitzes, trigger hostile rival blitzes (or quality counter-crush!), and friendly ally shoutouts!
         internal static void TickWeekly(mainScript mS)
         {
             if (mS == null || !SiliconEraWorldPlugin.CfgEnableLivingWorld.Value) return;
             EnsureRivalsSeeded(mS);
             DrainLlmQueue();
+            TickActiveBlitzes(mS);
 
-            // Every ~12 weeks, let an opinionated rival make an autonomous move based on their relation!
-            if ((mS.week + mS.year * 7) % 12 != 0) return;
+            // Every ~10 weeks, let an opinionated rival make an autonomous move based on their relation!
+            if ((mS.week + mS.year * 7) % 10 != 0) return;
 
             RivalProfile extreme = null;
             foreach (var kv in WorldState.Rivals)
             {
                 var r = kv.Value;
-                if (r.Relation <= -35 || r.Relation >= 45)
+                if (r.Relation <= -30 || r.Relation >= 45)
                 {
                     if (extreme == null || Math.Abs(r.Relation) > Math.Abs(extreme.Relation))
                         extreme = r;
@@ -222,32 +223,9 @@ namespace Mgt2SiliconEraWorld
             }
             if (extreme == null) return;
 
-            if (extreme.Relation <= -35)
+            if (extreme.Relation <= -30)
             {
-                // Hostile rival executes a counter-marketing blitz
-                if (mS.games_ != null && mS.games_.arrayGamesScripts != null)
-                {
-                    for (int i = 0; i < mS.games_.arrayGamesScripts.Length; i++)
-                    {
-                        var g = mS.games_.arrayGamesScripts[i];
-                        if (g != null && g.developerID == mS.myID && g.isOnMarket && g.hype > 10f)
-                        {
-                            g.AddHype(-8f);
-                            break;
-                        }
-                    }
-                }
-                WorldState.AddPost(new CommunityPost
-                {
-                    Year = mS.year,
-                    Week = mS.week,
-                    Kind = PostKind.RivalReaction,
-                    Author = extreme.Name + "（宿敌反制）",
-                    Title = extreme.Name + " 发动精准竞品宣发狙击",
-                    Body = "因双方关系恶化（" + extreme.Relation + "），" + extreme.Name + " 斥巨资同期投放压制广告并降价促销，分流了你的在售作品热度（-8）！",
-                    Sentiment = -1,
-                    Upvotes = UnityEngine.Random.Range(900, 3800)
-                });
+                TriggerRivalBlitz(mS, extreme, null, -1);
             }
             else if (extreme.Relation >= 45)
             {
@@ -266,6 +244,182 @@ namespace Mgt2SiliconEraWorld
                     Sentiment = 1,
                     Upvotes = UnityEngine.Random.Range(1100, 4800)
                 });
+                WorldAlertHud.ShowToast(
+                    "【盟友力荐】" + extreme.Name + " 公开赞扬你的工作室！",
+                    "跨圈层引流新增粉丝 +" + gain.ToString("N0") + " · 点击查看大厂关系",
+                    2, 1);
+            }
+        }
+
+        internal static void TickActiveBlitzes(mainScript mS)
+        {
+            for (int i = WorldState.ActiveBlitzes.Count - 1; i >= 0; i--)
+            {
+                var b = WorldState.ActiveBlitzes[i];
+                b.WeeksLeft--;
+                if (b.WeeksLeft <= 0)
+                {
+                    WorldState.AddPost(new CommunityPost
+                    {
+                        Year = mS.year,
+                        Week = mS.week,
+                        Kind = PostKind.RivalReaction,
+                        Author = "市场战报汇总",
+                        Title = b.IsCounterCrushed
+                            ? ("【狙击反杀落幕】《" + b.GameName + "》圆满收官")
+                            : ("【竞品狙击结束】" + b.RivalName + " 撤回对《" + b.GameName + "》的压制投放"),
+                        Body = b.IsCounterCrushed
+                            ? ("持续 8 周的口碑自来水热潮暂告一段落，《" + b.GameName + "》在这场与 " + b.RivalName + " 的正面交锋中大获全胜。")
+                            : (b.RivalName + " 结束了对《" + b.GameName + "》为期 8 周的广告压制，销量走势恢复正常。"),
+                        Sentiment = b.IsCounterCrushed ? 1 : 0,
+                        Upvotes = UnityEngine.Random.Range(600, 2600)
+                    });
+                    WorldState.ActiveBlitzes.RemoveAt(i);
+                }
+            }
+        }
+
+        // v1.1.1: Upgraded Rival Sales Blitz with REAL weekly sales multiplier (-22%..-32%),
+        // Quality Counter-Crush (+22%..+35% surge if your review score beats rival bar by >= 4!),
+        // vanilla LeftNews headline broadcast, AND floating HUD toast!
+        internal static ActiveBlitzRecord TriggerRivalBlitz(mainScript mS, RivalProfile rival, gameScript explicitTarget, int forcedRivalBar)
+        {
+            if (mS == null || rival == null) return null;
+
+            gameScript target = explicitTarget;
+            if (target == null && mS.games_ != null && mS.games_.arrayGamesScripts != null)
+            {
+                var arr = mS.games_.arrayGamesScripts;
+                for (int i = 0; i < arr.Length; i++)
+                {
+                    var g = arr[i];
+                    if (g == null || g.developerID != mS.myID || !g.isOnMarket || g.inDevelopment || g.typ_contractGame) continue;
+                    if (WorldState.GetActiveBlitzForGame(g.myID) != null) continue;
+                    if (target == null || g.sellsPerWeek[0] > target.sellsPerWeek[0])
+                        target = g;
+                }
+            }
+
+            if (target == null)
+            {
+                // No eligible on-market player game: still post a hostile warning headline
+                WorldState.AddPost(new CommunityPost
+                {
+                    Year = mS.year,
+                    Week = mS.week,
+                    Kind = PostKind.RivalReaction,
+                    Author = rival.Name + "（宿敌敌视）",
+                    Title = rival.Name + " 放话将在下个档期全面狙击你",
+                    Body = "因双方关系恶化（" + rival.Relation + "），" + rival.Name + " 正在紧盯你的下一款在研新作，准备发动重金对冲宣发！",
+                    Sentiment = -1,
+                    Upvotes = UnityEngine.Random.Range(700, 2900)
+                });
+                return null;
+            }
+
+            string gName = target.GetNameSimple();
+            int playerScore = target.reviewTotal;
+            int rivalBar = forcedRivalBar > 0 ? forcedRivalBar : ComputeRivalQualityBar(rival);
+            bool counterCrush = playerScore >= (rivalBar + 4);
+
+            float mult;
+            if (counterCrush)
+            {
+                mult = Mathf.Clamp(1.22f + (playerScore - rivalBar - 4) * 0.015f, 1.22f, 1.35f);
+            }
+            else
+            {
+                int gap = Math.Max(0, rivalBar - playerScore);
+                mult = Mathf.Clamp(0.78f - gap * 0.006f, 0.68f, 0.78f);
+            }
+
+            var rec = new ActiveBlitzRecord
+            {
+                Id = WorldState.AllocId(),
+                GameId = target.myID,
+                GameName = gName,
+                RivalId = rival.PublisherId,
+                RivalName = rival.Name,
+                RivalQualityBar = rivalBar,
+                PlayerScore = playerScore,
+                WeeksLeft = 8,
+                IsCounterCrushed = counterCrush,
+                SalesMultiplier = mult
+            };
+            WorldState.ActiveBlitzes.Insert(0, rec);
+
+            if (counterCrush)
+            {
+                int pct = Mathf.RoundToInt((mult - 1f) * 100f);
+                target.AddHype(15f);
+                int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
+                int bonusFans = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.02f) + 1200, 1200, 18000);
+                PatentAndIpEngine.SafeAddFans(mS, bonusFans, target.maingenre);
+                ShiftRelation(rival, -6, "狙击《" + gName + "》惨遭口碑反杀，营销部震荡");
+
+                PatentAndIpEngine.PostLeftNews(mS,
+                    "<b>【口碑反杀】《" + gName + "》击溃 " + rival.Name + " 的狙击！</b>\n"
+                    + rival.Name + " 发动重金狙击（标杆 " + rivalBar + "%），反被你 " + playerScore
+                    + "% 的硬核品质引爆全网自来水！未来 8 周周销量 +" + pct + "%，热度 +15，新增粉丝 +" + bonusFans.ToString("N0") + "！", 33);
+
+                WorldAlertHud.ShowToast(
+                    "【口碑反杀】《" + gName + "》碾压 " + rival.Name + " 狙击！",
+                    "评分 " + playerScore + "% 完胜对手 " + rivalBar + "% · 未来 8 周销量 +" + pct + "%（热度 +15）· 点击查看",
+                    2, 1);
+
+                WorldState.AddPost(new CommunityPost
+                {
+                    Year = mS.year,
+                    Week = mS.week,
+                    Kind = PostKind.RivalReaction,
+                    Author = "全网口碑反杀战报",
+                    Title = "【反向带货】" + rival.Name + " 狙击《" + gName + "》惨遭打脸！",
+                    Body = rival.Name + " 斥巨资同期对冲宣发（标杆 " + rivalBar + "%），但玩家们一对比《" + gName + "》" + playerScore
+                        + "% 的过硬品质后彻底倒戈！未来 8 周周销量暴涨 +" + pct + "%，热度 +15，粉丝 +" + bonusFans.ToString("N0") + "！",
+                    Sentiment = 1,
+                    Upvotes = UnityEngine.Random.Range(4200, 16500)
+                });
+            }
+            else
+            {
+                int dropPct = Mathf.RoundToInt((1f - mult) * 100f);
+                target.AddHype(-12f);
+
+                PatentAndIpEngine.PostLeftNews(mS,
+                    "<b>【宿敌狙击】" + rival.Name + " 正在狙击你的《" + gName + "》！</b>\n"
+                    + "因双方交恶（" + rival.Relation + "），" + rival.Name + " 发动精准竞品降价与买量压制（标杆 " + rivalBar
+                    + "% vs 你的 " + playerScore + "%），未来 8 周周销量将受压 -" + dropPct + "%，热度 -12！", 34);
+
+                WorldAlertHud.ShowToast(
+                    "【宿敌狙击】" + rival.Name + " 正在狙击你的《" + gName + "》！",
+                    "未来 8 周周销量受压 -" + dropPct + "%（热度 -12）· 品质高于对手 4 分可触发口碑反杀！点击查看",
+                    2, 3);
+
+                WorldState.AddPost(new CommunityPost
+                {
+                    Year = mS.year,
+                    Week = mS.week,
+                    Kind = PostKind.RivalReaction,
+                    Author = rival.Name + "（宿敌狙击）",
+                    Title = "【宿敌狙击】" + rival.Name + " 正在狙击你的《" + gName + "》！",
+                    Body = "因双方关系恶化（" + rival.Relation + "），" + rival.Name + " 联合竞品重金投放压制广告并开启限时骨折（标杆 " + rivalBar
+                        + "% vs 你的 " + playerScore + "%），导致《" + gName + "》未来 8 周周销量大幅承压 -" + dropPct + "%，热度 -12！",
+                    Sentiment = -1,
+                    Upvotes = UnityEngine.Random.Range(1600, 6800)
+                });
+            }
+
+            return rec;
+        }
+
+        private static int ComputeRivalQualityBar(RivalProfile rival)
+        {
+            switch (rival.Archetype)
+            {
+                case RivalArchetype.PrestigeAuteur: return UnityEngine.Random.Range(78, 88);
+                case RivalArchetype.BlockbusterTitan: return UnityEngine.Random.Range(75, 85);
+                case RivalArchetype.HardwareWarlord: return UnityEngine.Random.Range(74, 84);
+                default: return UnityEngine.Random.Range(71, 82);
             }
         }
 

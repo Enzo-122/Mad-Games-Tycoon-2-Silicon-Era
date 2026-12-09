@@ -546,3 +546,42 @@ IP 声望培育：	IP cultivada:
 行业突发快讯	Alerta del Sector
 IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）	Licencias IP y Crossovers (IP >= 80)
 快捷键：Ctrl+Shift+W 行业生态中心 · 可在 F1 配置可选 OpenAI/Ollama 实时 AI 评测接口 · Esc 关闭	Atajo: Ctrl+Shift+W Mundo Vivo · LLM OpenAI/Ollama opcional en F1 · Esc Cerrar
+硅谷纪元 · 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌狙击 / 动态事件）	Silicon Era · Centro Mundial (Comunidad / Patentes, Motores y Premios / Blitz Rivales / Eventos)
+专利、引擎与评奖	Patentes, Motores y Premios
+行业宿敌与狙击	Rivales y Blitz de Ventas
+自研引擎权衡：磨合成本 vs 团队精通护城河（第三方或对外出售引擎保持中性）	Motor Propio: Curva de Adaptación vs Maestría (Motores de terceros o vendidos son neutrales)
+游戏专利局（开放授权收周版税 / 独家封锁品质护城河与维权）	Oficina de Patentes (Regalías abiertas vs Exclusividad de calidad y litigios)
+年度游戏大赏公关游说（提高提名与夺奖权重 · 低分强行买奖大概率触发贿赂丑闻反噬！）	Lobby de Premios Anuales (Sube probabilidad · ¡Riesgo de escándalo de soborno en juegos flojos!)
+正在进行的宿敌销量狙击战 / 口碑反杀	Blitz de Ventas Rivales y Contraataques de Calidad
+公关已生效（待颁奖）	Lobby activo (Esperando gala)
+评奖公关	Lobby Jurado
+反噬风险 0%（口碑过硬）	Riesgo escándalo 0% (Aclamado)
+贿赂反噬风险 	Riesgo de escándalo 
+第三方商用引擎（无磨合成本 / 无独家加成）	Motor de terceros (Sin penalización / Sin bono exclusivo)
+公开授权引擎（已对外出售 · 无磨合惩罚 / 无私有护城河）	Motor vendido al público (Neutral · Sin penalización / Sin bono privado)
+私有磨合期 Lv.0（开发速度 -14%，Bug +28%）	Adaptación Lv.0 (Velocidad -14%, Bugs +28%)
+私有成长期 Lv.1（开发速度 -7%，Bug +14%）	Crecimiento Lv.1 (Velocidad -7%, Bugs +14%)
+私有稳定期 Lv.2（磨合完成，品质上限 +2%）	Estabilizado Lv.2 (Sin penalización, Calidad +2%)
+私有精通期 Lv.3（速度 +6%，Bug -15%，品质 +4%）	Maestría Lv.3 (Velocidad +6%, Bugs -15%, Calidad +4%)
+私有宗师期 Lv.4（速度 +10%，Bug -20%，品质 +7%）	Gran Maestro Lv.4 (Velocidad +10%, Bugs -20%, Calidad +7%)
+私有护城河 Lv.5+（速度 +15%，Bug -22%，品质 +10%）	Ventaja Privada Lv.5+ (Velocidad +15%, Bugs -22%, Calidad +10%)
+待处理行业事件	Evento pendiente
+宿敌销量狙击中	Blitz rival activo
+口碑反杀热卖中	Auge por Contraataque de Calidad
+点击打开动态事件中心 [Ctrl+Shift+W]	Clic para abrir Eventos [Ctrl+Shift+W]
+点击查看战报	Ver informe
+点击查看战况	Ver detalles
+点击决策	Clic para decidir
+【行业突发事件】	[Evento] 
+【宿敌狙击】	[Blitz Rival] 
+【口碑反杀】	[¡Contraataque!] 
+【评奖贿赂丑闻】	[¡Escándalo de soborno!] 
+【年度大赏加冕】	[¡Ganador!] 
+【自研引擎磨合完成】	[Motor estabilizado] 
+【自研引擎精通突破】	[¡Maestría de Motor!] 
+【盟友力荐】	[Apoyo de aliado] 
+正在狙击你的	 está atacando tu juego: 
+对手质量标杆	Nivel de calidad rival
+当前实时周销量倍率：	Multiplicador de ventas semanal: 
+行业宿敌与动态狙击：每家大厂都有独立审美与商业野心。关系 ≤ -30 会对你发动 8 周真实销量狙击（-22%~-32%）；若你的评分高于对手标杆 ≥ 4 分，将触发「口碑反杀」反向暴涨销量 +22%~+35%！	Rivales y Blitz: Con relación <= -30 lanzan un blitz de 8 semanas (-22% a -32%). ¡Supera su nivel en >= 4 pts para lograr un Contraataque de Calidad (+22% a +35% en ventas)!
+尚未研发自有游戏引擎。私有不出售的自研引擎前 2 作会经历团队磨合期（开发较慢、Bug 较多），第 3 作起逐步解锁独家速度与品质上限加成！	Aún no tienes motor propio. Los motores privados sufren adaptación en los 2 primeros juegos y desbloquean bonos exclusivos de velocidad y calidad desde el 3.º.

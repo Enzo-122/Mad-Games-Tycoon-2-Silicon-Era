@@ -107,6 +107,36 @@ namespace Mgt2SiliconEraWorld
         public string ResolutionText = "";
     }
 
+    // v1.1.1: Real multi-week Rival Sales Blitz & Quality Counter-Crush record
+    public sealed class ActiveBlitzRecord
+    {
+        public int Id;
+        public int GameId;
+        public string GameName = "";
+        public int RivalId;
+        public string RivalName = "";
+        public int RivalQualityBar;
+        public int PlayerScore;
+        public int WeeksLeft = 8;
+        public bool IsCounterCrushed;
+        public float SalesMultiplier = 1f; // ~0.68..0.78 when suppressed, ~1.22..1.35 when counter-crushed
+    }
+
+    // v1.1.1: Annual Mad Games Awards Lobbying / Bribery Backlash record
+    public sealed class AwardLobbyRecord
+    {
+        public int Id;
+        public int GameId;
+        public string GameName = "";
+        public long CostPaid;
+        public int Year;
+        public int OriginalReview;
+        public bool Resolved;
+        public bool BacklashTriggered;
+        public bool WonAward;
+        public string Summary = "";
+    }
+
     internal static class WorldState
     {
         internal static readonly List<PatentRecord> Patents = new List<PatentRecord>();
@@ -115,12 +145,18 @@ namespace Mgt2SiliconEraWorld
         internal static readonly List<CommunityPost> Feed = new List<CommunityPost>();
         internal static readonly List<IndustryEventDilemma> Events = new List<IndustryEventDilemma>();
 
+        // v1.1.1 state collections
+        internal static readonly List<ActiveBlitzRecord> ActiveBlitzes = new List<ActiveBlitzRecord>();
+        internal static readonly Dictionary<int, int> EngineFamiliarity = new Dictionary<int, int>();
+        internal static readonly List<AwardLobbyRecord> AwardLobbies = new List<AwardLobbyRecord>();
+
         internal static int NextId = 100;
         internal static int WeeksUntilNextEvent = 6;
         internal static int CurrentSlot = -1;
 
         private const int MaxFeed = 45;
         private const int MaxEvents = 12;
+        private const int MaxAwardHistory = 14;
 
         internal static void Reset()
         {
@@ -129,6 +165,9 @@ namespace Mgt2SiliconEraWorld
             Rivals.Clear();
             Feed.Clear();
             Events.Clear();
+            ActiveBlitzes.Clear();
+            EngineFamiliarity.Clear();
+            AwardLobbies.Clear();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -154,12 +193,48 @@ namespace Mgt2SiliconEraWorld
                 Events.RemoveRange(MaxEvents, Events.Count - MaxEvents);
         }
 
+        internal static void AddAwardLobby(AwardLobbyRecord rec)
+        {
+            if (rec == null) return;
+            AwardLobbies.Insert(0, rec);
+            if (AwardLobbies.Count > MaxAwardHistory)
+                AwardLobbies.RemoveRange(MaxAwardHistory, AwardLobbies.Count - MaxAwardHistory);
+        }
+
         internal static int CountPendingEvents()
         {
             int c = 0;
             for (int i = 0; i < Events.Count; i++)
                 if (!Events[i].Resolved) c++;
             return c;
+        }
+
+        internal static int CountActiveBlitzes()
+        {
+            int c = 0;
+            for (int i = 0; i < ActiveBlitzes.Count; i++)
+                if (ActiveBlitzes[i].WeeksLeft > 0) c++;
+            return c;
+        }
+
+        internal static ActiveBlitzRecord GetActiveBlitzForGame(int gameId)
+        {
+            for (int i = 0; i < ActiveBlitzes.Count; i++)
+            {
+                var b = ActiveBlitzes[i];
+                if (b.GameId == gameId && b.WeeksLeft > 0) return b;
+            }
+            return null;
+        }
+
+        internal static AwardLobbyRecord GetPendingAwardLobby(int gameId)
+        {
+            for (int i = 0; i < AwardLobbies.Count; i++)
+            {
+                var a = AwardLobbies[i];
+                if (!a.Resolved && a.GameId == gameId) return a;
+            }
+            return null;
         }
 
         private static string GetSavePath(int slot)
@@ -181,7 +256,7 @@ namespace Mgt2SiliconEraWorld
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t1\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t2\t" + NextId + "\t" + WeeksUntilNextEvent);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -231,6 +306,33 @@ namespace Mgt2SiliconEraWorld
                       .Append(Esc(e.TargetName)).Append('\t').Append(e.ScaleAmount).Append('\t')
                       .Append(e.WeeksRemaining).Append('\t').Append(e.Resolved ? 1 : 0).Append('\t')
                       .Append(Esc(e.ResolutionText)).AppendLine();
+                }
+
+                for (int i = 0; i < ActiveBlitzes.Count; i++)
+                {
+                    var b = ActiveBlitzes[i];
+                    if (b.WeeksLeft <= 0) continue;
+                    sb.Append("BLITZ\t").Append(b.Id).Append('\t').Append(b.GameId).Append('\t')
+                      .Append(Esc(b.GameName)).Append('\t').Append(b.RivalId).Append('\t')
+                      .Append(Esc(b.RivalName)).Append('\t').Append(b.RivalQualityBar).Append('\t')
+                      .Append(b.PlayerScore).Append('\t').Append(b.WeeksLeft).Append('\t')
+                      .Append(b.IsCounterCrushed ? 1 : 0).Append('\t')
+                      .Append(b.SalesMultiplier.ToString("0.000", CultureInfo.InvariantCulture)).AppendLine();
+                }
+
+                foreach (var kv in EngineFamiliarity)
+                {
+                    sb.Append("ENG\t").Append(kv.Key).Append('\t').Append(kv.Value).AppendLine();
+                }
+
+                for (int i = 0; i < AwardLobbies.Count; i++)
+                {
+                    var a = AwardLobbies[i];
+                    sb.Append("AWARD\t").Append(a.Id).Append('\t').Append(a.GameId).Append('\t')
+                      .Append(Esc(a.GameName)).Append('\t').Append(a.CostPaid).Append('\t')
+                      .Append(a.Year).Append('\t').Append(a.OriginalReview).Append('\t')
+                      .Append(a.Resolved ? 1 : 0).Append('\t').Append(a.BacklashTriggered ? 1 : 0).Append('\t')
+                      .Append(a.WonAward ? 1 : 0).Append('\t').Append(Esc(a.Summary)).AppendLine();
                 }
 
                 File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
@@ -333,6 +435,45 @@ namespace Mgt2SiliconEraWorld
                         e.Resolved = c[12] == "1";
                         e.ResolutionText = c[13];
                         Events.Add(e);
+                    }
+                    else if (c[0] == "BLITZ" && c.Length >= 11)
+                    {
+                        var b = new ActiveBlitzRecord();
+                        int.TryParse(c[1], out b.Id);
+                        int.TryParse(c[2], out b.GameId);
+                        b.GameName = c[3];
+                        int.TryParse(c[4], out b.RivalId);
+                        b.RivalName = c[5];
+                        int.TryParse(c[6], out b.RivalQualityBar);
+                        int.TryParse(c[7], out b.PlayerScore);
+                        int.TryParse(c[8], out b.WeeksLeft);
+                        b.IsCounterCrushed = c[9] == "1";
+                        float mult;
+                        if (!float.TryParse(c[10], NumberStyles.Float, CultureInfo.InvariantCulture, out mult))
+                            mult = 1f;
+                        b.SalesMultiplier = mult;
+                        if (b.WeeksLeft > 0) ActiveBlitzes.Add(b);
+                    }
+                    else if (c[0] == "ENG" && c.Length >= 3)
+                    {
+                        int engId, fam;
+                        if (int.TryParse(c[1], out engId) && int.TryParse(c[2], out fam))
+                            EngineFamiliarity[engId] = fam;
+                    }
+                    else if (c[0] == "AWARD" && c.Length >= 11)
+                    {
+                        var a = new AwardLobbyRecord();
+                        int.TryParse(c[1], out a.Id);
+                        int.TryParse(c[2], out a.GameId);
+                        a.GameName = c[3];
+                        long.TryParse(c[4], out a.CostPaid);
+                        int.TryParse(c[5], out a.Year);
+                        int.TryParse(c[6], out a.OriginalReview);
+                        a.Resolved = c[7] == "1";
+                        a.BacklashTriggered = c[8] == "1";
+                        a.WonAward = c[9] == "1";
+                        a.Summary = c[10];
+                        AwardLobbies.Add(a);
                     }
                 }
             }

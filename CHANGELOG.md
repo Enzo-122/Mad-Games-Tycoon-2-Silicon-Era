@@ -9,6 +9,54 @@
 
 ---
 
+## v1.1.1 (2026-12-09) — Interconnected Systems Phase 1: Floating HUD Alerts, Rival Sales Blitz & Counter-Crush, Proprietary Engine Tradeoffs & Award Lobbying Backlash
+## v1.1.1 (2026-12-09) — 系统联动第一弹：悬浮 HUD 事件推送、宿敌真实销量狙击与口碑反杀、自研引擎磨合/精通权衡与评奖贿赂反噬
+
+### English
+
+#### Interconnected World & Management Upgrades (`MGT2_SiliconEraWorld.dll` v1.1.1)
+1. **Floating Screen-Level HUD Alert Banner & Persistent Pending-Event Pill (`WorldAlertHud`)**
+   - You will never miss Dynamic Industry Events, Rival Sales Blitzes, Quality Counter-Crushes, Engine Mastery milestones, or Award Scandals even without opening `Ctrl + Shift + W`.
+   - Clicking the top-center toast banner (or the compact persistent pending-action pill) jumps straight to the relevant tab inside the Living World Hub. Can be toggled anytime in `F1` (`EnableFloatingHudAlerts`).
+2. **Upgraded Rival Sales Blitzes + Quality Counter-Crush + News Broadcasts**
+   - Hostile rivals (`Relation <= -30`) now launch a **real 8-week weekly sales blitz (`-22%` to `-32%` actual weekly unit/revenue suppression + `-12` hype)** on your active market title via native `gameScript.SellGame()` integration (no double-accounting, 100% chart & stock compatible).
+   - **Quality Counter-Crush**: If your game's review score beats the rival's quality bar by **`>= 4` points**, the blitz backfires spectacularly—triggering a **+22% to +35% weekly sales surge for 8 weeks**, `+15` hype, bonus fans, and a rival morale shock!
+   - Every blitz and counter-crush now broadcasts via **BOTH vanilla Left News headlines** (`"[Rival Blitz] <Rival> is targeting your <Game>!"`) **and the Floating HUD Banner**, plus a live battle tracker at the top of Tab 2.
+3. **In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoff**
+   - **Private in-house engines** (`ownerID == myID && !sellEngine`) now carry a real engineering tradeoff:
+     - **Games 0–1 (Onboarding & Ramp-Up)**: Slower dev speed (`-14%` / `-7%`) and higher bug generation (`+28%` / `+14%`) while your team learns the proprietary architecture.
+     - **Game 2 (Stabilized)**: Penalties disappear (`0%`), unlocking `+2%` quality ceiling.
+     - **Games 3–5+ (Proprietary Mastery)**: Faster dev speed (`+6%` to `+15%`), fewer bugs (`-15%` to `-22%`), and **`+4%` to `+10%` exclusive quality ceiling edge**!
+   - **Third-party engines and publicly sold engines (`sellEngine == true`)** remain completely neutral (zero onboarding penalty, zero exclusive proprietary bonus). Existing saves automatically backfill familiarity from already-shipped titles!
+4. **Annual Mad Games Awards Lobbying & Bribery Scandal Backlash**
+   - Inside Tab 1 (`Patents, Engines & Awards`), spend era-scaled cash to lobby the annual jury for eligible released games—genuinely boosting `reviewTotal`, `reviewGrafik`, and `reviewSound` nomination/winning weights during `Menu_Awards.Init()` (restored immediately afterward).
+   - **Real Bribery Backlash**: Lobbying a low-scoring title (`< 80%`) carries a **52%–88% scandal risk** (`+15%` higher if it actually wins an award!)—leaking the payoff triggers **`-8%` to `-20%` fan loss**, **`-40` to `-100` IP prestige damage**, **`-20` respect from Prestige Auteur & Indie Purist rivals**, a red HUD scandal alert, and a viral community roast thread!
+5. **11-Language Pack Sync & Technical Polish**
+   - Added **+39 new UI terms** across all 10 language packs (`587` UI entries × 10 languages + Chinese native), fixed `Menu_IpHandelMain.Start` native button injection (`12/12` hooks active), added `SafeAddFans` bounds protection, and verified full `VER 2` backward-compatible save/load round-trips with zero errors and intact `[StockSyncFix] READY version=0.5.4 hooks=28`.
+
+### 中文
+
+#### 系统深度联动升级（`MGT2_SiliconEraWorld.dll` v1.1.1）
+1. **全局悬浮 HUD 事件推送横幅 + 待处理胶囊提示（`WorldAlertHud`）**
+   - 无需手动打开 `Ctrl + Shift + W`，每当爆发**动态行业事件、宿敌销量狙击、口碑反杀、引擎精通突破或评奖丑闻**，屏幕上方都会弹出非侵入式悬浮通知条；点击横幅或常驻待处理胶囊即可直达对应标签页（可在 `F1` 中随时开关 `EnableFloatingHudAlerts`）。
+2. **宿敌狙击全面重做：真实 8 周销量乘区 + 口碑反杀 + 双通道新闻播报**
+   - 宿敌（关系 ≤ -30）不再只是象征性扣 8 点热度，而是直接接入原版 `gameScript.SellGame()` 销量链路，对你在售大作发动 **8 周真实周销量压制（-22% ~ -32%，热度 -12）**（销量、营收、榜单与库存完全一致，零重复记账）。
+   - **口碑反杀机制**：若你的作品媒体评分高于宿敌质量标杆 **≥ 4 分**，对方狙击将彻底反噬——触发持续 **8 周的周销量暴涨（+22% ~ +35%）**、热度 +15、跨圈层增粉并震荡对手营销部门！
+   - 狙击与反杀将同时推送**原版左侧头条新闻**（`「【宿敌狙击】<宿敌> 正在狙击你的《<游戏>》！」`）与**顶部悬浮 HUD 横幅**，并在「行业宿敌与狙击」页顶部实时展示战况倍率。
+3. **自研引擎权衡：前期磨合代价 vs 后期私有精通护城河**
+   - **私有不对外出售的自研引擎**（`ownerID == myID && !sellEngine`）现在具备真实研发权衡：
+     - **第 0~1 作（磨合期 / 成长期）**：团队尚在摸索新架构，开发速度变慢（`-14%` / `-7%`）、Bug 产生变多（`+28%` / `+14%`）；
+     - **第 2 作（稳定期）**：惩罚归零，解锁 `+2%` 品质上限；
+     - **第 3~5+ 作（精通期 / 护城河）**：研发提速（`+6% ~ +15%`）、Bug 骤减（`-15% ~ -22%`），并获得 **`+4% ~ +10%` 独家品质上限加成**！
+   - **第三方商用引擎**与**你公开对外出售的自研引擎**（`sellEngine == true`）保持完全中性（无磨合惩罚，也无私有护城河加成）。旧存档会自动统计已发售作品数来无缝衔接熟练度！
+4. **年度游戏大赏公关游说与贿赂丑闻反噬**
+   - 在 `Ctrl + Shift + W` →「专利、引擎与评奖」页中，可为本年度待参评作品投入公关经费，在 `Menu_Awards.Init()` 年度评奖结算瞬间真实提升提名与夺奖权重（结算后立即还原原始评分）。
+   - **真实贿赂反噬**：口碑过硬（≥ 85%）稳健造势零反噬；但若给低分作品（< 80%）强行花钱买奖，将面临 **52% ~ 88%（夺奖更 +15%）**的黑幕曝光风险——一旦实锤将引爆**掉粉 -8% ~ -20%、IP 声望受损 -40 ~ -100、匠心口碑派与独立硬核派大厂关系暴跌 -20**，并触发红色丑闻弹窗与全网炎上热帖！
+5. **11 国语言同步与细节加固**
+   - 10 套翻译包同步新增 **39 条 v1.1.1 界面词条**（每套达 587 条 + 原生简体中文），补齐 `Menu_IpHandelMain.Start` 原生入口注入（12/12 Hook 全激活），加固 `SafeAddFans` 边界保护，存档格式升级至向下兼容的 `VER 2`，实机 QA 全链路 0 报错、`[StockSyncFix] READY version=0.5.4 hooks=28` 完整无损。
+
+---
+
 ## v1.1.0 (2026-12-08) — Living World Expansion: Game Patents, IP Crossovers, Dynamic Events & Living Rivals / Community
 ## v1.1.0 (2026-12-08) — 行业生态大扩展：游戏专利局、IP 跨厂联动、抉择型随机事件与鲜活宿敌/玩家社区
 

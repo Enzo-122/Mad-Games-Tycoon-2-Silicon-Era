@@ -376,6 +376,17 @@ namespace Mgt2SiliconEraWorld
                 mS.Earn(totalDealPay, 11);
         }
 
+        internal static void SafeAddFans(mainScript mS, int delta, int genre)
+        {
+            try
+            {
+                if (mS == null || mS.genres_ == null || mS.genres_.genres_FANS == null || mS.genres_.genres_FANS.Length == 0) return;
+                int g = (genre >= 0 && genre < mS.genres_.genres_FANS.Length) ? genre : -1;
+                mS.AddFans(delta, g);
+            }
+            catch { }
+        }
+
         internal static void PostLeftNews(mainScript mS, string text, int spriteIdx)
         {
             try

@@ -51,12 +51,16 @@ namespace Mgt2SiliconEraWorld
         private static readonly Color ColInfoBg = new Color32(218, 236, 254, 255);
         private static readonly Color ColInfoText = new Color32(24, 82, 160, 255);
 
+        internal static Transform CanvasRoot { get { return _canvasRoot; } }
+        internal static Font ThemeFont { get { return _font; } }
+        internal static Sprite RoundedSprite { get { return _roundedSprite; } }
+
         internal static bool IsOpen
         {
             get { return _root != null && _root.activeSelf; }
         }
 
-        private static bool EnsureThemeReady()
+        internal static bool EnsureThemeReady()
         {
             var mS = SiliconEraWorldPlugin.GetMainCached();
             var gui = mS != null ? mS.guiMain_ : null;
@@ -155,6 +159,7 @@ namespace Mgt2SiliconEraWorld
             if (_root == null) BuildWindow();
             _activeTab = tabIdx;
             _noticeText = "";
+            WorldAlertHud.HideToast();
             _root.SetActive(true);
             _root.transform.SetAsLastSibling();
             RefreshUi();
@@ -198,7 +203,7 @@ namespace Mgt2SiliconEraWorld
 
             // Header
             var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
-            CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（社区热评 / 专利联动 / 宿敌立场 / 随机事件）", 17, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
+            CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌狙击 / 动态事件）", 17, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-100f, 0f));
 
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
@@ -207,7 +212,7 @@ namespace Mgt2SiliconEraWorld
 
             // 4 Tabs
             var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
-            string[] titles = new string[] { "社区与媒体热评", "专利局与 IP 联动", "行业宿敌与立场", "动态事件中心" };
+            string[] titles = new string[] { "社区与媒体热评", "专利、引擎与评奖", "行业宿敌与狙击", "动态事件中心" };
             _tabImgs = new Image[4];
             _tabLbls = new Text[4];
             float tw = 216f;
@@ -271,18 +276,20 @@ namespace Mgt2SiliconEraWorld
             if (_root == null || _contentArea == null) return;
 
             int pending = WorldState.CountPendingEvents();
+            int blitzes = WorldState.CountActiveBlitzes();
             string[] titles = new string[]
             {
                 "社区与媒体热评",
-                "专利局与 IP 联动",
-                "行业宿敌与立场",
+                "专利、引擎与评奖",
+                blitzes > 0 ? ("行业宿敌与狙击 (" + blitzes + ")") : "行业宿敌与狙击",
                 pending > 0 ? ("动态事件中心 (" + pending + ")") : "动态事件中心"
             };
             for (int i = 0; i < 4; i++)
             {
                 bool sel = (i == _activeTab);
-                _tabImgs[i].color = sel ? ColBtnActive : (i == 3 && pending > 0 ? ColBtnWarn : ColBtn);
-                _tabLbls[i].color = (sel || (i == 3 && pending > 0)) ? Color.white : ColDark;
+                bool alertTab = (i == 3 && pending > 0) || (i == 2 && blitzes > 0);
+                _tabImgs[i].color = sel ? ColBtnActive : (i == 3 && pending > 0 ? ColBtnWarn : (i == 2 && blitzes > 0 ? ColBtnDanger : ColBtn));
+                _tabLbls[i].color = (sel || alertTab) ? Color.white : ColDark;
                 _tabLbls[i].text = titles[i];
             }
 
@@ -348,6 +355,34 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         private static void BuildPatentsAndIpTab(mainScript mS)
         {
+            // =================================================================
+            // v1.1.1: PROPRIETARY IN-HOUSE ENGINE ONBOARDING & MASTERY CARD
+            // =================================================================
+            AddSectionTitle("自研引擎权衡：磨合成本 vs 团队精通护城河（第三方或对外出售引擎保持中性）");
+            var myEngines = EngineAndAwardEngine.GetPlayerEngines(mS);
+            if (myEngines.Count == 0)
+            {
+                AddInfoCard("尚未研发自有游戏引擎。私有不出售的自研引擎前 2 作会经历团队磨合期（开发较慢、Bug 较多），第 3 作起逐步解锁独家速度与品质上限加成！", ColCard, ColMuted, 46f);
+            }
+            else
+            {
+                int showEng = Math.Min(myEngines.Count, 4);
+                for (int i = 0; i < showEng; i++)
+                {
+                    var eng = myEngines[i];
+                    var mod = EngineAndAwardEngine.EvaluateEngineObject(mS, eng);
+                    string eName = !string.IsNullOrEmpty(eng.myName) ? eng.myName : eng.GetName();
+                    Color bg = mod.IsSoldPublicly ? ColCard : (mod.Familiarity >= 3 ? ColGoodBg : (mod.Familiarity <= 1 ? ColWarnBg : ColInfoBg));
+                    var eCard = CreateLayoutCard(bg, 44f);
+                    string info = mod.IsSoldPublicly
+                        ? ("《" + eName + "》  |  " + mod.StageLabel)
+                        : ("《" + eName + "》  ·  已发售 " + mod.Familiarity + " 作  |  " + mod.StageLabel);
+                    CreateText(eCard.transform, info, 12, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                        Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-12f, 0f));
+                }
+            }
+
+            AddSectionTitle("游戏专利局（开放授权收周版税 / 独家封锁品质护城河与维权）");
             float moatBonus = PatentAndIpEngine.GetExclusiveQualityBonus(mS.year) * 100f;
             AddInfoCard(string.Format("游戏专利局：已注册有效专利 {0}/12 项 · 当前独家封锁护城河品质加成 +{1:0.0}%（开放授权可收周版税；独家封锁可提升自家游戏品质并发起维权诉讼）。",
                 PatentAndIpEngine.CountActivePatents(mS.year), moatBonus), ColCard, ColDark, 48f);
@@ -515,14 +550,97 @@ namespace Mgt2SiliconEraWorld
                     12, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-12f, 0f));
             }
+
+            // =================================================================
+            // v1.1.1: ANNUAL AWARD LOBBYING & BRIBERY SCANDAL BACKLASH
+            // =================================================================
+            AddSectionTitle("年度游戏大赏公关游说（提高提名与夺奖权重 · 低分强行买奖大概率触发贿赂丑闻反噬！）");
+            long lobbyCost = EngineAndAwardEngine.GetAwardLobbyCost(mS);
+            var eligible = EngineAndAwardEngine.GetEligibleAwardGames(mS);
+            if (eligible.Count == 0)
+            {
+                AddInfoCard("暂无待参评的本年度已发售游戏（发售新作品后可在年度评奖前进行公关造势，需经费 " + mS.GetMoney(lobbyCost, true) + "）。", ColCard, ColMuted, 44f);
+            }
+            else
+            {
+                int showAw = Math.Min(eligible.Count, 4);
+                for (int i = 0; i < showAw; i++)
+                {
+                    var g = eligible[i];
+                    var existing = WorldState.GetPendingAwardLobby(g.myID);
+                    int risk = EngineAndAwardEngine.GetBacklashChancePercent(g.reviewTotal);
+                    Color bg = existing != null ? ColInfoBg : (risk >= 50 ? ColBadBg : (risk > 0 ? ColWarnBg : ColGoodBg));
+                    var awCard = CreateLayoutCard(bg, 54f);
+                    string riskTxt = risk <= 0 ? "反噬风险 0%（口碑过硬）" : ("贿赂反噬风险 " + risk + "%");
+                    CreateText(awCard.transform, "《" + g.GetNameSimple() + "》  ·  媒体评分 " + g.reviewTotal + "%  ·  " + riskTxt,
+                        13, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                        Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-220f, 0f));
+
+                    if (existing != null)
+                    {
+                        CreateText(awCard.transform, "公关已生效（待颁奖）", 12, FontStyle.Bold, ColInfoText, TextAnchor.MiddleRight,
+                            new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-210f, 0f), new Vector2(-12f, 0f));
+                    }
+                    else
+                    {
+                        var capG = g;
+                        Color btnCol = risk >= 50 ? ColBtnDanger : (risk > 0 ? ColBtnWarn : ColBtnGreen);
+                        CreateButton(awCard.transform, "评奖公关 (" + mS.GetMoney(lobbyCost, true) + ")",
+                            btnCol, Color.white, 11,
+                            new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-206f, -15f), new Vector2(-12f, 15f),
+                            delegate
+                            {
+                                string msg;
+                                EngineAndAwardEngine.StartAwardLobby(mS, capG, out msg);
+                                _noticeText = msg;
+                                RefreshUi();
+                            });
+                    }
+                }
+            }
+
+            int showHist = Math.Min(WorldState.AwardLobbies.Count, 4);
+            for (int i = 0; i < showHist; i++)
+            {
+                var a = WorldState.AwardLobbies[i];
+                if (!a.Resolved) continue;
+                var hCard = CreateLayoutCard(a.BacklashTriggered ? ColBadBg : ColGoodBg, 46f);
+                CreateText(hCard.transform, "[" + a.Year + "Y] " + a.Summary, 12, FontStyle.Normal,
+                    a.BacklashTriggered ? ColBadText : ColGoodText, TextAnchor.MiddleLeft,
+                    Vector2.zero, Vector2.one, new Vector2(12f, 2f), new Vector2(-12f, -2f));
+            }
         }
 
         // =====================================================================
-        // TAB 2: RIVAL STUDIOS, PERSONALITIES & AGENDAS
+        // TAB 2: RIVAL STUDIOS, ACTIVE SALES BLITZES & DIPLOMACY
         // =====================================================================
         private static void BuildRivalsTab(mainScript mS)
         {
-            AddInfoCard("行业宿敌与动态立场：每家大厂都有独立审美与商业野心，会对你的新作做出真实评价与反制。好感高可签跨厂联动并获盟友力荐；关系恶化则会触发竞品广告狙击与舆论交锋！", ColCard, ColDark, 48f);
+            AddInfoCard("行业宿敌与动态狙击：每家大厂都有独立审美与商业野心。关系 ≤ -30 会对你发动 8 周真实销量狙击（-22%~-32%）；若你的评分高于对手标杆 ≥ 4 分，将触发「口碑反杀」反向暴涨销量 +22%~+35%！", ColCard, ColDark, 52f);
+
+            // v1.1.1: Active Rival Sales Blitzes & Quality Counter-Crushes right at top!
+            if (WorldState.CountActiveBlitzes() > 0)
+            {
+                AddSectionTitle("正在进行的宿敌销量狙击战 / 口碑反杀");
+                for (int i = 0; i < WorldState.ActiveBlitzes.Count; i++)
+                {
+                    var b = WorldState.ActiveBlitzes[i];
+                    if (b.WeeksLeft <= 0) continue;
+                    Color bg = b.IsCounterCrushed ? ColGoodBg : ColBadBg;
+                    Color fg = b.IsCounterCrushed ? ColGoodText : ColBadText;
+                    int pct = Mathf.RoundToInt(Mathf.Abs(b.SalesMultiplier - 1f) * 100f);
+                    string tag = b.IsCounterCrushed
+                        ? ("【口碑反杀 · 周销量 +" + pct + "%】")
+                        : ("【宿敌狙击 · 周销量 -" + pct + "%】");
+                    var bCard = CreateLayoutCard(bg, 56f);
+                    CreateText(bCard.transform, tag + " " + b.RivalName + " vs 《" + b.GameName + "》  ·  剩余 " + b.WeeksLeft + " 周",
+                        13, FontStyle.Bold, fg, TextAnchor.UpperLeft,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -28f), new Vector2(-12f, -6f));
+                    CreateText(bCard.transform, "对手质量标杆 " + b.RivalQualityBar + "% vs 你的媒体评分 " + b.PlayerScore + "%  |  当前实时周销量倍率：" + b.SalesMultiplier.ToString("0.00") + "x",
+                        12, FontStyle.Normal, ColDark, TextAnchor.LowerLeft,
+                        new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 6f), new Vector2(-12f, 28f));
+                }
+            }
 
             var list = new List<RivalProfile>(WorldState.Rivals.Values);
             list.Sort(delegate(RivalProfile a, RivalProfile b) { return Math.Abs(b.Relation).CompareTo(Math.Abs(a.Relation)); });

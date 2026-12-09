@@ -546,3 +546,42 @@ IP 声望培育：	IP-Pflege:
 行业突发快讯	Eilmeldung
 IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）	IP-Lizenzen & Studio-Crossovers (Eigene IP >= 80)
 快捷键：Ctrl+Shift+W 行业生态中心 · 可在 F1 配置可选 OpenAI/Ollama 实时 AI 评测接口 · Esc 关闭	Hotkey: Ctrl+Shift+W Branchen-Hub · Optional OpenAI/Ollama in F1 · Esc Schließen
+硅谷纪元 · 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌狙击 / 动态事件）	Silicon Era · Branchen-Hub (Community / Patente, Engines & Awards / Rivalen-Blitz / Events)
+专利、引擎与评奖	Patente, Engines & Awards
+行业宿敌与狙击	Rivalen & Verkaufs-Blitz
+自研引擎权衡：磨合成本 vs 团队精通护城河（第三方或对外出售引擎保持中性）	Eigene Engine: Einarbeitungskosten vs. Meister-Bonus (Fremd- & verkaufte Engines bleiben neutral)
+游戏专利局（开放授权收周版税 / 独家封锁品质护城河与维权）	Spiele-Patentamt (Offene Lizenzgebühren vs. Exklusive Qualitäts-Boni & Klagen)
+年度游戏大赏公关游说（提高提名与夺奖权重 · 低分强行买奖大概率触发贿赂丑闻反噬！）	Award-Lobbying (Erhöht Jury-Chancen · Bei schwachen Spielen droht Bestechungs-Skandal!)
+正在进行的宿敌销量狙击战 / 口碑反杀	Aktive Rivalen-Verkaufsblitze & Qualitäts-Konter
+公关已生效（待颁奖）	Lobby aktiv (Wartet auf Awards)
+评奖公关	Jury-Lobbying
+反噬风险 0%（口碑过硬）	Skandal-Risiko 0% (Gefeiert)
+贿赂反噬风险 	Skandal-Risiko 
+第三方商用引擎（无磨合成本 / 无独家加成）	Drittanbieter-Engine (Kein Malus / Kein Eigen-Bonus)
+公开授权引擎（已对外出售 · 无磨合惩罚 / 无私有护城河）	Verkaufte Engine (Neutral · Kein Malus / Kein exklusiver Bonus)
+私有磨合期 Lv.0（开发速度 -14%，Bug +28%）	Einarbeitung Lv.0 (Tempo -14%, Bugs +28%)
+私有成长期 Lv.1（开发速度 -7%，Bug +14%）	Aufbauphase Lv.1 (Tempo -7%, Bugs +14%)
+私有稳定期 Lv.2（磨合完成，品质上限 +2%）	Stabilisiert Lv.2 (Kein Malus, Qualität +2%)
+私有精通期 Lv.3（速度 +6%，Bug -15%，品质 +4%）	Meisterschaft Lv.3 (Tempo +6%, Bugs -15%, Qualität +4%)
+私有宗师期 Lv.4（速度 +10%，Bug -20%，品质 +7%）	Großmeister Lv.4 (Tempo +10%, Bugs -20%, Qualität +7%)
+私有护城河 Lv.5+（速度 +15%，Bug -22%，品质 +10%）	Tech-Monopol Lv.5+ (Tempo +15%, Bugs -22%, Qualität +10%)
+待处理行业事件	Offenes Branchen-Event
+宿敌销量狙击中	Rivalen-Blitz aktiv
+口碑反杀热卖中	Qualitäts-Konter Boom
+点击打开动态事件中心 [Ctrl+Shift+W]	Klicken für Branchen-Events [Ctrl+Shift+W]
+点击查看战报	Bericht ansehen
+点击查看战况	Details ansehen
+点击决策	Jetzt entscheiden
+【行业突发事件】	[Branchen-Event] 
+【宿敌狙击】	[Rivalen-Blitz] 
+【口碑反杀】	[Qualitäts-Konter!] 
+【评奖贿赂丑闻】	[Bestechungsskandal!] 
+【年度大赏加冕】	[Award-Sieger!] 
+【自研引擎磨合完成】	[Engine stabilisiert] 
+【自研引擎精通突破】	[Engine-Meisterschaft!] 
+【盟友力荐】	[Verbündeten-Lob] 
+正在狙击你的	 greift dein Spiel an: 
+对手质量标杆	Rivalen-Qualitätsmesslatte
+当前实时周销量倍率：	Aktueller Wochenumsatz-Faktor: 
+行业宿敌与动态狙击：每家大厂都有独立审美与商业野心。关系 ≤ -30 会对你发动 8 周真实销量狙击（-22%~-32%）；若你的评分高于对手标杆 ≥ 4 分，将触发「口碑反杀」反向暴涨销量 +22%~+35%！	Rivalen & Verkaufsblitze: Bei Beziehung <= -30 starten Rivalen 8-Wochen-Blitze (-22% bis -32%). Übertriffst du ihre Messlatte um >= 4 Punkte, konterst du mit +22% bis +35% Umsatz!
+尚未研发自有游戏引擎。私有不出售的自研引擎前 2 作会经历团队磨合期（开发较慢、Bug 较多），第 3 作起逐步解锁独家速度与品质上限加成！	Noch keine eigene Engine entwickelt. Private Engines haben bei Spiel 0-1 Einarbeitungskosten, schalten aber ab Spiel 3 exklusive Tempo- & Qualitäts-Boni frei!

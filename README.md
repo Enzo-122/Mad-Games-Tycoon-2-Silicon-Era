@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.1.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.1.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -50,7 +50,7 @@
 | `Ctrl + Shift + F7` | Official Esports Sponsorship | 官方电竞赛事赞助 |
 | `G` | Business Trend Charts | 经营趋势图表 |
 | `F1` | Mod Configuration Manager | 模组配置管理器 |
-| `Ctrl + Shift + W` | Living World Hub (Community & Press / Patents & IP Crossovers / Rival Agendas / Random Events) | 行业生态中心（社区热评 / 专利与 IP 联动 / 宿敌立场 / 动态事件） |
+| `Ctrl + Shift + W` | Living World Hub (Community & Press / Patents, Engines & Award Lobbying / Rival Sales Blitzes / Dynamic Events + Floating HUD Alerts) | 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌销量狙击 / 动态事件 + 悬浮 HUD 推送） |
 | `Ctrl + Shift + S` | Active Subsidiary Operations (Patching / IP / Autonomous Dev) | 子公司主动运营（老游戏维护 / IP 培育 / 自主立项） |
 | `Ctrl + Shift + C` | Custom Crowdfunding & Public Backlash Hub | 自定义众筹与舆论反噬管理 |
 | `Ctrl + Shift + L` | 11-Language Switcher | 11 国语言选择器 |
@@ -69,13 +69,13 @@
 ## 📂 Repository Structure / 仓库结构
 
 - `docs/` — Full installation & feature guides in all **11 languages**
-- `lang/` — Editable `.tsv` localization packs (421 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
+- `lang/` — Editable `.tsv` localization packs (587 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
 - `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
 - `src/MGT2_SiliconEraBalance/` — C# source for the console/handheld review fix, realistic historical company valuations, currency formatting safeguard & AI/GPU management rebalance
 - `src/MGT2_SiliconEraOps/` — C# source for Active Subsidiary Operations & Custom Crowdfunding Goals / Public Backlash (100% native UGUI)
-- `src/MGT2_SiliconEraWorld/` — C# source for v1.1.0 Living World Expansion: Game Patents, IP Licensing & Crossovers, Choice-Driven Random Events, Living Rival Agendas, Live Community & Optional Async LLM Reviews (100% native UGUI)
+- `src/MGT2_SiliconEraWorld/` — C# source for v1.1.1 Living World & Interconnected Systems: Floating HUD Alerts, Real 8-Week Rival Sales Blitzes & Quality Counter-Crush, Proprietary Engine Onboarding/Mastery Tradeoffs, Award Lobbying & Bribery Backlash, Game Patents, IP Crossovers, Dynamic Events, Living Rivals, Live Community & Optional Async LLM Reviews (100% native UGUI)
 
 ---
 

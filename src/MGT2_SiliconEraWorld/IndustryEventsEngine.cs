@@ -129,6 +129,10 @@ namespace Mgt2SiliconEraWorld
                 Upvotes = UnityEngine.Random.Range(900, 4200)
             });
             PatentAndIpEngine.PostLeftNews(mS, "<b>行业突发事件（待决策）</b>\n" + ev.Title + "\n按 Ctrl+Shift+W 打开「行业生态中心」选择应对方案！", 34);
+            WorldAlertHud.ShowToast(
+                "【行业突发事件】" + ev.Title,
+                "点击此处立即进入「动态事件中心」做出战略抉择（剩余 " + ev.WeeksRemaining + " 周）",
+                3, 2);
             return ev;
         }
 
