@@ -19,7 +19,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.1.2")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.2.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -30,11 +30,15 @@ namespace Mgt2SiliconEraWorld
         internal static ConfigEntry<bool> CfgEnableEngineTradeoffs;
         internal static ConfigEntry<bool> CfgEnableAwardLobbying;
 
-        // Optional BYOK OpenAI-compatible / Local Ollama LLM settings (OFF by default -> zero latency offline engine)
+        // Optional BYOK OpenAI-compatible / DeepSeek / Local Ollama LLM settings (OFF by default -> zero latency world-aware offline engine)
         internal static ConfigEntry<bool> CfgLlmEnabled;
         internal static ConfigEntry<string> CfgLlmEndpoint;
         internal static ConfigEntry<string> CfgLlmModel;
         internal static ConfigEntry<string> CfgLlmApiKey;
+        internal static ConfigEntry<float> CfgLlmTemperature;
+        internal static ConfigEntry<int> CfgLlmMaxTokens;
+        internal static ConfigEntry<int> CfgLlmTimeoutSec;
+        internal static ConfigEntry<bool> CfgEnableExternalAiGameDescBridge;
 
         private Harmony _harmony;
         private static mainScript _cachedMain;
@@ -66,13 +70,21 @@ namespace Mgt2SiliconEraWorld
                 "v1.1.1: Enables annual Mad Games Awards lobbying/bribery with real scandal backlash when lobbying low-scoring games.");
 
             CfgLlmEnabled = Config.Bind("OptionalLLM", "EnableLiveLlmReviews", false,
-                "Optional: Enable live AI-generated press & community reactions via an OpenAI-compatible or local Ollama endpoint (runs asynchronously, never blocks FPS).");
-            CfgLlmEndpoint = Config.Bind("OptionalLLM", "ApiEndpoint", "http://localhost:11434/v1/chat/completions",
-                "OpenAI-compatible chat completions URL (e.g. local Ollama http://localhost:11434/v1/chat/completions or https://api.openai.com/v1/chat/completions).");
-            CfgLlmModel = Config.Bind("OptionalLLM", "ModelName", "llama3.2",
-                "Model identifier for your LLM endpoint (e.g. llama3.2, qwen2.5, gpt-4o-mini).");
+                "v1.2.0 Optional: Enable live era-locked, Living-World-aware 3-outlet press & 5-player reviews via DeepSeek / OpenAI / local Ollama (async ThreadPool, zero FPS impact).");
+            CfgLlmEndpoint = Config.Bind("OptionalLLM", "ApiEndpoint", "https://api.deepseek.com/v1/chat/completions",
+                "OpenAI-compatible chat completions URL (e.g. https://api.deepseek.com/v1/chat/completions, https://api.openai.com/v1/chat/completions, or local Ollama http://localhost:11434/v1/chat/completions).");
+            CfgLlmModel = Config.Bind("OptionalLLM", "ModelName", "deepseek-chat",
+                "Model identifier for your LLM endpoint (e.g. deepseek-chat, gpt-4o-mini, qwen2.5, llama3.2).");
             CfgLlmApiKey = Config.Bind("OptionalLLM", "ApiKey", "",
-                "Optional Bearer API key (leave empty for local Ollama).");
+                "Bearer API key (leave empty for local Ollama).");
+            CfgLlmTemperature = Config.Bind("OptionalLLM", "Temperature", 1.0f,
+                "Sampling temperature for AI reviews (0.2 - 1.5; default 1.0 gives vivid press & player voices).");
+            CfgLlmMaxTokens = Config.Bind("OptionalLLM", "MaxTokens", 1200,
+                "Maximum response tokens per AI deep review (default 1200).");
+            CfgLlmTimeoutSec = Config.Bind("OptionalLLM", "TimeoutSeconds", 60,
+                "HTTP request timeout in seconds for async LLM reviews.");
+            CfgEnableExternalAiGameDescBridge = Config.Bind("OptionalLLM", "EnableExternalAiGameDescBridge", true,
+                "v1.2.0: If external mod mods/AI_GameDesc exists, safely exports world_context.txt and syncs 【行业世界状态】 into ai_config.json with strict JSON validation & backup.");
         }
 
         private void Start()
@@ -108,9 +120,10 @@ namespace Mgt2SiliconEraWorld
             EscapeKeyGuard.Install(_harmony);
             SiliconEraDockAndHubBridge.Install(_harmony);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.1.2 active (patched " + patched
-                + " hooks; Hotkey: Ctrl+Shift+W = Living World / Patents / Engines / Awards / Events; HUDAlerts="
-                + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled + "; Optional LLM=" + CfgLlmEnabled.Value + ").");
+            Log.LogInfo("MGT2 Silicon Era Living World 1.2.0 active (patched " + patched
+                + " hooks; Hotkey: Ctrl+Shift+W = Living World / AI Reviews / Patents / Engines / Awards / Events; HUDAlerts="
+                + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
+                + "; AiBridge=True; LiveLLM=" + CfgLlmEnabled.Value + ").");
         }
 
         private int PatchPre(MethodBase target, string prefixName, BindingFlags sbf)

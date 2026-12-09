@@ -29,6 +29,8 @@ namespace Mgt2SiliconEraWorld
 
         private static int _selectedIpGameId = -1;
         private static int _selectedPartnerId = -1;
+        private static bool _showWorldContextPreview;
+        private static int _expandedReviewId = -1;
 
         // Vanilla MGT2 authentic palette
         private static readonly Color ColBg = new Color32(236, 239, 243, 255);
@@ -353,7 +355,7 @@ namespace Mgt2SiliconEraWorld
             LivingWorldAndAiEngine.EnsureRivalsSeeded(mS);
             LivingWorldAndAiEngine.DrainLlmQueue();
 
-            if (_activeTab == 0) BuildCommunityTab();
+            if (_activeTab == 0) BuildCommunityTab(mS);
             else if (_activeTab == 1) BuildPatentsAndIpTab(mS);
             else if (_activeTab == 2) BuildRivalsTab(mS);
             else BuildEventsTab(mS);
@@ -364,15 +366,117 @@ namespace Mgt2SiliconEraWorld
         }
 
         // =====================================================================
-        // TAB 0: LIVE PLAYER COMMUNITY & PRESS REVIEWS
+        // TAB 0: LIVE PLAYER COMMUNITY, WORLD-AWARE AI PRESS & BRIDGE CONTROL
         // =====================================================================
-        private static void BuildCommunityTab()
+        private static void BuildCommunityTab(mainScript mS)
         {
-            string llmMode = SiliconEraWorldPlugin.CfgLlmEnabled.Value
-                ? ("实时 LLM AI 评委已开启（模型：" + SiliconEraWorldPlugin.CfgLlmModel.Value + "）")
-                : "离线动态引擎运行中（可在 F1 → Silicon Era Living World 中开启可选 OpenAI / 本地 Ollama 实时 AI 评测）";
-            AddInfoCard("鲜活行业社区与媒体热评：" + llmMode, ColInfoBg, ColInfoText, 44f);
+            // v1.2.0 AI Deep Press & Living World Bridge Control Panel
+            bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled.Value;
+            string llmMode = llmOn
+                ? ("实时 AI 时代评委已开启（模型：" + SiliconEraWorldPlugin.CfgLlmModel.Value + " · 自动注入行业世界状态与 1976-2025 技术年表）")
+                : "世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 深度评测）";
+            string statusLine = !string.IsNullOrEmpty(AiReviewEngine.LastStatusMessage)
+                ? ("\n状态：" + AiReviewEngine.LastStatusMessage)
+                : "\n提示：世界上下文桥接与时代评测体系整合自 shiqian114 / hudanping1 原型，亦原生兼容外部 AI_GameDesc。";
 
+            var ctrlCard = CreateLayoutCard(ColInfoBg, 94f);
+            CreateText(ctrlCard.transform, llmMode + statusLine, 12, FontStyle.Normal, ColInfoText, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -54f), new Vector2(-12f, -6f));
+
+            CreateButton(ctrlCard.transform, "为最新发售游戏生成深度评测", ColBtnGreen, Color.white, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 8f), new Vector2(280f, 36f),
+                delegate
+                {
+                    string msg;
+                    AiReviewEngine.GenerateReviewForLatestPlayerGame(mS, out msg);
+                    _noticeText = msg;
+                    RefreshUi();
+                });
+
+            CreateButton(ctrlCard.transform, _showWorldContextPreview ? "隐藏世界上下文预览" : "预览注入 AI 的行业世界状态",
+                _showWorldContextPreview ? ColBtnWarn : ColBtnActive, Color.white, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(290f, 8f), new Vector2(560f, 36f),
+                delegate
+                {
+                    _showWorldContextPreview = !_showWorldContextPreview;
+                    RefreshUi();
+                });
+
+            CreateButton(ctrlCard.transform, AiReviewEngine.IsBusy ? "AI 请求中…" : "测试 AI 接口连通性",
+                llmOn ? ColBtnActive : ColSubtle, llmOn ? Color.white : ColMuted, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(570f, 8f), new Vector2(868f, 36f),
+                delegate
+                {
+                    if (!llmOn)
+                    {
+                        _noticeText = "请先按 F1 → Silicon Era Living World 开启 EnableLiveLlmReviews 并填入 API Key 或本地 Ollama 地址。";
+                    }
+                    else
+                    {
+                        AiReviewEngine.TestConnectionAsync();
+                        _noticeText = AiReviewEngine.LastStatusMessage;
+                    }
+                    RefreshUi();
+                });
+
+            // Optional inline World Context Bridge preview (live snapshot fed into AI reviews!)
+            if (_showWorldContextPreview)
+            {
+                string ctx = WorldContextBridge.BuildWorldContext(mS, 6, 6, 6, 4);
+                if (string.IsNullOrEmpty(ctx))
+                    ctx = "【行业世界状态】当前存档尚无专利、宿敌狙击或社区热帖，游玩几周或发售首作后自动填充。";
+                int lineCount = 1;
+                for (int c = 0; c < ctx.Length; c++) if (ctx[c] == '\n') lineCount++;
+                float h = Mathf.Clamp(lineCount * 17f + 24f, 84f, 260f);
+                var ctxCard = CreateLayoutCard(ColWarnBg, h);
+                CreateText(ctxCard.transform, ctx, 11, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                    Vector2.zero, Vector2.one, new Vector2(12f, 8f), new Vector2(-12f, -8f));
+            }
+
+            // v1.2.0 Era-Locked 3-Outlet Deep Press & Player Review Dossiers
+            if (WorldState.AiReviews.Count > 0)
+            {
+                AddSectionTitle("时代深度首发评测特刊（三家分歧媒体 + 玩家口碑 + 行业世界联动）");
+                int showRev = Math.Min(WorldState.AiReviews.Count, 5);
+                for (int i = 0; i < showRev; i++)
+                {
+                    var rev = WorldState.AiReviews[i];
+                    bool expanded = (_expandedReviewId == rev.Id) || (i == 0 && _expandedReviewId == -1);
+                    string badge = rev.FromLlm ? "[AI 实时大模型]" : "[世界感知离线版]";
+                    string trail = (!string.IsNullOrEmpty(rev.TrailblazerVerdict) && rev.TrailblazerVerdict != "无开创性" && rev.TrailblazerVerdict != "None")
+                        ? (" · 开创性：" + rev.TrailblazerVerdict)
+                        : "";
+
+                    if (!expanded)
+                    {
+                        var capId = rev.Id;
+                        var mini = CreateLayoutCard(rev.Score >= 80 ? ColGoodBg : (rev.Score < 65 ? ColBadBg : ColCard), 48f);
+                        CreateText(mini.transform, "[" + rev.Year + "Y W" + rev.Week + "] " + badge + " 《" + rev.GameName + "》 综合评分 " + rev.Score + "/100" + trail,
+                            13, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                            Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-120f, 0f));
+                        CreateButton(mini.transform, "展开全文", ColBtnActive, Color.white, 11,
+                            new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-106f, -13f), new Vector2(-12f, 13f),
+                            delegate { _expandedReviewId = capId; RefreshUi(); });
+                    }
+                    else
+                    {
+                        int lines = 2;
+                        for (int c = 0; c < rev.FullText.Length; c++) if (rev.FullText[c] == '\n') lines++;
+                        float cardH = Mathf.Clamp(lines * 19f + 68f, 175f, 390f);
+                        var full = CreateLayoutCard(rev.Score >= 80 ? ColGoodBg : (rev.Score < 65 ? ColBadBg : ColCard), cardH);
+                        CreateText(full.transform, "[" + rev.Year + "Y W" + rev.Week + "] " + badge + " 《" + rev.GameName + "》 综合评分 " + rev.Score + "/100" + trail,
+                            14, FontStyle.Bold, rev.Score >= 80 ? ColGoodText : (rev.Score < 65 ? ColBadText : ColDark), TextAnchor.UpperLeft,
+                            new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -30f), new Vector2(-115f, -6f));
+                        CreateButton(full.transform, "收起", ColSubtle, ColDark, 11,
+                            new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-88f, -30f), new Vector2(-12f, -6f),
+                            delegate { _expandedReviewId = -2; RefreshUi(); });
+                        CreateText(full.transform, rev.FullText, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                            new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 8f), new Vector2(-12f, -34f));
+                    }
+                }
+            }
+
+            AddSectionTitle("实时社区热帖与大厂舆论动态");
             if (WorldState.Feed.Count == 0)
             {
                 AddInfoCard("社区暂时风平浪静。当你或行业大厂发售新作、注册专利、签约联动或爆发行业事件时，媒体锐评与玩家讨论帖将实时刷新于此！", ColCard, ColMuted, 56f);

@@ -1,10 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Net;
-using System.Reflection;
-using System.Text;
-using System.Threading;
 using UnityEngine;
 
 namespace Mgt2SiliconEraWorld
@@ -14,17 +9,9 @@ namespace Mgt2SiliconEraWorld
     // plus optional async OpenAI-compatible / Ollama local LLM integration (BYOK in F1).
     internal static class LivingWorldAndAiEngine
     {
-        private static readonly object _llmQueueLock = new object();
-        private static readonly Queue<CommunityPost> _pendingLlmPosts = new Queue<CommunityPost>();
-        private static int _activeLlmRequests;
-
         internal static void DrainLlmQueue()
         {
-            lock (_llmQueueLock)
-            {
-                while (_pendingLlmPosts.Count > 0)
-                    WorldState.AddPost(_pendingLlmPosts.Dequeue());
-            }
+            AiReviewEngine.DrainQueues();
         }
 
         internal static void EnsureRivalsSeeded(mainScript mS)
@@ -207,6 +194,7 @@ namespace Mgt2SiliconEraWorld
             EnsureRivalsSeeded(mS);
             DrainLlmQueue();
             TickActiveBlitzes(mS);
+            WorldContextBridge.SyncExternalAiGameDescIfPresent(mS);
 
             // Every ~10 weeks, let an opinionated rival make an autonomous move based on their relation!
             if ((mS.week + mS.year * 7) % 10 != 0) return;
@@ -612,11 +600,9 @@ namespace Mgt2SiliconEraWorld
                 Upvotes = UnityEngine.Random.Range(850, 12000)
             });
 
-            // 4. Optional Live OpenAI-compatible / Local Ollama LLM Press & Community Generation (Async!)
-            if (SiliconEraWorldPlugin.CfgLlmEnabled.Value)
-            {
-                DispatchAsyncLlmReview(mS.year, mS.week, gName, score, hype);
-            }
+            // 4. v1.2.0 Era-Locked, World-Context-Aware 3-Outlet Press & Player Dossier
+            //    (Runs offline 3-outlet review instantly, OR full async LLM review if enabled in F1!)
+            AiReviewEngine.DispatchLaunchReview(mS, g, false);
         }
 
         private static void HandleRivalLaunch(mainScript mS, gameScript g)
@@ -649,147 +635,6 @@ namespace Mgt2SiliconEraWorld
                 Sentiment = isHit ? 1 : -1,
                 Upvotes = UnityEngine.Random.Range(1400, 11000)
             });
-        }
-
-        // =====================================================================
-        // OPTIONAL ASYNC OPENAI-COMPATIBLE / LOCAL OLLAMA LLM INTEGRATION (BYOK)
-        // Runs strictly on background ThreadPool — NEVER blocks Unity FPS!
-        // =====================================================================
-        private static void DispatchAsyncLlmReview(int year, int week, string gameName, int score, float hype)
-        {
-            string endpoint = SiliconEraWorldPlugin.CfgLlmEndpoint.Value;
-            string model = SiliconEraWorldPlugin.CfgLlmModel.Value;
-            string apiKey = SiliconEraWorldPlugin.CfgLlmApiKey.Value;
-            if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(model)) return;
-            if (Interlocked.Increment(ref _activeLlmRequests) > 2)
-            {
-                Interlocked.Decrement(ref _activeLlmRequests);
-                return;
-            }
-
-            string lang = DetectActiveLang();
-            ThreadPool.QueueUserWorkItem(delegate
-            {
-                try
-                {
-                    string prompt = "You are a sharp video game critic and community forum in year " + year
-                        + ". The studio just launched \"" + gameName + "\" with review score " + score
-                        + "/100 and pre-launch hype " + Mathf.RoundToInt(hype)
-                        + ". Write a vivid 2-sentence press + player reaction in language code '" + lang
-                        + "'. Keep it under 120 words, plain text only.";
-
-                    string bodyJson = "{\"model\":\"" + JsonEsc(model) + "\",\"temperature\":0.8,\"max_tokens\":180,\"messages\":[{\"role\":\"user\",\"content\":\"" + JsonEsc(prompt) + "\"}]}";
-                    byte[] payload = Encoding.UTF8.GetBytes(bodyJson);
-
-                    var req = (HttpWebRequest)WebRequest.Create(endpoint);
-                    req.Method = "POST";
-                    req.ContentType = "application/json";
-                    req.Timeout = 12000;
-                    req.ReadWriteTimeout = 12000;
-                    if (!string.IsNullOrEmpty(apiKey))
-                        req.Headers["Authorization"] = "Bearer " + apiKey.Trim();
-
-                    using (var rs = req.GetRequestStream())
-                        rs.Write(payload, 0, payload.Length);
-
-                    string respText;
-                    using (var resp = (HttpWebResponse)req.GetResponse())
-                    using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
-                        respText = sr.ReadToEnd();
-
-                    string content = ExtractChatContent(respText);
-                    if (!string.IsNullOrEmpty(content))
-                    {
-                        lock (_llmQueueLock)
-                        {
-                            _pendingLlmPosts.Enqueue(new CommunityPost
-                            {
-                                Year = year,
-                                Week = week,
-                                Kind = PostKind.PressReview,
-                                Author = "AI 实时特约评委 (LLM)",
-                                Title = "[AI Live] 《" + gameName + "》深度快评 (" + score + "/100)",
-                                Body = content.Trim(),
-                                Sentiment = score >= 80 ? 1 : (score < 65 ? -1 : 0),
-                                Upvotes = 2048,
-                                FromLlm = true
-                            });
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    if (SiliconEraWorldPlugin.Log != null)
-                        SiliconEraWorldPlugin.Log.LogInfo("Optional LLM request skipped/fallback: " + ex.Message);
-                }
-                finally
-                {
-                    Interlocked.Decrement(ref _activeLlmRequests);
-                }
-            });
-        }
-
-        private static string DetectActiveLang()
-        {
-            try
-            {
-                foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
-                {
-                    var t = a.GetType("Mgt2Localization.LocalizationEngine", false);
-                    if (t == null) continue;
-                    const BindingFlags sbf = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-                    var p = t.GetProperty("ActiveLang", sbf);
-                    var f = t.GetField("ActiveLang", sbf);
-                    string v = p != null ? p.GetValue(null, null) as string : (f != null ? f.GetValue(null) as string : null);
-                    if (!string.IsNullOrEmpty(v)) return v;
-                }
-            }
-            catch { }
-            return "en";
-        }
-
-        private static string JsonEsc(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return "";
-            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", " ");
-        }
-
-        // Dependency-free extractor for OpenAI-compatible JSON choices[0].message.content
-        private static string ExtractChatContent(string json)
-        {
-            if (string.IsNullOrEmpty(json)) return null;
-            int idx = json.IndexOf("\"content\"", StringComparison.Ordinal);
-            if (idx < 0) return null;
-            int colon = json.IndexOf(':', idx + 9);
-            if (colon < 0) return null;
-            int q1 = json.IndexOf('"', colon + 1);
-            if (q1 < 0) return null;
-            var sb = new StringBuilder();
-            bool esc = false;
-            for (int i = q1 + 1; i < json.Length; i++)
-            {
-                char ch = json[i];
-                if (esc)
-                {
-                    if (ch == 'n') sb.Append(' ');
-                    else if (ch == 'r' || ch == 't') sb.Append(' ');
-                    else if (ch == '"' || ch == '\\' || ch == '/') sb.Append(ch);
-                    else if (ch == 'u' && i + 4 < json.Length)
-                    {
-                        int code;
-                        if (int.TryParse(json.Substring(i + 1, 4), System.Globalization.NumberStyles.HexNumber, null, out code))
-                        {
-                            sb.Append((char)code);
-                            i += 4;
-                        }
-                    }
-                    esc = false;
-                }
-                else if (ch == '\\') esc = true;
-                else if (ch == '"') break;
-                else sb.Append(ch);
-            }
-            return sb.ToString();
         }
     }
 }

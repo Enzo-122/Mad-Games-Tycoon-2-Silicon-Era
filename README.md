@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.1.2 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.2.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -69,13 +69,13 @@
 ## 📂 Repository Structure / 仓库结构
 
 - `docs/` — Full installation & feature guides in all **11 languages**
-- `lang/` — Editable `.tsv` localization packs (594 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
+- `lang/` — Editable `.tsv` localization packs (604 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
 - `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
 - `src/MGT2_SiliconEraBalance/` — C# source for the console/handheld review fix, realistic historical company valuations, currency formatting safeguard & AI/GPU management rebalance
 - `src/MGT2_SiliconEraOps/` — C# source for Active Subsidiary Operations & Custom Crowdfunding Goals / Public Backlash (100% native UGUI)
-- `src/MGT2_SiliconEraWorld/` — C# source for v1.1.1 Living World & Interconnected Systems: Floating HUD Alerts, Real 8-Week Rival Sales Blitzes & Quality Counter-Crush, Proprietary Engine Onboarding/Mastery Tradeoffs, Award Lobbying & Bribery Backlash, Game Patents, IP Crossovers, Dynamic Events, Living Rivals, Live Community & Optional Async LLM Reviews (100% native UGUI)
+- `src/MGT2_SiliconEraWorld/` — C# source for v1.2.0 Living World & Era-Locked AI Press Engine: Living World Context Bridge (`WorldContextBridge`), 1952–2025 Era Knowledge Base (`EraKnowledgeBase`), 3-Outlet + 5-Player World-Aware Offline & Async LLM Reviews (`AiReviewEngine`), Floating HUD Alerts, Top-Bar Quick Launcher & ESC Guard, Real 8-Week Rival Sales Blitzes & Counter-Crush, Proprietary Engine Tradeoffs, Award Lobbying Backlash, Game Patents, IP Crossovers & Dynamic Events (100% native UGUI)
 
 ---
 
@@ -90,3 +90,4 @@
 
 - Provided by / 整合与制作：**NexusMods: zjjans · GitHub: Enzo-122, hhx79**（由「NexusMods」zjjans、「GitHub」Enzo-122、hhx79 提供）
 - Based on & integrated with **[yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html)** and **MiyoMod**.
+- AI World-Context Bridge & Era-Accurate Press Review Engine inspired by & integrated from prototype by **NexusMods: shiqian114 / hudanping1**.

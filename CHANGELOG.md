@@ -9,6 +9,49 @@
 
 ---
 
+## v1.2.0 (2026-12-09) — Living-World AI Press Review & Context Bridge Expansion (Integrated with shiqian114 / hudanping1)
+## v1.2.0 (2026-12-09) — 行业生态 AI 时代深度评测与世界桥接大更新（整合 shiqian114 / hudanping1 桥接原型）
+
+### English
+
+#### Major Feature — Era-Locked, World-Context-Aware AI Press & Community Review Engine (`MGT2_SiliconEraWorld.dll` v1.2.0)
+> **Special Credits**: Deeply integrated and expanded from the Living World Bridge prototype & era-accurate review prompt engineering generously contributed by **NexusMods: shiqian114 / hudanping1**!
+
+1. **Built-In Living World Context Bridge (`WorldContextBridge`) + Public API**
+   - Dynamically synthesizes a token-budgeted **`【行业世界状态】`** snapshot covering your **active Rival Sales Blitzes & Counter-Crushes**, **top extreme Rival Studios (relations & agendas)**, **active Game Patents**, **recent Award Lobbying / Bribery Scandals**, **active Dynamic Events**, and **newest Community Buzz** (fixed newest-first ordering!).
+   - Exposes clean `public static` in-memory APIs (`WorldContextBridge.GetCurrentWorldContext()`, `GetEraTechBenchmark(year)`, `GetHistoricalMilestoneContext(year)`, `AiReviewEngine.BuildFullReviewPrompt(...)`) for zero-disk-IO cross-plugin integration.
+   - **Backward-Compatible Safe External `AI_GameDesc` Bridge**: If you also have `mods/AI_GameDesc` installed, automatically exports `world_context.txt` and safely syncs `【行业世界状态】` into `ai_config.json` on weekly/launch events using atomic writes, `.siliconera.bak` auto-backup, and a **strict recursive-descent JSON syntax validator** (never corrupts config files!).
+2. **Built-In 1952–2025 Era Tech & Historical Milestone Knowledge Base (`EraKnowledgeBase`)**
+   - Ships with a complete **1976–2025 year-by-year graphics & platform benchmark table** plus curated **1952–2024 gaming history milestones** strictly filtered to `Year <= releaseYear`—so a 1996 review compares your game against *Super Mario 64*, *Quake*, and *Resident Evil*, with zero future spoilers!
+   - Computes your **Studio Track Record & Franchise Lineage** (recent average score, hot streak vs. slump, same-IP predecessor scores, proprietary engine mastery tier, and qualitative strengths/weaknesses without leaking raw sub-score numbers).
+3. **3-Outlet Diverging Press + 5-Player Review Dossiers (Works Both Offline & Live LLM!)**
+   - **Zero-Latency World-Aware Offline Mode (Default)**: Automatically generates an era-authentic 3-outlet press & player review dossier on every launch (with era-appropriate fictional outlets like *Pixel & Current* in the 1980s vs. *Silicon Valley Game Research* in the 2020s) that genuinely references active rival blitzes, bribery scandals, rival feuds, patent moats, and proprietary engine mastery!
+   - **Optional Live Async LLM Mode (`F1` → `mgt2.siliconeraworld.cfg`)**: Enable `EnableLiveLlmReviews = true` with **DeepSeek, OpenAI, local Ollama, or any OpenAI-compatible API** (now with **TLS 1.2** enabled on Unity Mono + configurable `Temperature`, `MaxTokens`, `TimeoutSeconds`). Generates vivid **3 diverging media outlets (`>= 8` pt spread) + 5 distinct player personas + Trailblazer/Innovation verdict (`|||`)** in your active game language on background threads (zero FPS impact!).
+4. **Upgraded Tab 0 In-Game AI Press Control Bar & Persistent Review Dossiers (`VER 3` Saves)**
+   - Right inside **`Ctrl + Shift + W` → Tab 0**: 1-click **"Generate Deep Review (Latest Game)"**, inline **"Preview Live World Context for AI"**, **"Test AI API Connection"**, and expandable/collapsible **Era-Locked Deep Launch Review Dossiers** persisted per save slot (`VER 3`, 100% backward-compatible with v1.1.x saves!).
+   - Updated all 10 language `.tsv` packs (+10 new terms, **604 entries each** + Chinese native); live Unity QA passed 100% with 0 errors and intact `[StockSyncFix] READY version=0.5.4 hooks=28`.
+
+### 中文
+
+#### 重磅功能 —— 行业生态感知 AI 时代深度评测与世界桥接体系（`MGT2_SiliconEraWorld.dll` v1.2.0）
+> **特别致谢**：本版本的行业世界上下文桥接、时代锁定三媒体分歧评测提示词与 1952–2025 游戏史技术年表，基于 **NexusMods: shiqian114 / hudanping1** 慷慨分享的 `AI评测桥接原型` 深度整合与重构升级！
+
+1. **内置 Living World 行业世界桥接（`WorldContextBridge`）与公开内存接口**
+   - 自动汇总并控制 token 长度，生成实时 **`【行业世界状态】`** 上下文：涵盖**宿敌销量狙击/口碑反杀战况、头部极端关系大厂与野心、玩家有效专利、评奖公关与贿赂丑闻、进行中的行业事件**以及**最新社区热议**（按最新优先排序）。
+   - 向外部模组暴露干净的 `public static` 内存接口，零写盘零反射开销。
+   - **原生兼容外部 `AI_GameDesc`（安全加固版）**：若玩家同时安装了 `mods/AI_GameDesc`，将在每周/发售节点自动导出纯文本 `world_context.txt`，并使用**首次 `.siliconera.bak` 备份 + 严格递归下降 JSON 语法校验 + 原子替换写入**安全同步 `ai_config.json`，彻底杜绝写坏配置的风险！
+2. **内置 1952–2025 时代技术基准与游戏史里程碑库（`EraKnowledgeBase`）**
+   - 内置逐年 **1976–2025 画面/硬件主流基准年表**与 **1952–2024 里程碑名作库**，严格按 `年份 ≤ 发售年` 过滤——1996 年的媒体只会把你的新作与《马力欧 64》《雷神之锤》《生化危机》横向对比，绝不剧透未来游戏史！
+   - 自动提炼**工作室历史均分走势（回暖/滑坡/延续）、同 IP 前作口碑、私有自研引擎阶段**及玩法/画面/音效相对长短板。
+3. **三家立场分歧媒体 + 五类玩家口碑特刊（离线增强 & 实时大模型双模式！）**
+   - **默认离线世界感知模式（零配置零延迟）**：无需 API Key，每款新作发售自动生成符合所属年代气质的三家虚构媒体短评与玩家口碑，并真实结合当前宿敌狙击、贿赂丑闻、独家专利与引擎精通度发声！
+   - **可选实时 AI 大模型模式（`F1` → `mgt2.siliconeraworld.cfg`）**：开启 `EnableLiveLlmReviews = true` 并填写 **DeepSeek / OpenAI / 本地 Ollama** 等任意 OpenAI 兼容接口（新增 **TLS 1.2** 兼容与 `Temperature` / `MaxTokens` / `TimeoutSeconds` 配置项），后台异步生成**尖刻小报 / 权威大刊 / 玩家社区三家分歧评鉴 + 5 位不同身份玩家短评 + 开创性判定（`|||`）**，自动匹配当前 11 国游戏语言，绝不卡帧！
+4. **Tab 0 评测特刊与快捷调试栏升级（`VER 3` 存档）**
+   - 在 `Ctrl + Shift + W` →「社区与媒体热评」顶部新增三大一键功能：**「为最新发售游戏生成深度评测」**、**「预览注入 AI 的行业世界状态」**（游戏内直接查看，无需翻日志）、**「测试 AI 接口连通性」**；支持展开/收起阅读历代作品的**时代深度首发评测特刊**并分槽位持久化保存（向下兼容旧版存档）。
+   - 全部 10 套翻译包同步新增 10 条词条（每套达 **604 条** + 简体中文原生），实机 Unity QA 全部通过，0 报错、`[StockSyncFix] READY version=0.5.4 hooks=28` 完整无损。
+
+---
+
 ## v1.1.2 (2026-12-09) — Hotfix: Fixed ESC Pause/Main Menu Hijack & Added Visible UI Entry Buttons Everywhere
 ## v1.1.2 (2026-12-09) — 紧急修复：修复 ESC 键无法打开暂停/主菜单，全面修复并新增所有功能的可见界面按钮
 

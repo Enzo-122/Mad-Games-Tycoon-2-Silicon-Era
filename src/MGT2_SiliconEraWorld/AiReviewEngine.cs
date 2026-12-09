@@ -1,0 +1,655 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using UnityEngine;
+
+namespace Mgt2SiliconEraWorld
+{
+    // v1.2.0 Era-Locked, Living-World-Aware AI Press & Community Review Engine!
+    // Built natively into Silicon Era (inspired by & integrated from NexusMods: shiqian114 / hudanping1).
+    //
+    // Features:
+    //  1. Zero-latency World-Aware Offline 3-Outlet Press & Player Review generator (works out of the box!).
+    //  2. Optional async OpenAI-compatible / DeepSeek / Local Ollama LLM Deep Review generator:
+    //     - Injects full game metadata + Studio Track Record + IP lineage + Era Tech Benchmark
+    //       + Contemporary Historical Milestones (strictly <= releaseYear) + live 【行业世界状态】!
+    //     - Generates 3 diverging era-authentic media outlets + 5 vivid player quotes + optional Trailblazer verdict (|||).
+    //     - Enables TLS 1.2 for Mono/.NET 4.x HTTPS compatibility (DeepSeek, OpenAI, etc.).
+    //     - Runs strictly on background ThreadPool -> ZERO Unity FPS impact!
+    public static class AiReviewEngine
+    {
+        private static readonly object _queueLock = new object();
+        private static readonly Queue<AiReviewDossier> _pendingDossiers = new Queue<AiReviewDossier>();
+        private static readonly Queue<CommunityPost> _pendingPosts = new Queue<CommunityPost>();
+        private static readonly Queue<string> _pendingStatuses = new Queue<string>();
+        private static int _activeRequests;
+        private static bool _tlsConfigured;
+
+        internal static string LastStatusMessage = "";
+        internal static bool IsBusy { get { return _activeRequests > 0; } }
+
+        internal static void DrainQueues()
+        {
+            bool gotReview = false;
+            AiReviewDossier latestDossier = null;
+            lock (_queueLock)
+            {
+                while (_pendingDossiers.Count > 0)
+                {
+                    var d = _pendingDossiers.Dequeue();
+                    WorldState.AddAiReview(d);
+                    latestDossier = d;
+                    gotReview = true;
+                }
+                while (_pendingPosts.Count > 0)
+                {
+                    WorldState.AddPost(_pendingPosts.Dequeue());
+                }
+                while (_pendingStatuses.Count > 0)
+                {
+                    LastStatusMessage = _pendingStatuses.Dequeue();
+                }
+            }
+            if (gotReview && latestDossier != null)
+            {
+                WorldAlertHud.ShowToast(
+                    "【AI 深度首发评测特刊】《" + latestDossier.GameName + "》(" + latestDossier.Score + "/100)",
+                    "三家时代媒体分歧短评与玩家口碑已送达！点击前往「社区与媒体热评」阅读",
+                    0, latestDossier.Score >= 80 ? 1 : (latestDossier.Score < 65 ? 3 : 0));
+            }
+        }
+
+        // Public API so external mods can inspect the exact Silicon Era review prompt for any game
+        public static string BuildFullReviewPrompt(mainScript mS, gameScript g, string langCode)
+        {
+            if (mS == null || g == null) return "";
+            int year = g.date_year > 1970 ? g.date_year : (mS.year > 1970 ? mS.year : 2000);
+            int month = g.date_month >= 1 && g.date_month <= 12 ? g.date_month : Math.Max(1, mS.month);
+            string gName = g.GetNameSimple();
+            string info = BuildGameDossierInfo(mS, g, year, month);
+            string worldCtx = WorldContextBridge.BuildWorldContext(mS, 6, 6, 8, 4);
+            string eraTech = EraKnowledgeBase.GetEraTechLine(year);
+            string milestones = EraKnowledgeBase.GetContemporaryMilestones(year, 8);
+            bool isZh = string.IsNullOrEmpty(langCode) || langCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+
+            var sb = new StringBuilder(2400);
+            if (isZh)
+            {
+                sb.Append("你是一位身处 ").Append(year).Append("年").Append(month)
+                  .Append("月发售当下的资深游戏媒体主编，今晚要为刚上市的《").Append(gName)
+                  .AppendLine("》撰写首发媒体与玩家综述。你只生活在当下，对未来游戏史一无所知，严禁出现「早期」「那个年代」「为后世奠定基础」「先驱」等回顾口吻，也禁止使用「不是……而是……」「是……而非……」句式。");
+                sb.AppendLine();
+                sb.AppendLine("【作品与工作室档案】");
+                sb.AppendLine(info);
+                if (!string.IsNullOrEmpty(worldCtx))
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(worldCtx);
+                    sb.AppendLine("（请自然结合上述行业世界状态：若近期有宿敌狙击、专利诉讼、评奖公关丑闻或行业事件，媒体与玩家应在评论中犀利提及，不再就游戏论游戏！）");
+                }
+                sb.AppendLine();
+                sb.Append("【").Append(year).Append("年当下行业主流技术基准】").AppendLine(eraTech);
+                if (!string.IsNullOrEmpty(milestones))
+                {
+                    sb.AppendLine("【截至发售当下已问世的代表作品参考（仅作同时代水准参照）】");
+                    sb.Append(milestones);
+                }
+                sb.AppendLine();
+                sb.AppendLine("【输出格式要求（纯文本，严禁 Markdown / 加粗 / 编号）】");
+                sb.AppendLine("1. 模拟三家立场鲜明、符合当下年代气质的虚构媒体（禁止真实媒体名）：一家尖刻小报、一家权威大刊、一家口语化玩家社区。每家两行：第一行写「媒体名 分数/100」，第二行写 60~100 字具体尖锐短评。三家分数最高与最低须相差 8 分以上，且围绕综合评分 " + g.reviewTotal + "/100 分布。");
+                sb.AppendLine("2. 另起一行写「—— 玩家怎么说 ——」，下一行写「好评率 XX%」（与综合评分大致对应），随后写 5 条 20~38 字的玩家短评，格式为：「短评内容」—— 昵称（身份），5 个身份互不相同（如铁杆粉丝/路人玩家/黑子/老玩家/学生党/上班族/收藏党/云玩家）。");
+                sb.AppendLine("3. 最后一行单独写「综合评分：" + g.reviewTotal + "/100」。");
+                sb.AppendLine("4. 如该作品在玩法、技术或类型上具备真正里程碑级开创性，可在全文最末另起一行写「||| 开创性评语」，否则写「||| 无开创性」。全文控制在 550 字以内。");
+            }
+            else
+            {
+                sb.Append("You are a veteran video game critic writing on launch night in ").Append(year).Append('-').Append(month)
+                  .Append(" for the brand-new release \"").Append(gName).AppendLine("\". Write strictly in language code '" + langCode + "'. You live in " + year + " and know NOTHING about future games—never use retrospective phrasing.");
+                sb.AppendLine();
+                sb.AppendLine("[GAME & STUDIO DOSSIER]");
+                sb.AppendLine(info);
+                if (!string.IsNullOrEmpty(worldCtx))
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(worldCtx);
+                    sb.AppendLine("(Naturally weave in active rival feuds, sales blitzes, patent disputes, award scandals, or industry events above!)");
+                }
+                sb.AppendLine();
+                sb.Append("[CONTEMPORARY TECH BASELINE (").Append(year).Append(")] ").AppendLine(eraTech);
+                if (!string.IsNullOrEmpty(milestones))
+                {
+                    sb.AppendLine("[CONTEMPORARY MILESTONES RELEASED UP TO " + year + "]");
+                    sb.Append(milestones);
+                }
+                sb.AppendLine();
+                sb.AppendLine("[OUTPUT FORMAT - PLAIN TEXT ONLY, NO MARKDOWN]");
+                sb.AppendLine("1. Write 3 fictional era-authentic outlets (a harsh tabloid, an authoritative magazine, and a passionate community forum), 2 lines each: 'Outlet Name XX/100' then a sharp 45-70 word review. Spread scores by >= 8 points around the true composite score " + g.reviewTotal + "/100.");
+                sb.AppendLine("2. Next write '--- Player Voices ---', 'Positive Rate XX%', and 5 punchy one-line player quotes with distinct personas ('\"Quote\" -- Nickname (Persona)').");
+                sb.AppendLine("3. Final line: 'Composite Score: " + g.reviewTotal + "/100', followed on a new line by '||| <Short Trailblazer verdict or None>'. Keep total under 420 words.");
+            }
+            return sb.ToString();
+        }
+
+        // Builds rich game & studio track record dossier without leaking raw sub-score integers
+        private static string BuildGameDossierInfo(mainScript mS, gameScript g, int year, int month)
+        {
+            var sb = new StringBuilder();
+            string gName = g.GetNameSimple();
+            string rawStudio = "";
+            try { rawStudio = mS.GetCompanyName(); } catch { }
+            string studioName = !string.IsNullOrEmpty(rawStudio) ? rawStudio : "玩家工作室";
+            string genreName = SafeGenreName(mS, g.maingenre);
+            string subGenre = g.subgenre >= 0 ? SafeGenreName(mS, g.subgenre) : "";
+            string sizeTag = GameSizeLabel(g.gameSize);
+            string kindTag = g.typ_nachfolger ? "正统续作" : (g.typ_remaster ? "高清重制版" : (g.typ_spinoff ? "衍生外传" : "原创/独立新作"));
+
+            sb.AppendFormat("游戏名称：《{0}》 | 开发商：{1} | 发售时间：{2}年{3}月", gName, studioName, year, month).AppendLine();
+            sb.AppendFormat("类型与体量：{0}{1} · {2}级制作 · {3}",
+                genreName,
+                string.IsNullOrEmpty(subGenre) ? "" : (" / " + subGenre),
+                sizeTag,
+                kindTag).AppendLine();
+
+            // Platforms
+            var plats = new List<string>();
+            if (g.gamePlatformScript != null)
+            {
+                for (int i = 0; i < g.gamePlatformScript.Length; i++)
+                {
+                    var ps = g.gamePlatformScript[i];
+                    if (ps != null)
+                    {
+                        string pn = ps.GetName();
+                        if (!string.IsNullOrEmpty(pn)) plats.Add(pn);
+                    }
+                }
+            }
+            if (plats.Count > 0)
+                sb.Append("登陆平台：").AppendLine(string.Join(" / ", plats.ToArray()));
+
+            // Engine & proprietary mastery status (v1.1.1 integration!)
+            var engMod = EngineAndAwardEngine.EvaluateGameEngine(g);
+            if (engMod.IsProprietary)
+                sb.AppendFormat("底层引擎：工作室私有自研引擎（{0}）", engMod.StageLabel).AppendLine();
+            else if (engMod.IsSoldPublicly)
+                sb.AppendLine("底层引擎：工作室公开授权引擎");
+
+            // Qualitative strengths & weaknesses (no raw sub-score numbers!)
+            int tot = Math.Max(1, g.reviewTotal);
+            var highs = new List<string>();
+            var lows = new List<string>();
+            ClassifyDim("玩法设计", g.reviewGameplay, tot, highs, lows);
+            ClassifyDim("画面表现", g.reviewGrafik, tot, highs, lows);
+            ClassifyDim("音乐音效", g.reviewSound, tot, highs, lows);
+            ClassifyDim("操作手感", g.reviewSteuerung, tot, highs, lows);
+            sb.AppendFormat("媒体综合评分：{0}/100 | 发售前热度：{1:0}", g.reviewTotal, g.hype).AppendLine();
+            if (highs.Count > 0) sb.Append("突出亮点：").AppendLine(string.Join("、", highs.ToArray()));
+            if (lows.Count > 0) sb.Append("明显短板：").AppendLine(string.Join("、", lows.ToArray()));
+
+            // Studio historical track record & IP lineage
+            string track = BuildStudioTrackRecord(mS, g);
+            if (!string.IsNullOrEmpty(track)) sb.AppendLine(track);
+
+            return sb.ToString().TrimEnd();
+        }
+
+        private static void ClassifyDim(string label, int dimScore, int total, List<string> highs, List<string> lows)
+        {
+            if (dimScore <= 0) return;
+            if (dimScore >= total + 5 || dimScore >= 90) highs.Add(label);
+            else if (dimScore <= total - 6 || dimScore <= 55) lows.Add(label);
+        }
+
+        private static string BuildStudioTrackRecord(mainScript mS, gameScript current)
+        {
+            if (mS == null || mS.games_ == null || mS.games_.arrayGamesScripts == null) return "";
+            var recent = new List<gameScript>();
+            var sameIp = new List<gameScript>();
+            int curRootIp = current.mainIP >= 0 ? current.mainIP : current.myID;
+
+            var arr = mS.games_.arrayGamesScripts;
+            for (int i = 0; i < arr.Length; i++)
+            {
+                var g = arr[i];
+                if (g == null || g.myID == current.myID || g.inDevelopment || g.typ_contractGame || g.reviewTotal <= 0) continue;
+                if (g.developerID != mS.myID && g.ownerID != mS.myID) continue;
+                recent.Add(g);
+                int rIp = g.mainIP >= 0 ? g.mainIP : g.myID;
+                if (rIp == curRootIp) sameIp.Add(g);
+            }
+            if (recent.Count == 0) return "工作室履历：这是该工作室初出茅庐的新作，业界正拭目以待。";
+
+            recent.Sort(delegate(gameScript a, gameScript b) { return b.date_year.CompareTo(a.date_year); });
+            int take = Math.Min(6, recent.Count);
+            int sum = 0;
+            for (int i = 0; i < take; i++) sum += recent[i].reviewTotal;
+            int avg = sum / take;
+            string trend = current.reviewTotal >= avg + 8 ? "强势回暖突破"
+                         : (current.reviewTotal <= avg - 8 ? "明显滑坡低于以往水准" : "延续一贯水准");
+
+            var sb = new StringBuilder();
+            sb.AppendFormat("工作室近期履历：近 {0} 作均分约 {1} 分，本作相比之下属于「{2}」。", take, avg, trend);
+            if (sameIp.Count > 0)
+            {
+                sameIp.Sort(delegate(gameScript a, gameScript b) { return b.date_year.CompareTo(a.date_year); });
+                var prev = sameIp[0];
+                sb.AppendFormat(" 同系列前作《{0}》（{1}年）评分为 {2}/100。", prev.GetNameSimple(), prev.date_year, prev.reviewTotal);
+            }
+            return sb.ToString();
+        }
+
+        // =====================================================================
+        // WORLD-AWARE OFFLINE 3-OUTLET REVIEW (ALWAYS WORKS WITH ZERO LATENCY!)
+        // =====================================================================
+        internal static AiReviewDossier BuildOfflineWorldAwareDossier(mainScript mS, gameScript g)
+        {
+            int year = (g.date_year > 1970) ? g.date_year : ((mS != null && mS.year > 1970) ? mS.year : 2000);
+            int week = mS != null ? mS.week : 1;
+            string gName = g.GetNameSimple();
+            int score = Mathf.Clamp(g.reviewTotal, 1, 100);
+
+            string tabloid, mag, forum;
+            EraKnowledgeBase.GetEraFictionalOutlets(year, out tabloid, out mag, out forum);
+
+            int sTab = Mathf.Clamp(score - UnityEngine.Random.Range(6, 13), 10, 99);
+            int sMag = Mathf.Clamp(score + UnityEngine.Random.Range(-2, 4), 10, 99);
+            int sFor = Mathf.Clamp(score + (score >= 78 ? UnityEngine.Random.Range(5, 11) : UnityEngine.Random.Range(-11, -4)), 10, 99);
+            int posRate = Mathf.Clamp(score + UnityEngine.Random.Range(-7, 7), 12, 98);
+
+            // Weave LIVE Silicon Era World Context into offline press & community commentary!
+            string worldHook = BuildOfflineWorldHook(mS, g);
+            var engMod = EngineAndAwardEngine.EvaluateGameEngine(g);
+            string engNote = engMod.IsProprietary
+                ? (engMod.Familiarity >= 3 ? "工作室深耕多年的私有引擎终于展现出惊人的打磨上限。" : "新私有引擎初登舞台，底层偶有青涩与瑕疵。")
+                : "整体技术管线表现稳健，符合当下主流硬件水准。";
+
+            var sb = new StringBuilder();
+            sb.AppendFormat("{0} {1}/100", tabloid, sTab).AppendLine();
+            sb.AppendLine(score >= 82
+                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + worldHook + "但平心而论，核心体验确实把同行按在地上摩擦。")
+                : ("宣传调门起得太高，实际玩下来短板一览无余。" + worldHook + "花原价买单的玩家恐怕很难全部买账。"));
+
+            sb.AppendFormat("{0} {1}/100", mag, sMag).AppendLine();
+            sb.AppendLine((score >= 85
+                ? ("《" + gName + "》在玩法完成度与整体节奏上树立了当下难得的新标杆。")
+                : (score >= 70 ? ("《" + gName + "》扎实完成了核心承诺，属于优缺点同样清晰的商业佳作。") : ("《" + gName + "》野心与打磨明显脱节，急需后续更新救场。")))
+                + engNote);
+
+            sb.AppendFormat("{0} {1}/100", forum, sFor).AppendLine();
+            sb.AppendLine(score >= 80
+                ? ("刚通关直接通宵上头！不管外面大厂怎么带节奏，好玩就是硬道理！")
+                : ("本来冲着招牌第一时间冲了首发，结果玩了几小时一言难尽，建议观望打折。"));
+
+            sb.AppendLine("—— 玩家怎么说 ——");
+            sb.AppendFormat("好评率 {0}%", posRate).AppendLine();
+            sb.AppendLine(score >= 82
+                ? "「连肝一宿根本停不下来，今年最佳提前预定！」 —— 阿诚（老玩家）"
+                : "「说不上彻底不能玩，但离宣传片里画的饼差了半条街。」 —— 老K（黑子）");
+            sb.AppendLine(score >= 75
+                ? "「本来只想随便试半小时，结果天亮了…」 —— 小舟（上班族）"
+                : "「这优化和节奏真服了，等官方修两轮补丁再说吧。」 —— 阿哲（路人玩家）");
+            sb.AppendFormat("综合评分：{0}/100", score);
+
+            string trail = score >= 92 ? "当下同类型体验的标杆突破" : "无开创性";
+
+            return new AiReviewDossier
+            {
+                Id = WorldState.AllocId(),
+                GameId = g.myID,
+                GameName = gName,
+                Year = year,
+                Week = week,
+                Score = score,
+                FromLlm = false,
+                FullText = sb.ToString(),
+                TrailblazerVerdict = trail
+            };
+        }
+
+        private static string BuildOfflineWorldHook(mainScript mS, gameScript g)
+        {
+            // Reference active bribery scandals, rival blitzes, hostile rivals, or exclusive patent disputes!
+            for (int i = 0; i < WorldState.AwardLobbies.Count; i++)
+            {
+                var a = WorldState.AwardLobbies[i];
+                if (a.BacklashTriggered)
+                    return "经历过此前评奖公关丑闻风波后，业界对这家工作室的每一款新作都拿着放大镜审视。";
+            }
+            for (int i = 0; i < WorldState.ActiveBlitzes.Count; i++)
+            {
+                var b = WorldState.ActiveBlitzes[i];
+                if (b.WeeksLeft > 0)
+                    return b.IsCounterCrushed
+                        ? ("此前 " + b.RivalName + " 狙击反遭打脸的余温未散，本作自带极高话题度。")
+                        : ("眼下正值 " + b.RivalName + " 全面狙击的敏感档期，市场竞争火药味拉满。");
+            }
+            foreach (var kv in WorldState.Rivals)
+            {
+                if (kv.Value.Relation <= -35)
+                    return "考虑到工作室刚与 " + kv.Value.Name + " 公开交恶，本作的成败直接牵动舆论风向。";
+            }
+            if (mS != null && PatentAndIpEngine.GetExclusiveQualityBonus(mS.year) > 0.01f)
+                return "依托独家专利技术壁垒，本作在核心机制上与竞品拉开了可见差距。";
+            return "";
+        }
+
+        // =====================================================================
+        // ASYNC OPENAI-COMPATIBLE / DEEPSEEK / OLLAMA LLM ENGINE (THREADPOOL!)
+        // =====================================================================
+        internal static void DispatchLaunchReview(mainScript mS, gameScript g, bool forceEvenIfLlmOff)
+        {
+            if (mS == null || g == null) return;
+
+            // Always sync external AI_GameDesc bridge if user installed it!
+            WorldContextBridge.SyncExternalAiGameDescIfPresent(mS);
+
+            // Always generate instant world-aware offline dossier if LLM is OFF
+            bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled != null && SiliconEraWorldPlugin.CfgLlmEnabled.Value;
+            if (!llmOn)
+            {
+                var off = BuildOfflineWorldAwareDossier(mS, g);
+                WorldState.AddAiReview(off);
+                if (forceEvenIfLlmOff)
+                    LastStatusMessage = "当前为离线增强模式，已为《" + g.GetNameSimple() + "》生成世界感知三媒体评测（可在 F1 开启实时 LLM 大模型）！";
+                return;
+            }
+
+            string endpoint = SiliconEraWorldPlugin.CfgLlmEndpoint.Value;
+            string model = SiliconEraWorldPlugin.CfgLlmModel.Value;
+            string apiKey = SiliconEraWorldPlugin.CfgLlmApiKey.Value;
+            float temp = SiliconEraWorldPlugin.CfgLlmTemperature != null ? SiliconEraWorldPlugin.CfgLlmTemperature.Value : 1.0f;
+            int maxTok = SiliconEraWorldPlugin.CfgLlmMaxTokens != null ? SiliconEraWorldPlugin.CfgLlmMaxTokens.Value : 1200;
+            int timeoutMs = (SiliconEraWorldPlugin.CfgLlmTimeoutSec != null ? SiliconEraWorldPlugin.CfgLlmTimeoutSec.Value : 60) * 1000;
+
+            if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(model))
+            {
+                LastStatusMessage = "请在 F1 → Silicon Era Living World 中配置 ApiEndpoint 与 ModelName。";
+                return;
+            }
+
+            if (Interlocked.Increment(ref _activeRequests) > 2)
+            {
+                Interlocked.Decrement(ref _activeRequests);
+                LastStatusMessage = "AI 评委正在撰写上一篇评测，请稍候片刻…";
+                return;
+            }
+
+            string lang = DetectActiveLang();
+            string prompt = BuildFullReviewPrompt(mS, g, lang);
+            string gName = g.GetNameSimple();
+            int gameId = g.myID;
+            int year = g.date_year > 1970 ? g.date_year : mS.year;
+            int week = mS.week;
+            int score = g.reviewTotal;
+
+            LastStatusMessage = "正在后台异步请求 AI 评委撰写《" + gName + "》首发三媒体评测（不卡帧）…";
+
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    string content = CallChatCompletions(endpoint, model, apiKey, prompt, temp, maxTok, timeoutMs);
+                    if (string.IsNullOrEmpty(content))
+                    {
+                        EnqueueStatus("AI 接口返回空内容，请检查模型名与 API Key。");
+                        return;
+                    }
+
+                    string body = content.Trim();
+                    string trailblazer = "";
+                    int sep = body.IndexOf("|||", StringComparison.Ordinal);
+                    if (sep >= 0)
+                    {
+                        trailblazer = body.Substring(sep + 3).Trim();
+                        body = body.Substring(0, sep).Trim();
+                    }
+
+                    var dossier = new AiReviewDossier
+                    {
+                        Id = WorldState.AllocId(),
+                        GameId = gameId,
+                        GameName = gName,
+                        Year = year,
+                        Week = week,
+                        Score = score,
+                        FromLlm = true,
+                        FullText = body,
+                        TrailblazerVerdict = trailblazer
+                    };
+
+                    // Also post a concise summary card into the main Community Feed
+                    string preview = body.Length > 220 ? (body.Substring(0, 220) + "…") : body;
+                    var post = new CommunityPost
+                    {
+                        Year = year,
+                        Week = week,
+                        Kind = PostKind.PressReview,
+                        Author = "AI 时代评鉴团 [" + model + "]",
+                        Title = "[AI 深度特刊 " + score + "/100] 《" + gName + "》三家媒体与玩家口碑综述"
+                              + (!string.IsNullOrEmpty(trailblazer) && trailblazer != "无开创性" && trailblazer != "None" ? (" · " + trailblazer) : ""),
+                        Body = preview.Replace("\r", " ").Replace("\n", " "),
+                        Sentiment = score >= 80 ? 1 : (score < 65 ? -1 : 0),
+                        Upvotes = 3888,
+                        FromLlm = true
+                    };
+
+                    lock (_queueLock)
+                    {
+                        _pendingDossiers.Enqueue(dossier);
+                        _pendingPosts.Enqueue(post);
+                        _pendingStatuses.Enqueue("AI 评委（" + model + "）已完成《" + gName + "》的深度首发评测！");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    if (SiliconEraWorldPlugin.Log != null)
+                        SiliconEraWorldPlugin.Log.LogInfo("AiReviewEngine LLM fallback: " + ex.Message);
+                    EnqueueStatus("AI 请求未成功（" + ex.Message + "），已保留离线评测。");
+                }
+                finally
+                {
+                    Interlocked.Decrement(ref _activeRequests);
+                }
+            });
+        }
+
+        internal static void TestConnectionAsync()
+        {
+            string endpoint = SiliconEraWorldPlugin.CfgLlmEndpoint != null ? SiliconEraWorldPlugin.CfgLlmEndpoint.Value : "";
+            string model = SiliconEraWorldPlugin.CfgLlmModel != null ? SiliconEraWorldPlugin.CfgLlmModel.Value : "";
+            string apiKey = SiliconEraWorldPlugin.CfgLlmApiKey != null ? SiliconEraWorldPlugin.CfgLlmApiKey.Value : "";
+            if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(model))
+            {
+                LastStatusMessage = "未配置接口地址或模型名（按 F1 → Silicon Era Living World 配置）。";
+                return;
+            }
+            if (Interlocked.Increment(ref _activeRequests) > 2)
+            {
+                Interlocked.Decrement(ref _activeRequests);
+                return;
+            }
+            LastStatusMessage = "正在测试 AI 接口连通性（" + model + "）…";
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    string reply = CallChatCompletions(endpoint, model, apiKey, "Reply OK in 3 words.", 0.2f, 24, 15000);
+                    if (!string.IsNullOrEmpty(reply))
+                        EnqueueStatus("AI 接口连接成功！模型响应：" + reply.Trim());
+                    else
+                        EnqueueStatus("接口已响应但内容为空，请检查模型名称。");
+                }
+                catch (Exception ex)
+                {
+                    EnqueueStatus("AI 接口测试失败：" + ex.Message);
+                }
+                finally
+                {
+                    Interlocked.Decrement(ref _activeRequests);
+                }
+            });
+        }
+
+        internal static bool GenerateReviewForLatestPlayerGame(mainScript mS, out string msg)
+        {
+            msg = "";
+            if (mS == null || mS.games_ == null || mS.games_.arrayGamesScripts == null)
+            {
+                msg = "请先进入存档并至少发售一款游戏。";
+                return false;
+            }
+            gameScript latest = null;
+            var arr = mS.games_.arrayGamesScripts;
+            for (int i = 0; i < arr.Length; i++)
+            {
+                var g = arr[i];
+                if (g == null || g.inDevelopment || g.typ_contractGame || g.reviewTotal <= 0) continue;
+                if (g.developerID != mS.myID && g.ownerID != mS.myID) continue;
+                if (latest == null || g.date_year > latest.date_year || (g.date_year == latest.date_year && g.myID > latest.myID))
+                    latest = g;
+            }
+            if (latest == null)
+            {
+                msg = "尚未找到已发售的自研游戏，请先发售一款作品。";
+                return false;
+            }
+            DispatchLaunchReview(mS, latest, true);
+            msg = LastStatusMessage;
+            return true;
+        }
+
+        private static string CallChatCompletions(string endpoint, string model, string apiKey, string prompt, float temp, int maxTokens, int timeoutMs)
+        {
+            EnsureTls12();
+            string bodyJson = "{\"model\":\"" + WorldContextBridge.JsonEscapeBody(model)
+                + "\",\"temperature\":" + Mathf.Clamp(temp, 0f, 1.8f).ToString("0.00", CultureInfo.InvariantCulture)
+                + ",\"max_tokens\":" + Mathf.Clamp(maxTokens, 64, 4096)
+                + ",\"messages\":[{\"role\":\"user\",\"content\":\"" + WorldContextBridge.JsonEscapeBody(prompt) + "\"}]}";
+
+            byte[] payload = Encoding.UTF8.GetBytes(bodyJson);
+            var req = (HttpWebRequest)WebRequest.Create(endpoint);
+            req.Method = "POST";
+            req.ContentType = "application/json; charset=utf-8";
+            req.Timeout = Math.Max(8000, timeoutMs);
+            req.ReadWriteTimeout = Math.Max(8000, timeoutMs);
+            if (!string.IsNullOrEmpty(apiKey))
+                req.Headers["Authorization"] = "Bearer " + apiKey.Trim();
+
+            using (var rs = req.GetRequestStream())
+                rs.Write(payload, 0, payload.Length);
+
+            string respText;
+            using (var resp = (HttpWebResponse)req.GetResponse())
+            using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                respText = sr.ReadToEnd();
+
+            return ExtractChatContent(respText);
+        }
+
+        private static void EnsureTls12()
+        {
+            if (_tlsConfigured) return;
+            _tlsConfigured = true;
+            try
+            {
+                // 3072 = SecurityProtocolType.Tls12 (numeric value avoids .NET 4.0 enum missing symbol)
+                ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+            }
+            catch { }
+        }
+
+        private static void EnqueueStatus(string msg)
+        {
+            lock (_queueLock) { _pendingStatuses.Enqueue(msg); }
+        }
+
+        private static string SafeGenreName(mainScript mS, int genreId)
+        {
+            try
+            {
+                if (mS != null && mS.genres_ != null && genreId >= 0)
+                {
+                    string s = mS.genres_.GetName(genreId);
+                    if (!string.IsNullOrEmpty(s)) return s;
+                }
+            }
+            catch { }
+            return "综合类型";
+        }
+
+        private static string GameSizeLabel(int sz)
+        {
+            switch (sz)
+            {
+                case 0: return "B";
+                case 1: return "B+";
+                case 2: return "A";
+                case 3: return "AA";
+                case 4: return "AAA";
+                default: return "AAAA";
+            }
+        }
+
+        private static string DetectActiveLang()
+        {
+            try
+            {
+                foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    var t = a.GetType("Mgt2Localization.LocalizationEngine", false);
+                    if (t == null) continue;
+                    const BindingFlags sbf = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                    var p = t.GetProperty("ActiveLang", sbf);
+                    var f = t.GetField("ActiveLang", sbf);
+                    string v = p != null ? p.GetValue(null, null) as string : (f != null ? f.GetValue(null) as string : null);
+                    if (!string.IsNullOrEmpty(v)) return v;
+                }
+            }
+            catch { }
+            return "zh-CN";
+        }
+
+        private static string ExtractChatContent(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return null;
+            int idx = json.IndexOf("\"content\"", StringComparison.Ordinal);
+            if (idx < 0) return null;
+            int colon = json.IndexOf(':', idx + 9);
+            if (colon < 0) return null;
+            int q1 = json.IndexOf('"', colon + 1);
+            if (q1 < 0) return null;
+            var sb = new StringBuilder();
+            bool esc = false;
+            for (int i = q1 + 1; i < json.Length; i++)
+            {
+                char ch = json[i];
+                if (esc)
+                {
+                    if (ch == 'n') sb.Append('\n');
+                    else if (ch == 'r') { }
+                    else if (ch == 't') sb.Append(' ');
+                    else if (ch == '"' || ch == '\\' || ch == '/') sb.Append(ch);
+                    else if (ch == 'u' && i + 4 < json.Length)
+                    {
+                        int code;
+                        if (int.TryParse(json.Substring(i + 1, 4), NumberStyles.HexNumber, null, out code))
+                        {
+                            sb.Append((char)code);
+                            i += 4;
+                        }
+                    }
+                    esc = false;
+                }
+                else if (ch == '\\') esc = true;
+                else if (ch == '"') break;
+                else sb.Append(ch);
+            }
+            return sb.ToString();
+        }
+    }
+}

@@ -137,6 +137,20 @@ namespace Mgt2SiliconEraWorld
         public string Summary = "";
     }
 
+    // v1.2.0: Era-Locked, World-Context-Aware Deep Press & Player Review Dossier
+    public sealed class AiReviewDossier
+    {
+        public int Id;
+        public int GameId;
+        public string GameName = "";
+        public int Year;
+        public int Week;
+        public int Score;
+        public bool FromLlm;
+        public string FullText = "";
+        public string TrailblazerVerdict = "";
+    }
+
     internal static class WorldState
     {
         internal static readonly List<PatentRecord> Patents = new List<PatentRecord>();
@@ -145,10 +159,11 @@ namespace Mgt2SiliconEraWorld
         internal static readonly List<CommunityPost> Feed = new List<CommunityPost>();
         internal static readonly List<IndustryEventDilemma> Events = new List<IndustryEventDilemma>();
 
-        // v1.1.1 state collections
+        // v1.1.1 & v1.2.0 state collections
         internal static readonly List<ActiveBlitzRecord> ActiveBlitzes = new List<ActiveBlitzRecord>();
         internal static readonly Dictionary<int, int> EngineFamiliarity = new Dictionary<int, int>();
         internal static readonly List<AwardLobbyRecord> AwardLobbies = new List<AwardLobbyRecord>();
+        internal static readonly List<AiReviewDossier> AiReviews = new List<AiReviewDossier>();
 
         internal static int NextId = 100;
         internal static int WeeksUntilNextEvent = 6;
@@ -157,6 +172,7 @@ namespace Mgt2SiliconEraWorld
         private const int MaxFeed = 45;
         private const int MaxEvents = 12;
         private const int MaxAwardHistory = 14;
+        private const int MaxAiReviews = 15;
 
         internal static void Reset()
         {
@@ -168,6 +184,7 @@ namespace Mgt2SiliconEraWorld
             ActiveBlitzes.Clear();
             EngineFamiliarity.Clear();
             AwardLobbies.Clear();
+            AiReviews.Clear();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -199,6 +216,18 @@ namespace Mgt2SiliconEraWorld
             AwardLobbies.Insert(0, rec);
             if (AwardLobbies.Count > MaxAwardHistory)
                 AwardLobbies.RemoveRange(MaxAwardHistory, AwardLobbies.Count - MaxAwardHistory);
+        }
+
+        internal static void AddAiReview(AiReviewDossier d)
+        {
+            if (d == null) return;
+            // Replace previous offline/LLM review for the same game if already present
+            for (int i = AiReviews.Count - 1; i >= 0; i--)
+                if (AiReviews[i].GameId == d.GameId && d.GameId > 0)
+                    AiReviews.RemoveAt(i);
+            AiReviews.Insert(0, d);
+            if (AiReviews.Count > MaxAiReviews)
+                AiReviews.RemoveRange(MaxAiReviews, AiReviews.Count - MaxAiReviews);
         }
 
         internal static int CountPendingEvents()
@@ -250,13 +279,36 @@ namespace Mgt2SiliconEraWorld
             return s.Replace("\\", "\\\\").Replace("\t", " ").Replace("\r", " ").Replace("\n", " | ");
         }
 
+        private static string EscMultiline(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return s.Replace("\\", "\\\\").Replace("\t", " ").Replace("\r", "").Replace("\n", "\\n");
+        }
+
+        private static string UnescMultiline(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var sb = new StringBuilder(s.Length);
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] == '\\' && i + 1 < s.Length)
+                {
+                    char nx = s[i + 1];
+                    if (nx == 'n') { sb.Append('\n'); i++; continue; }
+                    if (nx == '\\') { sb.Append('\\'); i++; continue; }
+                }
+                sb.Append(s[i]);
+            }
+            return sb.ToString();
+        }
+
         internal static void SaveSlot(int slot)
         {
             try
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t2\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t3\t" + NextId + "\t" + WeeksUntilNextEvent);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -333,6 +385,16 @@ namespace Mgt2SiliconEraWorld
                       .Append(a.Year).Append('\t').Append(a.OriginalReview).Append('\t')
                       .Append(a.Resolved ? 1 : 0).Append('\t').Append(a.BacklashTriggered ? 1 : 0).Append('\t')
                       .Append(a.WonAward ? 1 : 0).Append('\t').Append(Esc(a.Summary)).AppendLine();
+                }
+
+                for (int i = 0; i < AiReviews.Count; i++)
+                {
+                    var r = AiReviews[i];
+                    sb.Append("AIREV\t").Append(r.Id).Append('\t').Append(r.GameId).Append('\t')
+                      .Append(Esc(r.GameName)).Append('\t').Append(r.Year).Append('\t')
+                      .Append(r.Week).Append('\t').Append(r.Score).Append('\t')
+                      .Append(r.FromLlm ? 1 : 0).Append('\t').Append(Esc(r.TrailblazerVerdict)).Append('\t')
+                      .Append(EscMultiline(r.FullText)).AppendLine();
                 }
 
                 File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
@@ -474,6 +536,20 @@ namespace Mgt2SiliconEraWorld
                         a.WonAward = c[9] == "1";
                         a.Summary = c[10];
                         AwardLobbies.Add(a);
+                    }
+                    else if (c[0] == "AIREV" && c.Length >= 10)
+                    {
+                        var r = new AiReviewDossier();
+                        int.TryParse(c[1], out r.Id);
+                        int.TryParse(c[2], out r.GameId);
+                        r.GameName = c[3];
+                        int.TryParse(c[4], out r.Year);
+                        int.TryParse(c[5], out r.Week);
+                        int.TryParse(c[6], out r.Score);
+                        r.FromLlm = c[7] == "1";
+                        r.TrailblazerVerdict = c[8];
+                        r.FullText = UnescMultiline(c[9]);
+                        AiReviews.Add(r);
                     }
                 }
             }
