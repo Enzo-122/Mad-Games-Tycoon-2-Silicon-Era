@@ -6,6 +6,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -19,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.2.1")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.2.2")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -120,10 +121,33 @@ namespace Mgt2SiliconEraWorld
             EscapeKeyGuard.Install(_harmony);
             SiliconEraDockAndHubBridge.Install(_harmony);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.2.1 active (patched " + patched
+            SceneManager.sceneLoaded += OnSceneLoaded;
+
+            Log.LogInfo("MGT2 Silicon Era Living World 1.2.2 active (patched " + patched
                 + " hooks; Hotkey: Ctrl+Shift+W = Living World / AI Reviews / Patents / Engines / Awards / Events; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; LiveLLM=" + CfgLlmEnabled.Value + ").");
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            try
+            {
+                _cachedMain = null;
+                _nextMainLookup = 0f;
+                _qualityBoostApplied.Clear();
+                WorldState.BumpSession();
+                WorldAlertHud.HideAll();
+                SiliconEraDockAndHubBridge.HideAll();
+                NativeWorldHubWindow.Close();
+                EscapeKeyGuard.OnSceneLoaded();
+            }
+            catch { }
         }
 
         private int PatchPre(MethodBase target, string prefixName, BindingFlags sbf)
@@ -233,6 +257,8 @@ namespace Mgt2SiliconEraWorld
 
             if (NativeWorldHubWindow.IsOpen)
                 NativeWorldHubWindow.TickWhileOpen();
+
+            EscapeKeyGuard.TrackUguiState();
         }
 
         private static void Postfix_WochenUpdates(mainScript __instance)

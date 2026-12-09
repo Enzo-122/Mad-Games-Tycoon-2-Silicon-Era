@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.2.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.2.2 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).

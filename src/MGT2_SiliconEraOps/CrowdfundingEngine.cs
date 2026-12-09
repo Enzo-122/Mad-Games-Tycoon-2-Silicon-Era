@@ -270,7 +270,7 @@ namespace Mgt2SiliconEraOps
                 {
                     int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
                     fanHit = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.03f * (camp.GoalRatio - 1.4f)), 500, 35000);
-                    mS.AddFans(-fanHit, camp.GenreId);
+                    SubsidiaryOpsEngine.SafeAddFans(mS, -fanHit, camp.GenreId);
                 }
 
                 string log = string.Format("[{0}Y W{1}] 《{2}》众筹失败（仅筹得 {3}/{4}），热度 -8{5}",
@@ -291,7 +291,7 @@ namespace Mgt2SiliconEraOps
 
             int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
             int fanLoss = Mathf.Clamp(Mathf.RoundToInt(totalFans * (0.035f + excess * 0.03f)), 800, 120000);
-            mS.AddFans(-fanLoss, camp.GenreId);
+            SubsidiaryOpsEngine.SafeAddFans(mS, -fanLoss, camp.GenreId);
 
             float hypeDrop = Mathf.Clamp(10f + excess * 6f, 10f, 26f);
             g.AddHype(-hypeDrop);
@@ -337,7 +337,7 @@ namespace Mgt2SiliconEraOps
                 float severity = Mathf.Clamp((deficit / 25f) * Mathf.Max(0.8f, camp.GoalRatio), 0.25f, 2.5f);
 
                 int fanLoss = Mathf.Clamp(Mathf.RoundToInt(totalFans * (0.04f + severity * 0.08f)), 1500, 350000);
-                mS.AddFans(-fanLoss, camp.GenreId);
+                SubsidiaryOpsEngine.SafeAddFans(mS, -fanLoss, camp.GenreId);
 
                 float ipDamage = Mathf.Clamp(25f + deficit * 3.5f * Mathf.Max(1f, camp.GoalRatio * 0.7f), 25f, 150f);
                 ApplyIpDelta(g, -ipDamage);
@@ -360,7 +360,7 @@ namespace Mgt2SiliconEraOps
             {
                 // CROWDFUNDING LEGEND: Delivered an unforgettable hit!
                 int fanBonus = Mathf.Clamp(Mathf.RoundToInt(totalFans * (0.025f + Mathf.Min(camp.GoalRatio, 2.5f) * 0.02f)), 1200, 180000);
-                mS.AddFans(fanBonus, camp.GenreId);
+                SubsidiaryOpsEngine.SafeAddFans(mS, fanBonus, camp.GenreId);
 
                 float ipGain = Mathf.Clamp(25f + (score - bar) * 2.5f, 25f, 80f);
                 ApplyIpDelta(g, ipGain);

@@ -5,6 +5,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Mgt2SiliconEraOps
 {
@@ -19,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.1.2")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.1.3")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -60,8 +61,26 @@ namespace Mgt2SiliconEraOps
             patched += PatchPost(typeof(Menu_Statistics_Tochterfirmen).GetMethod("Init", bf), "Postfix_TochterListInit", sbf);
             patched += PatchPost(typeof(Menu_Marketing_Main).GetMethod("Init", bf), "Postfix_MarketingMainInit", sbf);
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.1.2 active (patched " + patched
-                + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; WindowMain buttons fixed).");
+            SceneManager.sceneLoaded += OnSceneLoaded;
+
+            Log.LogInfo("MGT2 Silicon Era Ops 1.1.3 active (patched " + patched
+                + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; IsolatedOverlayCanvas + SafeAddFans).");
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            try
+            {
+                _cachedMain = null;
+                _nextMainLookup = 0f;
+                NativeOpsHubWindow.Close();
+            }
+            catch { }
         }
 
         private int PatchPost(MethodBase target, string postfixName, BindingFlags sbf)
@@ -149,9 +168,13 @@ namespace Mgt2SiliconEraOps
 
         private static void Postfix_InitNewGame(mainScript __instance)
         {
-            _cachedMain = __instance;
-            OpsState.Reset();
-            NativeOpsHubWindow.Close();
+            try
+            {
+                _cachedMain = __instance;
+                OpsState.Reset();
+                NativeOpsHubWindow.Close();
+            }
+            catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_InitNewGame: " + ex.Message); }
         }
 
         private static void Postfix_GameSetOnMarket(gameScript __instance)
@@ -162,13 +185,18 @@ namespace Mgt2SiliconEraOps
 
         private static void Postfix_Save(int i)
         {
-            OpsState.SaveSlot(i);
+            try { OpsState.SaveSlot(i); }
+            catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_Save: " + ex.Message); }
         }
 
         private static void Postfix_Load(int i)
         {
-            OpsState.LoadSlot(i);
-            NativeOpsHubWindow.Close();
+            try
+            {
+                OpsState.LoadSlot(i);
+                NativeOpsHubWindow.Close();
+            }
+            catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_Load: " + ex.Message); }
         }
 
         private static void Postfix_TochterMainInit(Menu_Stats_Tochterfirma_Main __instance)

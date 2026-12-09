@@ -52,6 +52,8 @@ namespace Mgt2SiliconEraWorld
         {
             if (SiliconEraWorldPlugin.CfgEnableHudAlerts != null && !SiliconEraWorldPlugin.CfgEnableHudAlerts.Value)
                 return;
+            var mS = SiliconEraWorldPlugin.GetMainCached();
+            if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(mS)) return;
             if (!NativeWorldHubWindow.EnsureThemeReady()) return;
             EnsureBuilt();
             if (_toastRoot == null) return;
@@ -108,9 +110,15 @@ namespace Mgt2SiliconEraWorld
             if (Time.unscaledTime < _nextPillCheck) return;
             _nextPillCheck = Time.unscaledTime + 0.5f;
 
-            // Only show persistent pill when hub window & active toast are both closed and a game session is active
+            // Only show toast/pill during active gameplay (NEVER on Title / NewGame / Map Selection!)
             var mS = SiliconEraWorldPlugin.GetMainCached();
-            if (mS == null || NativeWorldHubWindow.IsOpen || IsToastVisible)
+            if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(mS))
+            {
+                if (IsToastVisible || IsPillVisible) HideAll();
+                return;
+            }
+
+            if (NativeWorldHubWindow.IsOpen || IsToastVisible)
             {
                 if (_pillRoot != null && _pillRoot.activeSelf) _pillRoot.SetActive(false);
                 return;
@@ -175,7 +183,7 @@ namespace Mgt2SiliconEraWorld
 
         private static void EnsureBuilt()
         {
-            var canvas = NativeWorldHubWindow.CanvasRoot;
+            var canvas = SiliconEraDockAndHubBridge.GetOrCreateOverlayCanvas();
             var font = NativeWorldHubWindow.ThemeFont;
             var sprite = NativeWorldHubWindow.RoundedSprite;
             if (canvas == null || font == null) return;

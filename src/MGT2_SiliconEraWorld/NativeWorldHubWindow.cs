@@ -64,41 +64,34 @@ namespace Mgt2SiliconEraWorld
 
         internal static bool EnsureThemeReady()
         {
-            var mS = SiliconEraWorldPlugin.GetMainCached();
-            var gui = mS != null ? mS.guiMain_ : null;
-            if (_canvasRoot == null)
+            _canvasRoot = SiliconEraDockAndHubBridge.GetOrCreateOverlayCanvas();
+            if (_font == null)
             {
+                var mS = SiliconEraWorldPlugin.GetMainCached();
+                var gui = mS != null ? mS.guiMain_ : null;
                 if (gui != null && gui.uiObjects != null)
                 {
                     for (int i = 0; i < gui.uiObjects.Length; i++)
                     {
                         var go = gui.uiObjects[i];
-                        if (go != null && go.transform.parent != null && go.transform.parent.GetComponentInParent<Canvas>() != null)
+                        if (go != null)
                         {
-                            _canvasRoot = go.transform.parent;
-                            break;
+                            var txt = go.GetComponentInChildren<Text>(true);
+                            if (txt != null && txt.font != null) { _font = txt.font; break; }
                         }
                     }
                 }
-                if (_canvasRoot == null)
+                if (_font == null)
                 {
-                    var c = UnityEngine.Object.FindObjectOfType<Canvas>();
-                    if (c != null) _canvasRoot = c.transform;
-                }
-            }
-            if (_font == null)
-            {
-                if (_canvasRoot != null)
-                {
-                    var txt = _canvasRoot.GetComponentInChildren<Text>(true);
-                    if (txt != null && txt.font != null) _font = txt.font;
+                    var anyText = UnityEngine.Object.FindObjectOfType<Text>();
+                    if (anyText != null && anyText.font != null) _font = anyText.font;
                 }
                 if (_font == null) _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             }
             if (_roundedSprite == null)
                 _roundedSprite = CreateRoundedSprite(16, 4);
 
-            return _canvasRoot != null;
+            return _canvasRoot != null && _font != null;
         }
 
         private static Sprite CreateRoundedSprite(int size, int r)

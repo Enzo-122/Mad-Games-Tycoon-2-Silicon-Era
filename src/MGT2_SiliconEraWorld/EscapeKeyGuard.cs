@@ -24,6 +24,7 @@ namespace Mgt2SiliconEraWorld
         private static FieldInfo _fiBlockedFrame;
         private static MethodInfo _miEditingText;
         private static int _modClosedEscapeFrame = -1;
+        private static int _lastUguiOpenFrame = -1;
         private static bool _installed;
 
         private sealed class ModWindowProbe
@@ -82,6 +83,40 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
+        internal static void OnSceneLoaded()
+        {
+            _modClosedEscapeFrame = -1;
+            _lastUguiOpenFrame = -1;
+            for (int i = 0; i < _probes.Count; i++)
+                _probes[i].CachedInstance = null;
+        }
+
+        // Lightweight O(1) per-frame tracker (reads only static bool properties, ZERO FindObjectOfType):
+        // ensures if NativeLanguageWindow or HardwareNativeUI closes on ESC earlier in the same frame
+        // before MenuPresentation.ShortcutDown(Escape) runs, vanilla Pause Menu won't pop up simultaneously!
+        internal static void TrackUguiState()
+        {
+            if (NativeWorldHubWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
+            {
+                _lastUguiOpenFrame = Time.frameCount;
+                return;
+            }
+            if (!_probesBuilt) BuildProbes();
+            for (int i = 0; i < _probes.Count; i++)
+            {
+                var p = _probes[i];
+                if (p.StaticBoolProp == null) continue;
+                try
+                {
+                    if ((bool)p.StaticBoolProp.GetValue(null, null))
+                    {
+                        _lastUguiOpenFrame = Time.frameCount;
+                        return;
+                    }
+                }
+                catch { }
+            }
+        }
         internal static bool GetModOwnsEscapeFlag()
         {
             if (_fiModOwnsEscape == null) return false;
@@ -96,9 +131,11 @@ namespace Mgt2SiliconEraWorld
                 bool owns = (bool)_fiModOwnsEscape.GetValue(null);
                 if (!owns) return;
 
-                // Keep modOwnsEscape = true ONLY if a mod window just closed on this exact frame,
-                // OR an IMGUI text box is focused, OR any mod window is currently open!
+                // Keep modOwnsEscape = true ONLY if a mod window just closed on this exact frame (or was open
+                // at the end of the previous frame and just closed on ESC), OR an IMGUI text box is focused,
+                // OR any mod window is currently open!
                 if (_modClosedEscapeFrame == Time.frameCount) return;
+                if (_lastUguiOpenFrame >= Time.frameCount - 1) return;
                 if (IsEditingTextSafe()) return;
                 if (IsAnyModWindowOpen()) return;
 

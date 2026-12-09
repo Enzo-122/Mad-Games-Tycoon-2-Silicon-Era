@@ -157,7 +157,7 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (mS.money > s) mS.Pay(s, 11);
                         BoostPlayerGamesHype(mS, 18f, false);
-                        mS.AddFans(bigFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "重金顺势推广引爆全网！在售作品热度 +18，新增粉丝 +" + bigFans.ToString("N0") + "。";
                     }
                     else if (choiceIdx == 1)
@@ -165,7 +165,7 @@ namespace Mgt2SiliconEraWorld
                         long c = s / 4L;
                         if (mS.money > c) mS.Pay(c, 11);
                         BoostPlayerGamesHype(mS, 9f, false);
-                        mS.AddFans(smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "社区福利收获一致好评！热度 +9，新增粉丝 +" + smallFans.ToString("N0") + "。";
                     }
                     else
@@ -179,7 +179,7 @@ namespace Mgt2SiliconEraWorld
                     if (choiceIdx == 0)
                     {
                         if (mS.money > s) mS.Pay(s, 12);
-                        mS.AddFans(smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "留才奖金稳住全员军心，业内盛赞工作室待遇（粉丝 +" + smallFans.ToString("N0") + "）。";
                     }
                     else if (choiceIdx == 1)
@@ -190,7 +190,7 @@ namespace Mgt2SiliconEraWorld
                     }
                     else
                     {
-                        mS.AddFans(-smallFans / 2, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, -smallFans / 2, -1);
                         summary = "核心骨干流失风波引发担忧，粉丝轻微流失 -" + (smallFans / 2).ToString("N0") + "。";
                     }
                     break;
@@ -200,13 +200,13 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (mS.money > s) mS.Pay(s, 12);
                         LivingWorldAndAiEngine.ShiftAllRivals(+10);
-                        mS.AddFans(bigFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "主动倡导开放生态赢得监管与玩家一致赞誉（全体大厂关系 +10，粉丝 +" + bigFans.ToString("N0") + "）！";
                     }
                     else if (choiceIdx == 1)
                     {
                         if (mS.money > s * 2L) mS.Pay(s * 2L, 12);
-                        mS.AddFans(-smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, -smallFans, -1);
                         summary = "律所成功驳回限制条款，但强硬姿态引发玩家争议（掉粉 -" + smallFans.ToString("N0") + "）。";
                     }
                     else
@@ -220,14 +220,14 @@ namespace Mgt2SiliconEraWorld
                     if (choiceIdx == 0)
                     {
                         BoostPlayerGamesHype(mS, 20f, true);
-                        mS.AddFans(smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "坦诚公布开发日志化危为机！开发中项目热度 +20，粉丝 +" + smallFans.ToString("N0") + "！";
                     }
                     else if (choiceIdx == 1)
                     {
                         long c = s / 2L;
                         if (mS.money > c) mS.Pay(c, 12);
-                        mS.AddFans(-smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, -smallFans, -1);
                         summary = "全网法务下架引发社区逆反情绪，掉粉 -" + smallFans.ToString("N0") + "。";
                     }
                     else
@@ -242,7 +242,7 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (mS.money > s) mS.Pay(s, 12);
                         LivingWorldAndAiEngine.ShiftAllRivals(+14);
-                        mS.AddFans(bigFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "联手各大厂彻底击溃专利流氓！全行业关系 +14，粉丝 +" + bigFans.ToString("N0") + "！";
                     }
                     else if (choiceIdx == 1)
@@ -254,7 +254,7 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (UnityEngine.Random.Range(0, 100) < 70)
                         {
-                            mS.AddFans(bigFans, -1);
+                            PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                             summary = "舆论声浪迫使专利流氓主动撤诉！零成本大获全胜，粉丝 +" + bigFans.ToString("N0") + "！";
                         }
                         else
@@ -277,7 +277,7 @@ namespace Mgt2SiliconEraWorld
                     else if (choiceIdx == 1)
                     {
                         if (target != null) LivingWorldAndAiEngine.ShiftRelation(target, +12, "认可玩家的行业格局");
-                        mS.AddFans(smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "高情商回应赢得业界尊重，与 " + ev.TargetName + " 关系 +12，粉丝 +" + smallFans.ToString("N0") + "。";
                     }
                     else
@@ -292,19 +292,19 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (mS.money > s) mS.Pay(s, 11);
                         BoostTopPlayerIp(mS, 40f);
-                        mS.AddFans(bigFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "周年纪念巡展大获成功！旗舰 IP 声望 +40，粉丝 +" + bigFans.ToString("N0") + "！";
                     }
                     else if (choiceIdx == 1)
                     {
                         BoostTopPlayerIp(mS, 14f);
-                        mS.AddFans(smallFans / 2, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, smallFans / 2, -1);
                         summary = "免费纪念数字特典暖心圈粉，IP 声望 +14，粉丝 +" + (smallFans / 2).ToString("N0") + "。";
                     }
                     else
                     {
                         mS.Earn(s, 11);
-                        mS.AddFans(-smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, -smallFans, -1);
                         summary = "高价情怀周边大赚 " + mS.GetMoney(s, true) + "，但遭到硬核玩家吐槽（掉粉 -" + smallFans.ToString("N0") + "）。";
                     }
                     break;
@@ -314,12 +314,12 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (mS.money > s) mS.Pay(s, 11);
                         LivingWorldAndAiEngine.ShiftArchetypeRelation(RivalArchetype.IndiePurist, +18);
-                        mS.AddFans(bigFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "赞助独立游戏节收获极佳行业口碑！独立阵营关系 +18，粉丝 +" + bigFans.ToString("N0") + "！";
                     }
                     else if (choiceIdx == 1)
                     {
-                        mS.AddFans(smallFans, -1);
+                        PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "作为媒体伙伴低调亮相，稳健收获粉丝 +" + smallFans.ToString("N0") + "。";
                     }
                     else

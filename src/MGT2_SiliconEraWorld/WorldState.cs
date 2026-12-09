@@ -168,6 +168,12 @@ namespace Mgt2SiliconEraWorld
         internal static int NextId = 100;
         internal static int WeeksUntilNextEvent = 6;
         internal static int CurrentSlot = -1;
+        internal static int SessionGeneration = 1;
+
+        internal static void BumpSession()
+        {
+            System.Threading.Interlocked.Increment(ref SessionGeneration);
+        }
 
         private const int MaxFeed = 45;
         private const int MaxEvents = 12;
@@ -176,6 +182,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static void Reset()
         {
+            BumpSession();
             Patents.Clear();
             IpDeals.Clear();
             Rivals.Clear();

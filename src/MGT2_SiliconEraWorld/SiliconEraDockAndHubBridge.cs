@@ -109,7 +109,28 @@ namespace Mgt2SiliconEraWorld
                 _dockBtnGo.SetActive(true);
         }
 
-        private static bool IsInActiveGameplay(mainScript mS)
+        internal static Transform GetOrCreateOverlayCanvas()
+        {
+            if (_overlayCanvasGo == null)
+            {
+                _overlayCanvasGo = new GameObject("MGT2_SiliconEra_OverlayCanvas",
+                    typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                UnityEngine.Object.DontDestroyOnLoad(_overlayCanvasGo);
+
+                var canvas = _overlayCanvasGo.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 55;
+
+                var scaler = _overlayCanvasGo.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+            }
+            return _overlayCanvasGo.transform;
+        }
+
+        internal static bool IsInActiveGameplay(mainScript mS)
         {
             if (mS == null || mS.guiMain_ == null || mS.guiMain_.uiObjects == null) return false;
             var ui = mS.guiMain_.uiObjects;
@@ -142,21 +163,7 @@ namespace Mgt2SiliconEraWorld
             if (font == null) return;
 
             if (_overlayCanvasGo == null)
-            {
-                _overlayCanvasGo = new GameObject("MGT2_SiliconEra_OverlayCanvas",
-                    typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-                UnityEngine.Object.DontDestroyOnLoad(_overlayCanvasGo);
-
-                var canvas = _overlayCanvasGo.GetComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 55;
-
-                var scaler = _overlayCanvasGo.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1920f, 1080f);
-                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-                scaler.matchWidthOrHeight = 0.5f;
-            }
+                GetOrCreateOverlayCanvas();
 
             if (_dockBtnGo == null)
             {

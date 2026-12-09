@@ -9,6 +9,47 @@
 
 ---
 
+## v1.2.2 (2026-12-09) — Full-Plugin Stability & Scene-Reload Hardening Update
+## v1.2.2 (2026-12-09) — 全插件稳定性加固与返回主菜单重载修复更新
+
+### English
+
+#### Bug Fixes & Hardening (`MGT2_SiliconEraWorld.dll` v1.2.2 · `MGT2_SiliconEraOps.dll` v1.1.3 · `MGT2_SiliconEraBalance.dll` v1.0.4)
+1. **Fixed HUD Alert Pill / Toast Leaking onto Title Screen after "Back to Main Menu" + Complete Vanilla Canvas Decoupling**:
+   - **Root Cause**: Returning to the Title Screen (`Menu_BackToMainMenu.BUTTON_Yes() -> SceneManager.LoadScene`) left stale pending-event / blitz state active before a new game started, causing the `WorldAlertHud` pending pill to appear right on top of the Title / New Game screen.
+   - **Fix**: Moved `NativeWorldHubWindow` and `WorldAlertHud` onto our 100% isolated `MGT2_SiliconEra_OverlayCanvas` (`sortingOrder = 55`), and moved `NativeOpsHubWindow` onto its own isolated `MGT2_SiliconEra_OpsCanvas` (`sortingOrder = 56`)—**ZERO child objects are ever added to vanilla `CanvasInGameMenu`!** Gated `WorldAlertHud.Tick()` / `ShowToast()` strictly on active gameplay, and subscribed all 3 plugins to `SceneManager.sceneLoaded` to cleanly hide overlays and reset stale scene references.
+2. **Hardened Async LLM Review Queue Across Save Switches (`SessionGeneration` + Main-Thread ID Allocation)**:
+   - Added a session generation guard to `AiReviewEngine` so any in-flight background LLM response from a previous save is cleanly discarded after `Back to Main Menu`, `InitNewGame`, or `Load`, and moved `WorldState.AllocId()` onto the Unity main thread inside `DrainQueues()`.
+3. **Eliminated All Remaining Unsafe `mainScript.AddFans()` & `sellsPerWeek[0]` Calls (26 Call Sites)**:
+   - Replaced all 26 raw `mS.AddFans(...)` calls across `PatentAndIpEngine`, `IndustryEventsEngine`, `LivingWorldAndAiEngine`, `SubsidiaryOpsEngine`, and `CrowdfundingEngine` with bounds-checked `SafeAddFans(...)`, preventing `IndexOutOfRangeException` on uninitialized `genres_FANS` arrays.
+   - Guarded `g.sellsPerWeek[0]` inside `LivingWorldAndAiEngine.TriggerRivalBlitz` with `SafeLatestWeekSales(g)`.
+4. **Hardened `EscapeKeyGuard` Frame-Order Handling for All UGUI Windows**:
+   - Added lightweight O(1) static-bool frame tracking (`TrackUguiState`) so closing `NativeLanguageWindow` or `HardwareNativeUI` with `ESC` never accidentally triggers the vanilla Pause Menu on the same frame regardless of Unity script execution order, and cleared cached `ModWindowProbe` instances on scene reload.
+5. **Fixed Stale Session Caches in `MGT2_SiliconEraBalance` & Added Lifecycle `try/catch` in `MGT2_SiliconEraOps`**:
+   - Cleared `_marketCapById`, `_cachedMarketStamp`, and `_qualityBoostApplied` on `InitNewGame`, `Load`, and `SceneManager.sceneLoaded` so switching saves on the same calendar date never reuses stale valuations or skips AI/GPU quality bonuses.
+   - Wrapped `SiliconEraOpsPlugin.Postfix_InitNewGame`, `Postfix_Save`, and `Postfix_Load` in defensive `try/catch`.
+6. **Verified End-to-End in Live Unity Stress QA**:
+   - Automated full stress test covering **2020 Start Year + Multi-Map Switch -> ALL 6 injected vanilla popups verified -> 8 weekly ticks + Dynamic Event + Toast -> Back to Main Menu (`SceneManager.LoadScene`) -> Title Screen clean (`dock=False, toast=False, pill=False`) -> 2nd New Game (1976) -> all mod windows open cleanly** with **0 findings** and `[StockSyncFix] READY version=0.5.4 hooks=28` intact!
+
+### 中文
+
+#### 全插件稳定性修复与防御性加固（`MGT2_SiliconEraWorld.dll` v1.2.2 · `MGT2_SiliconEraOps.dll` v1.1.3 · `MGT2_SiliconEraBalance.dll` v1.0.4）
+1. **彻底修复「返回主菜单」后行业事件提示胶囊残留到主标题界面的 Bug + 全模组窗口与原版画布完全隔离**：
+   - **根因**：点击「返回主菜单」（`Menu_BackToMainMenu` → `SceneManager.LoadScene`）重载场景后，旧局残留的待处理事件会导致 `WorldAlertHud` 胶囊直接显示在主标题/开新档界面上。
+   - **修复**：将 `NativeWorldHubWindow` 与 `WorldAlertHud` 整体迁入完全独立的 `MGT2_SiliconEra_OverlayCanvas`，同时将 `NativeOpsHubWindow` 迁入独立 `MGT2_SiliconEra_OpsCanvas`——**不再向原版 `CanvasInGameMenu` 添加任何子物体！** 严格限定 HUD 推送与胶囊仅在局内正式游玩时显示，并在全部 3 个插件中监听 `SceneManager.sceneLoaded`，返回主菜单瞬间自动清理隐藏所有悬浮层与旧场景引用。
+2. **修复异步 AI 大模型评测跨存档串流与线程安全隐患**：
+   - 为 `AiReviewEngine` 增加 `SessionGeneration` 会话代数校验与主线程 ID 分配，玩家在 AI 后台生成评测期间返回主菜单或切换存档时，旧存档的异步返回会被自动丢弃，绝不串档或弹错弹窗。
+3. **全面替换 26 处未保护的 `mS.AddFans(...)` 与数组越界风险**：
+   - 将 `World` 与 `Ops` 两个插件中剩余全部 26 处直接调用 `mS.AddFans(...)` 统一升级为带边界保护的 `SafeAddFans(...)`，彻底杜绝 `genres_FANS` 未初始化或类型索引异常导致的 `IndexOutOfRangeException`；同时为宿敌狙击中的 `g.sellsPerWeek[0]` 增加空值与长度保护。
+4. **加固 `EscapeKeyGuard` 跨插件同帧关闭顺序兼容**：
+   - 新增 O(1) 轻量帧状态追踪，避免在 `NativeLanguageWindow`（语言选择）或 `HardwareNativeUI` 按 `ESC` 关闭的同一帧因脚本执行顺序差异误弹出原版暂停菜单，并在场景重载时自动清空旧实例缓存。
+5. **修复 `MGT2_SiliconEraBalance` 跨局缓存未清空问题 & 加固 `MGT2_SiliconEraOps` 生命周期钩子**：
+   - 在 `InitNewGame`、`Load` 与 `SceneManager.sceneLoaded` 时自动清空市值缓存 `_marketCapById` 与品质加成去重表 `_qualityBoostApplied`，避免同日期开新档/读档复用旧局估值或漏加 AI/显卡品质加成；并为 `Ops` 插件的新档/存读档钩子补全 `try/catch` 隔离。
+6. **实机压力回归测试全部通过**：
+   - 已自动实机跑通「2020 开档 + 多次切换地图 → 6 个原版窗口注入按钮全部实测验证 → 8 周推进触发事件与推送 → 返回主菜单重载场景（主界面 0 残留胶囊/弹窗）→ 二次开 1976 新档并正常打开全部模组窗口」，**0 问题**，联机股票 `[StockSyncFix] READY version=0.5.4 hooks=28` 完整无损！
+
+---
+
 ## v1.2.1 (2026-12-09) — Critical Hotfix: Fixed New Game Map Selection Double-UI & Freeze Bug
 ## v1.2.1 (2026-12-09) — 紧急热修：彻底修复开新档选地图出现两层界面并卡死的严重 Bug
 

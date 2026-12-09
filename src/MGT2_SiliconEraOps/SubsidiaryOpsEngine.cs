@@ -157,7 +157,7 @@ namespace Mgt2SiliconEraOps
             bestIp.ipPunkte = Mathf.Clamp(bestIp.ipPunkte + gain, 0f, 1000f);
 
             int fanGain = Mathf.Clamp(350 + Mathf.RoundToInt(bestIp.ipPunkte * 2.2f), 350, 2600);
-            mS.AddFans(fanGain, bestIp.maingenre);
+            SafeAddFans(mS, fanGain, bestIp.maingenre);
 
             pol.IpPointsGained += Mathf.RoundToInt(gain);
 
@@ -234,6 +234,17 @@ namespace Mgt2SiliconEraOps
                 statusMsg = "立项失败：" + ex.Message;
                 return false;
             }
+        }
+
+        internal static void SafeAddFans(mainScript mS, int delta, int genre)
+        {
+            try
+            {
+                if (mS == null || mS.genres_ == null || mS.genres_.genres_FANS == null || mS.genres_.genres_FANS.Length == 0) return;
+                int g = (genre >= 0 && genre < mS.genres_.genres_FANS.Length) ? genre : -1;
+                mS.AddFans(delta, g);
+            }
+            catch { }
         }
 
         internal static void PostLeftNews(mainScript mS, string text, int spriteIdx)

@@ -23,9 +23,16 @@ namespace Mgt2SiliconEraWorld
     //     - Runs strictly on background ThreadPool -> ZERO Unity FPS impact!
     public static class AiReviewEngine
     {
+        private struct QueuedReviewResult
+        {
+            public int SessionGen;
+            public AiReviewDossier Dossier;
+            public CommunityPost Post;
+            public string Status;
+        }
+
         private static readonly object _queueLock = new object();
-        private static readonly Queue<AiReviewDossier> _pendingDossiers = new Queue<AiReviewDossier>();
-        private static readonly Queue<CommunityPost> _pendingPosts = new Queue<CommunityPost>();
+        private static readonly Queue<QueuedReviewResult> _pendingResults = new Queue<QueuedReviewResult>();
         private static readonly Queue<string> _pendingStatuses = new Queue<string>();
         private static int _activeRequests;
         private static bool _tlsConfigured;
@@ -37,18 +44,24 @@ namespace Mgt2SiliconEraWorld
         {
             bool gotReview = false;
             AiReviewDossier latestDossier = null;
+            int curGen = WorldState.SessionGeneration;
             lock (_queueLock)
             {
-                while (_pendingDossiers.Count > 0)
+                while (_pendingResults.Count > 0)
                 {
-                    var d = _pendingDossiers.Dequeue();
-                    WorldState.AddAiReview(d);
-                    latestDossier = d;
-                    gotReview = true;
-                }
-                while (_pendingPosts.Count > 0)
-                {
-                    WorldState.AddPost(_pendingPosts.Dequeue());
+                    var item = _pendingResults.Dequeue();
+                    if (item.SessionGen != curGen) continue;
+                    if (item.Dossier != null)
+                    {
+                        item.Dossier.Id = WorldState.AllocId();
+                        WorldState.AddAiReview(item.Dossier);
+                        latestDossier = item.Dossier;
+                        gotReview = true;
+                    }
+                    if (item.Post != null)
+                        WorldState.AddPost(item.Post);
+                    if (!string.IsNullOrEmpty(item.Status))
+                        LastStatusMessage = item.Status;
                 }
                 while (_pendingStatuses.Count > 0)
                 {
@@ -386,6 +399,7 @@ namespace Mgt2SiliconEraWorld
             int year = g.date_year > 1970 ? g.date_year : mS.year;
             int week = mS.week;
             int score = g.reviewTotal;
+            int sessionGen = WorldState.SessionGeneration;
 
             LastStatusMessage = "正在后台异步请求 AI 评委撰写《" + gName + "》首发三媒体评测（不卡帧）…";
 
@@ -411,7 +425,7 @@ namespace Mgt2SiliconEraWorld
 
                     var dossier = new AiReviewDossier
                     {
-                        Id = WorldState.AllocId(),
+                        Id = 0, // allocated on Unity main thread in DrainQueues()
                         GameId = gameId,
                         GameName = gName,
                         Year = year,
@@ -440,9 +454,13 @@ namespace Mgt2SiliconEraWorld
 
                     lock (_queueLock)
                     {
-                        _pendingDossiers.Enqueue(dossier);
-                        _pendingPosts.Enqueue(post);
-                        _pendingStatuses.Enqueue("AI 评委（" + model + "）已完成《" + gName + "》的深度首发评测！");
+                        _pendingResults.Enqueue(new QueuedReviewResult
+                        {
+                            SessionGen = sessionGen,
+                            Dossier = dossier,
+                            Post = post,
+                            Status = "AI 评委（" + model + "）已完成《" + gName + "》的深度首发评测！"
+                        });
                     }
                 }
                 catch (Exception ex)

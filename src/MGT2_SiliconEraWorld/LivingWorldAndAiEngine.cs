@@ -171,7 +171,7 @@ namespace Mgt2SiliconEraWorld
                 ShiftRelation(r, -18, "视玩家为头号宿敌，筹备针锋相对的反击新作");
                 int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
                 int hypeFans = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.015f) + 600, 600, 12000);
-                mS.AddFans(hypeFans, -1);
+                PatentAndIpEngine.SafeAddFans(mS, hypeFans, -1);
                 WorldState.AddPost(new CommunityPost
                 {
                     Year = mS.year,
@@ -220,7 +220,7 @@ namespace Mgt2SiliconEraWorld
                 // Friendly ally sends industry endorsement
                 int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
                 int gain = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.015f) + 800, 800, 15000);
-                mS.AddFans(gain, -1);
+                PatentAndIpEngine.SafeAddFans(mS, gain, -1);
                 WorldState.AddPost(new CommunityPost
                 {
                     Year = mS.year,
@@ -270,6 +270,12 @@ namespace Mgt2SiliconEraWorld
         // v1.1.1: Upgraded Rival Sales Blitz with REAL weekly sales multiplier (-22%..-32%),
         // Quality Counter-Crush (+22%..+35% surge if your review score beats rival bar by >= 4!),
         // vanilla LeftNews headline broadcast, AND floating HUD toast!
+        private static int SafeLatestWeekSales(gameScript g)
+        {
+            if (g == null || g.sellsPerWeek == null || g.sellsPerWeek.Length == 0) return 0;
+            return g.sellsPerWeek[0];
+        }
+
         internal static ActiveBlitzRecord TriggerRivalBlitz(mainScript mS, RivalProfile rival, gameScript explicitTarget, int forcedRivalBar)
         {
             if (mS == null || rival == null) return null;
@@ -283,7 +289,7 @@ namespace Mgt2SiliconEraWorld
                     var g = arr[i];
                     if (g == null || g.developerID != mS.myID || !g.isOnMarket || g.inDevelopment || g.typ_contractGame) continue;
                     if (WorldState.GetActiveBlitzForGame(g.myID) != null) continue;
-                    if (target == null || g.sellsPerWeek[0] > target.sellsPerWeek[0])
+                    if (target == null || SafeLatestWeekSales(g) > SafeLatestWeekSales(target))
                         target = g;
                 }
             }

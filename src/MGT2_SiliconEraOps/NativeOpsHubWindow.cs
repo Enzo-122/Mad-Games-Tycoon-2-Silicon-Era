@@ -10,6 +10,7 @@ namespace Mgt2SiliconEraOps
     // Reuses vanilla MGT2 Canvas, fonts, sprites, and palette; zero per-frame FindObjectOfType scans.
     internal static class NativeOpsHubWindow
     {
+        private static GameObject _overlayCanvasGo;
         private static GameObject _root;
         private static RectTransform _contentArea;
         private static Text _statusBanner;
@@ -53,36 +54,50 @@ namespace Mgt2SiliconEraOps
             get { return _root != null && _root.activeSelf; }
         }
 
+        private static Transform GetOrCreateOverlayCanvas()
+        {
+            if (_overlayCanvasGo == null)
+            {
+                _overlayCanvasGo = new GameObject("MGT2_SiliconEra_OpsCanvas",
+                    typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                UnityEngine.Object.DontDestroyOnLoad(_overlayCanvasGo);
+
+                var canvas = _overlayCanvasGo.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 56;
+
+                var scaler = _overlayCanvasGo.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+            }
+            return _overlayCanvasGo.transform;
+        }
+
         private static bool EnsureThemeReady()
         {
-            var mS = SiliconEraOpsPlugin.GetMainCached();
-            var gui = mS != null ? mS.guiMain_ : null;
-            if (_canvasRoot == null)
+            _canvasRoot = GetOrCreateOverlayCanvas();
+            if (_font == null)
             {
+                var mS = SiliconEraOpsPlugin.GetMainCached();
+                var gui = mS != null ? mS.guiMain_ : null;
                 if (gui != null && gui.uiObjects != null)
                 {
                     for (int i = 0; i < gui.uiObjects.Length; i++)
                     {
                         var go = gui.uiObjects[i];
-                        if (go != null && go.transform.parent != null && go.transform.parent.GetComponentInParent<Canvas>() != null)
+                        if (go != null)
                         {
-                            _canvasRoot = go.transform.parent;
-                            break;
+                            var txt = go.GetComponentInChildren<Text>(true);
+                            if (txt != null && txt.font != null) { _font = txt.font; break; }
                         }
                     }
                 }
-                if (_canvasRoot == null)
+                if (_font == null)
                 {
-                    var c = UnityEngine.Object.FindObjectOfType<Canvas>();
-                    if (c != null) _canvasRoot = c.transform;
-                }
-            }
-            if (_font == null)
-            {
-                if (_canvasRoot != null)
-                {
-                    var txt = _canvasRoot.GetComponentInChildren<Text>(true);
-                    if (txt != null && txt.font != null) _font = txt.font;
+                    var anyText = UnityEngine.Object.FindObjectOfType<Text>();
+                    if (anyText != null && anyText.font != null) _font = anyText.font;
                 }
                 if (_font == null)
                     _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
@@ -90,7 +105,7 @@ namespace Mgt2SiliconEraOps
             if (_roundedSprite == null)
                 _roundedSprite = CreateRoundedSprite(16, 4);
 
-            return _canvasRoot != null;
+            return _canvasRoot != null && _font != null;
         }
 
         private static Sprite CreateRoundedSprite(int size, int r)

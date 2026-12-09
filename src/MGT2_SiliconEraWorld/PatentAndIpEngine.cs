@@ -140,7 +140,7 @@ namespace Mgt2SiliconEraWorld
                 // Community dislikes overly aggressive patent litigation (mild fan dip!)
                 int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
                 int fanHit = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.015f), 200, 18000);
-                if (totalFans > 2000) mS.AddFans(-fanHit, -1);
+                if (totalFans > 2000) SafeAddFans(mS, -fanHit, -1);
 
                 WorldState.AddPost(new CommunityPost
                 {
@@ -245,7 +245,7 @@ namespace Mgt2SiliconEraWorld
 
                 ipGame.ipPunkte = Mathf.Clamp(ipGame.ipPunkte + 28f, 0f, 1000f);
                 int crossFans = Mathf.Clamp(Mathf.RoundToInt(1800f * ipFactor), 1200, 12000);
-                mS.AddFans(crossFans, ipGame.maingenre);
+                SafeAddFans(mS, crossFans, ipGame.maingenre);
                 LivingWorldAndAiEngine.ShiftRelation(partner, +12, "推进跨厂 IP 联动合作");
 
                 WorldState.AddPost(new CommunityPost
@@ -273,7 +273,7 @@ namespace Mgt2SiliconEraWorld
                 float ipDelta = smashHit ? 35f : -12f;
                 ipGame.ipPunkte = Mathf.Clamp(ipGame.ipPunkte + ipDelta, 0f, 1000f);
                 int fanDelta = smashHit ? Mathf.Clamp(Mathf.RoundToInt(2500f * ipFactor), 1800, 16000) : -600;
-                mS.AddFans(fanDelta, ipGame.maingenre);
+                SafeAddFans(mS, fanDelta, ipGame.maingenre);
 
                 var deal = new IpDealRecord
                 {
