@@ -9,6 +9,28 @@
 
 ---
 
+## v1.2.1 (2026-12-09) — Critical Hotfix: Fixed New Game Map Selection Double-UI & Freeze Bug
+## v1.2.1 (2026-12-09) — 紧急热修：彻底修复开新档选地图出现两层界面并卡死的严重 Bug
+
+### English
+
+#### Critical Bug Fix (`MGT2_SiliconEraWorld.dll` v1.2.1)
+- **Fixed New Game Map Selection Double-UI / Freeze (`Transform child out of bounds`)**:
+  - **Root Cause**: In v1.1.2–v1.2.0, `SiliconEraDockAndHubBridge` injected `MGT2_SiliconEra_TopBtn` directly as a child of vanilla `GUI_MainButtons` during `InitNewGame`, which caused a `Transform child out of bounds` exception inside `Menu_NewGameSettings.BUTTON_OK() -> InitStartjahr() -> unlockScript.CheckUnlock()`, aborting the New Game transition before closing the Map Selection screen so a second click stacked two map/UI layers and froze controls.
+  - **Fix**: Removed ALL modifications to vanilla `GUI_MainButtons` and `CanvasInGameMenu` child hierarchies! The **Silicon Era (`硅谷纪元`)** quick-launch pill and 5-button launcher now render on their own **100% isolated `MGT2_SiliconEra_OverlayCanvas`**, stay completely hidden on Title / New Game / CEO / Map Selection screens, and appear cleanly only once active gameplay starts.
+  - Added defensive `try/catch` guards around `Postfix_InitNewGame` and `Postfix_Load`.
+  - **Verified End-to-End in Live Unity QA**: Ran the full automated New Game flow (*Title -> New Game -> Company -> CEO -> switch maps 3 times -> Start Game*) with **0 errors**, all startup/map menus closing cleanly on the first click, zero children leaked into `GUI_MainButtons`, `EscapeKeyGuard` active, and `[StockSyncFix] READY version=0.5.4 hooks=28` intact!
+
+### 中文
+
+#### 严重 Bug 紧急修复（`MGT2_SiliconEraWorld.dll` v1.2.1）
+- **彻底修复开新档选地图时出现两层界面、再次点击导致 UI 卡死无法游玩的问题**：
+  - **根因定位**：`v1.1.2–v1.2.0` 在 `InitNewGame` 阶段向原版 `GUI_MainButtons` 内直接注入了子物体 `MGT2_SiliconEra_TopBtn`，导致随后的 `Menu_NewGameSettings.BUTTON_OK() -> InitStartjahr() -> unlockScript.CheckUnlock()` 触发 `Transform child out of bounds` 异常中断，地图选择界面未能关闭；玩家再次点击确认时便会叠加两层地图与界面导致卡死。
+  - **彻底修复**：全面移除对原版 `GUI_MainButtons` 与 `CanvasInGameMenu` 子节点结构的任何修改！**「硅谷纪元」**快捷胶囊与 5 项功能菜单现改由**完全独立的 `MGT2_SiliconEra_OverlayCanvas`** 渲染，在主菜单、创建公司、创建 CEO 与选地图界面完全隐藏，仅在正式进入局内游戏后自动显示；同时为 `Postfix_InitNewGame` 与 `Postfix_Load` 加上防御性异常隔离。
+  - **实机全流程 QA 验证**：已实机自动化跑完「主菜单 → 新游戏 → 公司 → CEO → 多次切换地图 → 确认开局」全流程，**0 报错**，开局后所有新游戏/选图菜单一次关闭干净，独立快捷胶囊正常显示，`EscapeKeyGuard` 与联机股票 `[StockSyncFix] READY version=0.5.4 hooks=28` 完整无损！
+
+---
+
 ## v1.2.0 (2026-12-09) — Living-World AI Press Review & Context Bridge Expansion (Integrated with shiqian114 / hudanping1)
 ## v1.2.0 (2026-12-09) — 行业生态 AI 时代深度评测与世界桥接大更新（整合 shiqian114 / hudanping1 桥接原型）
 

@@ -19,7 +19,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.2.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.2.1")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -120,7 +120,7 @@ namespace Mgt2SiliconEraWorld
             EscapeKeyGuard.Install(_harmony);
             SiliconEraDockAndHubBridge.Install(_harmony);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.2.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.2.1 active (patched " + patched
                 + " hooks; Hotkey: Ctrl+Shift+W = Living World / AI Reviews / Patents / Engines / Awards / Events; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -209,6 +209,7 @@ namespace Mgt2SiliconEraWorld
         {
             LivingWorldAndAiEngine.DrainLlmQueue();
             WorldAlertHud.Tick();
+            SiliconEraDockAndHubBridge.TickDock();
 
             bool ctrlShift = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                           && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
@@ -256,16 +257,18 @@ namespace Mgt2SiliconEraWorld
 
         private static void Postfix_InitNewGame(mainScript __instance)
         {
-            _cachedMain = __instance;
-            _qualityBoostApplied.Clear();
-            WorldState.Reset();
-            WorldAlertHud.HideAll();
-            SiliconEraDockAndHubBridge.CloseQuickMenu();
-            NativeWorldHubWindow.Close();
-            if (__instance != null && __instance.guiMain_ != null)
+            try
             {
-                var mb = __instance.guiMain_.GetComponentInChildren<GUI_MainButtons>(true);
-                if (mb != null) SiliconEraDockAndHubBridge.TryInjectTopBarNow(mb);
+                _cachedMain = __instance;
+                _qualityBoostApplied.Clear();
+                WorldState.Reset();
+                WorldAlertHud.HideAll();
+                SiliconEraDockAndHubBridge.HideAll();
+                NativeWorldHubWindow.Close();
+            }
+            catch (Exception ex)
+            {
+                if (Log != null) Log.LogWarning("Postfix_InitNewGame: " + ex.Message);
             }
         }
 
@@ -364,16 +367,17 @@ namespace Mgt2SiliconEraWorld
 
         private static void Postfix_Load(int i)
         {
-            _qualityBoostApplied.Clear();
-            WorldState.LoadSlot(i);
-            WorldAlertHud.HideAll();
-            SiliconEraDockAndHubBridge.CloseQuickMenu();
-            NativeWorldHubWindow.Close();
-            var mS = GetMainCached();
-            if (mS != null && mS.guiMain_ != null)
+            try
             {
-                var mb = mS.guiMain_.GetComponentInChildren<GUI_MainButtons>(true);
-                if (mb != null) SiliconEraDockAndHubBridge.TryInjectTopBarNow(mb);
+                _qualityBoostApplied.Clear();
+                WorldState.LoadSlot(i);
+                WorldAlertHud.HideAll();
+                SiliconEraDockAndHubBridge.HideAll();
+                NativeWorldHubWindow.Close();
+            }
+            catch (Exception ex)
+            {
+                if (Log != null) Log.LogWarning("Postfix_Load: " + ex.Message);
             }
         }
 
