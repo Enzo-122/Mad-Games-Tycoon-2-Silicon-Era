@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.2.2")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.3.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -30,6 +30,7 @@ namespace Mgt2SiliconEraWorld
         internal static ConfigEntry<bool> CfgEnableHudAlerts;
         internal static ConfigEntry<bool> CfgEnableEngineTradeoffs;
         internal static ConfigEntry<bool> CfgEnableAwardLobbying;
+        internal static ConfigEntry<bool> CfgEnableGameStory;
 
         // Optional BYOK OpenAI-compatible / DeepSeek / Local Ollama LLM settings (OFF by default -> zero latency world-aware offline engine)
         internal static ConfigEntry<bool> CfgLlmEnabled;
@@ -69,6 +70,8 @@ namespace Mgt2SiliconEraWorld
                 "v1.1.1: Private in-house engines start with an onboarding curve (slower dev + more bugs on Games 0-1) and unlock exclusive Mastery bonuses on Games 3+. Sold/3rd-party engines are neutral.");
             CfgEnableAwardLobbying = Config.Bind("Gameplay", "EnableAwardLobbyingAndBacklash", true,
                 "v1.1.1: Enables annual Mad Games Awards lobbying/bribery with real scandal backlash when lobbying low-scoring games.");
+            CfgEnableGameStory = Config.Bind("Gameplay", "EnableGameStoryWorkshop", true,
+                "v1.3.0: Enables the 100-tag Custom Game Story Workshop (Ctrl+Shift+G) with real EngineFeatures tech-ahead unlocks, quality/hype/controversy tradeoffs, and AI press review integration.");
 
             CfgLlmEnabled = Config.Bind("OptionalLLM", "EnableLiveLlmReviews", false,
                 "v1.2.0 Optional: Enable live era-locked, Living-World-aware 3-outlet press & 5-player reviews via DeepSeek / OpenAI / local Ollama (async ThreadPool, zero FPS impact).");
@@ -123,10 +126,10 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.2.2 active (patched " + patched
-                + " hooks; Hotkey: Ctrl+Shift+W = Living World / AI Reviews / Patents / Engines / Awards / Events; HUDAlerts="
+            Log.LogInfo("MGT2 Silicon Era Living World 1.3.0 active (patched " + patched
+                + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
-                + "; AiBridge=True; LiveLLM=" + CfgLlmEnabled.Value + ").");
+                + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
         }
 
         private void OnDestroy()
@@ -144,7 +147,7 @@ namespace Mgt2SiliconEraWorld
                 WorldState.BumpSession();
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
-                NativeWorldHubWindow.Close();
+                NativeWorldHubWindow.ResetUiState();
                 EscapeKeyGuard.OnSceneLoaded();
             }
             catch { }
@@ -241,6 +244,10 @@ namespace Mgt2SiliconEraWorld
             {
                 NativeWorldHubWindow.ToggleTab(0);
             }
+            else if (ctrlShift && Input.GetKeyDown(KeyCode.G))
+            {
+                NativeWorldHubWindow.ToggleTab(4);
+            }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
@@ -279,6 +286,11 @@ namespace Mgt2SiliconEraWorld
                 try { LivingWorldAndAiEngine.TickWeekly(__instance); }
                 catch (Exception ex) { Log.LogWarning("LivingWorld TickWeekly: " + ex.Message); }
             }
+            if (CfgEnableGameStory.Value)
+            {
+                try { GameStoryEngine.TickWeekly(__instance); }
+                catch (Exception ex) { Log.LogWarning("GameStory TickWeekly: " + ex.Message); }
+            }
         }
 
         private static void Postfix_InitNewGame(mainScript __instance)
@@ -290,7 +302,7 @@ namespace Mgt2SiliconEraWorld
                 WorldState.Reset();
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
-                NativeWorldHubWindow.Close();
+                NativeWorldHubWindow.ResetUiState();
             }
             catch (Exception ex)
             {
@@ -309,11 +321,13 @@ namespace Mgt2SiliconEraWorld
                 bonus += PatentAndIpEngine.GetExclusiveQualityBonus(__instance.mS_.year);
             if (CfgEnableEngineTradeoffs.Value)
                 bonus += EngineAndAwardEngine.GetProprietaryQualityBonus(__instance);
+            if (CfgEnableGameStory.Value)
+                bonus += GameStoryEngine.GetStoryQualityBonus(__instance);
 
-            if (bonus <= 0.001f) return;
+            if (Math.Abs(bonus) <= 0.001f) return;
 
             _qualityBoostApplied.Add(__instance.myID);
-            float mult = 1f + Mathf.Min(0.24f, bonus);
+            float mult = 1f + Mathf.Clamp(bonus, -0.04f, 0.28f);
             __instance.points_gameplay *= mult;
             __instance.points_grafik *= mult;
             __instance.points_technik *= mult;
@@ -321,6 +335,12 @@ namespace Mgt2SiliconEraWorld
 
         private static void Postfix_GameSetOnMarket(gameScript __instance)
         {
+            if (__instance != null && __instance.mS_ != null)
+            {
+                try { GameStoryEngine.OnGameReleased(__instance.mS_, __instance); }
+                catch (Exception ex) { Log.LogWarning("GameStory OnGameReleased: " + ex.Message); }
+            }
+
             try { LivingWorldAndAiEngine.OnGameReleased(__instance); }
             catch (Exception ex) { Log.LogWarning("LivingWorld OnGameReleased: " + ex.Message); }
 
@@ -334,11 +354,21 @@ namespace Mgt2SiliconEraWorld
         private static void Prefix_GameSellGame(gameScript __instance, out SellBlitzState __state)
         {
             __state = default(SellBlitzState);
-            if (__instance == null || !CfgEnableLivingWorld.Value) return;
+            if (__instance == null) return;
             if (!__instance.isOnMarket || __instance.inDevelopment) return;
 
-            var blitz = WorldState.GetActiveBlitzForGame(__instance.myID);
-            if (blitz == null) return;
+            float combinedMult = 1f;
+            if (CfgEnableLivingWorld.Value)
+            {
+                var blitz = WorldState.GetActiveBlitzForGame(__instance.myID);
+                if (blitz != null) combinedMult *= blitz.SalesMultiplier;
+            }
+            if (CfgEnableGameStory.Value)
+            {
+                float storyMult = GameStoryEngine.GetActiveStorySalesMultiplier(__instance.myID);
+                if (Math.Abs(storyMult - 1f) > 0.001f) combinedMult *= storyMult;
+            }
+            if (Math.Abs(combinedMult - 1f) <= 0.001f) return;
 
             __state.Active = true;
             __state.OrigBonusAddons = __instance.bonusSellsAddons;
@@ -347,7 +377,7 @@ namespace Mgt2SiliconEraWorld
             // then multiplies weekly units by (1 + loc.2). Offsetting bonusSellsAddons by (mult - 1) * baseFactor
             // cleanly scales BOTH physical & digital units, revenue, stock & charts with zero double-accounting!
             float baseFactor = 1f + Mathf.Max(0f, __instance.bonusSellsUpdates + __instance.bonusSellsAddons + __instance.addonQuality);
-            float delta = (blitz.SalesMultiplier - 1f) * baseFactor;
+            float delta = (combinedMult - 1f) * baseFactor;
             __instance.bonusSellsAddons = __state.OrigBonusAddons + delta;
         }
 
@@ -397,9 +427,10 @@ namespace Mgt2SiliconEraWorld
             {
                 _qualityBoostApplied.Clear();
                 WorldState.LoadSlot(i);
+                GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
-                NativeWorldHubWindow.Close();
+                NativeWorldHubWindow.ResetUiState();
             }
             catch (Exception ex)
             {

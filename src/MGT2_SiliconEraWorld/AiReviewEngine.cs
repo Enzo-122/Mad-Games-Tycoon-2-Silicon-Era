@@ -89,6 +89,7 @@ namespace Mgt2SiliconEraWorld
             string eraTech = EraKnowledgeBase.GetEraTechLine(year);
             string milestones = EraKnowledgeBase.GetContemporaryMilestones(year, 8);
             bool isZh = string.IsNullOrEmpty(langCode) || langCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+            string storyBlock = GameStoryEngine.BuildPromptStoryBlock(mS, g, isZh);
 
             var sb = new StringBuilder(2400);
             if (isZh)
@@ -99,6 +100,11 @@ namespace Mgt2SiliconEraWorld
                 sb.AppendLine();
                 sb.AppendLine("【作品与工作室档案】");
                 sb.AppendLine(info);
+                if (!string.IsNullOrEmpty(storyBlock))
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(storyBlock);
+                }
                 if (!string.IsNullOrEmpty(worldCtx))
                 {
                     sb.AppendLine();
@@ -126,6 +132,11 @@ namespace Mgt2SiliconEraWorld
                 sb.AppendLine();
                 sb.AppendLine("[GAME & STUDIO DOSSIER]");
                 sb.AppendLine(info);
+                if (!string.IsNullOrEmpty(storyBlock))
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(storyBlock);
+                }
                 if (!string.IsNullOrEmpty(worldCtx))
                 {
                     sb.AppendLine();
@@ -274,8 +285,39 @@ namespace Mgt2SiliconEraWorld
             int sFor = Mathf.Clamp(score + (score >= 78 ? UnityEngine.Random.Range(5, 11) : UnityEngine.Random.Range(-11, -4)), 10, 99);
             int posRate = Mathf.Clamp(score + UnityEngine.Random.Range(-7, 7), 12, 98);
 
-            // Weave LIVE Silicon Era World Context into offline press & community commentary!
+            // Weave LIVE Silicon Era World Context + Custom Game Story into offline press & community commentary!
             string worldHook = BuildOfflineWorldHook(mS, g);
+            GameStoryRecord storyRec = null;
+            WorldState.Stories.TryGetValue(g.myID, out storyRec);
+            string storyTabloidNote = "";
+            string storyMagNote = "";
+            string storyForumNote = "";
+            if (storyRec != null && !string.IsNullOrEmpty(storyRec.Synopsis))
+            {
+                if (storyRec.IsPureGameplay)
+                {
+                    storyTabloidNote = "主打「无剧情纯玩法」倒是省了编剧费，好在硬实力没掉链子。";
+                    storyMagNote = "本作明智地放弃冗长叙事，以纯正手感为核心卖点。";
+                }
+                else if (storyRec.ControversyLevel >= 2)
+                {
+                    storyTabloidNote = score >= 80
+                        ? ("「" + storyRec.TagSummary + "」这套极具争议的设定居然真让制作组圆回来了！")
+                        : ("硬把「" + storyRec.TagSummary + "」塞进同一款游戏里，剧情转折尴尬到令人出戏。");
+                    storyMagNote = "叙事上大胆启用「" + storyRec.TagSummary + "」，势必引发玩家阵营激烈讨论。";
+                    storyForumNote = score >= 80
+                        ? "这反转和世界观太敢写了！今晚论坛必吵上热搜！"
+                        : "剧情杀/设定割裂看得我血压飙升，浪费这么好的题材！";
+                }
+                else
+                {
+                    storyTabloidNote = "以「" + storyRec.TagSummary + "」展开的故事颇具辨识度。";
+                    storyMagNote = (storyRec.TechAheadCount > 0 ? "依托领先时代技术呈现的「" : "围绕「") + storyRec.TagSummary + "」编排的叙事令人印象深刻。";
+                    storyForumNote = score >= 80
+                        ? ("设定太戳我了！「" + storyRec.TagSummary + "」这段剧情后劲十足！")
+                        : ("剧情标签看着挺唬人，实际玩下来略显平淡。");
+                }
+            }
             var engMod = EngineAndAwardEngine.EvaluateGameEngine(g);
             string engNote = engMod.IsProprietary
                 ? (engMod.Familiarity >= 3 ? "工作室深耕多年的私有引擎终于展现出惊人的打磨上限。" : "新私有引擎初登舞台，底层偶有青涩与瑕疵。")
@@ -284,19 +326,21 @@ namespace Mgt2SiliconEraWorld
             var sb = new StringBuilder();
             sb.AppendFormat("{0} {1}/100", tabloid, sTab).AppendLine();
             sb.AppendLine(score >= 82
-                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + worldHook + "但平心而论，核心体验确实把同行按在地上摩擦。")
-                : ("宣传调门起得太高，实际玩下来短板一览无余。" + worldHook + "花原价买单的玩家恐怕很难全部买账。"));
+                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + storyTabloidNote + worldHook + "但平心而论，核心体验确实把同行按在地上摩擦。")
+                : ("宣传调门起得太高，实际玩下来短板一览无余。" + storyTabloidNote + worldHook + "花原价买单的玩家恐怕很难全部买账。"));
 
             sb.AppendFormat("{0} {1}/100", mag, sMag).AppendLine();
             sb.AppendLine((score >= 85
                 ? ("《" + gName + "》在玩法完成度与整体节奏上树立了当下难得的新标杆。")
                 : (score >= 70 ? ("《" + gName + "》扎实完成了核心承诺，属于优缺点同样清晰的商业佳作。") : ("《" + gName + "》野心与打磨明显脱节，急需后续更新救场。")))
-                + engNote);
+                + storyMagNote + engNote);
 
             sb.AppendFormat("{0} {1}/100", forum, sFor).AppendLine();
-            sb.AppendLine(score >= 80
-                ? ("刚通关直接通宵上头！不管外面大厂怎么带节奏，好玩就是硬道理！")
-                : ("本来冲着招牌第一时间冲了首发，结果玩了几小时一言难尽，建议观望打折。"));
+            sb.AppendLine(!string.IsNullOrEmpty(storyForumNote)
+                ? storyForumNote
+                : (score >= 80
+                    ? "刚通关直接通宵上头！不管外面大厂怎么带节奏，好玩就是硬道理！"
+                    : "本来冲着招牌第一时间冲了首发，结果玩了几小时一言难尽，建议观望打折。"));
 
             sb.AppendLine("—— 玩家怎么说 ——");
             sb.AppendFormat("好评率 {0}%", posRate).AppendLine();

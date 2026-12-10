@@ -9,6 +9,62 @@
 
 ---
 
+## v1.3.0 (2026-12-10) — Custom Game Story Workshop & Narrative Risk/Reward Expansion (Integrated with shiqian114 / hudanping1)
+## v1.3.0 (2026-12-10) — 游戏剧情设定工坊与叙事数值博弈大更新（整合 shiqian114 / hudanping1 原型）
+
+### English
+
+#### Major Feature — 100-Tag Custom Game Story Workshop & Real Narrative Mechanics (`MGT2_SiliconEraWorld.dll` v1.3.0)
+> **Special Credits**: Deeply integrated, expanded, and rebalanced from the *MGT2 GameLore* tag-based story prototype generously contributed by **NexusMods: shiqian114 / hudanping1**!
+
+1. **5-Slot × 20-Tag Curated Narrative Workshop (100 Handcrafted Tags · 3,200,000 Combinations!)**
+   - Built **100% in Native Unity UGUI** as **Tab 5 (`Story Workshop` / `剧情设定工坊`)** inside our isolated `MGT2_SiliconEra_OverlayCanvas` (`Ctrl + Shift + G`, Silicon Era Quick Launcher, or NativeHub — **never hijacks single keys like `P` while typing!**).
+   - Expanded from 50 to **100 carefully curated tags** across **World Setting, Protagonist, Core Conflict, Narrative Structure, and Ending Tone**, plus **8 dynamic synopsis templates**, automatic **Pure-Gameplay guard** (picking `No-Story Pure Gameplay` automatically ignores incompatible ending tones), and automatic **Sequel / Franchise Continuity** (sequels & remasters automatically reference their predecessor's story!).
+   - Includes a dedicated **Studio Story Chronicle (`作品剧情编年史`)** so every title you ship becomes a remembered chapter in your 1976–2050 studio history!
+2. **Verified Real `EngineFeatures.txt` Tech-Ahead (`★`) Early Unlocking**
+   - Replaced prototype's estimated feature indices with **100% verified real `EngineFeatures.txt` IDs** reading `mS.eF_.engineFeatures_UNLOCK` & `engineFeatures_RES_POINTS_LEFT <= 0f` directly (zero reflection, zero `FindObjectOfType`).
+   - Researching advanced engine tech ahead of calendar (e.g., *OpenWorld 3D*, *Advanced AI*, *Surround Sound*, *Advanced Physics*) unlocks future narrative tags years early with a **`★` Tech-Ahead Pioneer badge** and real innovation rewards!
+3. **Real, Balanced Gameplay Mechanics & Narrative Risk/Reward Tradeoffs**
+   - **Classic Synergy / Harmony**: Cohesive setting + protagonist + conflict + structure unlocks **+2%..+6% Review Quality Ceiling** and **+10..+24 Launch IP Prestige**.
+   - **Tech-Ahead (`★`) Narrative Innovation**: Early-unlocked tech tags add **+3%..+7% Quality Ceiling** and **+8..+14 Launch Hype**.
+   - **Bold Mashup & Narrative Controversy Risk/Reward** (e.g., *Medieval Kingdom + Android*, *Plot Twist + Tragic Sacrifice*, *Branching/Meta + Nihilistic Silence*):
+     - Immediately sparks **+12..+22 Launch Hype**, a **4-Week Viral Topic Sales Surge (+10%..+18% weekly sales via `SellGame`)**, and community debate threads!
+     - **Real Post-Launch Verdict**: Score **≥ 80%** → hailed as a **Cult Classic / Masterpiece Twist** (`+22` IP Prestige, `+2.5%` fans surge + green HUD Toast); Score **< 76%** → blasted as **Plot Kill / Broken Premise** (`-16` IP Prestige, `-2%` fan backlash + red HUD Toast)!
+   - **Pure Gameplay Purity**: Choosing `No-Story Pure Gameplay` gives a steady **+3.5% Gameplay Quality focus** with zero controversy risk.
+4. **Full Integration Across AI Press Reviews, World Context Bridge & Per-Save `VER 4` Persistence**
+   - **AI Press Reviews (Both Live LLM & Offline Mode!)**: Injects your game's custom story tags, synopsis, controversy profile, and sequel lineage directly into `AiReviewEngine.BuildFullReviewPrompt` AND the built-in Offline 3-Outlet Press Review generator!
+   - **`WorldContextBridge`**: Includes your studio's landmark story archive in `【行业世界状态】`.
+   - **Per-Save Slot Persistence (`VER 4`)**: Stored cleanly per save slot (zero cross-save leakage; 100% backward-compatible with `VER 1–3` saves; auto-imports legacy `GameLore.json` if present!).
+   - Updated all 10 language `.tsv` packs (+12 new terms, **616 entries each** + Chinese native).
+   - **Live Unity QA Verified (`UnityErrors=0`, `Findings=0`, `QA_ALL_PASS`)**: Tested 2020 start + map switches, Pure Gameplay & Wild Mashup evaluations, AI prompt & offline dossier injection, `WorldContextBridge`, Cult Classic & Backlash launch verdicts, `VER 4` Save/Load round-trip, all 5 UGUI tabs, Back to Main Menu reload (zero title-screen leaks), 1976 calendar lock + real `EngineFeatures` `★` Tech-Ahead unlock, and `[StockSyncFix] READY version=0.5.4 hooks=28` intact!
+
+### 中文
+
+#### 重磅功能 —— 100 标签游戏剧情设定工坊与叙事数值博弈（`MGT2_SiliconEraWorld.dll` v1.3.0）
+> **特别致谢**：本版本的标签组合式剧情系统与科技树提前解锁理念，基于 **NexusMods: shiqian114 / hudanping1** 慷慨分享的 `MGT2 GameLore` 原型深度整合、全面数值化并重构为全原生 UGUI！
+
+1. **5 槽位 × 20 精选标签（100 标签 · 320 万种剧情组合！）与全原生 UGUI 工坊**
+   - 完整融入独立隔离画布 `MGT2_SiliconEra_OverlayCanvas` 下的**第 5 页签「剧情设定工坊」**（支持 **`Ctrl + Shift + G`**、顶部「硅谷纪元」快捷菜单及 NativeHub 一键进入，**彻底避免原型单键 `P` 与输入游戏名冲突的问题**）。
+   - 从 50 标签扩充至 **100 个精修标签**（覆盖世界观 / 主角身份 / 核心冲突 / 叙事结构 / 结局基调），内置 **8 套题材化剧情梗概模板**、**「无剧情纯玩法」冲突自动免疫**，以及**同 IP 续作 / 重制版自动前作剧情传承**！
+   - 附带**「作品剧情编年史」**视图，让 1976–2050 年开发的每一款代表作都留下清晰可追溯的故事档案。
+2. **接入真实 `EngineFeatures.txt` 引擎特性研发的 `★` 领先时代解锁**
+   - 彻底修正原型中推测的引擎索引，全面对照真实 `EngineFeatures.txt` 映射（如 3D 图形、开放世界 3D、环绕声、高级 AI、高级物理等），直接读取玩家真实研发完成状态（`engineFeatures_UNLOCK && RES_POINTS_LEFT <= 0`）。
+   - 只要抢先研发对应引擎技术，即可提前数年解锁未来前沿标签并点亮 **`★ 科技领先`** 徽章与先驱加成！
+3. **真实平衡的叙事数值与风险博弈机制（告别纯装饰！）**
+   - **经典黄金契合**：世界观、主角、冲突与结构高度咬合 → 品质上限 **`+2%..+6%`**，发售 IP 声望 **`+10..+24`**。
+   - **科技领先叙事（`★`）**：每启用一项靠研发提前解锁的前沿标签 → 品质上限 **`+3%..+7%`**，发售热度 **`+8..+14`**。
+   - **破格跨界混搭 / 高争议剧情博弈**（如「中世纪王国 + 仿生人」「反转真相 + 悲壮牺牲」「多结局/元叙事 + 虚无沉默」）：
+     - 自带强话题流量：发售热度 **`+12..+22`** + **发售首月 4 周话题销量飙升（`+10%..+18%`，接入 `SellGame` 真实销量链路）** + 自动引爆社区讨论帖！
+     - **发售口碑两极裁决**：综合评分 **≥ 80%** 封神破格（IP **`+22`**、粉丝暴涨 + 绿色 HUD 捷报）；综合评分 **< 76%** 遭「剧情杀 / 设定割裂」反噬（IP **`-16`**、掉粉 + 红色 HUD 预警）！
+   - **纯正玩法至上**：选择「无剧情纯玩法」可稳定获得 **`+3.5%` 玩法品质专注加成**，零争议风险。
+4. **全系统打通：AI 深度评测 + 世界桥接 + 分存档 `VER 4` 持久化**
+   - **同时接入实时 AI 大模型与默认离线三媒体评测**：无论是否配置 API Key，媒体与玩家点评都会直接结合你为本作挑选的世界观、反转、跨界混搭与争议度发声！
+   - **接入 `WorldContextBridge`**：自动将工作室代表作剧情档案汇总至 `【行业世界状态】`。
+   - **分槽位存档持久化（`VER 4`）**：彻底解决原型全局 JSON 跨存档串档问题，向下 100% 兼容 `VER 1–3` 旧档，并自动兼容导入旧版 `GameLore.json`！
+   - 全部 10 套语言包同步更新（每套 **616 条** + 简体中文原生）；**实机 Unity 全流程 QA 零报错通过（`UnityErrors=0, Findings=0, QA_ALL_PASS`）**，联机股票 `[StockSyncFix] READY version=0.5.4 hooks=28` 完整无损！
+
+---
+
 ## v1.2.2 (2026-12-09) — Full-Plugin Stability & Scene-Reload Hardening Update
 ## v1.2.2 (2026-12-09) — 全插件稳定性加固与返回主菜单重载修复更新
 

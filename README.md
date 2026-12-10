@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.2.2 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.3.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -50,7 +50,8 @@
 | `Ctrl + Shift + F7` | Official Esports Sponsorship | 官方电竞赛事赞助 |
 | `G` | Business Trend Charts | 经营趋势图表 |
 | `F1` | Mod Configuration Manager | 模组配置管理器 |
-| `Ctrl + Shift + W` | Living World Hub (Community & Press / Patents, Engines & Award Lobbying / Rival Sales Blitzes / Dynamic Events + Floating HUD Alerts) | 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌销量狙击 / 动态事件 + 悬浮 HUD 推送） |
+| `Ctrl + Shift + W` | Living World Hub (AI Press Reviews / Patents, Engines & Award Lobbying / Rival Sales Blitzes / Dynamic Events / Story Workshop) | 行业生态中心（AI 深度评测 / 专利引擎评奖 / 宿敌销量狙击 / 动态事件 / 剧情工坊） |
+| `Ctrl + Shift + G` | Custom Game Story Workshop & Studio Chronicle (100 Tags · Tech-Ahead `★` Unlocks) | 游戏剧情设定工坊与作品编年史（100 标签 · 研发 `★` 提前解锁） |
 | `Ctrl + Shift + S` | Active Subsidiary Operations (Patching / IP / Autonomous Dev) | 子公司主动运营（老游戏维护 / IP 培育 / 自主立项） |
 | `Ctrl + Shift + C` | Custom Crowdfunding & Public Backlash Hub | 自定义众筹与舆论反噬管理 |
 | `Ctrl + Shift + L` | 11-Language Switcher | 11 国语言选择器 |

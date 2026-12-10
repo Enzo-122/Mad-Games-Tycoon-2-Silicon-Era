@@ -32,6 +32,12 @@ namespace Mgt2SiliconEraWorld
         private static bool _showWorldContextPreview;
         private static int _expandedReviewId = -1;
 
+        // v1.3.0 Game Story Workshop UI state
+        private static int _storySelectedGameId = -1;
+        private static bool _storyShowChronicle;
+        private static readonly int[] _storyDraftSlots = new int[5];
+        private static int _storyDraftLoadedGameId = -1;
+
         // Vanilla MGT2 authentic palette
         private static readonly Color ColBg = new Color32(236, 239, 243, 255);
         private static readonly Color ColHeader = new Color32(34, 118, 190, 255);
@@ -213,9 +219,24 @@ namespace Mgt2SiliconEraWorld
             if (_root != null) _root.SetActive(false);
         }
 
+        internal static void ResetUiState()
+        {
+            Close();
+            _selectedIpGameId = -1;
+            _selectedPartnerId = -1;
+            _expandedReviewId = -1;
+            _storySelectedGameId = -1;
+            _storyDraftLoadedGameId = -1;
+            _storyShowChronicle = false;
+            _noticeText = "";
+            for (int k = 0; k < _storyDraftSlots.Length; k++) _storyDraftSlots[k] = 0;
+        }
+
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
+            // Don't auto-rebuild DOM every 1.5s while the player is scrolling & picking Story Workshop tags!
+            if (_activeTab == 4) return;
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 1.5f;
@@ -245,25 +266,25 @@ namespace Mgt2SiliconEraWorld
 
             // Header
             var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
-            CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（社区热评 / 专利引擎评奖 / 宿敌狙击 / 动态事件）", 17, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
+            CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（AI 评测 / 专利引擎评奖 / 宿敌狙击 / 动态事件 / 剧情工坊）", 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-100f, 0f));
 
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-78f, -14f), new Vector2(-12f, 14f),
                 delegate { Close(); });
 
-            // 4 Tabs
+            // 5 Tabs (12 + 5*172 + 4*9 = 908 of 920px -> exact symmetry)
             var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
-            string[] titles = new string[] { "社区与媒体热评", "专利、引擎与评奖", "行业宿敌与狙击", "动态事件中心" };
-            _tabImgs = new Image[4];
-            _tabLbls = new Text[4];
-            float tw = 216f;
-            for (int i = 0; i < 4; i++)
+            string[] titles = new string[] { "社区与媒体热评", "专利、引擎与评奖", "行业宿敌与狙击", "动态事件中心", "剧情设定工坊" };
+            _tabImgs = new Image[5];
+            _tabLbls = new Text[5];
+            float tw = 172f;
+            for (int i = 0; i < 5; i++)
             {
                 int idx = i;
-                var b = CreateButton(tabBar.transform, titles[i], ColBtn, ColDark, 14,
+                var b = CreateButton(tabBar.transform, titles[i], ColBtn, ColDark, 13,
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                    new Vector2(12f + i * (tw + 10f), -16f), new Vector2(12f + i * (tw + 10f) + tw, 16f),
+                    new Vector2(12f + i * (tw + 9f), -16f), new Vector2(12f + i * (tw + 9f) + tw, 16f),
                     delegate { _activeTab = idx; _noticeText = ""; RefreshUi(); });
                 _tabImgs[i] = b.GetComponent<Image>();
                 _tabLbls[i] = b.GetComponentInChildren<Text>();
@@ -324,9 +345,10 @@ namespace Mgt2SiliconEraWorld
                 "社区与媒体热评",
                 "专利、引擎与评奖",
                 blitzes > 0 ? ("行业宿敌与狙击 (" + blitzes + ")") : "行业宿敌与狙击",
-                pending > 0 ? ("动态事件中心 (" + pending + ")") : "动态事件中心"
+                pending > 0 ? ("动态事件中心 (" + pending + ")") : "动态事件中心",
+                WorldState.Stories.Count > 0 ? ("剧情设定工坊 (" + WorldState.Stories.Count + ")") : "剧情设定工坊"
             };
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
                 bool sel = (i == _activeTab);
                 bool alertTab = (i == 3 && pending > 0) || (i == 2 && blitzes > 0);
@@ -351,10 +373,11 @@ namespace Mgt2SiliconEraWorld
             if (_activeTab == 0) BuildCommunityTab(mS);
             else if (_activeTab == 1) BuildPatentsAndIpTab(mS);
             else if (_activeTab == 2) BuildRivalsTab(mS);
-            else BuildEventsTab(mS);
+            else if (_activeTab == 3) BuildEventsTab(mS);
+            else BuildStoryWorkshopTab(mS);
 
             _statusBanner.text = string.IsNullOrEmpty(_noticeText)
-                ? "快捷键：Ctrl+Shift+W 行业生态中心 · 可在 F1 配置可选 OpenAI/Ollama 实时 AI 评测接口 · Esc 关闭"
+                ? "快捷键：Ctrl+Shift+W 行业生态中心 · Ctrl+Shift+G 剧情设定工坊 · Esc 关闭"
                 : _noticeText;
         }
 
@@ -867,6 +890,270 @@ namespace Mgt2SiliconEraWorld
                     CreateText(card.transform, ev.ResolutionText, 12, FontStyle.Normal, ColMuted, TextAnchor.LowerLeft,
                         new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 8f), new Vector2(-12f, 28f));
                 }
+            }
+        }
+
+        // =====================================================================
+        // TAB 4: CUSTOM GAME STORY WORKSHOP & STUDIO CHRONICLE (v1.3.0)
+        // =====================================================================
+        private static void BuildStoryWorkshopTab(mainScript mS)
+        {
+            // Top bar: Mode toggle (In-Dev Editor vs Studio Story Chronicle)
+            var topCard = CreateLayoutCard(ColInfoBg, 62f);
+            CreateText(topCard.transform,
+                "【游戏剧情设定工坊】5 槽位 × 20 标签（320 万种组合）· 真实引擎研发可提前解锁 ★ 先驱标签 · 联动品质/热度/话题销量与 AI 深度评测！",
+                12, FontStyle.Bold, ColInfoText, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -4f));
+
+            CreateButton(topCard.transform,
+                _storyShowChronicle ? "切换至：开发中游戏编剧" : "● 当前：开发中游戏编剧",
+                !_storyShowChronicle ? ColBtnActive : ColBtn, !_storyShowChronicle ? Color.white : ColDark, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 6f), new Vector2(220f, 32f),
+                delegate { _storyShowChronicle = false; RefreshUi(); });
+
+            CreateButton(topCard.transform,
+                _storyShowChronicle ? ("● 当前：作品剧情编年史 (" + WorldState.Stories.Count + ")") : ("切换至：作品剧情编年史 (" + WorldState.Stories.Count + ")"),
+                _storyShowChronicle ? ColBtnActive : ColBtn, _storyShowChronicle ? Color.white : ColDark, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(230f, 6f), new Vector2(460f, 32f),
+                delegate { _storyShowChronicle = true; RefreshUi(); });
+
+            CreateText(topCard.transform, "当前纪年：" + mS.year + " 年 · ★ = 领先时代研发解锁", 12, FontStyle.Bold, ColDark, TextAnchor.MiddleRight,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-360f, 6f), new Vector2(-12f, 32f));
+
+            if (_storyShowChronicle)
+            {
+                BuildStoryChronicleView(mS);
+                return;
+            }
+
+            var inDevGames = GameStoryEngine.GetPlayerGames(mS, true);
+            if (inDevGames.Count == 0)
+            {
+                AddInfoCard("当前没有正在开发中的游戏项目。请先在开发室立项一款新游戏，再回到此处（快捷键 Ctrl+Shift+G）为其定制剧情标签、预览数值加成并接入发售 AI 深度评测！", ColWarnBg, ColWarnText, 64f);
+                if (WorldState.Stories.Count > 0)
+                    BuildStoryChronicleView(mS);
+                return;
+            }
+
+            // Pick target game
+            int selIdx = 0;
+            for (int i = 0; i < inDevGames.Count; i++)
+            {
+                if (inDevGames[i].myID == _storySelectedGameId) { selIdx = i; break; }
+            }
+            var targetGame = inDevGames[selIdx];
+            _storySelectedGameId = targetGame.myID;
+
+            // Load existing story draft when switching to a different game
+            if (_storyDraftLoadedGameId != targetGame.myID)
+            {
+                _storyDraftLoadedGameId = targetGame.myID;
+                GameStoryRecord existing;
+                if (WorldState.Stories.TryGetValue(targetGame.myID, out existing))
+                {
+                    _storyDraftSlots[0] = existing.Slot0;
+                    _storyDraftSlots[1] = existing.Slot1;
+                    _storyDraftSlots[2] = existing.Slot2;
+                    _storyDraftSlots[3] = existing.Slot3;
+                    _storyDraftSlots[4] = existing.Slot4;
+                }
+                else
+                {
+                    for (int k = 0; k < 5; k++) _storyDraftSlots[k] = 0;
+                }
+            }
+
+            // Ensure all draft indices are unlocked in current year
+            for (int k = 0; k < 5; k++)
+            {
+                bool aheadTmp;
+                if (!GameStoryEngine.IsTagUnlocked(mS, k, _storyDraftSlots[k], out aheadTmp))
+                    _storyDraftSlots[k] = 0;
+            }
+
+            bool hasSaved = WorldState.Stories.ContainsKey(targetGame.myID);
+
+            // Target game selector bar
+            var selCard = CreateLayoutCard(ColCard, 44f);
+            CreateText(selCard.transform,
+                "目标在研项目 (" + (selIdx + 1) + "/" + inDevGames.Count + ")：《" + targetGame.GetNameSimple() + "》"
+                + (hasSaved ? "  [已保存设定]" : "  [尚未保存]"),
+                14, FontStyle.Bold, hasSaved ? ColGoodText : ColDark, TextAnchor.MiddleLeft,
+                new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 0f), new Vector2(-180f, 0f));
+
+            if (inDevGames.Count > 1)
+            {
+                int prevIdx = (selIdx - 1 + inDevGames.Count) % inDevGames.Count;
+                int nextIdx = (selIdx + 1) % inDevGames.Count;
+                CreateButton(selCard.transform, "◀ 上一款", ColSubtle, ColDark, 12,
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-170f, -13f), new Vector2(-92f, 13f),
+                    delegate { _storySelectedGameId = inDevGames[prevIdx].myID; _storyDraftLoadedGameId = -1; RefreshUi(); });
+                CreateButton(selCard.transform, "下一款 ▶", ColSubtle, ColDark, 12,
+                    new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-86f, -13f), new Vector2(-10f, 13f),
+                    delegate { _storySelectedGameId = inDevGames[nextIdx].myID; _storyDraftLoadedGameId = -1; RefreshUi(); });
+            }
+
+            // Live Synopsis & Real Gameplay Impact Preview Card
+            var eval = GameStoryEngine.Evaluate(mS, targetGame, _storyDraftSlots);
+            string syn = GameStoryEngine.BuildSynopsis(mS, targetGame, _storyDraftSlots);
+            Color prevBg = eval.ControversyLevel >= 2 ? ColWarnBg : (eval.HarmonyLevel >= 2 || eval.TechAheadCount > 0 ? ColGoodBg : ColCard);
+            Color prevHdr = eval.ControversyLevel >= 2 ? ColWarnText : (eval.HarmonyLevel >= 2 || eval.TechAheadCount > 0 ? ColGoodText : ColInfoText);
+
+            var prevCard = CreateLayoutCard(prevBg, 148f);
+            CreateText(prevCard.transform, "【实时剧情梗概与数值评估】" + eval.VerdictTitle, 14, FontStyle.Bold, prevHdr, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
+            CreateText(prevCard.transform, syn, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -72f), new Vector2(-12f, -28f));
+            CreateText(prevCard.transform, eval.VerdictDetail, 12, FontStyle.Bold, prevHdr, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -106f), new Vector2(-12f, -74f));
+
+            // 3 Action buttons: Random Inspiration, Reset, Save to Game
+            CreateButton(prevCard.transform, "随机灵感组合", ColBtnActive, Color.white, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 8f), new Vector2(148f, 36f),
+                delegate
+                {
+                    for (int k = 0; k < 5; k++)
+                    {
+                        var unlocked = new List<int>();
+                        for (int t = 0; t < GameStoryEngine.Slots[k].Tags.Length; t++)
+                        {
+                            bool ah;
+                            if (GameStoryEngine.IsTagUnlocked(mS, k, t, out ah)) unlocked.Add(t);
+                        }
+                        _storyDraftSlots[k] = unlocked.Count > 0 ? unlocked[UnityEngine.Random.Range(0, unlocked.Count)] : 0;
+                    }
+                    _noticeText = "已生成一组符合当前时代与科技树的随机剧情灵感！";
+                    RefreshUi();
+                });
+
+            CreateButton(prevCard.transform, "重置默认", ColSubtle, ColDark, 12,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(158f, 8f), new Vector2(256f, 36f),
+                delegate
+                {
+                    for (int k = 0; k < 5; k++) _storyDraftSlots[k] = 0;
+                    _noticeText = "已重置为默认标签组合。";
+                    RefreshUi();
+                });
+
+            CreateButton(prevCard.transform, "保存剧情设定到《" + targetGame.GetNameSimple() + "》", ColBtnGreen, Color.white, 13,
+                new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-340f, 8f), new Vector2(-12f, 36f),
+                delegate
+                {
+                    string msg;
+                    GameStoryEngine.SaveStoryForGame(mS, targetGame, _storyDraftSlots, out msg);
+                    _noticeText = msg;
+                    RefreshUi();
+                });
+
+            // 5 Curated Tag Slots (5 columns x 4 rows = 20 tags per slot)
+            Color colAheadBg = new Color32(114, 72, 184, 255);
+            Color colLockedBg = new Color32(214, 218, 224, 255);
+            Color colLockedFg = new Color32(142, 150, 160, 255);
+            bool pureMode = (_storyDraftSlots[3] == 1);
+
+            for (int s = 0; s < GameStoryEngine.Slots.Length; s++)
+            {
+                var slot = GameStoryEngine.Slots[s];
+                bool ignoredTone = (s == 4 && pureMode);
+                var scard = CreateLayoutCard(ColCard, 154f);
+                CreateText(scard.transform,
+                    "【槽位 " + (s + 1) + " · " + slot.Name + "】"
+                    + (ignoredTone ? "（当前已选「无剧情纯玩法」，结局基调自动忽略）" : ("当前选择：" + slot.Tags[_storyDraftSlots[s]].Label)),
+                    13, FontStyle.Bold, ignoredTone ? ColMuted : ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -4f));
+
+                int cols = 5;
+                float cellW = 166f;
+                float gapX = 6f;
+                float cellH = 26f;
+                float gapY = 4f;
+
+                for (int t = 0; t < slot.Tags.Length; t++)
+                {
+                    int row = t / cols;
+                    int col = t % cols;
+                    float x0 = 12f + col * (cellW + gapX);
+                    float yTop = -30f - row * (cellH + gapY);
+
+                    bool ahead;
+                    bool unlocked = GameStoryEngine.IsTagUnlocked(mS, s, t, out ahead);
+                    bool selected = (_storyDraftSlots[s] == t) && !ignoredTone;
+                    var tagDef = slot.Tags[t];
+
+                    string lbl;
+                    Color bg, fg;
+                    if (!unlocked)
+                    {
+                        lbl = tagDef.Label + " (" + tagDef.UnlockYear + ")";
+                        bg = colLockedBg;
+                        fg = colLockedFg;
+                    }
+                    else if (selected)
+                    {
+                        lbl = ahead ? ("★ " + tagDef.Label) : ("✓ " + tagDef.Label);
+                        bg = ColBtnGreen;
+                        fg = Color.white;
+                    }
+                    else if (ahead)
+                    {
+                        lbl = "★ " + tagDef.Label;
+                        bg = colAheadBg;
+                        fg = Color.white;
+                    }
+                    else
+                    {
+                        lbl = tagDef.Label;
+                        bg = ColBtn;
+                        fg = ColDark;
+                    }
+
+                    int capSlot = s;
+                    int capTag = t;
+                    var btn = CreateButton(scard.transform, lbl, bg, fg, 11,
+                        new Vector2(0f, 1f), new Vector2(0f, 1f),
+                        new Vector2(x0, yTop - cellH), new Vector2(x0 + cellW, yTop),
+                        delegate
+                        {
+                            if (!unlocked || ignoredTone) return;
+                            _storyDraftSlots[capSlot] = capTag;
+                            RefreshUi();
+                        });
+                    if (!unlocked || ignoredTone) btn.interactable = false;
+                }
+            }
+        }
+
+        private static void BuildStoryChronicleView(mainScript mS)
+        {
+            AddSectionTitle("工作室历代作品剧情编年史（已保存的剧情档案将永久接入 AI 深度评测与系列传承）");
+            if (WorldState.Stories.Count == 0)
+            {
+                AddInfoCard("尚未保存任何游戏剧情设定。切换到「开发中游戏编剧」为你的下一款大作撰写世界观与叙事标签吧！", ColCard, ColMuted, 48f);
+                return;
+            }
+
+            var list = new List<GameStoryRecord>(WorldState.Stories.Values);
+            list.Sort(delegate(GameStoryRecord a, GameStoryRecord b)
+            {
+                int ya = a.ReleaseYear > 0 ? a.ReleaseYear : a.YearCreated;
+                int yb = b.ReleaseYear > 0 ? b.ReleaseYear : b.YearCreated;
+                return yb.CompareTo(ya);
+            });
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                var st = list[i];
+                Color bg = st.ControversyLevel >= 2 ? ColWarnBg : (st.HarmonyLevel >= 2 || st.TechAheadCount > 0 ? ColGoodBg : ColCard);
+                var card = CreateLayoutCard(bg, 108f);
+                string yr = st.ReleaseYear > 0 ? (st.ReleaseYear + "年发售 · 评 " + st.ReleaseScore + "%") : (st.YearCreated + "年立项开发中");
+                CreateText(card.transform, "《" + st.GameName + "》(" + yr + ") · " + st.VerdictTitle,
+                    14, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
+                CreateText(card.transform, "标签：" + st.TagSummary + (string.IsNullOrEmpty(st.LaunchOutcome) ? "" : ("  |  " + st.LaunchOutcome)),
+                    11, FontStyle.Bold, ColInfoText, TextAnchor.UpperLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -46f), new Vector2(-12f, -26f));
+                CreateText(card.transform, st.Synopsis, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                    new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 6f), new Vector2(-12f, -48f));
             }
         }
 

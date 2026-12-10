@@ -151,6 +151,26 @@ namespace Mgt2SiliconEraWorld
                     }
                 }
 
+                // 5.5. Recent Custom Studio Stories & Narrative Controversies (v1.3.0)
+                if (WorldState.Stories.Count > 0)
+                {
+                    bool hdr = false;
+                    int added = 0;
+                    foreach (var kv in WorldState.Stories)
+                    {
+                        if (added >= 3) break;
+                        var st = kv.Value;
+                        if (string.IsNullOrEmpty(st.Synopsis)) continue;
+                        if (!hdr) { sb.AppendLine("工作室代表作剧情档案："); hdr = true; sections++; }
+                        sb.AppendFormat("  · 《{0}》[{1}]：{2}{3}",
+                            st.GameName,
+                            st.TagSummary,
+                            st.VerdictTitle,
+                            string.IsNullOrEmpty(st.LaunchOutcome) ? "" : (" — " + st.LaunchOutcome)).AppendLine();
+                        added++;
+                    }
+                }
+
                 // 6. Latest Community & Press Buzz (index 0 is newest!)
                 if (WorldState.Feed.Count > 0 && maxFeed > 0)
                 {

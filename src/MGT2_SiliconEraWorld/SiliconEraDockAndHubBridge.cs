@@ -204,7 +204,7 @@ namespace Mgt2SiliconEraWorld
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(1f, 1f);
                 rt.anchoredPosition = new Vector2(-18f, -94f);
-                rt.sizeDelta = new Vector2(310f, 258f);
+                rt.sizeDelta = new Vector2(310f, 300f);
 
                 var bg = _quickMenuRoot.GetComponent<Image>();
                 bg.sprite = sprite;
@@ -235,16 +235,18 @@ namespace Mgt2SiliconEraWorld
                     new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-30f, -11f), new Vector2(-6f, 11f),
                     delegate { CloseQuickMenu(); });
 
-                // 5 clear 1-click buttons
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 0, "行业生态中心  [Ctrl+Shift+W]", ColBtn,
+                // 6 clear 1-click buttons
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 0, "行业生态与 AI 评测  [Ctrl+Shift+W]", ColBtn,
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(0); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 1, "专利、引擎与年度评奖", ColBtn,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 1, "游戏剧情设定工坊  [Ctrl+Shift+G]", new Color32(118, 72, 186, 255),
+                    delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(4); });
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 2, "专利、引擎与年度评奖", ColBtn,
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(1); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 2, "子公司主动运营  [Ctrl+Shift+S]", ColBtnGreen,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 3, "子公司主动运营  [Ctrl+Shift+S]", ColBtnGreen,
                     delegate { CloseQuickMenu(); OpenOpsTab(0); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 3, "自定义众筹与风控  [Ctrl+Shift+C]", ColBtnWarn,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 4, "自定义众筹与风控  [Ctrl+Shift+C]", ColBtnWarn,
                     delegate { CloseQuickMenu(); OpenOpsTab(1); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 4, "11 国语言切换  [Ctrl+Shift+L]", ColBtnMuted,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 5, "11 国语言切换  [Ctrl+Shift+L]", ColBtnMuted,
                     delegate { CloseQuickMenu(); OpenLanguagePicker(); });
 
                 _quickMenuRoot.SetActive(false);
@@ -355,6 +357,11 @@ namespace Mgt2SiliconEraWorld
                 {
                     CloseNativeHubPanel();
                     NativeWorldHubWindow.OpenTab(0);
+                }
+                if (GUILayout.Button("游戏剧情工坊 [Ctrl+Shift+G]", _hubBtnStyle, GUILayout.Height(28f)))
+                {
+                    CloseNativeHubPanel();
+                    NativeWorldHubWindow.OpenTab(4);
                 }
                 if (GUILayout.Button("子公司主动运营 [Ctrl+Shift+S]", _hubBtnStyle, GUILayout.Height(28f)))
                 {

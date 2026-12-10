@@ -151,6 +151,43 @@ namespace Mgt2SiliconEraWorld
         public string TrailblazerVerdict = "";
     }
 
+    // v1.3.0: Custom Game Story & Narrative Mechanics record (persisted per save slot!)
+    public sealed class GameStoryRecord
+    {
+        public int GameId;
+        public string GameName = "";
+        public int YearCreated;
+        public int ReleaseYear;
+        public int ReleaseScore;
+        public int Slot0;
+        public int Slot1;
+        public int Slot2;
+        public int Slot3;
+        public int Slot4;
+        public string TagSummary = "";
+        public string Synopsis = "";
+        public string VerdictTitle = "";
+        public float QualityBonus;
+        public float LaunchHypeBonus;
+        public float SalesBuzzMult = 1f;
+        public int ControversyLevel;
+        public int HarmonyLevel;
+        public int TechAheadCount;
+        public bool IsPureGameplay;
+        public int IpPreLaunchEstimate;
+        public bool LaunchEvaluated;
+        public string LaunchOutcome = "";
+    }
+
+    // v1.3.0: 4-week post-launch viral controversy/buzz sales multiplier
+    public sealed class StoryBuzzRecord
+    {
+        public int GameId;
+        public string GameName = "";
+        public int WeeksLeft = 4;
+        public float SalesMultiplier = 1f;
+    }
+
     internal static class WorldState
     {
         internal static readonly List<PatentRecord> Patents = new List<PatentRecord>();
@@ -164,6 +201,8 @@ namespace Mgt2SiliconEraWorld
         internal static readonly Dictionary<int, int> EngineFamiliarity = new Dictionary<int, int>();
         internal static readonly List<AwardLobbyRecord> AwardLobbies = new List<AwardLobbyRecord>();
         internal static readonly List<AiReviewDossier> AiReviews = new List<AiReviewDossier>();
+        internal static readonly Dictionary<int, GameStoryRecord> Stories = new Dictionary<int, GameStoryRecord>();
+        internal static readonly List<StoryBuzzRecord> StoryBuzzes = new List<StoryBuzzRecord>();
 
         internal static int NextId = 100;
         internal static int WeeksUntilNextEvent = 6;
@@ -192,6 +231,8 @@ namespace Mgt2SiliconEraWorld
             EngineFamiliarity.Clear();
             AwardLobbies.Clear();
             AiReviews.Clear();
+            Stories.Clear();
+            StoryBuzzes.Clear();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -315,7 +356,7 @@ namespace Mgt2SiliconEraWorld
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t3\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t4\t" + NextId + "\t" + WeeksUntilNextEvent);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -402,6 +443,33 @@ namespace Mgt2SiliconEraWorld
                       .Append(r.Week).Append('\t').Append(r.Score).Append('\t')
                       .Append(r.FromLlm ? 1 : 0).Append('\t').Append(Esc(r.TrailblazerVerdict)).Append('\t')
                       .Append(EscMultiline(r.FullText)).AppendLine();
+                }
+
+                foreach (var kv in Stories)
+                {
+                    var st = kv.Value;
+                    sb.Append("STORY\t").Append(st.GameId).Append('\t').Append(Esc(st.GameName)).Append('\t')
+                      .Append(st.YearCreated).Append('\t').Append(st.ReleaseYear).Append('\t').Append(st.ReleaseScore).Append('\t')
+                      .Append(st.Slot0).Append('\t').Append(st.Slot1).Append('\t').Append(st.Slot2).Append('\t')
+                      .Append(st.Slot3).Append('\t').Append(st.Slot4).Append('\t')
+                      .Append(Esc(st.TagSummary)).Append('\t').Append(EscMultiline(st.Synopsis)).Append('\t')
+                      .Append(Esc(st.VerdictTitle)).Append('\t')
+                      .Append(st.QualityBonus.ToString("0.000", CultureInfo.InvariantCulture)).Append('\t')
+                      .Append(st.LaunchHypeBonus.ToString("0.0", CultureInfo.InvariantCulture)).Append('\t')
+                      .Append(st.SalesBuzzMult.ToString("0.000", CultureInfo.InvariantCulture)).Append('\t')
+                      .Append(st.ControversyLevel).Append('\t').Append(st.HarmonyLevel).Append('\t')
+                      .Append(st.TechAheadCount).Append('\t').Append(st.IsPureGameplay ? 1 : 0).Append('\t')
+                      .Append(st.IpPreLaunchEstimate).Append('\t').Append(st.LaunchEvaluated ? 1 : 0).Append('\t')
+                      .Append(Esc(st.LaunchOutcome)).AppendLine();
+                }
+
+                for (int i = 0; i < StoryBuzzes.Count; i++)
+                {
+                    var bz = StoryBuzzes[i];
+                    if (bz.WeeksLeft <= 0) continue;
+                    sb.Append("SBUZZ\t").Append(bz.GameId).Append('\t').Append(Esc(bz.GameName)).Append('\t')
+                      .Append(bz.WeeksLeft).Append('\t')
+                      .Append(bz.SalesMultiplier.ToString("0.000", CultureInfo.InvariantCulture)).AppendLine();
                 }
 
                 File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
@@ -557,6 +625,45 @@ namespace Mgt2SiliconEraWorld
                         r.TrailblazerVerdict = c[8];
                         r.FullText = UnescMultiline(c[9]);
                         AiReviews.Add(r);
+                    }
+                    else if (c[0] == "STORY" && c.Length >= 24)
+                    {
+                        var st = new GameStoryRecord();
+                        int.TryParse(c[1], out st.GameId);
+                        st.GameName = c[2];
+                        int.TryParse(c[3], out st.YearCreated);
+                        int.TryParse(c[4], out st.ReleaseYear);
+                        int.TryParse(c[5], out st.ReleaseScore);
+                        int.TryParse(c[6], out st.Slot0);
+                        int.TryParse(c[7], out st.Slot1);
+                        int.TryParse(c[8], out st.Slot2);
+                        int.TryParse(c[9], out st.Slot3);
+                        int.TryParse(c[10], out st.Slot4);
+                        st.TagSummary = c[11];
+                        st.Synopsis = UnescMultiline(c[12]);
+                        st.VerdictTitle = c[13];
+                        float.TryParse(c[14], NumberStyles.Float, CultureInfo.InvariantCulture, out st.QualityBonus);
+                        float.TryParse(c[15], NumberStyles.Float, CultureInfo.InvariantCulture, out st.LaunchHypeBonus);
+                        if (!float.TryParse(c[16], NumberStyles.Float, CultureInfo.InvariantCulture, out st.SalesBuzzMult) || st.SalesBuzzMult < 0.5f)
+                            st.SalesBuzzMult = 1f;
+                        int.TryParse(c[17], out st.ControversyLevel);
+                        int.TryParse(c[18], out st.HarmonyLevel);
+                        int.TryParse(c[19], out st.TechAheadCount);
+                        st.IsPureGameplay = c[20] == "1";
+                        int.TryParse(c[21], out st.IpPreLaunchEstimate);
+                        st.LaunchEvaluated = c[22] == "1";
+                        st.LaunchOutcome = c[23];
+                        if (st.GameId > 0) Stories[st.GameId] = st;
+                    }
+                    else if (c[0] == "SBUZZ" && c.Length >= 5)
+                    {
+                        var bz = new StoryBuzzRecord();
+                        int.TryParse(c[1], out bz.GameId);
+                        bz.GameName = c[2];
+                        int.TryParse(c[3], out bz.WeeksLeft);
+                        if (!float.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out bz.SalesMultiplier) || bz.SalesMultiplier < 0.5f)
+                            bz.SalesMultiplier = 1f;
+                        if (bz.WeeksLeft > 0) StoryBuzzes.Add(bz);
                     }
                 }
             }
