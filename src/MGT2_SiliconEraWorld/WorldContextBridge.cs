@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -167,6 +167,20 @@ namespace Mgt2SiliconEraWorld
                             st.TagSummary,
                             st.VerdictTitle,
                             string.IsNullOrEmpty(st.LaunchOutcome) ? "" : (" — " + st.LaunchOutcome)).AppendLine();
+                        added++;
+                    }
+                }
+
+                if (mS != null && !mS.multiplayer && !mS.mpLobbyOpen)
+                {
+                    sb.AppendFormat("工作室自研引擎优化工艺：Lv{0}。", OptimizationEngine.State.CraftLevel).AppendLine();
+                    sections++;
+                    int added = 0;
+                    for (int i = 0; i < WorldState.Feed.Count && added < 3; i++)
+                    {
+                        var post = WorldState.Feed[i];
+                        if (post.Kind != PostKind.ProductionOptimization) continue;
+                        sb.Append("  · ").AppendLine(post.Title);
                         added++;
                     }
                 }

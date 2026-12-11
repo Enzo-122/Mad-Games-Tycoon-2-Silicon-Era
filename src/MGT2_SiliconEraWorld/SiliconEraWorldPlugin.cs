@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx;
@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.3.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.4.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -45,7 +45,14 @@ namespace Mgt2SiliconEraWorld
         private Harmony _harmony;
         private static mainScript _cachedMain;
         private static float _nextMainLookup;
-        private static readonly HashSet<int> _qualityBoostApplied = new HashSet<int>();
+
+        private struct ReviewPoints
+        {
+            public bool Active;
+            public float Gameplay;
+            public float Graphics;
+            public float Technology;
+        }
 
         private struct SellBlitzState
         {
@@ -100,7 +107,12 @@ namespace Mgt2SiliconEraWorld
             patched += PatchPost(typeof(mainScript).GetMethod("WochenUpdates", bf), "Postfix_WochenUpdates", sbf);
             patched += PatchPost(typeof(mainScript).GetMethod("InitNewGame", bf), "Postfix_InitNewGame", sbf);
             patched += PatchPost(typeof(gameScript).GetMethod("SetOnMarket", bf), "Postfix_GameSetOnMarket", sbf);
-            patched += PatchPre(typeof(gameScript).GetMethod("CalcReview", bf), "Prefix_GameCalcReview", sbf);
+            patched += PatchPreAndFinalizer(typeof(gameScript).GetMethod("CalcReview", bf),
+                "Prefix_GameCalcReview", "Finalizer_GameCalcReview", sbf);
+            patched += PatchPost(typeof(games).GetMethod("SetPortFlags", bf, null, new[] { typeof(gameScript) }, null),
+                "Postfix_SetPortFlags", sbf);
+            patched += PatchPost(typeof(Menu_DevGame_Complete).GetMethod("Init", bf, null, new[] { typeof(gameScript), typeof(taskGame) }, null),
+                "Postfix_DevGameCompleteInit", sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Save", bf, null, new[] { typeof(int) }, null), "Postfix_Save", sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Load", bf, null, new[] { typeof(int) }, null), "Postfix_Load", sbf);
 
@@ -126,8 +138,8 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.3.0 active (patched " + patched
-                + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop; HUDAlerts="
+            Log.LogInfo("MGT2 Silicon Era Living World 1.4.0 active (patched " + patched
+                + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
         }
@@ -143,11 +155,18 @@ namespace Mgt2SiliconEraWorld
             {
                 _cachedMain = null;
                 _nextMainLookup = 0f;
-                _qualityBoostApplied.Clear();
-                WorldState.BumpSession();
+                if (mode == LoadSceneMode.Single)
+                {
+                    WorldState.Reset();
+                    WorldState.CurrentSlot = -1;
+                }
+                else
+                    WorldState.BumpSession();
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
                 NativeWorldHubWindow.ResetUiState();
+                NativeOptimizationWindow.ResetUiState();
+                WorkbenchIntegration.HideWarning();
                 EscapeKeyGuard.OnSceneLoaded();
             }
             catch { }
@@ -235,6 +254,7 @@ namespace Mgt2SiliconEraWorld
         private void Update()
         {
             LivingWorldAndAiEngine.DrainLlmQueue();
+            WorkbenchIntegration.TickWarning();
             WorldAlertHud.Tick();
             SiliconEraDockAndHubBridge.TickDock();
 
@@ -248,12 +268,20 @@ namespace Mgt2SiliconEraWorld
             {
                 NativeWorldHubWindow.ToggleTab(4);
             }
+            else if (ctrlShift && Input.GetKeyDown(KeyCode.O) && !WorkbenchIntegration.IsEditingText())
+            {
+                NativeOptimizationWindow.Toggle();
+            }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
                 {
                     SiliconEraDockAndHubBridge.CloseQuickMenu();
                     EscapeKeyGuard.MarkModConsumedEscape();
+                }
+                else if (NativeOptimizationWindow.IsOpen)
+                {
+                    CloseWorkbenchForEscape();
                 }
                 else if (NativeWorldHubWindow.IsOpen)
                 {
@@ -265,12 +293,26 @@ namespace Mgt2SiliconEraWorld
             if (NativeWorldHubWindow.IsOpen)
                 NativeWorldHubWindow.TickWhileOpen();
 
+            if (NativeOptimizationWindow.IsOpen)
+                NativeOptimizationWindow.TickWhileOpen();
+
             EscapeKeyGuard.TrackUguiState();
+        }
+
+        internal static bool CloseWorkbenchForEscape()
+        {
+            if (!NativeOptimizationWindow.IsOpen) return false;
+            NativeOptimizationWindow.Close();
+            EscapeKeyGuard.MarkModConsumedEscape();
+            return true;
         }
 
         private static void Postfix_WochenUpdates(mainScript __instance)
         {
             _cachedMain = __instance;
+            try { WorkbenchIntegration.TickResearch(__instance); }
+            catch (Exception ex) { Log.LogWarning("Workbench weekly update: " + ex.Message); }
+
             if (CfgEnablePatentsAndIp.Value)
             {
                 try { PatentAndIpEngine.TickWeekly(__instance); }
@@ -298,11 +340,13 @@ namespace Mgt2SiliconEraWorld
             try
             {
                 _cachedMain = __instance;
-                _qualityBoostApplied.Clear();
                 WorldState.Reset();
+                WorldState.CurrentSlot = -1;
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
                 NativeWorldHubWindow.ResetUiState();
+                NativeOptimizationWindow.ResetUiState();
+                WorkbenchIntegration.HideWarning();
             }
             catch (Exception ex)
             {
@@ -310,31 +354,74 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
-        private static void Prefix_GameCalcReview(gameScript __instance, bool entwicklungsbericht)
+        private static void Prefix_GameCalcReview(gameScript __instance, bool entwicklungsbericht, out ReviewPoints __state)
         {
-            if (entwicklungsbericht || __instance == null || __instance.mS_ == null) return;
-            if (__instance.developerID != __instance.mS_.myID || __instance.typ_contractGame) return;
-            if (_qualityBoostApplied.Contains(__instance.myID)) return;
+            __state = default(ReviewPoints);
+            try
+            {
+                if (__instance == null || __instance.mS_ == null || __instance.reviewTotal > 0) return;
+                if (__instance.developerID != __instance.mS_.myID || __instance.typ_contractGame) return;
 
-            float bonus = 0f;
-            if (CfgEnablePatentsAndIp.Value)
-                bonus += PatentAndIpEngine.GetExclusiveQualityBonus(__instance.mS_.year);
-            if (CfgEnableEngineTradeoffs.Value)
-                bonus += EngineAndAwardEngine.GetProprietaryQualityBonus(__instance);
-            if (CfgEnableGameStory.Value)
-                bonus += GameStoryEngine.GetStoryQualityBonus(__instance);
+                float legacyBonus = 0f;
+                if (!entwicklungsbericht)
+                {
+                    if (CfgEnablePatentsAndIp.Value)
+                        legacyBonus += PatentAndIpEngine.GetExclusiveQualityBonus(__instance.mS_.year);
+                    if (CfgEnableEngineTradeoffs.Value)
+                        legacyBonus += EngineAndAwardEngine.GetProprietaryQualityBonus(__instance);
+                    if (CfgEnableGameStory.Value)
+                        legacyBonus += GameStoryEngine.GetStoryQualityBonus(__instance);
+                    legacyBonus = Mathf.Clamp(legacyBonus, -0.04f, 0.28f);
+                }
+                float delta = WorkbenchIntegration.ReviewAdjustment(__instance);
+                float combined = Mathf.Clamp(legacyBonus + delta, -0.09f, 0.30f);
+                if (Math.Abs(combined) <= 0.001f) return;
 
-            if (Math.Abs(bonus) <= 0.001f) return;
+                // Preview and release use the same optimization calculation. Apply a single
+                // scoped multiplier and restore development points even if review throws.
+                __state.Gameplay = __instance.points_gameplay;
+                __state.Graphics = __instance.points_grafik;
+                __state.Technology = __instance.points_technik;
+                __state.Active = true;
+                float multiplier = 1f + combined;
+                __instance.points_gameplay *= multiplier;
+                __instance.points_grafik *= multiplier;
+                __instance.points_technik *= multiplier;
+            }
+            catch (Exception ex) { Log.LogWarning("Workbench review: " + ex.Message); }
+        }
 
-            _qualityBoostApplied.Add(__instance.myID);
-            float mult = 1f + Mathf.Clamp(bonus, -0.04f, 0.28f);
-            __instance.points_gameplay *= mult;
-            __instance.points_grafik *= mult;
-            __instance.points_technik *= mult;
+        private static Exception Finalizer_GameCalcReview(gameScript __instance, ReviewPoints __state, Exception __exception)
+        {
+            if (__state.Active && __instance != null)
+            {
+                __instance.points_gameplay = __state.Gameplay;
+                __instance.points_grafik = __state.Graphics;
+                __instance.points_technik = __state.Technology;
+            }
+            return __exception;
+        }
+
+        private static void Postfix_SetPortFlags(gameScript scriptPort_)
+        {
+            try
+            {
+                if (scriptPort_ != null && scriptPort_.mS_ != null)
+                    OptimizationEngine.RecordPort(scriptPort_.mS_, scriptPort_);
+            }
+            catch (Exception ex) { Log.LogWarning("Workbench port registration: " + ex.Message); }
+        }
+
+        private static void Postfix_DevGameCompleteInit(Menu_DevGame_Complete __instance, gameScript s1_)
+        {
+            try { WorkbenchIntegration.ShowWarning(__instance, s1_); }
+            catch (Exception ex) { Log.LogWarning("Workbench release preview: " + ex.Message); }
         }
 
         private static void Postfix_GameSetOnMarket(gameScript __instance)
         {
+            try { WorkbenchIntegration.OnReleased(__instance); }
+            catch (Exception ex) { Log.LogWarning("Workbench release: " + ex.Message); }
             if (__instance != null && __instance.mS_ != null)
             {
                 try { GameStoryEngine.OnGameReleased(__instance.mS_, __instance); }
@@ -425,12 +512,13 @@ namespace Mgt2SiliconEraWorld
         {
             try
             {
-                _qualityBoostApplied.Clear();
                 WorldState.LoadSlot(i);
                 GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
                 NativeWorldHubWindow.ResetUiState();
+                NativeOptimizationWindow.ResetUiState();
+                WorkbenchIntegration.HideWarning();
             }
             catch (Exception ex)
             {

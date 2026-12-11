@@ -9,6 +9,36 @@
 
 ---
 
+
+## v1.4.0 (2026-12-11) — Production & Optimization Workbench / 制作优化工作台
+
+### English
+Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing the production optimization prototype and design suggestions.
+
+- Open the workbench with Ctrl+Shift+O, the Silicon Era quick menu, or the in-game mod hub.
+- Fund five tiers of engine optimization research. Completed techniques carry over to all in-house engines. Third-party engines use a level-1 baseline. An eligible AI data center can reduce research cost and time and unlock aggressive compression.
+- Choose platform tuning and compression for each project. Install sizes reflect the era, platform, engine technology and game features. Over-budget releases or insufficiently tuned AAA multi-platform launches can draw warnings and score penalties. Compact, deeply tuned projects can earn a review bonus.
+- For eligible titles, release on one platform first and use the game's port workflow 6–28 weeks later. Eligible PC, handheld and mobile ports can receive a polish bonus and up to 12 launch hype points.
+- Optimization and porting now inform fictional press and community reactions. Workbench progress is saved per slot. Legacy World saves start at the default research level. The workbench is read-only in multiplayer.
+
+
+### 简体中文
+特别感谢 Nexus Mods 作者 shiqian114 和 hudanping1 分享制作优化原型和玩法建议。
+
+- 按 Ctrl+Shift+O，或从「硅谷纪元」快捷菜单及模组控制台打开工作台。
+- 投入资金和研发时间解锁五级引擎优化工艺，所有自研引擎继承研发成果。第三方引擎采用 Lv1 基准。可用的 AI 机房能降低研发成本、缩短工期，并解锁激进压缩。
+- 为每款在研作品选择平台调校和压缩方案。体积跟随年代、平台、引擎科技和游戏特性变化。体积超限或大作仓促同步发售会影响评测，体积克制且完成深度调校的作品可获得加成。
+- 先发一个平台，再间隔 6–28 周使用原版移植。符合条件的 PC、掌机或移动端移植可获得品质加成及最多 12 点首发热度。
+- 优化和错峰表现进入媒体评测和社区舆论。工作台按存档槽独立保存，旧档从默认研发等级开始。联机时工作台只读。
+
+### Compatibility / 兼容性
+
+- Requires Steam build 20855306 and the included BepInEx 5 loader.
+- Workbench persistence uses World State VER 5 and reads legacy VER 1–4. The stock-market and industry binaries are unchanged.
+- 需要 Steam 构建 20855306 与包内 BepInEx 5。工作台使用 VER 5，兼容 VER 1–4。股市和产业经营插件的二进制文件保持原样。
+
+---
+
 ## v1.3.0 (2026-12-10) — Custom Game Story Workshop & Narrative Risk/Reward Expansion (Integrated with shiqian114 / hudanping1)
 ## v1.3.0 (2026-12-10) — 游戏剧情设定工坊与叙事数值博弈大更新（整合 shiqian114 / hudanping1 原型）
 

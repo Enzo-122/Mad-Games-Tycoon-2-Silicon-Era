@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -90,6 +90,7 @@ namespace Mgt2SiliconEraWorld
             string milestones = EraKnowledgeBase.GetContemporaryMilestones(year, 8);
             bool isZh = string.IsNullOrEmpty(langCode) || langCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
             string storyBlock = GameStoryEngine.BuildPromptStoryBlock(mS, g, isZh);
+            string workbenchBlock = WorkbenchIntegration.BuildTechnicalBlock(mS, g, isZh);
 
             var sb = new StringBuilder(2400);
             if (isZh)
@@ -104,6 +105,13 @@ namespace Mgt2SiliconEraWorld
                 {
                     sb.AppendLine();
                     sb.AppendLine(storyBlock);
+                }
+                if (!string.IsNullOrEmpty(workbenchBlock))
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(workbenchBlock);
+                    sb.AppendLine(isZh ? "三家媒体与玩家结合当下平台评价安装体积、优化或错峰移植，不虚构性能测试。" :
+                        "Have the three outlets and players discuss relevant install size, tuning and port timing. Do not invent benchmarks.");
                 }
                 if (!string.IsNullOrEmpty(worldCtx))
                 {
@@ -136,6 +144,13 @@ namespace Mgt2SiliconEraWorld
                 {
                     sb.AppendLine();
                     sb.AppendLine(storyBlock);
+                }
+                if (!string.IsNullOrEmpty(workbenchBlock))
+                {
+                    sb.AppendLine();
+                    sb.AppendLine(workbenchBlock);
+                    sb.AppendLine(isZh ? "三家媒体与玩家结合当下平台评价安装体积、优化或错峰移植，不虚构性能测试。" :
+                        "Have the three outlets and players discuss relevant install size, tuning and port timing. Do not invent benchmarks.");
                 }
                 if (!string.IsNullOrEmpty(worldCtx))
                 {
@@ -318,22 +333,25 @@ namespace Mgt2SiliconEraWorld
                         : ("剧情标签看着挺唬人，实际玩下来略显平淡。");
                 }
             }
+            string optimization = WorkbenchIntegration.BuildTechnicalBlock(mS, g, true);
+            string optimizationNote = WorkbenchIntegration.ReviewReaction(mS, g);
             var engMod = EngineAndAwardEngine.EvaluateGameEngine(g);
             string engNote = engMod.IsProprietary
                 ? (engMod.Familiarity >= 3 ? "工作室深耕多年的私有引擎终于展现出惊人的打磨上限。" : "新私有引擎初登舞台，底层偶有青涩与瑕疵。")
                 : "整体技术管线表现稳健，符合当下主流硬件水准。";
 
             var sb = new StringBuilder();
+            if (!string.IsNullOrEmpty(optimization)) sb.AppendLine(optimization);
             sb.AppendFormat("{0} {1}/100", tabloid, sTab).AppendLine();
             sb.AppendLine(score >= 82
-                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + storyTabloidNote + worldHook + "但平心而论，核心体验确实把同行按在地上摩擦。")
-                : ("宣传调门起得太高，实际玩下来短板一览无余。" + storyTabloidNote + worldHook + "花原价买单的玩家恐怕很难全部买账。"));
+                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + storyTabloidNote + worldHook + optimizationNote + "但平心而论，核心体验确实把同行按在地上摩擦。")
+                : ("宣传调门起得太高，实际玩下来短板一览无余。" + storyTabloidNote + worldHook + optimizationNote + "花原价买单的玩家恐怕很难全部买账。"));
 
             sb.AppendFormat("{0} {1}/100", mag, sMag).AppendLine();
             sb.AppendLine((score >= 85
                 ? ("《" + gName + "》在玩法完成度与整体节奏上树立了当下难得的新标杆。")
                 : (score >= 70 ? ("《" + gName + "》扎实完成了核心承诺，属于优缺点同样清晰的商业佳作。") : ("《" + gName + "》野心与打磨明显脱节，急需后续更新救场。")))
-                + storyMagNote + engNote);
+                + storyMagNote + engNote + optimizationNote);
 
             sb.AppendFormat("{0} {1}/100", forum, sFor).AppendLine();
             sb.AppendLine(!string.IsNullOrEmpty(storyForumNote)
@@ -342,6 +360,7 @@ namespace Mgt2SiliconEraWorld
                     ? "刚通关直接通宵上头！不管外面大厂怎么带节奏，好玩就是硬道理！"
                     : "本来冲着招牌第一时间冲了首发，结果玩了几小时一言难尽，建议观望打折。"));
 
+            if (!string.IsNullOrEmpty(optimizationNote)) sb.AppendLine(optimizationNote);
             sb.AppendLine("—— 玩家怎么说 ——");
             sb.AppendFormat("好评率 {0}%", posRate).AppendLine();
             sb.AppendLine(score >= 82
@@ -350,6 +369,7 @@ namespace Mgt2SiliconEraWorld
             sb.AppendLine(score >= 75
                 ? "「本来只想随便试半小时，结果天亮了…」 —— 小舟（上班族）"
                 : "「这优化和节奏真服了，等官方修两轮补丁再说吧。」 —— 阿哲（路人玩家）");
+            if (!string.IsNullOrEmpty(optimizationNote)) sb.AppendLine("「" + optimizationNote + "」 —— 小林（技术玩家）");
             sb.AppendFormat("综合评分：{0}/100", score);
 
             string trail = score >= 92 ? "当下同类型体验的标杆突破" : "无开创性";

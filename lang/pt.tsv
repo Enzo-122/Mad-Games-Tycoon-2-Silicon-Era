@@ -602,3 +602,95 @@ IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）	Licenças IP e Cr
 [AI 实时大模型]	[LLM IA ao vivo]
 [世界感知离线版]	[Offline Contextual]
 【AI 深度首发评测特刊】	[Análise IA] 
+剧情设定工坊	Oficina de História
+游戏剧情设定工坊  [Ctrl+Shift+G]	Oficina de História  [Ctrl+Shift+G]
+行业生态与 AI 评测  [Ctrl+Shift+W]	Mundo Vivo e Imprensa IA  [Ctrl+Shift+W]
+游戏剧情工坊 [Ctrl+Shift+G]	Oficina de História [Ctrl+Shift+G]
+随机灵感组合	Inspiração Aleatória
+重置默认	Redefinir
+世界观	Cenário
+主角身份	Protagonista
+核心冲突	Conflito
+叙事结构	Estrutura Narrativa
+结局基调	Tom do Final
+快捷键：Ctrl+Shift+W 行业生态中心 · Ctrl+Shift+G 剧情设定工坊 · Esc 关闭	Atalhos: Ctrl+Shift+W Mundo Vivo · Ctrl+Shift+G Oficina de História · Esc Fechar
+引擎优化工艺研发完成	Pesquisa do processo de otimização da engine concluída
+所有自研引擎已继承新的优化工艺。	Todas as engines próprias adotaram o novo processo de otimização.
+制作警告 · 部分平台体积超限或尚未充分调校。可继续发售，但评测可能受影响。	Aviso de produção · Algumas plataformas excedem o limite de tamanho ou não estão totalmente otimizadas. O lançamento pode prosseguir, mas as avaliações podem ser afetadas.
+硬盘杀手？玩家质疑首发优化	Um devorador de espaço? Jogadores questionam a otimização no lançamento
+迟到但真香的诚意移植版	Uma conversão tardia, mas caprichada e muito bem-vinda
+优化神作：小体积也有好表现	Obra-prima de otimização: leve e com ótimo desempenho
+玩家反映部分平台安装包臃肿或在首发时缺乏调校。	Jogadores relatam instalações enormes ou otimização fraca no lançamento em algumas plataformas.
+原版先发后留出了移植打磨时间，目标平台迎来了更成熟的版本。	Lançar primeiro o original deu tempo para aprimorar a conversão e entregar uma versão mais refinada na plataforma-alvo.
+经过平台深度调校，作品兼顾了安装体积和运行表现。	O ajuste específico para cada plataforma equilibrou o tamanho da instalação e o desempenho.
+玩家社区	Comunidade de jogadores
+硅谷纪元 · 制作优化工作台	Silicon Era · Oficina de Produção e Otimização
+引擎工艺研发	Pesquisa de processos da engine
+在研项目优化	Otimização de projetos em andamento
+错峰移植记录	Registros de conversões escalonadas
+Ctrl+Shift+O 打开工作台 · Esc 关闭	Ctrl+Shift+O abre a oficina · Esc fecha
+联机模式：只读查看 · Ctrl+Shift+O · Esc 关闭	Modo online: somente leitura · Ctrl+Shift+O · Esc fecha
+工作台将在进入存档后开放。	A oficina ficará disponível após carregar um jogo salvo.
+已研发工艺会由所有自研引擎继承。第三方引擎维持 Lv1 基准。	As engines próprias herdam os processos pesquisados. Engines de terceiros permanecem no nível 1.
+全部工艺已完成。	Todos os processos concluídos.
+开始研发	Iniciar pesquisa
+启用 AI 加速研发	Ativar pesquisa acelerada por IA
+切换为常规研发	Mudar para pesquisa normal
+AI 算力不可用	Computação de IA indisponível
+启用后将按引擎研发规则缩短周期与成本。	Quando ativada, as regras de pesquisa da engine reduzem o tempo e o custo.
+研发期间可继续制作游戏。	Você pode continuar criando jogos durante a pesquisa.
+当前存档处于联机状态，研发及项目方案修改已禁用。	Este jogo está no modo multijogador; pesquisa e alterações de projeto estão desativadas.
+目前没有可调整的平台在研项目。	Não há projetos em andamento com plataformas ajustáveis.
+配置方案	Configurar plano
+已选项目	Projeto selecionado
+无调校	Sem ajustes
+普通调校	Ajuste padrão
+深度调校	Ajuste profundo
+无压缩	Sem compressão
+标准压缩	Compressão padrão
+激进 AI 压缩	Compressão agressiva por IA
+超过平台容量	Excede a capacidade da plataforma
+错峰策略窗口 · 首发后间隔 6–28 周，再通过原版移植功能推出后续版本。	Janela de lançamento escalonado · Lance outra versão 6–28 semanas após a estreia usando o recurso de conversão do jogo.
+暂无可追踪的首发项目。	Nenhum lançamento inicial está sendo acompanhado.
+已完成的诚意移植	Conversões cuidadosas concluídas
+完成符合时机的原版移植后，战绩会显示在这里。	Os resultados aparecerão aqui após concluir uma conversão do jogo base no momento certo.
+错峰奖励仅跟随原版移植流程结算，不会模拟点击或改写立项界面。	As recompensas são calculadas somente pelo fluxo de conversão do jogo base; não há simulação de cliques nem alteração da tela de configuração.
+PC	PC
+主机	Console
+掌机	Portátil
+移动平台	Dispositivo móvel
+街机	Arcade
+未知平台	Plataforma desconhecida
+方案已更新。	Plano atualizado.
+联机模式下工作台为只读。	A oficina é somente leitura no modo multijogador.
+已有一项工艺研发正在进行。	Já há uma pesquisa de processo em andamento.
+引擎优化工艺已达最高等级。	Os processos de otimização da engine já estão no nível máximo.
+资金不足，无法开始研发。	Fundos insuficientes para iniciar a pesquisa.
+未检测到可用 AI 算力。	Nenhuma computação de IA disponível foi detectada.
+项目状态已变化，请重新选择。	O estado do projeto mudou. Selecione-o novamente.
+目标平台不可用。	A plataforma-alvo está indisponível.
+无法应用此项优化方案。	Não foi possível aplicar este plano de otimização.
+引擎优化工艺 · Lv{0} / Lv5	Processo de otimização da engine · Nv. {0} / Nv. 5
+研发进行中：目标 Lv{0} · 剩余 {1}/{2} 周 · 预算 {3}{4}	Pesquisa em andamento: alvo Nv. {0} · restam {1}/{2} semanas · orçamento {3}{4}
+下一等级 Lv{0} · {1} 周 · 资金 {2}{3}	Próximo nível Nv. {0} · {1} semanas · custo {2}{3}
+{0} · 档位 {1} · 引擎 Lv{2} · 特性 {3}	{0} · Porte {1} · Engine Nv. {2} · Recursos {3}
+{0} · 制作中	{0} · Em desenvolvimento
+预估品质影响：{0}{1}% · {2}	Impacto estimado na qualidade: {0}{1}% · {2}
+{0} · {1} / {2} · {3}% 容量	{0} · {1} / {2} · {3}% da capacidade
+{0} · {1}{2}	{0} · {1}{2}
+{0} · 首发平台 {1} · 已过 {2} 周 ({3}/{4}/{5})	{0} · Plataforma de estreia: {1} · {2} semanas decorridas ({3}/{4}/{5})
+{0} · {1} → {2} · 间隔 {3} 周 · 评分上限 +{4}%	{0} · {1} → {2} · Intervalo: {3} semanas · limite de avaliação +{4}%
+调校：{0}	Ajuste: {0}
+压缩：{0}	Compressão: {0}
+{0} · 首发平台 {1} · 已过 {2} 周 ({3}/{4}/{5}) · 错峰窗口第 6–28 周 · 预计评分上限 +{6}%	{0} · Plataforma de estreia: {1} · {2} semanas decorridas ({3}/{4}/{5}) · Janela: semanas 6–28 · limite estimado de avaliação +{6}%
+KB	KB
+MB	MB
+GB	GB
+制作优化工作台  [Ctrl+Shift+O]	Oficina de Produção e Otimização  [Ctrl+Shift+O]
+制作优化工作台 [Ctrl+Shift+O]	Oficina de Produção e Otimização [Ctrl+Shift+O]
+调校：{0} · {1}	Ajuste: {0} · Custo {1}
+压缩：{0} · {1}	Compressão: {0} · Custo {1}
+ · AI 算力加速	 · aceleração por IA
+ · AI 加速方案	 · plano acelerado por IA
+ · 常规方案	 · plano padrão
+ · 超过平台容量	 · Excede a capacidade da plataforma

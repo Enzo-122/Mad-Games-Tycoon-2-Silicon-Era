@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -74,7 +74,8 @@ namespace Mgt2SiliconEraWorld
         RivalReaction = 1,
         CommunityThread = 2,
         RivalHeadline = 3,
-        IndustryEvent = 4
+        IndustryEvent = 4,
+        ProductionOptimization = 5
     }
 
     public sealed class CommunityPost
@@ -233,6 +234,7 @@ namespace Mgt2SiliconEraWorld
             AiReviews.Clear();
             Stories.Clear();
             StoryBuzzes.Clear();
+            OptimizationEngine.Reset();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -356,7 +358,7 @@ namespace Mgt2SiliconEraWorld
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t4\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t5\t" + NextId + "\t" + WeeksUntilNextEvent);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -472,6 +474,7 @@ namespace Mgt2SiliconEraWorld
                       .Append(bz.SalesMultiplier.ToString("0.000", CultureInfo.InvariantCulture)).AppendLine();
                 }
 
+                OptimizationEngine.WriteState(sb);
                 File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
             }
             catch (Exception ex)
@@ -496,6 +499,7 @@ namespace Mgt2SiliconEraWorld
                     string[] c = lines[i].Split('\t');
                     if (c.Length < 2) continue;
 
+                    if (OptimizationEngine.ReadStateRow(c)) continue;
                     if (c[0] == "VER" && c.Length >= 4)
                     {
                         int.TryParse(c[2], out NextId);

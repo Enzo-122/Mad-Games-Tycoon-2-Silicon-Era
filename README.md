@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.3.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.4.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,10 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **Production & Optimization Workbench (`Ctrl + Shift + O`)** — Research reusable in-house engine techniques, tune and compress releases for their target platforms, and plan staggered launches through the vanilla porting workflow. The workbench is read-only in multiplayer.
+  - **制作优化工作台** — 研发自研引擎工艺，按平台调校及压缩作品，通过原版移植流程错峰发售。联机时工作台只读。
+  - Special thanks to **Nexus Mods: shiqian114 / hudanping1** for the prototype and design suggestions. / 特别感谢原型与玩法建议。
 
 - **💻 In-House Laptops as Native PC Platforms (1985+)** — Hardware Lab engineer-driven R&D, **6 branded laptop shells** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), full vanilla PC platform market share, revenue/cost/RMA/upgrade tracking, and GPU synergy.
   - **自研笔记本（原生 PC 平台）**：硬件工程部立项、6 款专属品牌外壳、全面接入原版 PC 平台装机量与营业额系统。
@@ -42,6 +46,7 @@
 
 | Hotkey | Function | 功能 |
 | --- | --- | --- |
+| `Ctrl + Shift + O` | Production & Optimization Workbench | 制作优化工作台 |
 | `F8` | Real Stock Market Terminal | 真实股市系统 |
 | `F9` | Laptop R&D & Business | 自研笔记本研发与经营 |
 | `Ctrl + Shift + Ins` | Discrete GPU & Compute Card R&D | 独立游戏显卡 / 算力卡研发制造 |
@@ -70,13 +75,13 @@
 ## 📂 Repository Structure / 仓库结构
 
 - `docs/` — Full installation & feature guides in all **11 languages**
-- `lang/` — Editable `.tsv` localization packs (604 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
+- `lang/` — Editable `.tsv` localization packs (695 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
 - `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
 - `src/MGT2_SiliconEraBalance/` — C# source for the console/handheld review fix, realistic historical company valuations, currency formatting safeguard & AI/GPU management rebalance
 - `src/MGT2_SiliconEraOps/` — C# source for Active Subsidiary Operations & Custom Crowdfunding Goals / Public Backlash (100% native UGUI)
-- `src/MGT2_SiliconEraWorld/` — C# source for v1.2.0 Living World & Era-Locked AI Press Engine: Living World Context Bridge (`WorldContextBridge`), 1952–2025 Era Knowledge Base (`EraKnowledgeBase`), 3-Outlet + 5-Player World-Aware Offline & Async LLM Reviews (`AiReviewEngine`), Floating HUD Alerts, Top-Bar Quick Launcher & ESC Guard, Real 8-Week Rival Sales Blitzes & Counter-Crush, Proprietary Engine Tradeoffs, Award Lobbying Backlash, Game Patents, IP Crossovers & Dynamic Events (100% native UGUI)
+- `src/MGT2_SiliconEraWorld/` — C# source for the Production & Optimization Workbench, Living World & Era-Locked AI Press Engine: Living World Context Bridge (`WorldContextBridge`), 1952–2025 Era Knowledge Base (`EraKnowledgeBase`), 3-Outlet + 5-Player World-Aware Offline & Async LLM Reviews (`AiReviewEngine`), Floating HUD Alerts, Top-Bar Quick Launcher & ESC Guard, Real 8-Week Rival Sales Blitzes & Counter-Crush, Proprietary Engine Tradeoffs, Award Lobbying Backlash, Game Patents, IP Crossovers & Dynamic Events (100% native UGUI)
 
 ---
 

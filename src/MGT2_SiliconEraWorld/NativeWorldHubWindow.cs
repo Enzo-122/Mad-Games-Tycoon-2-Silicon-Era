@@ -204,6 +204,7 @@ namespace Mgt2SiliconEraWorld
         internal static void OpenTab(int tabIdx)
         {
             if (!EnsureThemeReady()) return;
+            NativeOptimizationWindow.Close();
             if (_root == null) BuildWindow();
             _activeTab = tabIdx;
             _noticeText = "";
@@ -267,7 +268,11 @@ namespace Mgt2SiliconEraWorld
             // Header
             var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
             CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（AI 评测 / 专利引擎评奖 / 宿敌狙击 / 动态事件 / 剧情工坊）", 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-100f, 0f));
+                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-322f, 0f));
+
+            CreateButton(hdr.transform, NativeOptimizationWindow.TranslateForBridge("制作优化工作台 [Ctrl+Shift+O]"), ColBtnGreen, Color.white, 11,
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-310f, -14f), new Vector2(-90f, 14f),
+                delegate { Close(); NativeOptimizationWindow.Open(); });
 
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-78f, -14f), new Vector2(-12f, 14f),
