@@ -1,21 +1,34 @@
 using System;
 using System.Reflection;
+using System.Threading;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Mgt2PerfFix
 {
-    // Eliminates severe per-frame FindObjectOfType<T>() full-scene scans (~26 ms/frame in large saves)
-    // in MiyoStockMarket.PlayerFinancialUI.Update and MGT2ChartEnhance.ChartPlugin.Update without
-    // modifying those DLLs on disk (preserving all MGT2_StockSyncFix hash checks).
-    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.0.0")]
+    // Reduces recurring scene scans and routine weekly log traffic through runtime patches.
+    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.1.0")]
     public sealed class PerfFixPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         private Harmony _harmony;
+        private int _patchedDebugOverloads;
+        private static ConfigEntry<bool> _suppressVerboseModDebugLogs;
+        private static long _suppressedDebugLogCount;
+        private static readonly string[] VerboseDebugLogPrefixes = {
+            "[StockAI]", "[MiyoStockMarket] Updating Weekly Stocks",
+            "P_PC:", "P_CONSOLE:", "P_HANDHELD:", "P_PHONE:", "P_ARCADE:"
+        };
+
+        // Cumulative for this process. QA can take the difference across one weekly update.
+        public static long SuppressedDebugLogCount
+        {
+            get { return Interlocked.Read(ref _suppressedDebugLogCount); }
+        }
 
         private static mainScript _cachedMain;
         private static GUI_Main _cachedGuiMain;
@@ -44,15 +57,83 @@ namespace Mgt2PerfFix
         {
             Log = Logger;
             _harmony = new Harmony("mgt2.perffix");
+            _suppressVerboseModDebugLogs = Config.Bind("Logging", "SuppressVerboseModDebugLogs", true,
+                "Suppress recurring stock AI trade and platform share messages sent to Unity Debug.Log. Warnings, errors and startup messages remain enabled.");
+            _patchedDebugOverloads = PatchDebugLog(new[] { typeof(object) });
+            _patchedDebugOverloads += PatchDebugLog(new[] { typeof(object), typeof(UnityEngine.Object) });
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void Start()
         {
-            // Patch in Start() after all plugins are loaded
+            // Patch mod updates after all plugins have loaded.
             int patched = 0;
             if (PatchPlayerFinancialUi()) patched++;
             if (PatchChartPlugin()) patched++;
-            Log.LogInfo("MGT2 Performance Fix 1.0.0 active (patched " + patched + " hot Update loops; zero per-frame FindObjectOfType scans).");
+            Log.LogInfo("MGT2 Performance Fix 1.1.0 active (patched " + patched + " hot Update loops and "
+                + _patchedDebugOverloads + " Debug.Log overloads; verbose log suppression "
+                + (_suppressVerboseModDebugLogs.Value ? "enabled" : "disabled") + ").");
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            ResetSceneCaches();
+            _suppressVerboseModDebugLogs = null;
+            if (_harmony != null) _harmony.UnpatchSelf();
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            ResetSceneCaches();
+        }
+
+        private static void ResetSceneCaches()
+        {
+            _cachedMain = null;
+            _cachedGuiMain = null;
+            _cachedMenuBank = null;
+            _nextMainScan = 0f;
+            _nextBankScan = 0f;
+        }
+
+        private int PatchDebugLog(Type[] parameters)
+        {
+            try
+            {
+                var original = typeof(Debug).GetMethod("Log", BindingFlags.Public | BindingFlags.Static,
+                    null, parameters, null);
+                if (original == null)
+                {
+                    Log.LogWarning("Unity Debug.Log overload with " + parameters.Length + " argument(s) was not found.");
+                    return 0;
+                }
+                var prefix = typeof(PerfFixPlugin).GetMethod("Prefix_DebugLog", BindingFlags.Static | BindingFlags.NonPublic);
+                _harmony.Patch(original, prefix: new HarmonyMethod(prefix));
+                return 1;
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning("Skip Unity Debug.Log patch with " + parameters.Length + " argument(s): " + ex.Message);
+                return 0;
+            }
+        }
+
+        private static bool Prefix_DebugLog(object __0)
+        {
+            ConfigEntry<bool> setting = _suppressVerboseModDebugLogs;
+            if (setting == null || !setting.Value) return true;
+
+            // Inspect only string payloads so custom objects keep their original logger behavior.
+            string message = __0 as string;
+            if (string.IsNullOrEmpty(message) || (message[0] != '[' && message[0] != 'P')) return true;
+            for (int i = 0; i < VerboseDebugLogPrefixes.Length; i++)
+            {
+                if (!message.StartsWith(VerboseDebugLogPrefixes[i], StringComparison.Ordinal)) continue;
+                Interlocked.Increment(ref _suppressedDebugLogCount);
+                return false;
+            }
+            return true;
         }
 
         private static Type FindType(string fullName)

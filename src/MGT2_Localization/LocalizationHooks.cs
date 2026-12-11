@@ -1,6 +1,8 @@
 using System;
 using System.Reflection;
+using System.Text;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,18 +12,34 @@ namespace Mgt2Localization
     {
         internal static void Apply(Harmony harmony)
         {
-            // 1. UnityEngine.UI.Text.set_text
+            // Hook native UGUI and TMP setters, and also refresh scene labels when
+            // a serialized or pooled component is enabled.
             PatchSafe(harmony, typeof(Text).GetProperty("text").GetSetMethod(), "Prefix_UiTextSet");
+            PatchSafe(harmony, typeof(TMP_Text).GetProperty("text").GetSetMethod(), "Prefix_TmpTextSet");
+            PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetText", new[] { typeof(string), typeof(bool) }), "Prefix_TmpTextSet");
+            PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetText", new[]
+            {
+                typeof(string), typeof(float), typeof(float), typeof(float), typeof(float),
+                typeof(float), typeof(float), typeof(float), typeof(float)
+            }), "Postfix_TmpFormattedText", true);
+            PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetText", new[]
+            {
+                typeof(StringBuilder), typeof(int), typeof(int)
+            }), "Postfix_TmpBuilderText", true);
+            PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetCharArray", new[]
+            {
+                typeof(char[]), typeof(int), typeof(int)
+            }), "Postfix_TmpCharArray", true);
+            PatchSafe(harmony, typeof(Text).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic),
+                "Postfix_TextEnabled", true);
+            PatchSafe(harmony, typeof(TextMeshProUGUI).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic),
+                "Postfix_TextEnabled", true);
+            PatchSafe(harmony, typeof(TextMeshPro).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic),
+                "Postfix_TextEnabled", true);
 
-            // 2. UnityEngine.GUIContent constructors & setters (covers almost all IMGUI mods)
-            PatchSafe(harmony, typeof(GUIContent).GetConstructor(new[] { typeof(string) }), "Prefix_GuiContentStr1");
-            PatchSafe(harmony, typeof(GUIContent).GetConstructor(new[] { typeof(string), typeof(string) }), "Prefix_GuiContentStr2");
-            PatchSafe(harmony, typeof(GUIContent).GetConstructor(new[] { typeof(string), typeof(Texture) }), "Prefix_GuiContentStr1");
-            PatchSafe(harmony, typeof(GUIContent).GetConstructor(new[] { typeof(string), typeof(Texture), typeof(string) }), "Prefix_GuiContentStrTexStr");
-            PatchSafe(harmony, typeof(GUIContent).GetProperty("text").GetSetMethod(), "Prefix_StrArg0");
-            PatchSafe(harmony, typeof(GUIContent).GetProperty("tooltip").GetSetMethod(), "Prefix_StrArg0");
-
-            // 3. Direct string & GUIContent overloads of GUI & GUILayout
+            // Keep GUIContent sources untouched. Cached labels are translated at draw
+            // time so the same GUIContent can follow later language changes.
+            // Direct string & GUIContent overloads of GUI & GUILayout
             PatchSafe(harmony, typeof(GUI).GetMethod("Label", new[] { typeof(Rect), typeof(string) }), "Prefix_StrArg1");
             PatchSafe(harmony, typeof(GUI).GetMethod("Label", new[] { typeof(Rect), typeof(string), typeof(GUIStyle) }), "Prefix_StrArg1");
             PatchSafe(harmony, typeof(GUI).GetMethod("Label", new[] { typeof(Rect), typeof(GUIContent) }), "Prefix_ContentArg1");
@@ -54,7 +72,12 @@ namespace Mgt2Localization
             PatchSafe(harmony, typeof(GUILayout).GetMethod("Toggle", new[] { typeof(bool), typeof(string), typeof(GUILayoutOption[]) }), "Prefix_StrArg1");
             PatchSafe(harmony, typeof(GUILayout).GetMethod("Toggle", new[] { typeof(bool), typeof(string), typeof(GUIStyle), typeof(GUILayoutOption[]) }), "Prefix_StrArg1");
 
-            // 4. Company names across all 11 languages (all 4,089 companies from Publisher.txt, including CT/JA/FR/DE/EN/etc.)
+            PatchSafe(harmony, typeof(GUI).GetMethod("Toggle", new[] { typeof(Rect), typeof(bool), typeof(GUIContent) }), "Prefix_ContentArg2");
+            PatchSafe(harmony, typeof(GUI).GetMethod("Toggle", new[] { typeof(Rect), typeof(bool), typeof(GUIContent), typeof(GUIStyle) }), "Prefix_ContentArg2");
+            PatchSafe(harmony, typeof(GUILayout).GetMethod("Toggle", new[] { typeof(bool), typeof(GUIContent), typeof(GUILayoutOption[]) }), "Prefix_ContentArg1");
+            PatchSafe(harmony, typeof(GUILayout).GetMethod("Toggle", new[] { typeof(bool), typeof(GUIContent), typeof(GUIStyle), typeof(GUILayoutOption[]) }), "Prefix_ContentArg1");
+
+            // Company names across all 11 languages (all 4,089 companies from Publisher.txt, including CT/JA/FR/DE/EN/etc.)
             try
             {
                 var mPubGetName = typeof(publisherScript).GetMethod("GetName", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
@@ -64,7 +87,7 @@ namespace Mgt2Localization
             }
             catch { }
 
-            // 5. Game & IP names across all 11 languages (charts, top sellers, GOTY, sequels, news, lists)
+            // Game & IP names across all 11 languages (charts, top sellers, GOTY, sequels, news, lists)
             try
             {
                 var postGame = typeof(LocalizationHooks).GetMethod("Postfix_TranslateResult", BindingFlags.Static | BindingFlags.NonPublic);
@@ -81,7 +104,15 @@ namespace Mgt2Localization
             }
             catch { }
 
-            // 6. Event-driven language button injection (eliminates periodic FindObjectOfType<Menu_*> polling!)
+            // Pick up saved language changes and settings readiness immediately.
+            // The timer remains a fallback for mods that only assign language.
+            const BindingFlags settingsMethods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PatchSafe(harmony, typeof(settingsScript).GetMethod("LoadSettings", settingsMethods),
+                "Postfix_VanillaSettingsUpdated", true);
+            PatchSafe(harmony, typeof(settingsScript).GetMethod("SaveSettings", settingsMethods),
+                "Postfix_VanillaSettingsUpdated", true);
+
+            // Event-driven language button injection (eliminates periodic FindObjectOfType<Menu_*> polling!)
             try
             {
                 var postMenu = typeof(LocalizationHooks).GetMethod("Postfix_MenuEnable", BindingFlags.Static | BindingFlags.NonPublic);
@@ -105,14 +136,15 @@ namespace Mgt2Localization
             catch { }
         }
 
-        private static void PatchSafe(Harmony harmony, MethodBase target, string prefixName)
+        private static void PatchSafe(Harmony harmony, MethodBase target, string patchName, bool postfix = false)
         {
             if (target == null) return;
             try
             {
-                var pre = typeof(LocalizationHooks).GetMethod(prefixName, BindingFlags.Static | BindingFlags.NonPublic);
-                if (pre != null)
-                    harmony.Patch(target, prefix: new HarmonyMethod(pre));
+                var patch = typeof(LocalizationHooks).GetMethod(patchName, BindingFlags.Static | BindingFlags.NonPublic);
+                if (patch == null) return;
+                if (postfix) harmony.Patch(target, postfix: new HarmonyMethod(patch));
+                else harmony.Patch(target, prefix: new HarmonyMethod(patch));
             }
             catch (Exception ex)
             {
@@ -121,59 +153,78 @@ namespace Mgt2Localization
             }
         }
 
-        private static bool ShouldSkipUiText(Text t, string value)
+        internal static bool ShouldSkipUiText(Component component, string value)
         {
-            if (t == null) return true;
-            var parent = t.transform != null ? t.transform.parent : null;
-            if (parent != null)
+            var text = component as Text;
+            if (text != null)
             {
-                var inp = parent.GetComponent<InputField>();
-                if (inp != null && inp.textComponent == t) return true;
-                // Never intercept vanilla Dropdown labels (e.g. language dropdown options)
-                if (parent.GetComponent<Dropdown>() != null) return true;
+                var input = text.GetComponentInParent<InputField>();
+                if (input != null && input.textComponent == text) return true;
+                if (text.GetComponentInParent<Dropdown>() != null) return true;
             }
-            // Skip vanilla setText labels UNLESS the text is an explicit mod UI string (cloned vanilla menu items!)
-            var st = t.GetComponent<setText>();
-            if (st != null && st.enabled && !LocalizationEngine.HasExactModMatch(value))
-                return true;
-            return false;
+            else
+            {
+                var tmp = component as TMP_Text;
+                var input = component.GetComponentInParent<TMP_InputField>();
+                if (input != null && input.textComponent == tmp) return true;
+                if (component.GetComponentInParent<TMP_Dropdown>() != null) return true;
+            }
+
+            // The game's own language system owns setText labels. A cloned
+            // mod label using a dictionary entry is the one exception.
+            var vanillaText = component.GetComponent<setText>();
+            return vanillaText != null && vanillaText.enabled && !LocalizationEngine.HasExactModMatch(value);
         }
 
-        private static void Prefix_UiTextSet(Text __instance, ref string value)
+        private static void Prefix_UiTextSet(Text __instance, ref string __0)
         {
-            if (LocalizationEngine.SuppressUiHook || string.IsNullOrEmpty(value)) return;
-            // Fast-path: skip ASCII-only HUD/counter strings BEFORE any GetComponent calls!
-            bool hasCjk = LocalizationEngine.HasCjkOrFullwidth(value);
-            if (!hasCjk)
+            if (!LocalizationEngine.SuppressUiHook)
+                __0 = LocalizationEngine.TranslateUiAssignment(__instance, __0);
+        }
+
+        private static void Prefix_TmpTextSet(TMP_Text __instance, ref string __0)
+        {
+            if (!LocalizationEngine.SuppressUiHook)
+                __0 = LocalizationEngine.TranslateUiAssignment(__instance, __0);
+        }
+
+        private static void Postfix_TmpFormattedText(TMP_Text __instance, string __0)
+        {
+            // TMP has already applied its numeric formats. Read the rendered value
+            // so translation preserves the same precision and padding.
+            if (!LocalizationEngine.SuppressUiHook && !string.IsNullOrEmpty(__0) &&
+                LocalizationEngine.HasCjkOrFullwidth(__0))
+                LocalizationEngine.ReapplyUiText(__instance);
+        }
+
+        private static void Postfix_TmpBuilderText(TMP_Text __instance, StringBuilder __0, int __1, int __2)
+        {
+            if (LocalizationEngine.SuppressUiHook || __0 == null || __1 < 0 || __2 <= 0) return;
+            int end = __1 + Math.Min(__2, __0.Length - __1);
+            for (int i = __1; i < end; i++)
             {
-                if (value.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
-                    value = value.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
+                if (!LocalizationEngine.IsCjkOrFullwidth(__0[i])) continue;
+                LocalizationEngine.ReapplyUiText(__instance);
                 return;
             }
-            if (ShouldSkipUiText(__instance, value)) return;
-            if (value.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
-                value = value.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
-
-            LocalizationEngine.RecordOriginalUiText(__instance, value);
-            if (!string.Equals(LocalizationEngine.ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase))
-                value = LocalizationEngine.Translate(value);
         }
 
-        private static void Prefix_GuiContentStr1(ref string text)
+        private static void Postfix_TmpCharArray(TMP_Text __instance, char[] __0, int __1, int __2)
         {
-            if (!string.IsNullOrEmpty(text)) text = LocalizationEngine.Translate(text);
+            if (LocalizationEngine.SuppressUiHook || __0 == null || __1 < 0 || __2 <= 0) return;
+            int end = __1 + Math.Min(__2, __0.Length - __1);
+            for (int i = __1; i < end; i++)
+            {
+                if (!LocalizationEngine.IsCjkOrFullwidth(__0[i])) continue;
+                LocalizationEngine.ReapplyUiText(__instance);
+                return;
+            }
         }
 
-        private static void Prefix_GuiContentStr2(ref string text, ref string tooltip)
+        private static void Postfix_TextEnabled(Component __instance)
         {
-            if (!string.IsNullOrEmpty(text)) text = LocalizationEngine.Translate(text);
-            if (!string.IsNullOrEmpty(tooltip)) tooltip = LocalizationEngine.Translate(tooltip);
-        }
-
-        private static void Prefix_GuiContentStrTexStr(ref string text, ref string tooltip)
-        {
-            if (!string.IsNullOrEmpty(text)) text = LocalizationEngine.Translate(text);
-            if (!string.IsNullOrEmpty(tooltip)) tooltip = LocalizationEngine.Translate(tooltip);
+            if (!LocalizationEngine.SuppressUiHook)
+                LocalizationEngine.ReapplyUiText(__instance);
         }
 
         private static void Prefix_StrArg0(ref string __0)
@@ -221,6 +272,11 @@ namespace Mgt2Localization
             if (__1 != null) __1 = TranslateContentCopy(__1);
         }
 
+        private static void Prefix_ContentArg2(ref GUIContent __2)
+        {
+            if (__2 != null) __2 = TranslateContentCopy(__2);
+        }
+
         private static void Prefix_ContentArg3(ref GUIContent __3)
         {
             if (__3 != null) __3 = TranslateContentCopy(__3);
@@ -234,12 +290,19 @@ namespace Mgt2Localization
                 __result = loc;
         }
 
-        private static void Postfix_TranslateResult(ref string __result)
+        private static void Postfix_TranslateResult(gameScript __instance, ref string __result)
         {
             if (string.IsNullOrEmpty(__result)) return;
             if (string.Equals(LocalizationEngine.ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase)) return;
             if (!LocalizationEngine.HasCjkOrFullwidth(__result)) return;
+            var main = __instance.mS_;
+            if (main != null && __instance.developerID == main.myID) return;
             __result = LocalizationEngine.Translate(__result);
+        }
+
+        private static void Postfix_VanillaSettingsUpdated(settingsScript __instance)
+        {
+            LocalizationEngine.OnVanillaSettingsUpdated(__instance);
         }
 
         private static void Postfix_MenuEnable(MonoBehaviour __instance)

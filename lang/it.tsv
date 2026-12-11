@@ -694,3 +694,444 @@ GB	GB
  · AI 加速方案	 · piano accelerato con IA
  · 常规方案	 · piano standard
  · 超过平台容量	 · Supera la capacità della piattaforma
+重置按钮位置	Reset Position
+模组	Mod
+子公司主动运营  [Ctrl+Shift+S]	Gestione attiva delle sussidiarie [Ctrl+Shift+S]
+自定义众筹与风控  [Ctrl+Shift+C]	Finanziamento collettivo e rischi [Ctrl+Shift+C]
+11 国语言切换  [Ctrl+Shift+L]	Lingua [Ctrl+Shift+L]
+行业生态与专利 [Ctrl+Shift+W]	Settore e brevetti [Ctrl+Shift+W]
+子公司主动运营 [Ctrl+Shift+S]	Gestione attiva delle sussidiarie [Ctrl+Shift+S]
+自定义众筹 [Ctrl+Shift+C]	Custom Crowdfunding [Ctrl+Shift+C]
+硅谷纪元 · 行业生态中心（AI 评测 / 专利引擎评奖 / 宿敌狙击 / 动态事件 / 剧情工坊）	Silicon Era · Industry Hub
+行业宿敌与狙击 ({0:d})	Rivali e campagne di vendita ({0})
+动态事件中心 ({0:d})	Eventi del settore ({0})
+剧情设定工坊 ({0:d})	Laboratorio narrativo ({0})
+游戏尚未进入存档，请先开始或读取存档。	Avvia o carica una partita per usare questa funzione.
+实时 AI 时代评委已开启（模型：{0} · 自动注入行业世界状态与 1976-2025 技术年表）	Live AI reviews enabled (model {0}). Industry context and the 1976–2025 technology timeline are included.
+世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 深度评测）	Offline reviews are active. Press F1 and open Silicon Era Living World to configure DeepSeek, OpenAI or local Ollama.
+状态：{0}	Stato: {0}
+提示：世界上下文桥接与时代评测体系整合自 shiqian114 / hudanping1 原型，亦原生兼容外部 AI_GameDesc。	Industry context and era-aware reviews were inspired by shiqian114 / hudanping1. Also compatible with AI_GameDesc.
+AI 请求中…	Contatto con l’IA…
+请先按 F1 → Silicon Era Living World 开启 EnableLiveLlmReviews 并填入 API Key 或本地 Ollama 地址。	Press F1, open Silicon Era Living World, enable live reviews and enter an API key or local Ollama address.
+【行业世界状态】当前存档尚无专利、宿敌狙击或社区热帖，游玩几周或发售首作后自动填充。	[Industry Status] Patents, rival campaigns and community posts will appear as you play or release your first game.
+无开创性	Nessuna svolta
+开创性：	Innovazione:
+社区暂时风平浪静。当你或行业大厂发售新作、注册专利、签约联动或爆发行业事件时，媒体锐评与玩家讨论帖将实时刷新于此！	No community news yet. New releases, patents, licensing deals and industry events will appear here.
+[{0:d}Y W{1:d}] {2}   ·   点赞 {3}	[Y{0} W{1}] {2} · {3} likes
+[{0:d}Y W{1:d}] {2} 《{3}》 综合评分 {4:d}/100	[Y{0} W{1}] {2} “{3}” · Score {4}/100
+[{0:d}Y W{1:d}] {2} 《{3}》 综合评分 {4:d}/100 · 开创性：{5}	[Y{0} W{1}] {2} “{3}” · Score {4}/100 · Breakthrough: {5}
+《{0}》  ·  已发售 {1:d} 作  |  {2}	“{0}” · {1} releases | {2}
+游戏专利局：已注册有效专利 {0:d}/12 项 · 当前独家封锁护城河品质加成 +{1:n}%（开放授权可收周版税；独家封锁可提升自家游戏品质并发起维权诉讼）。	Patent Office · {0}/12 active patents · Exclusive quality bonus +{1}%. License patents for royalties, or retain exclusivity to improve your games and enforce your rights.
+开放授权中（被授权厂商：{0:d} 家）	Open licensing ({0} licensees)
+独家封锁护城河（自家游戏品质 +3.5%）	Exclusive protection (own-game quality +3.5%)
+《{0}》   ·   有效至 {1:d} 年   ·   {2}	“{0}” · Valid through {1} · {2}
+累计专利版税与维权收益：{0}	Patent royalties and enforcement proceeds: {0}
+专利《{0}》已切换为{1}	Patent “{0}” switched to {1}
+开放授权	Licenza aperta
+独家封锁护城河	Protezione esclusiva
+暂无声望达标的旗舰 IP（发售高分原创游戏积累 IP 声望 ≥ 80 后即可开启影视授权与大厂跨界联动）。	No eligible flagship IP. Release well-reviewed originals to reach 80 IP reputation and unlock screen licensing and crossovers.
+1. 选择旗舰 IP：	1. Select a flagship IP:
+2. 联动对象：{0}（当前关系 {1}，关系 ≥ -20 方可签约）	2. Partner: {0} (relations {1}; requires at least -20)
+2. 联动对象：暂无可用外部大厂	2. Partner: No eligible outside studio
+已完成	Completato
+剩余 {0:d} 周 · 周版税 {1}	Restano {0} settimane · Royalties settimanali {1}
+累计收益：	Ricavi totali:
+暂无待参评的本年度已发售游戏（发售新作品后可在年度评奖前进行公关造势，需经费 {0}）	No releases eligible for this year's awards. Lobbying for an eligible release costs {0}.
+《{0}》  ·  媒体评分 {1}	“{0}” · Critic score {1}
+评奖公关 ({0})	Campagna premi ({0})
+【口碑反杀 · 周销量 +{0}】	[Rimonta del passaparola · Vendite settimanali +{0}]
+【宿敌狙击 · 周销量 -{0}】	[Offensiva rivale · Vendite settimanali -{0}]
+对手质量标杆 {0}% vs 你的媒体评分 {1}%  |  当前实时周销量倍率：{2}	Competitor benchmark {0}% vs your review score {1}% | Weekly sales multiplier: {2}
+{0}   [{1}]   关系：{2:d}（{3}）	{0} [{1}] · Relations: {2} ({3})
+当前战略野心：{0}	Strategia attuale: {0}
+动态行业随机事件：每 9~15 周随机爆发行业风波（主播爆红、大厂挖角、反垄断听证、演示泄露、专利流氓、高管叫板等），你的每一个抉择都会影响口碑、资金与大厂关系。	Industry events arise every 9–15 weeks. Streamer coverage, staff poaching, hearings, leaks and disputes can affect reputation, cash and industry relations.
+当前暂无行业突发事件（距离下一次行业风波约 {0:d} 周）。	No active industry events. Expect the next event in about {0} weeks.
+【待决策 · 剩余 {0:d} 周】{1}	[Decisione in sospeso · restano {0} settimane] {1}
+【已处理】{0}	[Risolto] {0}
+方案 A：{0}	Opzione A: {0}
+方案 B：{0}	Opzione B: {0}
+方案 C：{0}	Opzione C: {0}
+【游戏剧情设定工坊】5 槽位 × 20 标签（320 万种组合）· 真实引擎研发可提前解锁 ★ 先驱标签 · 联动品质/热度/话题销量与 AI 深度评测！	[Story Workshop] Five slots with 20 tags each. Engine research unlocks ★ breakthrough tags early. Tags affect quality, hype, sales and reviews.
+切换至：开发中游戏编剧	Apri editor progetto
+● 当前：开发中游戏编剧	● Editor progetto
+● 当前：作品剧情编年史 ({0:d})	● Cronaca narrativa ({0})
+切换至：作品剧情编年史 ({0:d})	Open Story Chronicle ({0})
+当前纪年：{0:d} 年 · ★ = 领先时代研发解锁	Anno: {0} · ★ = sbloccato in anticipo
+当前没有正在开发中的游戏项目。请先在开发室立项一款新游戏，再回到此处（快捷键 Ctrl+Shift+G）为其定制剧情标签、预览数值加成并接入发售 AI 深度评测！	No games in development. Start a project in a development room, then press Ctrl+Shift+G to choose story tags, preview effects and include the story in release reviews.
+目标在研项目 ({0})	Project ({0})
+[已保存设定]	[Salvato]
+[尚未保存]	[Non salvato]
+◀ 上一款	◀ Precedente
+下一款 ▶	Successivo ▶
+【实时剧情梗概与数值评估】	[Anteprima ed effetti della storia]
+已生成一组符合当前时代与科技树的随机剧情灵感！	Generated a story that fits the current era and technology.
+已重置为默认标签组合。	Default tags restored.
+保存剧情设定到《{0}》	Save story for “{0}”
+（当前已选「无剧情纯玩法」，结局基调自动忽略）	(Ending tone is ignored for gameplay-only projects.)
+当前选择：{0}	Selezione attuale: {0}
+工作室历代作品剧情编年史（已保存的剧情档案将永久接入 AI 深度评测与系列传承）	Studio Story Chronicle · Saved stories inform reviews and series lore.
+尚未保存任何游戏剧情设定。切换到「开发中游戏编剧」为你的下一款大作撰写世界观与叙事标签吧！	No saved stories. Open the Project Editor to build your next game's world and story.
+标签：{0}	Tag: {0}
+正在研发：《{0}》	In sviluppo: “{0}”
+空闲待命（距下次自主立项约 {0:d} 周）	Inattivo (prossimo progetto autonomo tra circa {0} settimane)
+累计维护补丁：{0:d} 次   ·   累计修复缺陷：{1:d}   ·   IP 声望培育：+{2:d}   ·   已批准立项：{3:d} 款	Maintenance patches: {0} · Bugs fixed: {1} · IP reputation: +{2} · Projects approved: {3}
+{0} 运营指令已切换为：{1}	{0} operating directive changed to {1}
+风险评估：【{0}】   ·   筹款成功率：{1}%   ·   过度画饼即时反噬风险：{2}%   ·   发售达标评分线：≥{3}%	Risk: [{0}] · Funding chance: {1}% · Overselling backlash: {2}% · Target launch score: ≥{3}%
+翻车	Lancio fallito
+《{0}》   目标：{1}   已筹：{2}   （达标评分线 ≥{3}%）	“{0}” · Goal: {1} · Raised: {2} · Target review score ≥{3}%
+结果：{0}	Risultato: {0}
+反噬	Contraccolpo
+失败	Fallito
+状态：众筹进行中，剩余 {0:d} 周	Finanziamento collettivo in corso · restano {0} settimane
+暂无运营动态记录。开启子公司运营或发起众筹后，每周进展将实时记录于此。	No operations recorded. Subsidiary and crowdfunding progress will appear here each week.
+待处理行业事件 ({0:d}) · 宿敌狙击战 ({1:d}) — 点击决策	Eventi del settore ({0}) · Attacchi rivali ({1}) — Clicca per esaminare
+待处理行业事件 ({0:d}) — 点击打开动态事件中心 [Ctrl+Shift+W]	Eventi del settore ({0}) — Apri eventi [Ctrl+Shift+W]
+口碑反杀热卖中 ({0:d}) — 点击查看战报	Rimonte grazie al passaparola ({0}) — Clicca per i dettagli
+宿敌销量狙击中 ({0:d}) — 点击查看战况	Rivalità sulle vendite ({0}) — Clicca per i dettagli
+游资AI基金	Speculative AI Fund
+【AI 深度特刊 {0:d}/100】{1}	[AI Review {0}/100] {1}
+@phrase 当前纪年：	Year: 
+@phrase 综合评分	Overall score
+@phrase 累计收益：	Total proceeds: 
+@phrase 状态：	Status: 
+@phrase 结果：	Result: 
+@phrase 剩余 	Remaining 
+@phrase 周版税 	weekly royalties 
+@phrase 模型：	Modello: 
+@phrase 产业周期	Ciclo del settore
+@phrase 累计销量	Vendite totali
+@phrase 本周销量	Vendite settimanali
+@phrase 浮动盈亏	Utili/perdite non realizzati
+@phrase 经营利润	Utile operativo
+@phrase 资金不足	Fondi insufficienti
+@phrase 暂无记录	Nessun record
+无剧情纯玩法	Pure Gameplay, No Story
+现代都市	Modern City
+中世纪王国	Medieval Kingdom
+奇幻大陆	Fantasy Continent
+冷战谍战	Cold War Espionage
+西部荒野	Wild West Frontier
+江湖武林	Wuxia Martial World
+星际殖民地	Interstellar Colony
+近未来东京	Near-Future Tokyo
+蒸汽朋克帝国	Steampunk Empire
+维多利亚哥特	Victorian Gothic
+赛博朋克都市	Cyberpunk Metropolis
+深海科研基地	Deep-Sea Research Station
+克苏鲁雾都	Cthulhu-Fogbound City
+架空东方仙侠	Mythic Eastern Realm
+末日废土世界	Post-Apocalyptic Wasteland
+魔法学院都市	Magical Academy City
+极地孤立前哨	Isolated Polar Outpost
+巨型轨道空间站	Massive Orbital Station
+意识虚拟网络	Virtual Consciousness Network
+多元宇宙裂隙	Multiverse Rift
+落魄侦探	Down-on-his-Luck Detective
+退伍老兵	Veteran Soldier
+少年冒险者	Young Adventurer
+隐世侠客	Reclusive Martial Hero
+王牌特工	Elite Secret Agent
+考古学者	Archaeologist
+天才科学家	Genius Scientist
+街头赛车手	Street Racer
+雇佣兵团长	Mercenary Captain
+流亡王储	Exiled Heir
+赏金猎人	Bounty Hunter
+王牌机械师	Master Mechanic
+战地记者	War Correspondent
+天才黑客	Gifted Hacker
+无名快递员	Anonymous Courier
+异乡旅人	Traveler from Afar
+程序员	Programmer
+仿生人	Android
+失忆实验体	Amnesiac Test Subject
+独立游戏制作人	Indie Game Developer
+寻找失踪亲人	Find a Missing Loved One
+复仇之路	Path of Revenge
+破解古老谜题	Solve an Ancient Mystery
+寻找传说宝藏	Find a Legendary Treasure
+拯救濒危世界	Save a Dying World
+洗刷冤屈证明清白	Clear Your Name
+阻止帝国侵略	Stop an Imperial Invasion
+揭开巨企阴谋	Expose a Megacorporation Conspiracy
+逃离封闭禁区	Escape a Sealed-Off Zone
+残酷生存竞赛	Brutal Survival Contest
+平息阵营内战	End a Factional Civil War
+对抗神秘瘟疫	Resist a Mysterious Plague
+追查连环真相	Uncover a String of Truths
+守护濒危文明	Protect a Fading Civilization
+打破阶层枷锁	Break the Chains of Class
+改写历史宿命	Rewrite Fate's Course
+阻止AI失控叛乱	Stop an AI Uprising
+拯救衰败的老牌IP	Revive a Fading Classic Franchise
+寻回失落的人类记忆	Recover Humanity's Lost Memories
+跨越次元重返故乡	Cross Dimensions to Return Home
+线性叙事	Linear Narrative
+章节式剧集	Episodic Chapters
+多结局分支	Branching Multiple Endings
+单人内心独白	Solo Inner Monologue
+箱庭关卡探索	Hub-Based Level Exploration
+倒叙悬疑拼图	Reverse-Chronology Mystery
+碎片化魂系叙事	Fragmented Soulslike Storytelling
+多主角群像剧	Ensemble Cast
+双线时空并行	Parallel Timelines
+无缝开放世界	Seamless Open World
+沉浸式模拟沙盒	Immersive Simulation Sandbox
+伪纪录片档案	Mockumentary Archives
+环状多周目真结局	Looping New-Game-Plus True Ending
+实时动态因果网	Real-Time Causal Web
+纯环境无台词叙事	Silent Environmental Storytelling
+时间循环悖论	Time-Loop Paradox
+打破第四面墙元叙事	Meta-Narrative Breaking the Fourth Wall
+实时全局演算世界	World Simulated in Real Time
+玩家共创演化编年史	Player-Created Evolving Chronicle
+热血胜利	Triumphant Victory
+悲壮牺牲	Tragic Sacrifice
+苦尽甘来	Hard-Won Happy Ending
+幽默收场	Humorous Finale
+史诗凯旋	Epic Triumph
+开放留白	Open-Ended
+反转真相	Twist Reveals the Truth
+未完待续	To Be Continued
+悬疑暗涌	Unresolved Suspense
+温情治愈	Heartwarming Healing
+个人和解	Personal Reconciliation
+宿命轮回	Fated Reincarnation
+双雄落幕	Duel of Two Heroes
+自我救赎	Self-Redemption
+荒诞讽刺	Absurdist Satire
+虚无沉默	Nihilistic Silence
+细思极恐	Chilling on Reflection
+全社会变革	Society-Wide Transformation
+文明新生	Civilization Reborn
+破晓微光	First Light of Dawn
+头部竞争大厂	Leading Competitor
+头部主播自来水爆红事件	Top Streamer Goes Viral for Your Game
+反垄断与行业标准听证会	Antitrust and Industry Standards Hearing
+开发版实机演示意外泄露	Development Gameplay Demo Leaked
+专利流氓机构勒索诉讼	Patent Troll Lawsuit Threat
+全球经典怀旧复刻热潮	Classic Game Revival Craze
+独立游戏联盟邀请联合主办展会	Indie Alliance Invites You to Co-Host a Showcase
+决策结果快报	Decision Outcome
+【待决策】	[Decision Required] 
+【已执行】	[Resolved] 
+该事件已处理。	This event has already been resolved.
+因长期未表态，事件自然平息（错失战略窗口）。	The event faded after no response (strategic opportunity missed).
+顺势重金买量（-{0}，全线在售热度 +18，大量增粉）	Go all-in on paid promotion (-{0}; +18 hype for all games on sale; major fan growth)
+发放玩家社区福利与限时折扣（小额花费，口碑与粉丝稳健上涨）	Offer community perks and a limited-time discount (low cost; steady goodwill and fan growth)
+保持高冷不干预（零花费，自然热度小幅上升）	Stay hands-off (no cost; small organic hype increase)
+【神作封神】	[Instant Classic] 
+【剧情争议】	[Story Controversy] 
+剧情考据党热议	Story Analysts Debate
+玩家论坛吵翻天	Forums in an Uproar
+核心玩家讨论区	Core Player Forum
+【剧情封神】	[Story Triumph] 
+【剧情争议反噬】	[Narrative Backlash] 
+【领先时代叙事】	[Storytelling Ahead of Its Time] 
+前沿叙事专栏	Storytelling Frontier Column
+玩家热评精选	Top Player Reactions
+【自定义剧情与叙事设定】	[CUSTOM STORY & NARRATIVE DESIGN]
+叙事标签：	Narrative Tags: 
+剧情梗概：	Story Synopsis: 
+叙事评估：	Design Profile: 
+综合评分：{0}/100	Composite Score: {0}/100
+好评率 {0}%	Positive Rate {0}%
+—— 玩家怎么说 ——	--- Player Voices ---
+三家时代媒体分歧短评与玩家口碑已送达！点击前往「社区与媒体热评」阅读	Three contemporary outlets and player reactions are ready! Visit Community & Media Highlights to read.
+追求 90+ 媒体神作，鄙视换皮快餐	Chase 90+ review masterpieces; disdain reskinned cash-ins
+抢占 3A 畅销榜份额，压制新兴对手	Dominate AAA sales charts and hold emerging rivals back
+捍卫平台独占护城河与硬件装机量	Defend platform exclusives and hardware install base
+扩张在线服务与跨媒体商业版图	Expand live services and cross-media business
+坚守创意与玩家口碑，警惕大厂垄断	Protect creative games and player goodwill; resist corporate dominance
+{0} 积极回应高层互访	{0} Responds Positively to Executive Visit
+「我们很欣赏贵司近期在行业内的格局，期待未来在 IP 联动或标准共建上展开对话。」（关系 +14）	“We admire your recent leadership in the industry and hope to discuss an IP collaboration or shared standards.” (Relations +14)
+火药味十足！玩家工作室公开叫板 {0}	Tensions Flare! Player Studio Calls Out {0}
+{0} 强硬回击：「既然你们想在正面战场一决高下，那就拿下一款作品的销量和评分说话！」（关系 -18，引发关注粉丝 +{1}）	{0} fires back: “If you want a head-to-head showdown, let the next game's sales and score settle it!” (Relations -18; fan attention +{1})
+{0} 制作人公开力荐你的工作室	{0} Producer Publicly Recommends Your Studio
+在年度开发者访谈中，{0} 团队点名赞扬贵司的技术实力与诚意，为你带来跨圈层新粉丝 +{1}！	In its annual developer interview, the {0} team praises your studio's technical skill and sincerity, bringing {1} new fans from outside your usual audience!
+追求 90+ 媒体神作	Pursue 90+ review masterpieces
+重新定义行业标杆！	Redefines the industry benchmark!
+扎实精彩，诚意满满	Solid, exciting, and full of heart
+优缺点同样鲜明	Strengths and weaknesses are equally clear
+令人失望的半成品	A disappointing, unfinished mess
+权威媒体一致给出超高评价：核心玩法、视听表现与完成度无懈可击，将成为年度最佳游戏的最强争夺者。	Critics agree: the gameplay, presentation, and polish are outstanding, making it a strong contender for Game of the Year.
+整体水准远超行业平均线，虽在细节打磨上偶有瑕疵，但依然值得核心玩家第一时间入手。	Well above the industry average. Minor rough edges remain, but dedicated players should pick it up at launch.
+发售前铺天盖地的宣传拉高了期待值，但成品表现平庸，不少首发玩家表示「名不副实」。	The huge pre-release campaign raised expectations, but the game is average; many day-one players say it “doesn't live up to the hype.”
+属于中规中矩的商业作品，适合粉丝向体验，但距离真正的突破还有明显距离。	A competent commercial release for fans, though it falls well short of a real breakthrough.
+糟糕的品质与体验引爆全网差评，玩家社区纷纷呼吁「不要再盲目预购」！	Poor quality and a rough experience spark a wave of bad reviews, with players urging others to “stop preordering blindly”!
+受《{0}》刺激，全力打磨下一部高分神作	Inspired by “{0},” focus all efforts on crafting the next acclaimed hit
+针对玩家新作发动 3A 档期对冲	Plan an AAA release-window counterstrike against the player's next game
+今年最佳提前锁定！	Game of the Year is already locked in!
+值不值得原价入手？实测 10 小时客观评价	Worth full price? An objective 10-hour review
+冲着宣传买了《{0}》，我真的会谢…建议等打折修完再买	Bought “{0}” for the hype and regret it… wait for a sale and patches
+好玩是好玩，就是中后期稍微有点重复，希望官方赶紧出更新和 DLC 补强。	It is fun, but gets a little repetitive later on. Hope the devs add updates and DLC soon.
+玩家社区热帖	Trending Player Thread
+玩家社区热烈追捧 {0} 的最新力作，行业风向与榜单格局正被其强势改写！	Players are flocking to {0}'s latest hit, reshaping industry trends and the charts!
+{0} 遭遇罕见口碑危机，玩家在社区喊话「不如去买对手的新作」！	{0} faces a rare reputation crisis, with players saying “you might as well buy the rival's new game”!
+工作室履历：这是该工作室初出茅庐的新作，业界正拭目以待。	Studio track record: This is the studio's debut, and the industry is watching with interest.
+强势回暖突破	A strong comeback
+明显滑坡低于以往水准	A marked decline from past form
+延续一贯水准	Consistent with its usual form
+工作室近期履历：近 {0} 作均分约 {1} 分，本作相比之下属于「{2}」。	Recent studio record: The last {0} games averaged about {1}; by comparison, this release is {2}.
+ 同系列前作《{0}》（{1}年）评分为 {2}/100。	 Previous game in the series, “{0}” ({1}), scored {2}/100.
+主打「无剧情纯玩法」倒是省了编剧费，好在硬实力没掉链子。	Going all-in on pure gameplay with no story saved on writing costs; luckily, the game itself delivers.
+本作明智地放弃冗长叙事，以纯正手感为核心卖点。	The game wisely skips a lengthy story and makes its crisp gameplay the main draw.
+「{0}」这套极具争议的设定居然真让制作组圆回来了！	The team somehow makes the highly controversial “{0}” premise work!
+硬把「{0}」塞进同一款游戏里，剧情转折尴尬到令人出戏。	Forcing “{0}” into one game makes for such awkward twists that they break the immersion.
+叙事上大胆启用「{0}」，势必引发玩家阵营激烈讨论。	Its bold use of “{0}” is sure to spark heated debate among players.
+这反转和世界观太敢写了！今晚论坛必吵上热搜！	What a bold twist and setting! The forums will be trending tonight!
+剧情杀/设定割裂看得我血压飙升，浪费这么好的题材！	The plot contrivances and disjointed setting are infuriating—a waste of such a great premise!
+以「{0}」展开的故事颇具辨识度。	The story built around “{0}” has a distinct identity.
+依托领先时代技术呈现的「	“ presented with technology ahead of its time
+围绕「	Built around “
+」编排的叙事令人印象深刻。	,” the narrative leaves a strong impression.
+设定太戳我了！「{0}」这段剧情后劲十足！	This premise really gets me! The “{0}” story sticks with you!
+剧情标签看着挺唬人，实际玩下来略显平淡。	The story tags sound impressive, but the actual game feels a little flat.
+吹捧归吹捧，细节里还是能挑出几处保守设计。	For all the praise, a few conservative design choices remain.
+宣传调门起得太高，实际玩下来短板一览无余。	The marketing set expectations too high; the game's shortcomings are plain to see.
+但平心而论，核心体验确实把同行按在地上摩擦。	Still, to be fair, its core experience leaves the competition in the dust.
+花原价买单的玩家恐怕很难全部买账。	Players paying full price may not all feel they got their money's worth.
+《{0}》在玩法完成度与整体节奏上树立了当下难得的新标杆。	“{0}” sets a rare new standard for gameplay polish and overall pacing.
+《{0}》扎实完成了核心承诺，属于优缺点同样清晰的商业佳作。	“{0}” delivers on its core promise: a solid commercial release with clear strengths and weaknesses.
+《{0}》野心与打磨明显脱节，急需后续更新救场。	“{0}”'s ambition outstrips its polish; it badly needs post-launch updates.
+工作室深耕多年的私有引擎终于展现出惊人的打磨上限。	Years of work on the studio's proprietary engine finally pay off in impressive polish.
+新私有引擎初登舞台，底层偶有青涩与瑕疵。	The new proprietary engine makes its debut, though some rough edges remain under the hood.
+整体技术管线表现稳健，符合当下主流硬件水准。	The overall tech pipeline is solid and suits current mainstream hardware.
+刚通关直接通宵上头！不管外面大厂怎么带节奏，好玩就是硬道理！	Just beat it and stayed up all night! Let the big publishers stir things up—fun is what matters!
+本来冲着招牌第一时间冲了首发，结果玩了几小时一言难尽，建议观望打折。	I bought it at launch for the name, but a few hours left me speechless. Wait for a sale.
+「连肝一宿根本停不下来，今年最佳提前预定！」 —— 阿诚（老玩家）	“I couldn't stop playing all night—Game of the Year contender!” — Cheng (longtime player)
+「说不上彻底不能玩，但离宣传片里画的饼差了半条街。」 —— 老K（黑子）	“It's not unplayable, but it's nowhere near what the trailers promised.” — Old K (hater)
+「本来只想随便试半小时，结果天亮了…」 —— 小舟（上班族）	“I meant to try it for half an hour, then suddenly it was morning…” — Zhou (office worker)
+「这优化和节奏真服了，等官方修两轮补丁再说吧。」 —— 阿哲（路人玩家）	“The performance and pacing are rough. I'll wait for a couple of patches.” — Zhe (casual player)
+当下同类型体验的标杆突破	A breakthrough that sets a new benchmark for the genre
+【经典重制】重塑原作《{0}》的叙事舞台：	[Classic Remake] Reimagining the narrative world of “{0}”:
+【系列延续】承接前作《{0}》的世界余波：	[Series Continuation] Following the events of “{0}”:
+本作以「{0}」为美术舞台，摒弃冗长过场剧情，将全部制作重心倾注于纯正核心玩法与操作反馈（背景仅以「{1} · {2}」作极简氛围点缀）。	Set against “{0},” the game skips lengthy cutscenes and focuses on core gameplay and responsive controls, with only “{1} · {2}” as minimalist atmosphere.
+故事发生在{0}，一名{1}为了「{2}」踏上未知征途。作品以{3}层层推进，最终迎来「{4}」的难忘落幕。	In {0}, a {1} sets out into the unknown to “{2}.” The story unfolds through {3}, culminating in an unforgettable “{4}.”
+在暗流涌动的{0}之中，身负宿命的{1}被迫卷入「{2}」的漩涡；依托{3}的叙事节奏，将玩家一步步推向「{4}」。	Amid the currents of {0}, a fated {1} is swept into the turmoil of “{2}.” Driven by the pacing of {3}, the story pulls players toward “{4}.”
+阴影笼罩着{0}。作为孤身入局的{1}，唯一的目标便是「{2}」。冷峻克制的{3}步步紧逼，直至揭晓「{4}」的终章。	Shadows fall over {0}. A lone {1} has one goal: “{2}.” A restrained, hard-edged {3} closes in until the finale reveals “{4}.”
+聚焦于{0}的风云变幻，玩家将化身{1}，围绕「{2}」做出一连串关键抉择。整部作品采用{3}，最终收束于「{4}」。	Against the shifting tides of {0}, players become a {1} and make a series of crucial choices around “{2}.” Told through {3}, the story culminates in “{4}.”
+风云际会的{0}里，{1}仗义行道，誓要「{2}」。作品借{3}铺陈恩怨情仇，终局定格在荡气回肠的「{4}」。	In the eventful world of {0}, a {1} fights for justice, vowing to “{2}.” Through {3}, the game unfolds a tale of love and revenge, ending on the stirring note of “{4}.”
+立足于高度异化的{0}，边缘人物{1}直面「{2}」的终极考验；借助{3}构建沉浸交互体验，在「{4}」中留下深刻余韵。	In the deeply transformed world of {0}, an outsider {1} faces the ultimate test of “{2}.” Through {3}, the game builds an immersive experience that leaves a lasting impression with “{4}.”
+一段始于{0}的传奇：{1}因「{2}」被迫打破平静生活。游戏大胆采用{3}讲故事，并以极富张力的「{4}」画下句点。	A legend begins in {0}: “{2}” forces a {1} to leave a quiet life behind. The game boldly uses {3}, ending on the dramatic note of “{4}.”
+以{0}为画卷，描绘{1}为「{2}」孤注一掷的冒险史诗。透过{3}的精巧编排，引领玩家见证「{4}」。	Against the backdrop of {0}, a {1} stakes everything on an epic quest for “{2}.” The carefully crafted {3} leads players to witness “{4}.”
+暂无待参评的本年度已发售游戏（发售新作品后可在年度评奖前进行公关造势，需经费 {0:m}）。	No releases eligible for this year's awards. Lobbying for an eligible release costs {0}.
+尖刻游评台	Sharp Edge Reviews
+硅谷游研社	Silicon Games Journal
+全球玩家实机社区	Global Play Forum
+《尖刻游评台》	Sharp Edge Reviews
+《硅谷游研社》	Silicon Games Journal
+好评率 {0:d}%	{0}% positive
+综合评分：{0:d}/100	Overall score: {0}/100
+「{0}」 —— 小林（技术玩家）	“{0}” — Lin (technical player)
+近期优化口碑	Recent optimization feedback
+论坛热帖	Community highlights
+【AI 深度首发评测特刊】《{0:r}》({1:d}/100)	[AI Launch Review] “{0}” ({1}/100)
+当前为离线增强模式，已为《{0:r}》生成世界感知三媒体评测（可在 F1 开启实时 LLM 大模型）！	Offline reviews generated for “{0}”. Press F1 to configure live AI reviews.
+工作室近期履历：近 {0:d} 作均分约 {1:d} 分，本作相比之下属于「{2}」。	Recent releases: {0} titles averaged {1}. This title is a {2}.
+考虑到工作室刚与 {0} 公开交恶，本作的成败直接牵动舆论风向。	Given the public feud with {0}, the reception to this game will shape the conversation.
+经历过此前评奖公关丑闻风波后，业界对这家工作室的每一款新作都拿着放大镜审视。	Since the awards lobbying scandal, the industry has scrutinized each new game from this studio.
+此前 {0} 狙击反遭打脸的余温未散，本作自带极高话题度。	The fallout from {0}'s failed sales blitz has brought extra attention to this release.
+眼下正值 {0} 全面狙击的敏感档期，市场竞争火药味拉满。	With {0} in the middle of a sales blitz, this release arrives amid fierce competition.
+依托独家专利技术壁垒，本作在核心机制上与竞品拉开了可见差距。	Exclusive patented technology gives the core mechanics an edge over rival releases.
+公司总市值	Company Market Cap
+持有 {0} 股	{0} shares held
+持有 {0} 股 · 可卖 {1} 股	Holding {0} shares · {1} available to sell
+可用资金 {0}	Available funds {0}
+开盘中 · 距收盘 {0:d} 周	Market open · {0} weeks until close
+已上市时间：	Listed for:
+笔记本电脑	Laptop
+显卡研发	GPU Development
+游戏显卡	Gaming GPU
+算力显卡	Compute GPU
+算力卡	Compute Card
+产业链经营	Hardware & AI Business
+租用算力	Rented Compute
+品牌口碑	Brand Reputation
+周返修支出	Weekly Repair Cost
+市场份额	Market Share
+累积营业额	Lifetime Revenue
+周期预告	Upcoming Cycle
+研发完成	Research Complete
+【技术规格与优化状况】	[Technical Specifications & Optimization]
+规模 {0}，引擎科技 Lv{1:n}，引擎优化 Lv{2:d}，游戏特性 {3:d} 项。	Size {0}, engine tech Lv{1}, optimization Lv{2}, {3} gameplay features.
+体积与调校处于平台的常规区间。	Install size and tuning are within normal bounds.
+部分版本体积过大或缺乏调校，首发优化受到质疑。	Some versions are oversized or not fully tuned, raising launch concerns.
+错峰发售为移植版留出了打磨时间。	The staggered launch gave the port time for extra polish.
+深度调校带来了紧凑的安装包和扎实的优化表现。	Deep tuning delivered a compact install and solid optimization.
+《电子火花小报》	Electronic Spark
+《像素与电流月刊》	Pixels & Current Monthly
+街机厅玩家留言板	Arcade Players' Message Board
+《毒舌卡匣周报》	Cartridge Weekly
+《16位电玩评论》	16-Bit Review
+拨号BBS游戏版	Dial-Up Gaming BBS
+《尖锐多边形》	Sharp Polygons
+《光盘时代评鉴》	Disc Era Review
+次世代玩家论坛	Next-Gen Players' Forum
+《硬核挑刺客》	Hardcore Critics
+《高清电玩权威志》	HD Games Review
+全球核心玩家社区	Global Core Players
+《毒舌帧率快报》	Frame Rate Bulletin
+《互动艺术评论》	Interactive Arts Review
+玩家热议主贴吧	Gamer Discussion Board
+全球顶流游戏主播在直播中疯狂安利你的代表作，全网切片播放量暴涨！公关部门请示下一步动作：	A leading streamer praised your flagship game and clips are going viral. PR needs a decision.
+顺势重金买量（-{0:m}，全线在售热度 +18，大量增粉）	Buy ads while attention is high (−{0}, +18 hype for active releases and a large fan gain).
+{0} 正在重金接触你的核心制作人与架构师，试图挖走关键技术团队！	{0} is offering lucrative deals to your lead producers and engineers.
+发放留才期权奖金（-{0:m}，稳住士气并提升粉丝好感）	Offer retention bonuses (−{0}, protects morale and improves fan sentiment).
+公开谴责恶意挖角并反挖对方（关系 -18，引发媒体热议）	Condemn the hiring raid and recruit from the rival (−18 relations, media attention).
+放任市场竞争（零支出，部分项目热度与口碑轻微受挫）	Leave recruitment to the market (free, small hype and reputation hit).
+随着你的企业版图不断扩张，监管机构与行业协会要求你对平台抽成与跨平台互通表态：	Regulators and industry groups want your position on platform fees and cross-platform play.
+主动让利支持开放互通（-{0:m}，全体巨头好感 +10，社区暴赞）	Support open interoperability (−{0}, +10 relations with major companies and strong community approval).
+聘请顶级游说律师硬刚到底（-{0:m}，守住利润但掉粉）	Hire leading lobbyists (−{0}, protects margins and loses fans).
+冷处理拖延听证（免费，媒体批评热度略降）	Delay the hearing (free, modest reduction in press pressure).
+你正在研发的重点项目早期测试画面在社区疯传，玩家们围绕画质与玩法激烈争论！	Early test footage of your next main project has leaked. Players are debating its graphics and gameplay.
+大方承认并借势发布开发者日志（开发中游戏热度 +20，圈粉）	Acknowledge it and publish a developer diary (+20 project hype and more fans).
+全网法务下架视频（-{0:m}，压下泄露但引发玩家反感）	Send takedown notices (−{0}, contains the leak but annoys players).
+冷处理专注打磨成品（零成本，小幅波动）	Focus on polishing the game (free, minor effects).
+一家臭名昭著的空壳专利公司声称你的联机/渲染机制侵犯其陈旧专利，索要巨额和解金！	A patent holding company claims your network or rendering technology infringes an old patent and demands a large settlement.
+联合行业大厂反诉击碎专利流氓（-{0:m}，大厂关系 +14，粉丝盛赞）	Countersue with other companies (−{0}, +14 industry relations and fan approval).
+花钱消灾私下和解（-{0:m}，立刻平息无风险）	Settle privately (−{0}, immediate resolution).
+公开曝光对方敲诈行径（博弈：70% 赢得口碑大胜，30% 赔付高额罚金）	Expose their demands (70% chance of a reputation boost, 30% chance of a costly penalty).
+{0} CEO 在年度峰会采访中暗示你的作品「缺乏真正突破」，引发全球玩家论坛刷屏！	{0}'s CEO questioned your innovation at the annual summit. Player forums are abuzz.
+霸气回怼约战年度最佳（与 {0} 关系 -15，全线作品热度大涨 +15）	Challenge {0} for Game of the Year (−15 relations, +15 hype for your releases).
+大度祝福对方新作（与 {0} 关系 +12，赢得温和派玩家好评）	Wish {0} well on its next release (+12 relations and player goodwill).
+用作品说话保持沉默（零风险，IP 声望小幅沉淀）	Let your games speak for themselves (no risk, small IP reputation gain).
+玩家社区掀起复古情怀浪潮，各大媒体纷纷盘点历代神作，你的老 IP 迎来破圈契机！	A wave of nostalgia has critics revisiting classic games, giving your older IP a chance to reach new audiences.
+举办官方周年纪念巡展（-{0:m}，旗下旗舰 IP 声望 +40，大幅涨粉）	Host an anniversary tour (−{0}, +40 flagship IP reputation and a large fan gain).
+发布免费高清壁纸与原声辑（免费，小幅提升粉丝与 IP 声望）	Release free wallpapers and soundtracks (small fan and IP reputation gains).
+顺势推出高价情怀周边（+{0:m}，但遭到硬核玩家吐槽掉粉）	Sell premium collectibles (+{0}, but risks losing fans).
+多家独立工作室希望你出资冠名「硅谷独立游戏节」，以此对抗传统大厂垄断声量：	Independent studios want you to sponsor the Silicon Indie Festival and broaden press coverage.
+慷慨赞助冠名展会（-{0:m}，独立阵营好感 +18，大量增粉）	Sponsor the festival (−{0}, +18 indie relations and a large fan gain).
+仅以媒体合作伙伴名义出席（低成本，小幅增粉）	Attend as a media partner (low cost, small fan gain).
+拒绝邀请专注自家大作（无花销，独立派好感 -8）	Decline and focus on your own releases (free, −8 indie relations).
+{0}（按 Ctrl+Shift+W 前往「动态事件中心」做出战略抉择）	{0} Press Ctrl+Shift+W to choose a response in Industry Events.
+方案 A：{0:m}	Opzione A: {0}
+方案 B：{0:m}	Opzione B: {0}
+方案 C：{0:m}	Opzione C: {0}
+目标在研项目 ({0:d}/{1:d})：《{2:r}》  {3}	Project ({0}/{1}): “{2}” {3}
+【实时剧情梗概与数值评估】{0}	[Story Preview & Effects] {0}
+经典黄金叙事（高度契合）	Classic Story (Excellent Fit)
+时代先驱杰作（★ 科技领先 + 高度契合）	Breakthrough Story (★ Advanced Tech and Strong Fit)
+前沿实验叙事（★ 科技领先解锁）	Experimental Story (★ Advanced Tech)
+悬念留钩叙事（轻度话题）	Suspenseful Story (Moderate Buzz)
+扎实商业叙事（良好契合）	Solid Commercial Story (Good Fit)
+自由创意组合	Freeform Creative Mix
+破格跨界混搭（高争议 / 高流量）	Radical Crossover (High Controversy / High Attention)
+高话题争议剧情（高风险 / 高爆发）	Controversial Story (High Risk / High Upside)
+世界观、主角与核心冲突严丝合缝！品质上限 +{0:d}%，发售热度 +{1:d}，发售 IP 声望预计 +{2:d}{3}。	The setting, protagonist and conflict fit well. Quality cap +{0}%, release hype +{1}, estimated IP reputation +{2}{3}.
+品质上限 +{0:d}%，发售热度 +{1:d}，发售 IP 声望预计 +{2:d}{3}。	Quality cap +{0}%, release hype +{1}, estimated IP reputation +{2}{3}.
+（含系列传承加成）	 (includes series legacy bonus)
+依托领先时代的研发技术解锁 {0:d} 项前沿叙事标签！品质上限 +{1:d}%，发售热度 +{2:d}，IP 声望预计 +{3:d}。	Advanced research unlocked {0} new narrative tags. Quality cap +{1}%, release hype +{2}, estimated IP reputation +{3}.
+抢先启用 {0:d} 项超前时代标签，品质上限 +{1:d}%，发售热度 +{2:d}。	Using {0} tags ahead of their time. Quality cap +{1}%, release hype +{2}.
+{0} · 品质上限 +{1:d}%，首月话题销量 +{2:d}%。	{0} · Quality cap +{1}%, first-month buzz sales +{2}%.
+【槽位 {0:d} · {1}】当前选择：{2}	[Slot {0} · {1}] Selected: {2}
+【槽位 {0:d} · {1}】（当前已选「无剧情纯玩法」，结局基调自动忽略）	[Slot {0} · {1}] Ending tone is ignored for gameplay-only projects.
+{0} 高管在发布会上公开阴阳	{0} executives take a public jab at your studio
+{0} 发起高薪挖角突袭	{0} launches a hiring raid
+{0} 新作《{1}》惨遭滑铁卢（评分仅 {2:d}%）	“{1}” from {0} flops with a score of {2}%
+{0} 新作"{1}"惨遭Waterloo(评分仅 {2:d}%)	“{1}” from {0} flops with a score of {2}%
+{0} 推出重磅大作《{1}》（媒体评分 {2:d}%）	{0} releases “{1}” to a critic score of {2}%
+【待决策】{0}	[Decision Required] {0}
+【行业突发事件】{0}	[Breaking Industry Event] {0}
+<b>行业突发事件（待决策）</b>\n{0}\n按 Ctrl+Shift+W 打开「行业生态中心」选择应对方案！	<b>Breaking industry event (decision required)</b>\n{0}\nPress Ctrl+Shift+W to choose a response in the Industry Hub.
+点击此处立即进入「动态事件中心」做出战略抉择（剩余 {0:d} 周）	Click to open Industry Events and choose a response ({0} weeks left).

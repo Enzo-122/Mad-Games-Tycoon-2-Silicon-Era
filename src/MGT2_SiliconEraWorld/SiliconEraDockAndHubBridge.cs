@@ -1,7 +1,9 @@
 using System;
 using System.Reflection;
+using BepInEx.Configuration;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
@@ -12,7 +14,7 @@ namespace Mgt2SiliconEraWorld
     // triggered Transform child out of bounds during Menu_NewGameSettings.BUTTON_OK / map init!).
     //
     // Instead:
-    //  1. Renders a compact, non-intrusive "硅谷纪元" quick-launch pill + 5-item dropdown on its OWN
+    //  1. Renders a compact, draggable "硅谷纪元" quick-launch pill and menu on its own
     //     isolated ScreenSpaceOverlay Canvas (sortingOrder = 55), ONLY visible while actively in-game
     //     (hidden on Start / New Game / CEO / Map Selection screens!).
     //  2. Also appends a "硅谷纪元生态与经营" button row inside MGT2_NativeHub's existing "模组" panel.
@@ -21,11 +23,27 @@ namespace Mgt2SiliconEraWorld
         private static GameObject _overlayCanvasGo;
         private static GameObject _dockBtnGo;
         private static GameObject _quickMenuRoot;
+        private static RectTransform _canvasRect;
+        private static RectTransform _dockRect;
+        private static RectTransform _menuRect;
+        private static ConfigFile _dockConfig;
+        private static ConfigEntry<float> _dockPosX;
+        private static ConfigEntry<float> _dockPosY;
+        private static Vector2 _lastRequestedPosition;
+        private static Rect _lastCanvasRect;
+        private static Rect _lastScreenSafeArea;
+        private static bool _hasDockLayout;
         private static bool _hubHooked;
         private static MethodInfo _miHubClose;
         private static GUIStyle _hubSectionStyle;
         private static GUIStyle _hubBtnStyle;
         private static float _nextDockCheck;
+
+        private const float DockMargin = 8f;
+        private const float MenuGap = 6f;
+        private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
+        private static readonly Vector2 DockSize = new Vector2(106f, 30f);
+        private static readonly Vector2 MenuSize = new Vector2(310f, 384f);
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
         private static readonly Color ColPanel = new Color32(236, 240, 246, 252);
@@ -53,6 +71,28 @@ namespace Mgt2SiliconEraWorld
         {
             CloseQuickMenu();
             if (_dockBtnGo != null) _dockBtnGo.SetActive(false);
+            _hasDockLayout = false;
+        }
+
+        internal static void OnSceneLoaded()
+        {
+            HideAll();
+            if (_dockBtnGo != null) UnityEngine.Object.Destroy(_dockBtnGo);
+            if (_quickMenuRoot != null) UnityEngine.Object.Destroy(_quickMenuRoot);
+            _dockBtnGo = null;
+            _quickMenuRoot = null;
+            _dockRect = null;
+            _menuRect = null;
+            _nextDockCheck = 0f;
+        }
+
+        internal static void Configure(ConfigFile config)
+        {
+            _dockConfig = config;
+            _dockPosX = config.Bind("Dock", "DockPosX", DefaultDockPosition.x,
+                "Dock X position in canvas units from the top-center anchor. Positive moves right.");
+            _dockPosY = config.Bind("Dock", "DockPosY", DefaultDockPosition.y,
+                "Dock Y position in canvas units from the top-center anchor. Negative moves down.");
         }
 
         internal static void Install(Harmony harmony)
@@ -85,7 +125,7 @@ namespace Mgt2SiliconEraWorld
             }
 
             if (SiliconEraWorldPlugin.Log != null)
-                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.2.1 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
+                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.4.1 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
         }
 
         // Throttled check (every 0.5s): show compact "硅谷纪元" dock pill ONLY while actively in-game!
@@ -98,15 +138,17 @@ namespace Mgt2SiliconEraWorld
             bool inGameplay = IsInActiveGameplay(mS);
             if (!inGameplay)
             {
-                if (_dockBtnGo != null && _dockBtnGo.activeSelf) _dockBtnGo.SetActive(false);
-                if (_quickMenuRoot != null && _quickMenuRoot.activeSelf) _quickMenuRoot.SetActive(false);
+                HideAll();
                 return;
             }
 
             if (!NativeWorldHubWindow.EnsureThemeReady()) return;
             EnsureOverlayBuilt();
             if (_dockBtnGo != null && !_dockBtnGo.activeSelf)
+            {
+                RefreshDockLayout(false);
                 _dockBtnGo.SetActive(true);
+            }
         }
 
         internal static Transform GetOrCreateOverlayCanvas()
@@ -116,6 +158,7 @@ namespace Mgt2SiliconEraWorld
                 _overlayCanvasGo = new GameObject("MGT2_SiliconEra_OverlayCanvas",
                     typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
                 UnityEngine.Object.DontDestroyOnLoad(_overlayCanvasGo);
+                _canvasRect = _overlayCanvasGo.GetComponent<RectTransform>();
 
                 var canvas = _overlayCanvasGo.GetComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -152,6 +195,8 @@ namespace Mgt2SiliconEraWorld
             EnsureOverlayBuilt();
             if (_quickMenuRoot == null) return;
             _quickMenuRoot.SetActive(true);
+            RefreshDockLayout(false);
+            PositionQuickMenu(GetSafeCanvasBounds(_canvasRect.rect, Screen.safeArea));
             _quickMenuRoot.transform.SetAsLastSibling();
         }
 
@@ -167,15 +212,16 @@ namespace Mgt2SiliconEraWorld
 
             if (_dockBtnGo == null)
             {
-                _dockBtnGo = new GameObject("MGT2_SiliconEra_DockPill", typeof(RectTransform), typeof(Image), typeof(Button));
+                _dockBtnGo = new GameObject("MGT2_SiliconEra_DockPill", typeof(RectTransform), typeof(Image), typeof(Button), typeof(SiliconEraDockDragHandle));
                 _dockBtnGo.transform.SetParent(_overlayCanvasGo.transform, false);
-                var rt = _dockBtnGo.GetComponent<RectTransform>();
-                // Clean top-right corner placement just below the top bar, never overlapping vanilla HUD or LeftNews
-                rt.anchorMin = new Vector2(1f, 1f);
-                rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(1f, 1f);
-                rt.anchoredPosition = new Vector2(-18f, -58f);
-                rt.sizeDelta = new Vector2(106f, 30f);
+                _dockRect = _dockBtnGo.GetComponent<RectTransform>();
+                // Start below the top bar, between LeftNews and the sales panel.
+                _dockRect.anchorMin = new Vector2(0.5f, 1f);
+                _dockRect.anchorMax = _dockRect.anchorMin;
+                _dockRect.pivot = _dockRect.anchorMin;
+                _dockRect.anchoredPosition = ReadDockPosition();
+                _dockRect.sizeDelta = DockSize;
+                _hasDockLayout = false;
 
                 var img = _dockBtnGo.GetComponent<Image>();
                 img.sprite = sprite;
@@ -199,12 +245,11 @@ namespace Mgt2SiliconEraWorld
             {
                 _quickMenuRoot = new GameObject("MGT2_SiliconEraQuickLauncher", typeof(RectTransform), typeof(Image));
                 _quickMenuRoot.transform.SetParent(_overlayCanvasGo.transform, false);
-                var rt = _quickMenuRoot.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(1f, 1f);
-                rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(1f, 1f);
-                rt.anchoredPosition = new Vector2(-18f, -94f);
-                rt.sizeDelta = new Vector2(310f, 344f);
+                _menuRect = _quickMenuRoot.GetComponent<RectTransform>();
+                _menuRect.anchorMin = _dockRect.anchorMin;
+                _menuRect.anchorMax = _menuRect.anchorMin;
+                _menuRect.pivot = new Vector2(0f, 1f);
+                _menuRect.sizeDelta = MenuSize;
 
                 var bg = _quickMenuRoot.GetComponent<Image>();
                 bg.sprite = sprite;
@@ -235,14 +280,13 @@ namespace Mgt2SiliconEraWorld
                     new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-30f, -11f), new Vector2(-6f, 11f),
                     delegate { CloseQuickMenu(); });
 
-                // 7 clear 1-click buttons
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 0, "行业生态与 AI 评测  [Ctrl+Shift+W]", ColBtn,
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(0); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 1, "游戏剧情设定工坊  [Ctrl+Shift+G]", new Color32(118, 72, 186, 255),
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(4); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 2, "专利、引擎与年度评奖", ColBtn,
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(1); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 3, NativeOptimizationWindow.TranslateForBridge("制作优化工作台  [Ctrl+Shift+O]"), ColBtnGreen,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 3, "制作优化工作台  [Ctrl+Shift+O]", ColBtnGreen,
                     delegate { CloseQuickMenu(); NativeOptimizationWindow.Open(); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 4, "子公司主动运营  [Ctrl+Shift+S]", ColBtnGreen,
                     delegate { CloseQuickMenu(); OpenOpsTab(0); });
@@ -250,9 +294,169 @@ namespace Mgt2SiliconEraWorld
                     delegate { CloseQuickMenu(); OpenOpsTab(1); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 6, "11 国语言切换  [Ctrl+Shift+L]", ColBtnMuted,
                     delegate { CloseQuickMenu(); OpenLanguagePicker(); });
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 7, "重置按钮位置", ColBtnMuted, ResetDockPosition);
 
                 _quickMenuRoot.SetActive(false);
             }
+        }
+
+        private static Vector2 ReadDockPosition()
+        {
+            float x = _dockPosX == null ? DefaultDockPosition.x : _dockPosX.Value;
+            float y = _dockPosY == null ? DefaultDockPosition.y : _dockPosY.Value;
+            if (float.IsNaN(x) || float.IsInfinity(x)) x = DefaultDockPosition.x;
+            if (float.IsNaN(y) || float.IsInfinity(y)) y = DefaultDockPosition.y;
+            return new Vector2(x, y);
+        }
+
+        private static void SaveDockPosition(Vector2 position)
+        {
+            if (_dockConfig == null) return;
+            try
+            {
+                bool saveOnSet = _dockConfig.SaveOnConfigSet;
+                try
+                {
+                    _dockConfig.SaveOnConfigSet = false;
+                    _dockPosX.Value = position.x;
+                    _dockPosY.Value = position.y;
+                }
+                finally
+                {
+                    _dockConfig.SaveOnConfigSet = saveOnSet;
+                }
+                _dockConfig.Save();
+            }
+            catch (Exception ex)
+            {
+                if (SiliconEraWorldPlugin.Log != null)
+                    SiliconEraWorldPlugin.Log.LogWarning("Could not save Silicon Era dock position: " + ex.Message);
+            }
+        }
+
+        private static void ResetDockPosition()
+        {
+            SaveDockPosition(DefaultDockPosition);
+            RefreshDockLayout(false);
+        }
+
+        // Read config on the UI thread so both F1 edits and ConfigFile.Reload() update the live dock.
+        internal static void RefreshDockLayout(bool dragging)
+        {
+            if (_dockRect == null || _canvasRect == null) return;
+            Rect canvas = _canvasRect.rect;
+            if (canvas.width <= 0f || canvas.height <= 0f) return;
+            Rect screenSafeArea = Screen.safeArea;
+            Vector2 requested = dragging ? _dockRect.anchoredPosition : ReadDockPosition();
+            if (_hasDockLayout && canvas.Equals(_lastCanvasRect) && screenSafeArea.Equals(_lastScreenSafeArea)
+                && requested.Equals(_lastRequestedPosition)) return;
+
+            _lastRequestedPosition = requested;
+            _lastCanvasRect = canvas;
+            _lastScreenSafeArea = screenSafeArea;
+            _hasDockLayout = true;
+            PlaceDock(requested, GetSafeCanvasBounds(canvas, screenSafeArea));
+        }
+
+        private static Rect GetSafeCanvasBounds(Rect canvas, Rect screenSafeArea)
+        {
+            Vector2 min;
+            Vector2 max;
+            if (screenSafeArea.width > 0f && screenSafeArea.height > 0f
+                && RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, screenSafeArea.min, null, out min)
+                && RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, screenSafeArea.max, null, out max))
+            {
+                Rect safe = Rect.MinMaxRect(Mathf.Max(canvas.xMin, min.x), Mathf.Max(canvas.yMin, min.y),
+                    Mathf.Min(canvas.xMax, max.x), Mathf.Min(canvas.yMax, max.y));
+                if (safe.width > 0f && safe.height > 0f) canvas = safe;
+            }
+
+            float xPad = Mathf.Min(DockMargin, canvas.width * 0.1f);
+            float yPad = Mathf.Min(DockMargin, canvas.height * 0.1f);
+            return Rect.MinMaxRect(canvas.xMin + xPad, canvas.yMin + yPad, canvas.xMax - xPad, canvas.yMax - yPad);
+        }
+
+        private static float FitScale(Vector2 size, Rect bounds)
+        {
+            return Mathf.Min(1f, Mathf.Min(bounds.width / size.x, bounds.height / size.y));
+        }
+
+        private static Vector2 TopCenter(Rect canvas)
+        {
+            return new Vector2(canvas.center.x, canvas.yMax);
+        }
+
+        private static void PlaceDock(Vector2 requested, Rect bounds)
+        {
+            float scale = FitScale(DockSize, bounds);
+            _dockRect.localScale = new Vector3(scale, scale, 1f);
+            Vector2 origin = TopCenter(_canvasRect.rect);
+            Vector2 pivot = origin + requested;
+            float halfWidth = DockSize.x * scale * 0.5f;
+            pivot.x = Mathf.Clamp(pivot.x, bounds.xMin + halfWidth, bounds.xMax - halfWidth);
+            pivot.y = Mathf.Clamp(pivot.y, bounds.yMin + DockSize.y * scale, bounds.yMax);
+            _dockRect.anchoredPosition = pivot - origin;
+            if (IsQuickMenuOpen) PositionQuickMenu(bounds);
+        }
+
+        private static void PositionQuickMenu(Rect bounds)
+        {
+            if (_menuRect == null || bounds.width <= 0f || bounds.height <= 0f) return;
+            float scale = FitScale(MenuSize, bounds);
+            Vector2 size = MenuSize * scale;
+            _menuRect.localScale = new Vector3(scale, scale, 1f);
+            Rect canvas = _canvasRect.rect;
+            Vector2 origin = TopCenter(canvas);
+            Vector2 dockTop = origin + _dockRect.anchoredPosition;
+            Vector2 dockSize = DockSize * _dockRect.localScale.x;
+            float dockLeft = dockTop.x - dockSize.x * 0.5f;
+            float dockRight = dockTop.x + dockSize.x * 0.5f;
+            float dockBottom = dockTop.y - dockSize.y;
+            bool dockOnLeft = dockTop.x <= canvas.center.x;
+            bool dockOnTop = dockTop.y - dockSize.y * 0.5f >= canvas.center.y;
+            bool canOpenBelow = dockBottom - MenuGap - size.y >= bounds.yMin;
+            bool canOpenAbove = dockTop.y + MenuGap + size.y <= bounds.yMax;
+            bool openBelow = dockOnTop ? canOpenBelow || !canOpenAbove : !canOpenAbove && canOpenBelow;
+            float x = dockOnLeft ? dockLeft : dockRight - size.x;
+            float y = openBelow ? dockBottom - MenuGap : dockTop.y + MenuGap + size.y;
+            if (!canOpenBelow && !canOpenAbove)
+            {
+                bool canOpenRight = dockRight + MenuGap + size.x <= bounds.xMax;
+                bool canOpenLeft = dockLeft - MenuGap - size.x >= bounds.xMin;
+                if (canOpenRight || canOpenLeft)
+                {
+                    x = canOpenRight && (dockOnLeft || !canOpenLeft) ? dockRight + MenuGap : dockLeft - MenuGap - size.x;
+                    y = dockOnTop ? dockTop.y : dockBottom + size.y;
+                }
+                else
+                {
+                    y = dockOnTop ? dockBottom - MenuGap : dockTop.y + MenuGap + size.y;
+                }
+            }
+            x = Mathf.Clamp(x, bounds.xMin, bounds.xMax - size.x);
+            y = Mathf.Clamp(y, bounds.yMin + size.y, bounds.yMax);
+            _menuRect.anchoredPosition = new Vector2(x, y) - origin;
+        }
+
+        internal static bool TryGetCanvasPoint(Vector2 screenPoint, Camera camera, out Vector2 canvasPoint)
+        {
+            canvasPoint = Vector2.zero;
+            return _canvasRect != null
+                && RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, screenPoint, camera, out canvasPoint);
+        }
+
+        internal static void MoveDock(Vector2 position)
+        {
+            if (_canvasRect == null || _dockRect == null) return;
+            Rect bounds = GetSafeCanvasBounds(_canvasRect.rect, Screen.safeArea);
+            if (bounds.width <= 0f || bounds.height <= 0f) return;
+            PlaceDock(position, bounds);
+            _hasDockLayout = false;
+        }
+
+        internal static void SaveDroppedPosition()
+        {
+            if (_dockRect != null) SaveDockPosition(_dockRect.anchoredPosition);
         }
 
         private static void AddLauncherRow(Transform parent, Font font, Sprite sprite, int index, string text, Color bg, UnityAction onClick)
@@ -298,9 +502,13 @@ namespace Mgt2SiliconEraWorld
             var t = go.GetComponent<Text>();
             t.font = font;
             t.fontSize = size;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = 9;
+            t.resizeTextMaxSize = size;
             t.fontStyle = style;
             t.color = col;
             t.alignment = align;
+            t.raycastTarget = false;
             t.text = text;
         }
 
@@ -383,6 +591,99 @@ namespace Mgt2SiliconEraWorld
                 GUILayout.EndHorizontal();
             }
             catch { }
+        }
+    }
+
+    internal sealed class SiliconEraDockDragHandle : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
+        IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        private const float DragThresholdSquared = 25f;
+        private RectTransform _rect;
+        private Vector2 _pressScreenPosition;
+        private Vector2 _pressCanvasPosition;
+        private Vector2 _initialDockPosition;
+        private int _pointerId;
+        private bool _pressed;
+        private bool _dragging;
+
+        private void Awake()
+        {
+            _rect = GetComponent<RectTransform>();
+        }
+
+        private void LateUpdate()
+        {
+            SiliconEraDockAndHubBridge.RefreshDockLayout(_dragging);
+        }
+
+        private void OnDisable()
+        {
+            _pressed = false;
+            _dragging = false;
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (_pressed || eventData.button != PointerEventData.InputButton.Left
+                || !SiliconEraDockAndHubBridge.TryGetCanvasPoint(eventData.position, eventData.pressEventCamera, out _pressCanvasPosition)) return;
+            _pointerId = eventData.pointerId;
+            _pressScreenPosition = eventData.position;
+            _initialDockPosition = _rect.anchoredPosition;
+            _pressed = true;
+        }
+
+        public void OnInitializePotentialDrag(PointerEventData eventData)
+        {
+            // Only this pointer's dock gesture uses the custom five-pixel threshold.
+            if (IsCurrentPress(eventData)) eventData.useDragThreshold = false;
+        }
+
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            UpdateDrag(eventData);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            UpdateDrag(eventData);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (!IsCurrentPress(eventData)) return;
+            UpdateDrag(eventData);
+            // If the pointer moved on the release frame, UGUI may not issue an end-drag event.
+            if (!eventData.dragging) FinishDrag();
+        }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            if (!IsCurrentPress(eventData)) return;
+            UpdateDrag(eventData);
+            FinishDrag();
+        }
+
+        private bool IsCurrentPress(PointerEventData eventData)
+        {
+            return _pressed && eventData.pointerId == _pointerId && eventData.button == PointerEventData.InputButton.Left;
+        }
+
+        private void UpdateDrag(PointerEventData eventData)
+        {
+            if (!IsCurrentPress(eventData)) return;
+            if (!_dragging && (eventData.position - _pressScreenPosition).sqrMagnitude <= DragThresholdSquared) return;
+            eventData.eligibleForClick = false;
+            _dragging = true;
+            Vector2 now;
+            if (SiliconEraDockAndHubBridge.TryGetCanvasPoint(eventData.position, eventData.pressEventCamera, out now))
+                SiliconEraDockAndHubBridge.MoveDock(_initialDockPosition + now - _pressCanvasPosition);
+        }
+
+        private void FinishDrag()
+        {
+            if (_dragging) SiliconEraDockAndHubBridge.SaveDroppedPosition();
+            _pressed = false;
+            _dragging = false;
         }
     }
 }

@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.4.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.4.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,9 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.4.1 Update / 维护更新** — Faster weekly processing, a draggable Silicon Era menu button, and broader translation coverage. Drag the button to a safe spot or use **Reset Position**. Auto language follows the game.
+  - **周结性能、按钮与翻译修复** — 「硅谷纪元」按钮可拖动并记住位置，快捷菜单内可复位。自动语言跟随游戏，新增文案缺少当前语言译文时可回退到英文。
 
 - **Production & Optimization Workbench (`Ctrl + Shift + O`)** — Research reusable in-house engine techniques, tune and compress releases for their target platforms, and plan staggered launches through the vanilla porting workflow. The workbench is read-only in multiplayer.
   - **制作优化工作台** — 研发自研引擎工艺，按平台调校及压缩作品，通过原版移植流程错峰发售。联机时工作台只读。
@@ -75,7 +78,7 @@
 ## 📂 Repository Structure / 仓库结构
 
 - `docs/` — Full installation & feature guides in all **11 languages**
-- `lang/` — Editable `.tsv` localization packs (695 UI entries × 10 languages + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
+- `lang/` — Editable `.tsv` localization packs (10 UI translation tables + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
 - `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)

@@ -17,6 +17,9 @@ namespace Mgt2Localization
         private static readonly Dictionary<string, int> _pubIdByZhName =
             new Dictionary<string, int>(StringComparer.Ordinal);
         private static bool _pubLoaded;
+        private static readonly Dictionary<string, string> _gameNames =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+        private static string _gamesDirectory;
 
         internal static void EnsurePublishersLoaded()
         {
@@ -58,7 +61,8 @@ namespace Mgt2Localization
                         if (!string.IsNullOrEmpty(name))
                         {
                             curMap[tag] = name;
-                            if (string.Equals(tag, "CH", StringComparison.OrdinalIgnoreCase))
+                            if (string.Equals(tag, "CH", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(tag, "CT", StringComparison.OrdinalIgnoreCase))
                                 _pubIdByZhName[name] = curId;
                         }
                     }
@@ -120,67 +124,54 @@ namespace Mgt2Localization
             }
         }
 
-        // RefreshActivePublishers is handled dynamically via Harmony Postfix on publisherScript.GetName()
-        internal static void RefreshActivePublishers(string langCode)
+        // The franchise files use English display titles for all non-Simplified
+        // Chinese packs. Load once so a language change does not repeat disk IO.
+        internal static void InjectGameFranchises(string langDir, string langCode, Dictionary<string, string> exact)
         {
-            EnsurePublishersLoaded();
+            if (langCode == "zh-CN" || string.IsNullOrEmpty(langDir)) return;
+            if (!string.Equals(langDir, _gamesDirectory, StringComparison.Ordinal))
+            {
+                _gamesDirectory = langDir;
+                _gameNames.Clear();
+                LoadGameFranchises(Path.Combine(langDir, "games.tsv"));
+                LoadGameFranchises(Path.Combine(langDir, "games_all.tsv"));
+            }
+
+            foreach (var game in _gameNames)
+            {
+                if (!exact.ContainsKey(game.Key)) exact.Add(game.Key, game.Value);
+            }
         }
 
-        // Load game titles: per user requirement, ALL languages other than zh-CN use English for game titles!
-        // Also add every valid game title into `pairs` (_byFirstChar) so News Feed / dynamic sentences translate them too!
-        internal static void InjectGameFranchises(string langDir, string langCode, Dictionary<string, string> exact, List<KeyValuePair<string, string>> pairs)
+        private static void LoadGameFranchises(string file)
         {
-            if (string.Equals(langCode, "zh-CN", StringComparison.OrdinalIgnoreCase)) return;
-            if (string.IsNullOrEmpty(langDir)) return;
-
-            // Column 2 is always English in both games.tsv and games_all.tsv
-            const int enCol = 2;
-            string[] files = { Path.Combine(langDir, "games.tsv"), Path.Combine(langDir, "games_all.tsv") };
-            for (int f = 0; f < files.Length; f++)
+            if (!File.Exists(file)) return;
+            try
             {
-                string file = files[f];
-                if (!File.Exists(file)) continue;
-                try
+                foreach (string line in File.ReadLines(file, Encoding.UTF8))
                 {
-                    string[] lines = File.ReadAllLines(file, Encoding.UTF8);
-                    for (int i = 0; i < lines.Length; i++)
-                    {
-                        string line = lines[i];
-                        if (string.IsNullOrEmpty(line) || line[0] == '#') continue;
-                        string[] cols = line.Split('\t');
-                        if (cols.Length <= enCol) continue;
-                        string src = cols[0].Trim();
-                        string dst = cols[enCol].Trim();
-                        if (string.IsNullOrEmpty(src) || string.IsNullOrEmpty(dst)) continue;
-                        // Skip any untranslated placeholder that still contains CJK
-                        if (LocalizationEngine.HasCjkOrFullwidth(dst)) continue;
-                        if (!exact.ContainsKey(src))
-                        {
-                            exact[src] = dst;
-                            pairs.Add(new KeyValuePair<string, string>(src, dst));
-                        }
-                    }
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    string[] columns = line.Split('\t');
+                    if (columns.Length < 3) continue;
+                    string chinese = columns[0].Trim();
+                    string traditional = columns[1].Trim();
+                    string english = columns[2].Trim();
+                    if (english.Length == 0 || LocalizationEngine.HasCjkOrFullwidth(english)) continue;
+                    AddGameAlias(chinese, english);
+                    AddGameAlias(traditional, english);
                 }
-                catch { }
+            }
+            catch (Exception ex)
+            {
+                if (LocalizationPlugin.Log != null)
+                    LocalizationPlugin.Log.LogWarning("Failed to read franchise names: " + ex.Message);
             }
         }
 
-        private static int GetGamesColumnIndex(string langCode)
+        private static void AddGameAlias(string alias, string english)
         {
-            switch (langCode)
-            {
-                case "zh-TW": return 1;
-                case "en": return 2;
-                case "fr": return 3;
-                case "de": return 4;
-                case "ru": return 5;
-                case "es": return 6;
-                case "pt": return 7;
-                case "it": return 8;
-                case "ja": return 9;
-                case "ko": return 10;
-                default: return -1;
-            }
+            if (alias.Length > 0 && LocalizationEngine.HasCjkOrFullwidth(alias) && !_gameNames.ContainsKey(alias))
+                _gameNames.Add(alias, english);
         }
     }
 }

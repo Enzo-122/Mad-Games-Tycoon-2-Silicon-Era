@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.RegularExpressions;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -43,27 +46,56 @@ namespace Mgt2Localization
             new LangInfo("ko",    "한국어", "Korean", 6, false)
         };
 
+        private const string PhraseDirective = "@phrase ";
+        private static readonly Dictionary<string, string> _formats = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly List<TranslationTemplate> _templates = new List<TranslationTemplate>();
+        private static readonly HashSet<string> _embeddedPhrases = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly Regex _parameter = new Regex(@"\{([0-9]{1,2})(?::([dnmr]))?\}", RegexOptions.CultureInvariant);
+
+        private sealed class TranslationTemplate
+        {
+            internal Regex Match;
+            internal string Prefix;
+            internal string Anchor;
+            internal string Target;
+            internal int LiteralLength;
+            internal HashSet<string> RawArguments;
+        }
+
+        private sealed class UiSource
+        {
+            internal string Original;
+            internal string Displayed;
+        }
+
         private static readonly Dictionary<string, string> _exact = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<char, List<KeyValuePair<string, string>>> _byFirstChar = new Dictionary<char, List<KeyValuePair<string, string>>>();
-        private static readonly Dictionary<string, string> _cache = new Dictionary<string, string>(StringComparer.Ordinal);
-        private static readonly Dictionary<int, string> _originalUiTexts = new Dictionary<int, string>();
+        private static Dictionary<string, string> _cache = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static Dictionary<string, string> _olderCache = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly ConditionalWeakTable<Component, UiSource> _originalUiTexts =
+            new ConditionalWeakTable<Component, UiSource>();
 
         internal static string ConfiguredLang = "auto";
-        internal static string ActiveLang = "zh-CN";
+        internal static string ActiveLang = "en";
         internal static bool SyncBaseGameLanguage = true;
         internal static bool SuppressUiHook;
 
         private static string _langDir;
-        private static LangInfo _activeInfo = SupportedLanguages[0];
+        private static LangInfo _activeInfo = SupportedLanguages[2];
         private static int _lastVanillaLang = -1;
         private static settingsScript _cachedSettings;
         private static float _nextSettingsScan;
+        private static bool _waitingForInitialSettings = true;
+        private static readonly MethodInfo VanillaSetText = typeof(setText).GetMethod("SetText",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
         internal static event Action OnLanguageChanged;
 
         internal static void Initialize(string dllPath, string configuredLang, bool syncBase)
         {
-            _langDir = Path.Combine(Path.GetDirectoryName(dllPath), @"MGT2_Localization\lang");
+            string root = Path.GetDirectoryName(dllPath);
+            string adjacent = Path.Combine(root, "lang");
+            _langDir = Directory.Exists(adjacent) ? adjacent : Path.Combine(root, "MGT2_Localization", "lang");
             ConfiguredLang = NormalizeCode(configuredLang);
             SyncBaseGameLanguage = syncBase;
             RefreshEffectiveLanguage(true);
@@ -112,62 +144,89 @@ namespace Mgt2Localization
             return SupportedLanguages[0];
         }
 
-        internal static void PollVanillaLanguage()
+        internal static void ResetForScene()
         {
-            if (!string.Equals(ConfiguredLang, "auto", StringComparison.OrdinalIgnoreCase)) return;
-            int v = ReadVanillaLanguageId();
-            if (v >= 0 && v != _lastVanillaLang)
-            {
-                _lastVanillaLang = v;
-                RefreshEffectiveLanguage(false);
-            }
+            _cachedSettings = null;
+            _nextSettingsScan = 0f;
+            _lastVanillaLang = -1;
+            if (!PollVanillaLanguage()) ReapplyActiveUiTexts();
+        }
+
+        internal static void OnVanillaSettingsUpdated(settingsScript settings)
+        {
+            _cachedSettings = settings;
+            PollVanillaLanguage();
+        }
+
+        internal static bool PollVanillaLanguage()
+        {
+            if (ConfiguredLang != "auto") return false;
+            int id = ReadVanillaLanguageId();
+            if (id < 0 || id == _lastVanillaLang) return false;
+            _waitingForInitialSettings = false;
+            _lastVanillaLang = id;
+            string target = MapVanillaLanguage(id);
+            if (target == ActiveLang) return false;
+            ApplyEffectiveLanguage(target, false);
+            NotifyLanguageChanged();
+            return true;
         }
 
         internal static void SetLanguage(string code, bool applyToBaseGame)
         {
             ConfiguredLang = NormalizeCode(code);
-            if (LocalizationPlugin.CfgLanguage != null)
+            if (LocalizationPlugin.CfgLanguage != null &&
+                LocalizationPlugin.CfgLanguage.Value != ConfiguredLang)
                 LocalizationPlugin.CfgLanguage.Value = ConfiguredLang;
 
-            if (applyToBaseGame && !string.Equals(ConfiguredLang, "auto", StringComparison.OrdinalIgnoreCase))
+            RefreshEffectiveLanguage(false);
+            if (applyToBaseGame && ConfiguredLang != "auto")
             {
                 var info = GetInfo(ConfiguredLang);
                 ApplyVanillaLanguageId(info.VanillaLangId);
                 _lastVanillaLang = info.VanillaLangId;
             }
-
-            RefreshEffectiveLanguage(true);
+            NotifyLanguageChanged();
         }
 
-        internal static void RefreshEffectiveLanguage(bool forceReload)
+        private static void RefreshEffectiveLanguage(bool forceReload)
         {
-            string target;
-            if (string.Equals(ConfiguredLang, "auto", StringComparison.OrdinalIgnoreCase))
+            if (ConfiguredLang != "auto")
             {
-                int v = ReadVanillaLanguageId();
-                _lastVanillaLang = v;
-                target = v >= 0 ? MapVanillaLanguage(v) : "zh-CN";
-            }
-            else
-            {
-                target = ConfiguredLang;
-            }
-
-            if (!forceReload && string.Equals(target, ActiveLang, StringComparison.OrdinalIgnoreCase))
+                ApplyEffectiveLanguage(ConfiguredLang, forceReload);
                 return;
-
-            ActiveLang = target;
-            _activeInfo = GetInfo(ActiveLang);
-            LoadDictionary(ActiveLang);
-            _cache.Clear();
-            CompanyAndGameLocalizer.RefreshActivePublishers(ActiveLang);
-            ReapplyActiveUiTexts();
-
-            var handler = OnLanguageChanged;
-            if (handler != null)
-            {
-                try { handler(); } catch { }
             }
+
+            int id = ReadVanillaLanguageId();
+            if (id >= 0)
+            {
+                _waitingForInitialSettings = false;
+                _lastVanillaLang = id;
+                ApplyEffectiveLanguage(MapVanillaLanguage(id), forceReload);
+            }
+            else if (forceReload || _waitingForInitialSettings)
+            {
+                // The game's settings object is created after the plugin. Until it is ready,
+                // use the English pack so startup UI and generated display strings are usable.
+                ApplyEffectiveLanguage("en", forceReload);
+            }
+        }
+
+        private static void ApplyEffectiveLanguage(string target, bool forceReload)
+        {
+            if (!forceReload && target == ActiveLang) return;
+            ActiveLang = target;
+            _activeInfo = GetInfo(target);
+            LoadDictionary(target);
+            _cache.Clear();
+            _olderCache.Clear();
+            ReapplyActiveUiTexts();
+        }
+
+        private static void NotifyLanguageChanged()
+        {
+            var handler = OnLanguageChanged;
+            if (handler != null) handler();
         }
 
         private static settingsScript GetSettingsCached()
@@ -203,13 +262,13 @@ namespace Mgt2Localization
                     SuppressUiHook = true;
                     try
                     {
-                        var miSetText = typeof(setText).GetMethod("SetText", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
                         var allSetTexts = UnityEngine.Object.FindObjectsOfType<setText>();
                         for (int i = 0; i < allSetTexts.Length; i++)
                         {
-                            if (allSetTexts[i] != null && allSetTexts[i].isActiveAndEnabled && miSetText != null)
+                            if (allSetTexts[i] != null && allSetTexts[i].isActiveAndEnabled && VanillaSetText != null)
                             {
-                                try { miSetText.Invoke(allSetTexts[i], null); } catch { }
+                                try { VanillaSetText.Invoke(allSetTexts[i], null); } catch { }
                             }
                         }
 
@@ -239,52 +298,49 @@ namespace Mgt2Localization
         private static void LoadDictionary(string langCode)
         {
             _exact.Clear();
+            _formats.Clear();
+            _templates.Clear();
+            _embeddedPhrases.Clear();
             _byFirstChar.Clear();
 
-            if (string.Equals(langCode, "zh-CN", StringComparison.OrdinalIgnoreCase))
-                return;
-
-            if (string.IsNullOrEmpty(_langDir)) return;
+            if (langCode == "zh-CN" || string.IsNullOrEmpty(_langDir)) return;
             string file = Path.Combine(_langDir, langCode + ".tsv");
-            if (!File.Exists(file)) return;
-
+            var rules = new Dictionary<string, string>(StringComparer.Ordinal);
             try
             {
-                string[] lines = File.ReadAllLines(file, Encoding.UTF8);
-                var pairs = new List<KeyValuePair<string, string>>(lines.Length);
-                for (int i = 0; i < lines.Length; i++)
-                {
-                    string line = lines[i];
-                    if (string.IsNullOrEmpty(line) || line[0] == '#') continue;
-                    int tab = line.IndexOf('\t');
-                    if (tab <= 0) continue;
-                    string src = line.Substring(0, tab).Replace("\\n", "\n");
-                    string dst = line.Substring(tab + 1).Replace("\\n", "\n");
-                    if (string.IsNullOrEmpty(src)) continue;
-                    _exact[src] = dst;
-                    pairs.Add(new KeyValuePair<string, string>(src, dst));
-                }
+                // Overlay the selected pack on English so translations added in
+                // future updates have a readable fallback in every locale.
+                if (langCode != "en") ReadPack(Path.Combine(_langDir, "en.tsv"), rules);
+                ReadPack(file, rules);
 
-                // Merge 4,089 companies from Publisher.txt & 160+ game franchises from games.tsv
-                CompanyAndGameLocalizer.InjectCompanyDictionary(langCode, _exact);
-                CompanyAndGameLocalizer.InjectGameFranchises(_langDir, langCode, _exact, pairs);
-
-                // Sort descending by source length so longest phrases match first
-                pairs.Sort(delegate(KeyValuePair<string, string> a, KeyValuePair<string, string> b)
+                foreach (var rule in rules) AddTemplate(rule.Key, rule.Value);
+                _templates.Sort(delegate(TranslationTemplate a, TranslationTemplate b)
                 {
-                    return b.Key.Length.CompareTo(a.Key.Length);
+                    int comparison = b.LiteralLength.CompareTo(a.LiteralLength);
+                    return comparison != 0 ? comparison :
+                        string.CompareOrdinal(a.Match.ToString(), b.Match.ToString());
                 });
 
-                for (int i = 0; i < pairs.Count; i++)
+                CompanyAndGameLocalizer.InjectCompanyDictionary(langCode, _exact);
+                CompanyAndGameLocalizer.InjectGameFranchises(_langDir, langCode, _exact);
+                foreach (var pair in _exact)
                 {
-                    char fc = pairs[i].Key[0];
+                    if (!HasCjkOrFullwidth(pair.Key)) continue;
                     List<KeyValuePair<string, string>> bucket;
-                    if (!_byFirstChar.TryGetValue(fc, out bucket))
+                    char first = pair.Key[0];
+                    if (!_byFirstChar.TryGetValue(first, out bucket))
                     {
                         bucket = new List<KeyValuePair<string, string>>();
-                        _byFirstChar[fc] = bucket;
+                        _byFirstChar.Add(first, bucket);
                     }
-                    bucket.Add(pairs[i]);
+                    bucket.Add(pair);
+                }
+                foreach (var bucket in _byFirstChar.Values)
+                {
+                    bucket.Sort(delegate(KeyValuePair<string, string> a, KeyValuePair<string, string> b)
+                    {
+                        return b.Key.Length.CompareTo(a.Key.Length);
+                    });
                 }
             }
             catch (Exception ex)
@@ -294,26 +350,145 @@ namespace Mgt2Localization
             }
         }
 
+        private static void ReadPack(string file, Dictionary<string, string> rules)
+        {
+            if (!File.Exists(file))
+            {
+                if (LocalizationPlugin.Log != null)
+                    LocalizationPlugin.Log.LogWarning("Language pack missing: " + file);
+                return;
+            }
+
+            foreach (string line in File.ReadLines(file, Encoding.UTF8))
+            {
+                if (line.Length == 0 || line[0] == '#') continue;
+                int tab = line.IndexOf('\t');
+                if (tab <= 0 || tab + 1 == line.Length) continue;
+                string src = line.Substring(0, tab).Replace("\\n", "\n");
+                string dst = line.Substring(tab + 1).Replace("\\n", "\n");
+                if (src.StartsWith(PhraseDirective, StringComparison.Ordinal))
+                {
+                    src = src.Substring(PhraseDirective.Length);
+                    if (src.Length == 0) continue;
+                    _embeddedPhrases.Add(src);
+                }
+                if (_parameter.IsMatch(src))
+                    rules[src] = dst;
+                else
+                    _exact[src] = dst;
+            }
+        }
+
+        private static void AddTemplate(string source, string target)
+        {
+            // {0} captures one line, {0:d} a signed integer, {0:n} a decimal,
+            // {0:m} multiple lines, and {0:r} raw text such as a player name.
+            // The target can rearrange the placeholders.
+            var expression = new StringBuilder(@"\A");
+            var arguments = new HashSet<string>(StringComparer.Ordinal);
+            var raw = new HashSet<string>(StringComparer.Ordinal);
+            int start = 0;
+            int literalLength = 0;
+            string anchor = "";
+            string prefix = "";
+            foreach (Match token in _parameter.Matches(source))
+            {
+                string literal = source.Substring(start, token.Index - start);
+                if (start == 0) prefix = literal;
+                literalLength += literal.Length;
+                if (literal.Length > anchor.Length) anchor = literal;
+                expression.Append(Regex.Escape(literal));
+                string argument = token.Groups[1].Value;
+                string group = "arg" + argument;
+                if (token.Groups[2].Value == "r") raw.Add(argument);
+                if (!arguments.Add(argument))
+                    expression.Append(@"\k<").Append(group).Append('>');
+                else
+                {
+                    expression.Append("(?<").Append(group).Append('>');
+                    switch (token.Groups[2].Value)
+                    {
+                        case "d": expression.Append(@"[-+−]?\d+"); break;
+                        case "n": expression.Append(@"[-+−]?\d+(?:[.,]\d+)?"); break;
+                        case "m": expression.Append(@"[\s\S]*?"); break;
+                        default: expression.Append(@"[^\r\n]*?"); break;
+                    }
+                    expression.Append(')');
+                }
+                start = token.Index + token.Length;
+            }
+            string suffix = source.Substring(start);
+            literalLength += suffix.Length;
+            if (suffix.Length > anchor.Length) anchor = suffix;
+            if (literalLength < 2 || !HasCjkOrFullwidth(source)) return;
+            foreach (Match token in _parameter.Matches(target))
+            {
+                if (!arguments.Contains(token.Groups[1].Value)) return;
+            }
+            expression.Append(Regex.Escape(suffix)).Append(@"\z");
+            _templates.Add(new TranslationTemplate
+            {
+                Match = new Regex(expression.ToString(), RegexOptions.CultureInvariant,
+                    TimeSpan.FromMilliseconds(10)),
+                Prefix = prefix,
+                Anchor = anchor,
+                Target = target,
+                LiteralLength = literalLength,
+                RawArguments = raw
+            });
+            _formats[_parameter.Replace(source, "{$1}")] = target;
+        }
+
         internal static bool HasCjkOrFullwidth(string s)
         {
             for (int i = 0; i < s.Length; i++)
-            {
-                char c = s[i];
-                if ((c >= '\u4E00' && c <= '\u9FFF') ||
-                    (c >= '\u3000' && c <= '\u303F') ||
-                    (c >= '\uFF00' && c <= '\uFFEF'))
-                    return true;
-            }
+                if (IsCjkOrFullwidth(s[i])) return true;
             return false;
         }
 
-        internal static void RecordOriginalUiText(Text comp, string original)
+        internal static bool IsCjkOrFullwidth(char c)
         {
-            if (comp == null || string.IsNullOrEmpty(original)) return;
-            if (!HasCjkOrFullwidth(original)) return;
-            int id = comp.GetInstanceID();
-            if (_originalUiTexts.Count > 12000) _originalUiTexts.Clear();
-            _originalUiTexts[id] = original;
+            return IsCjkIdeograph(c) || (c >= '\u3000' && c <= '\u303F') ||
+                (c >= '\uFF00' && c <= '\uFFEF');
+        }
+
+        internal static string TranslateUiAssignment(Component component, string original)
+        {
+            if (object.ReferenceEquals(component, null)) return original;
+            UiSource record;
+            _originalUiTexts.TryGetValue(component, out record);
+            if (string.IsNullOrEmpty(original) || !HasCjkOrFullwidth(original))
+            {
+                // An ASCII or empty assignment can replace a translated label. Never
+                // resurrect its earlier value when the player switches languages.
+                if (record != null && !string.Equals(original, record.Displayed, StringComparison.Ordinal))
+                    _originalUiTexts.Remove(component);
+                return RewriteCredit(original);
+            }
+
+            if (LocalizationHooks.ShouldSkipUiText(component, original))
+            {
+                if (record != null) _originalUiTexts.Remove(component);
+                return original;
+            }
+
+            if (record != null && string.Equals(original, record.Displayed, StringComparison.Ordinal))
+                original = record.Original;
+            string normalized = RewriteCredit(original);
+            string displayed = ActiveLang == "zh-CN" ? normalized : TranslateCore(normalized, 0);
+            SaveUiSource(component, record, original, displayed);
+            return displayed;
+        }
+
+        private static void SaveUiSource(Component component, UiSource record, string original, string displayed)
+        {
+            if (record == null)
+            {
+                record = new UiSource();
+                _originalUiTexts.Add(component, record);
+            }
+            record.Original = original;
+            record.Displayed = displayed;
         }
 
         internal static bool HasExactModMatch(string s)
@@ -322,99 +497,203 @@ namespace Mgt2Localization
             return _exact.ContainsKey(s) || _exact.ContainsKey(s.Trim());
         }
 
-        private static void ReapplyActiveUiTexts()
+        internal static void ReapplyUiText(Component component)
         {
+            var text = component as Text;
+            var tmp = component as TMP_Text;
+            if (text == null && tmp == null) return;
+            if (!component.gameObject.scene.IsValid()) return;
+
+            string current = text != null ? text.text : tmp.text;
+            UiSource record;
+            _originalUiTexts.TryGetValue(component, out record);
+            string source = current;
+            if (record != null && string.Equals(current, record.Displayed, StringComparison.Ordinal))
+                source = record.Original;
+            else if (record != null)
+            {
+                _originalUiTexts.Remove(component);
+                record = null;
+            }
+            if (string.IsNullOrEmpty(source) || !HasCjkOrFullwidth(source) ||
+                LocalizationHooks.ShouldSkipUiText(component, source)) return;
+            string translated = Translate(source);
+            SaveUiSource(component, record, source, translated);
+            if (string.Equals(current, translated, StringComparison.Ordinal)) return;
+            bool previous = SuppressUiHook;
+            SuppressUiHook = true;
             try
             {
-                SuppressUiHook = true;
-                var all = Resources.FindObjectsOfTypeAll<Text>();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    var t = all[i];
-                    if (t == null) continue;
-                    int id = t.GetInstanceID();
-                    string orig;
-                    if (_originalUiTexts.TryGetValue(id, out orig))
-                    {
-                        t.text = string.Equals(ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase)
-                            ? orig
-                            : Translate(orig);
-                    }
-                    else if (!string.Equals(ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase))
-                    {
-                        // Also catch cloned mod menu items (e.g. top-bar dropdowns) that were initialized before language switch
-                        string cur = t.text;
-                        if (!string.IsNullOrEmpty(cur) && HasExactModMatch(cur))
-                        {
-                            _originalUiTexts[id] = cur;
-                            t.text = Translate(cur);
-                        }
-                    }
-                }
+                if (text != null) text.text = translated;
+                else tmp.text = translated;
             }
-            catch { }
             finally
             {
-                SuppressUiHook = false;
+                SuppressUiHook = previous;
             }
+        }
+
+        private static void ReapplyActiveUiTexts()
+        {
+            // Include inactive scene objects for pooled and cached UI. A scene check
+            // in ReapplyUiText keeps assets and prefabs out of this pass.
+            var texts = Resources.FindObjectsOfTypeAll<Text>();
+            for (int i = 0; i < texts.Length; i++) ReapplyUiText(texts[i]);
+            var tmpTexts = Resources.FindObjectsOfTypeAll<TMP_Text>();
+            for (int i = 0; i < tmpTexts.Length; i++) ReapplyUiText(tmpTexts[i]);
         }
 
         internal static string Translate(string input)
         {
-            if (string.IsNullOrEmpty(input)) return input;
-            if (input.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
-                input = input.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
-            if (string.Equals(ActiveLang, "zh-CN", StringComparison.OrdinalIgnoreCase)) return input;
-            if (!HasCjkOrFullwidth(input)) return input;
+            input = RewriteCredit(input);
+            return ActiveLang == "zh-CN" || string.IsNullOrEmpty(input) || !HasCjkOrFullwidth(input)
+                ? input : TranslateCore(input, 0);
+        }
 
-            string cached;
-            if (_cache.TryGetValue(input, out cached)) return cached;
+        private static string RewriteCredit(string text)
+        {
+            if (!string.IsNullOrEmpty(text) && text.IndexOf("By Enzo", StringComparison.OrdinalIgnoreCase) >= 0)
+                return text.Replace("By Enzo", "· zjjans / Enzo-122 / hhx79").Replace("by Enzo", "· zjjans / Enzo-122 / hhx79");
+            return text;
+        }
 
+        private static string TranslateCore(string input, int depth)
+        {
             string result;
-            if (_exact.TryGetValue(input, out result))
-            {
-                CachePut(input, result);
+            if (_cache.TryGetValue(input, out result) || _olderCache.TryGetValue(input, out result))
                 return result;
-            }
-
-            string trimmed = input.Trim();
-            if (trimmed.Length != input.Length && _exact.TryGetValue(trimmed, out result))
+            if (!_exact.TryGetValue(input, out result) && !_formats.TryGetValue(input, out result))
             {
-                int lead = input.IndexOf(trimmed, StringComparison.Ordinal);
-                string prefix = lead > 0 ? input.Substring(0, lead) : "";
-                string suffix = (lead + trimmed.Length < input.Length) ? input.Substring(lead + trimmed.Length) : "";
-                string full = prefix + result + suffix;
-                CachePut(input, full);
-                return full;
+                int start = 0;
+                int end = input.Length;
+                while (start < end && char.IsWhiteSpace(input[start])) start++;
+                while (end > start && char.IsWhiteSpace(input[end - 1])) end--;
+                if (end == start) result = input;
+                else if (start != 0 || end != input.Length)
+                    result = input.Substring(0, start) + TranslateCore(input.Substring(start, end - start), depth)
+                        + input.Substring(end);
+                else if (!TryTemplate(input, depth, out result))
+                    result = TranslateSegments(input, depth);
             }
-
-            result = TranslateComposed(input);
             CachePut(input, result);
             return result;
         }
 
+        private static bool TryTemplate(string input, int depth, out string translated)
+        {
+            translated = null;
+            if (depth >= 4 || input.Length > 4096) return false;
+            for (int i = 0; i < _templates.Count; i++)
+            {
+                TranslationTemplate template = _templates[i];
+                if (!input.StartsWith(template.Prefix, StringComparison.Ordinal) ||
+                    input.IndexOf(template.Anchor, StringComparison.Ordinal) < 0) continue;
+                Match match;
+                try { match = template.Match.Match(input); }
+                catch (RegexMatchTimeoutException) { continue; }
+                if (!match.Success) continue;
+
+                translated = _parameter.Replace(template.Target, delegate(Match token)
+                {
+                    string argument = token.Groups[1].Value;
+                    string captured = match.Groups["arg" + argument].Value;
+                    return !template.RawArguments.Contains(argument) && HasCjkOrFullwidth(captured)
+                        ? TranslateCore(captured, depth + 1) : captured;
+                });
+                return true;
+            }
+            return false;
+        }
+
+        private static string TranslateSegments(string input, int depth)
+        {
+            if (depth < 4)
+            {
+                int newline = input.IndexOf('\n');
+                if (newline >= 0)
+                {
+                    var builder = new StringBuilder(input.Length);
+                    int start = 0;
+                    while (newline >= 0)
+                    {
+                        builder.Append(TranslateSegment(input.Substring(start, newline - start), depth));
+                        builder.Append('\n');
+                        start = newline + 1;
+                        newline = input.IndexOf('\n', start);
+                    }
+                    builder.Append(TranslateSegment(input.Substring(start), depth));
+                    return builder.ToString();
+                }
+
+                if (input.IndexOf('<') < 0)
+                {
+                    // Stored reviews concatenate several authored sentences into one
+                    // line. Match each sentence before longest-phrase replacement.
+                    int splitAt = -1;
+                    for (int i = 0; i + 1 < input.Length; i++)
+                    {
+                        char c = input[i];
+                        if (c != '。' && c != '！' && c != '？') continue;
+                        if (char.IsWhiteSpace(input[i + 1])) continue;
+                        splitAt = i;
+                        break;
+                    }
+                    if (splitAt >= 0)
+                    {
+                        string first = TranslateSegment(input.Substring(0, splitAt + 1), depth);
+                        string rest = TranslateSegment(input.Substring(splitAt + 1), depth);
+                        bool separator = first.Length > 0 && rest.Length > 0 &&
+                            (first[first.Length - 1] == '.' || first[first.Length - 1] == '!' || first[first.Length - 1] == '?') &&
+                            !char.IsWhiteSpace(rest[0]);
+                        return separator ? first + " " + rest : first + rest;
+                    }
+                }
+                // Recognize a whole line inside one rich-text wrapper before
+                // falling back to phrase replacement.
+                if (input[0] == '<' && input[input.Length - 1] == '>')
+                {
+                    int open = input.IndexOf('>');
+                    int close = input.LastIndexOf("</", StringComparison.Ordinal);
+                    if (open > 0 && close > open)
+                        return input.Substring(0, open + 1)
+                            + TranslateSegment(input.Substring(open + 1, close - open - 1), depth)
+                            + input.Substring(close);
+                }
+            }
+            return TranslateComposed(input);
+        }
+
+        private static string TranslateSegment(string value, int depth)
+        {
+            return HasCjkOrFullwidth(value) ? TranslateCore(value, depth + 1) : value;
+        }
+
         private static void CachePut(string key, string val)
         {
-            if (_cache.Count >= 8192) _cache.Clear();
+            if (key.Length > 4096) return;
+            if (_cache.Count >= 4096)
+            {
+                _olderCache.Clear();
+                var reusable = _olderCache;
+                _olderCache = _cache;
+                _cache = reusable;
+            }
             _cache[key] = val;
         }
 
         private static string TranslateComposed(string input)
         {
             var sb = new StringBuilder(input.Length + 32);
+            bool keepPunct = _activeInfo.KeepCjkPunctuation;
+            bool endsWithPhraseWord = false;
             int i = 0;
-            int len = input.Length;
-            bool keepPunct = _activeInfo != null && _activeInfo.KeepCjkPunctuation;
-
-            while (i < len)
+            while (i < input.Length)
             {
                 char c = input[i];
-
-                // Preserve Unity rich-text tags verbatim: <color=...>, <b>, </b>, etc.
                 if (c == '<')
                 {
                     int close = input.IndexOf('>', i + 1);
-                    if (close > i && close - i <= 24)
+                    if (close > i && close - i <= 128)
                     {
                         sb.Append(input, i, close - i + 1);
                         i = close + 1;
@@ -422,50 +701,43 @@ namespace Mgt2Localization
                     }
                 }
 
-                // Longest-match dictionary lookup indexed by first char
                 List<KeyValuePair<string, string>> bucket;
+                bool matched = false;
                 if (_byFirstChar.TryGetValue(c, out bucket))
                 {
-                    bool matched = false;
                     for (int b = 0; b < bucket.Count; b++)
                     {
-                        string k = bucket[b].Key;
-                        if (i + k.Length <= len && string.CompareOrdinal(input, i, k, 0, k.Length) == 0)
-                        {
-                            // Boundary guard for short (<=2 char) terms so we NEVER mangle unknown words (e.g. "新游戏" -> "新Game")
-                            if (k.Length <= 2)
-                            {
-                                bool leftCjk = (i > 0) && IsCjkIdeograph(input[i - 1]);
-                                bool rightCjk = (i + k.Length < len) && IsCjkIdeograph(input[i + k.Length]);
-                                if (leftCjk || rightCjk)
-                                    continue;
-                            }
+                        var phrase = bucket[b];
+                        string key = phrase.Key;
+                        if (i + key.Length > input.Length ||
+                            string.CompareOrdinal(input, i, key, 0, key.Length) != 0) continue;
+                        bool leftCjk = i > 0 && IsCjkIdeograph(input[i - 1]);
+                        bool rightCjk = i + key.Length < input.Length && IsCjkIdeograph(input[i + key.Length]);
+                        if (key.Length <= 2 && (leftCjk || rightCjk) && !_embeddedPhrases.Contains(key)) continue;
 
-                            string v = bucket[b].Value;
-                            // Add natural spacing between adjacent Latin/digit words when needed
-                            if (!keepPunct && sb.Length > 0 && v.Length > 0)
-                            {
-                                char prev = sb[sb.Length - 1];
-                                char next = v[0];
-                                if (IsLatinOrDigit(prev) && IsLatinOrDigit(next))
-                                    sb.Append(' ');
-                            }
-                            sb.Append(v);
-                            i += k.Length;
-                            matched = true;
-                            break;
-                        }
+                        string value = phrase.Value;
+                        if (!keepPunct && i > 0 && sb.Length > 0 && value.Length > 0 &&
+                            IsLatinOrDigit(sb[sb.Length - 1]) && IsLatinOrDigit(value[0]))
+                            sb.Append(' ');
+                        sb.Append(value);
+                        endsWithPhraseWord = value.Length > 0 && IsLatinOrDigit(value[value.Length - 1]);
+                        i += key.Length;
+                        matched = true;
+                        break;
                     }
-                    if (matched) continue;
                 }
+                if (matched) continue;
 
-                // Normalize CJK punctuation for non-CJK target languages
+                if (!keepPunct && endsWithPhraseWord && IsLatinOrDigit(c)) sb.Append(' ');
+                endsWithPhraseWord = false;
                 if (!keepPunct)
                 {
                     switch (c)
                     {
-                        case '（': sb.Append(" ("); i++; continue;
+                        case '（': sb.Append('('); i++; continue;
                         case '）': sb.Append(')'); i++; continue;
+                        case '【': sb.Append('['); i++; continue;
+                        case '】': sb.Append(']'); i++; continue;
                         case '《':
                         case '「': sb.Append('"'); i++; continue;
                         case '》':
@@ -477,13 +749,12 @@ namespace Mgt2Localization
                         case '！': sb.Append('!'); i++; continue;
                         case '？': sb.Append('?'); i++; continue;
                         case '；': sb.Append("; "); i++; continue;
+                        case '　': sb.Append(' '); i++; continue;
                     }
                 }
-
                 sb.Append(c);
                 i++;
             }
-
             return sb.ToString();
         }
 
@@ -494,7 +765,8 @@ namespace Mgt2Localization
 
         private static bool IsCjkIdeograph(char c)
         {
-            return c >= '\u4E00' && c <= '\u9FFF';
+            return (c >= '\u3400' && c <= '\u4DBF') || (c >= '\u4E00' && c <= '\u9FFF') ||
+                (c >= '\uF900' && c <= '\uFAFF');
         }
     }
 }

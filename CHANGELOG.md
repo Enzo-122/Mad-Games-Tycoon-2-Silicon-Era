@@ -10,6 +10,24 @@
 ---
 
 
+## v1.4.1 (2026-12-11) — Performance, Draggable Dock & Global Localization
+
+### English
+
+- Reduced weekly stalls by filtering the confirmed high-volume developer log messages in Performance Fix 1.1.0. Warnings, errors and stock sync readiness remain visible. Stock rules are unchanged.
+- The Silicon Era button starts to the left of center, away from the sales panel. It remembers dragged positions and can be reset from the quick menu. The quick menu repositions to stay on screen.
+- Localization 1.1.0 follows the game's active language in Auto mode. It translates dynamic templates, refreshes UGUI and TextMeshPro after language changes, and expands coverage of reviews, events, story text and core mod menus. New content without a current-language translation can fall back to English.
+
+### 简体中文
+
+- 性能修复 1.1.0 过滤确认过的高频调试日志，缩短周结停顿。保留告警、错误和股市联机就绪日志，交易与估值规则保持原样。
+- 「硅谷纪元」按钮默认位于顶部偏左，避开销量栏。拖动后自动保存坐标，可从快捷菜单一键复位。快捷菜单会调整方向并保持在屏幕内。
+- 本地化 1.1.0 的自动模式跟随游戏语言。支持动态文案模板，切换语言后刷新 UGUI 与 TextMeshPro，扩大评测、事件、剧情和模组核心菜单覆盖。缺少当前语种译文时可回退到英文。
+
+感谢 gyfctyu 和 eddie2465 的反馈。 / Thanks to gyfctyu and eddie2465 for the reports.
+
+---
+
 ## v1.4.0 (2026-12-11) — Production & Optimization Workbench / 制作优化工作台
 
 ### English

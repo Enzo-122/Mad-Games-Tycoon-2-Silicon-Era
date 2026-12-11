@@ -4,10 +4,11 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Mgt2Localization
 {
-    [BepInPlugin("mgt2.localization", "MGT2 Silicon Era Localization", "1.0.0")]
+    [BepInPlugin("mgt2.localization", "MGT2 Silicon Era Localization", "1.1.0")]
     public sealed class LocalizationPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -30,13 +31,40 @@ namespace Mgt2Localization
             _harmony = new Harmony("mgt2.localization");
             LocalizationHooks.Apply(_harmony);
 
-            CfgLanguage.SettingChanged += delegate
-            {
-                LocalizationEngine.SetLanguage(CfgLanguage.Value, false);
-                NativeLanguageWindow.RefreshContent();
-            };
+            CfgLanguage.SettingChanged += OnConfigLanguageChanged;
+            CfgSyncBaseGame.SettingChanged += OnSyncConfigChanged;
+            LocalizationEngine.OnLanguageChanged += NativeLanguageWindow.RefreshContent;
+            SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Localization 1.0.0 loaded (11 languages ready; Ctrl+Shift+L or Options button to switch).");
+            Log.LogInfo("MGT2 Localization 1.1.0 loaded (11 languages ready; Ctrl+Shift+L or Options button to switch).");
+        }
+
+        private void OnConfigLanguageChanged(object sender, EventArgs args)
+        {
+            if (LocalizationEngine.NormalizeCode(CfgLanguage.Value) == LocalizationEngine.ConfiguredLang) return;
+            LocalizationEngine.SetLanguage(CfgLanguage.Value, false);
+        }
+
+        private void OnSyncConfigChanged(object sender, EventArgs args)
+        {
+            LocalizationEngine.SyncBaseGameLanguage = CfgSyncBaseGame.Value;
+            NativeLanguageWindow.RefreshContent();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            _nextPoll = 0f;
+            if (mode == LoadSceneMode.Single) NativeLanguageWindow.ResetForScene();
+            LocalizationEngine.ResetForScene();
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            LocalizationEngine.OnLanguageChanged -= NativeLanguageWindow.RefreshContent;
+            if (CfgLanguage != null) CfgLanguage.SettingChanged -= OnConfigLanguageChanged;
+            if (CfgSyncBaseGame != null) CfgSyncBaseGame.SettingChanged -= OnSyncConfigChanged;
+            if (_harmony != null) _harmony.UnpatchSelf();
         }
 
         private void Update()

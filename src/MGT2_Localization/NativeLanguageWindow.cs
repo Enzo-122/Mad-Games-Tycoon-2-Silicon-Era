@@ -8,6 +8,7 @@ namespace Mgt2Localization
     internal static class NativeLanguageWindow
     {
         private static GameObject _root;
+        private static GameObject _fallbackCanvas;
         private static RectTransform _gridRoot;
         private static Text _titleText;
         private static Text _autoLabel;
@@ -45,8 +46,7 @@ namespace Mgt2Localization
 
         internal static void Open()
         {
-            var canvas = FindUiCanvas();
-            if (canvas == null) return;
+            var canvas = FindSafeCanvas();
             EnsureAssets();
             if (_root == null) BuildWindow(canvas);
 
@@ -83,6 +83,20 @@ namespace Mgt2Localization
             PlayClick();
         }
 
+        internal static void ResetForScene()
+        {
+            if (_root != null) UnityEngine.Object.Destroy(_root);
+            if (_fallbackCanvas != null) UnityEngine.Object.Destroy(_fallbackCanvas);
+            _root = null;
+            _fallbackCanvas = null;
+            _gridRoot = null;
+            _titleText = _autoLabel = _syncLabel = _footerText = null;
+            _autoBg = _syncBg = null;
+            _modalOwned = false;
+            _guiMain = null;
+            _sfx = null;
+        }
+
         private static bool _initialStartScanned;
 
         internal static void Tick()
@@ -104,6 +118,10 @@ namespace Mgt2Localization
             try
             {
                 if (menu == null || !menu.gameObject.activeInHierarchy) return;
+                for (var ancestor = menu.transform; ancestor != null; ancestor = ancestor.parent)
+                {
+                    if (ancestor.name == "GUI_MainButtons" || ancestor.name == "CanvasInGameMenu") return;
+                }
                 if (menu.transform.Find(objName) != null) return;
 
                 EnsureAssets();
@@ -138,26 +156,30 @@ namespace Mgt2Localization
                 txt.fontStyle = FontStyle.Bold;
                 txt.alignment = TextAnchor.MiddleCenter;
                 txt.color = Color.white;
-                txt.text = "语言 / Language";
+                txt.text = "语言设置";
             }
             catch { }
         }
 
-        private static Transform FindUiCanvas()
+        private static Transform FindSafeCanvas()
         {
-            var canvases = UnityEngine.Object.FindObjectsOfType<Canvas>();
-            Canvas best = null;
-            for (int i = 0; i < canvases.Length; i++)
+            var world = GameObject.Find("MGT2_SiliconEra_OverlayCanvas");
+            if (world != null && world.GetComponent<Canvas>() != null) return world.transform;
+
+            if (_fallbackCanvas == null)
             {
-                var c = canvases[i];
-                if (c == null || !c.isActiveAndEnabled) continue;
-                if (c.renderMode == RenderMode.ScreenSpaceOverlay || c.renderMode == RenderMode.ScreenSpaceCamera)
-                {
-                    if (best == null || c.sortingOrder >= best.sortingOrder)
-                        best = c;
-                }
+                _fallbackCanvas = new GameObject("MGT2_LanguageOverlayCanvas",
+                    typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                var canvas = _fallbackCanvas.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 60;
+                var scaler = _fallbackCanvas.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920f, 1080f);
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
             }
-            return best != null ? best.transform : null;
+            return _fallbackCanvas.transform;
         }
 
         private static void EnsureAssets()
@@ -205,8 +227,12 @@ namespace Mgt2Localization
         private static void BuildWindow(Transform canvas)
         {
             // Fullscreen dimmed backdrop
-            _root = new GameObject("MGT2_NativeLanguageModal", typeof(RectTransform), typeof(Image));
+            _root = new GameObject("MGT2_NativeLanguageModal", typeof(RectTransform), typeof(Canvas),
+                typeof(GraphicRaycaster), typeof(Image));
             _root.transform.SetParent(canvas, false);
+            var modalCanvas = _root.GetComponent<Canvas>();
+            modalCanvas.overrideSorting = true;
+            modalCanvas.sortingOrder = 61;
             var rrt = _root.GetComponent<RectTransform>();
             rrt.anchorMin = Vector2.zero;
             rrt.anchorMax = Vector2.one;
@@ -256,7 +282,6 @@ namespace Mgt2Localization
             var autoBtn = CreateButton(frame.transform, "跟随游戏语言 (自动) / Follow Game Language (Auto)", ColBtnNormal, ColInk, delegate
             {
                 LocalizationEngine.SetLanguage("auto", false);
-                RefreshContent();
                 PlayClick();
             }, 0f, 38f, 14);
             _autoBg = autoBtn.GetComponent<Image>();
@@ -281,7 +306,8 @@ namespace Mgt2Localization
                 LocalizationEngine.SyncBaseGameLanguage = !LocalizationEngine.SyncBaseGameLanguage;
                 if (LocalizationPlugin.CfgSyncBaseGame != null)
                     LocalizationPlugin.CfgSyncBaseGame.Value = LocalizationEngine.SyncBaseGameLanguage;
-                RefreshContent();
+                else
+                    RefreshContent();
                 PlayClick();
             }, 0f, 34f, 13);
             _syncBg = syncBtn.GetComponent<Image>();
@@ -297,6 +323,7 @@ namespace Mgt2Localization
             if (_root == null || !_root.activeSelf) return;
 
             bool isAuto = string.Equals(LocalizationEngine.ConfiguredLang, "auto", StringComparison.OrdinalIgnoreCase);
+            bool previousSuppress = LocalizationEngine.SuppressUiHook;
             LocalizationEngine.SuppressUiHook = true;
             try
             {
@@ -333,14 +360,13 @@ namespace Mgt2Localization
                     CreateButton(_gridRoot, label, bg, fg, delegate
                     {
                         LocalizationEngine.SetLanguage(capturedCode, LocalizationEngine.SyncBaseGameLanguage);
-                        RefreshContent();
                         PlayClick();
                     }, 0f, 46f, 13);
                 }
             }
             finally
             {
-                LocalizationEngine.SuppressUiHook = false;
+                LocalizationEngine.SuppressUiHook = previousSuppress;
             }
         }
 
