@@ -117,6 +117,11 @@ namespace Mgt2SiliconEraWorld
                 if (IsToastVisible || IsPillVisible) HideAll();
                 return;
             }
+            if (mS.guiMain_ != null && mS.guiMain_.menuOpen)
+            {
+                if (IsToastVisible || IsPillVisible) HideAll();
+                return;
+            }
 
             if (NativeWorldHubWindow.IsOpen || IsToastVisible)
             {
@@ -301,7 +306,7 @@ namespace Mgt2SiliconEraWorld
             rt.offsetMax = oMax;
             var t = go.GetComponent<Text>();
             t.font = font;
-            t.fontSize = size;
+            t.fontSize = Mathf.Max(size, 13);
             t.fontStyle = style;
             t.color = col;
             t.alignment = align;

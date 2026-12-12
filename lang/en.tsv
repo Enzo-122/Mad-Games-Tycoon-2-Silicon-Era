@@ -1135,3 +1135,39 @@ AI 请求中…	Contacting AI…
 【行业突发事件】{0}	[Breaking Industry Event] {0}
 <b>行业突发事件（待决策）</b>\n{0}\n按 Ctrl+Shift+W 打开「行业生态中心」选择应对方案！	<b>Breaking industry event (decision required)</b>\n{0}\nPress Ctrl+Shift+W to choose a response in the Industry Hub.
 点击此处立即进入「动态事件中心」做出战略抉择（剩余 {0:d} 周）	Click to open Industry Events and choose a response ({0} weeks left).
+专利局	Patents
+优化工艺	Optimization
+次世代研发	Next-Gen R&D
+剧情工坊	Story Workshop
+平台优化	Optimization
+AI 深度评测	AI Press
+剧情编年史	Story Chronicle
+模组总控台	MGT2 Mods Hub
+界面缩放：{0}%	UI Scale: {0}%
+次世代超前研发	Next-Gen R&D
+游戏特性	Gameplay Features
+引擎特性	Engine Features
+硬件部件	Hardware Components
+硬件功能	Hardware Features
+启动项目	Start Project
+仅可提前研发未来 1–3 年的技术，同时只能进行一个项目。	Research technology 1–3 years early. One project at a time.
+完成后将在原版研究菜单开放该技术。	Completion unlocks this technology in the research menu.
+联机模式：仅可浏览。	Multiplayer: view only.
+当前路线没有可超前研发的技术。	No eligible technologies in this category.
+原定 {0} 年 · {1} · {2} 周	Due {0} · {1} · {2} weeks
+项目进行中：{0} · 剩余 {1}/{2} 周	In progress: {0} · {1}/{2} weeks left
+已启动次世代研发项目。	Next-gen project started.
+已有次世代研发项目在进行。	A next-gen project is already in progress.
+该技术已不符合超前研发条件。	This technology no longer qualifies for early research.
+资金不足，所需预算为 {0}。	Insufficient funds. Required budget: {0}.
+AI 机房已将项目工期缩短 25%。	The AI server room cuts project time by 25%.
+【次世代突破】	Next-Gen Breakthrough
+工作室领先行业 {0} 年率先攻克 {1}！	The studio unlocked {1} {0} year(s) early!
+工作室已攻克 {0}！	The studio unlocked {0}!
+科技新闻	Technology News
+技术 #{0}	Technology #{0}
+当前存档尚未就绪。	The game is still loading.
+界面缩放：	UI Scale: 
+本作暂无深度评测。	No in-depth review is available for this game yet.
+该技术已由原版开放，超前研发费用已退回。	This technology is now available. The project fee has been refunded.
+模组总控台 (MGT2 Mods Hub)	MGT2 Mods Hub

@@ -29,6 +29,7 @@ namespace Mgt2SiliconEraWorld
         private static ConfigFile _dockConfig;
         private static ConfigEntry<float> _dockPosX;
         private static ConfigEntry<float> _dockPosY;
+        private static ConfigEntry<bool> _showFloatingDockPill;
         private static Vector2 _lastRequestedPosition;
         private static Rect _lastCanvasRect;
         private static Rect _lastScreenSafeArea;
@@ -43,7 +44,7 @@ namespace Mgt2SiliconEraWorld
         private const float MenuGap = 6f;
         private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
         private static readonly Vector2 DockSize = new Vector2(106f, 30f);
-        private static readonly Vector2 MenuSize = new Vector2(310f, 384f);
+        private static readonly Vector2 MenuSize = new Vector2(310f, 474f);
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
         private static readonly Color ColPanel = new Color32(236, 240, 246, 252);
@@ -93,6 +94,7 @@ namespace Mgt2SiliconEraWorld
                 "Dock X position in canvas units from the top-center anchor. Positive moves right.");
             _dockPosY = config.Bind("Dock", "DockPosY", DefaultDockPosition.y,
                 "Dock Y position in canvas units from the top-center anchor. Negative moves down.");
+            _showFloatingDockPill = SiliconEraWorldPlugin.CfgShowFloatingDockPill;
         }
 
         internal static void Install(Harmony harmony)
@@ -125,7 +127,7 @@ namespace Mgt2SiliconEraWorld
             }
 
             if (SiliconEraWorldPlugin.Log != null)
-                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.4.1 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
+                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.5.0 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
         }
 
         // Throttled check (every 0.5s): show compact "硅谷纪元" dock pill ONLY while actively in-game!
@@ -133,10 +135,24 @@ namespace Mgt2SiliconEraWorld
         {
             if (Time.unscaledTime < _nextDockCheck) return;
             _nextDockCheck = Time.unscaledTime + 0.5f;
+            WorldUiScale.RefreshIfChanged();
 
             var mS = SiliconEraWorldPlugin.GetMainCached();
             bool inGameplay = IsInActiveGameplay(mS);
             if (!inGameplay)
+            {
+                HideAll();
+                return;
+            }
+
+            if (_showFloatingDockPill != null && !_showFloatingDockPill.Value)
+            {
+                if (NativeWorldHubWindow.EnsureThemeReady()) GetOrCreateOverlayCanvas();
+                HideAll();
+                return;
+            }
+
+            if (mS.guiMain_ != null && mS.guiMain_.menuOpen)
             {
                 HideAll();
                 return;
@@ -169,6 +185,7 @@ namespace Mgt2SiliconEraWorld
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
                 scaler.matchWidthOrHeight = 0.5f;
+                WorldUiScale.Apply();
             }
             return _overlayCanvasGo.transform;
         }
@@ -195,6 +212,8 @@ namespace Mgt2SiliconEraWorld
             EnsureOverlayBuilt();
             if (_quickMenuRoot == null) return;
             _quickMenuRoot.SetActive(true);
+            if (_scaleCaption != null)
+                _scaleCaption.text = NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel();
             RefreshDockLayout(false);
             PositionQuickMenu(GetSafeCanvasBounds(_canvasRect.rect, Screen.safeArea));
             _quickMenuRoot.transform.SetAsLastSibling();
@@ -295,6 +314,9 @@ namespace Mgt2SiliconEraWorld
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 6, "11 国语言切换  [Ctrl+Shift+L]", ColBtnMuted,
                     delegate { CloseQuickMenu(); OpenLanguagePicker(); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 7, "重置按钮位置", ColBtnMuted, ResetDockPosition);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 8, "模组总控台 (MGT2 Mods Hub)", ColBtn, OpenModsHub);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 9, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
+                _scaleCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
 
                 _quickMenuRoot.SetActive(false);
             }
@@ -338,6 +360,111 @@ namespace Mgt2SiliconEraWorld
         {
             SaveDockPosition(DefaultDockPosition);
             RefreshDockLayout(false);
+        }
+
+        private static Text _scaleCaption;
+
+        private static void CycleUiScale()
+        {
+            WorldUiScale.Cycle();
+            if (_scaleCaption != null)
+                _scaleCaption.text = NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel();
+            RefreshDockLayout(false);
+        }
+
+        private static void OpenModsHub()
+        {
+            CloseQuickMenu();
+            try
+            {
+                Type panel = EscapeKeyGuard.FindType("MGT2NativeHub.HubPanel");
+                if (panel != null)
+                {
+                    MethodInfo open = panel.GetMethod("Open", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (open == null) open = panel.GetMethod("Toggle", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (open != null) { open.Invoke(null, null); return; }
+                }
+                Type manager = EscapeKeyGuard.FindType("MGT2ModManager");
+                if (manager != null)
+                {
+                    MethodInfo[] methods = manager.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    for (int i = 0; i < methods.Length; i++)
+                    {
+                        if (methods[i].GetParameters().Length == 0 && (methods[i].Name == "Open" || methods[i].Name == "Toggle" || methods[i].Name == "Show"))
+                        { methods[i].Invoke(null, null); return; }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (SiliconEraWorldPlugin.Log != null) SiliconEraWorldPlugin.Log.LogWarning("Mods Hub launcher failed: " + ex.Message);
+            }
+        }
+
+        internal static void ApplyOverlayScale(float scale)
+        {
+            if (_overlayCanvasGo == null) return;
+            CanvasScaler scaler = _overlayCanvasGo.GetComponent<CanvasScaler>();
+            if (scaler == null) return;
+            // CanvasScaler uses a logarithmic blend at match = 0.5.
+            float ratio = Screen.height > 0 ? Screen.width / (float)Screen.height : 16f / 9f;
+            float aspect = Mathf.Sqrt(Mathf.Max(0.001f, ratio * 9f / 16f));
+            float fit = Mathf.Min(1920f * aspect / 1084f, 1080f / (744f * aspect));
+            float effective = Mathf.Min(Mathf.Clamp(scale, 0.90f, 1.40f), fit);
+            scaler.referenceResolution = new Vector2(1920f / effective, 1080f / effective);
+            _hasDockLayout = false;
+        }
+
+        internal static void InjectNativeEntry(Transform parentMenu, string btnName, string label, UnityAction onClick, Vector2 anchoredPos)
+        {
+            if (parentMenu == null || !NativeWorldHubWindow.EnsureThemeReady()) return;
+            Transform target = NativeWorldHubWindow.FindPopupWindowFrame(parentMenu);
+            if (target == null) return;
+            Transform existing = target.Find(btnName);
+            if (existing != null)
+            {
+                Button oldButton = existing.GetComponent<Button>();
+                if (oldButton != null)
+                {
+                    oldButton.onClick.RemoveAllListeners();
+                    if (onClick != null) oldButton.onClick.AddListener(onClick);
+                }
+                return;
+            }
+            var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(target, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchorMax = rt.anchorMin;
+            rt.pivot = rt.anchorMin;
+            // The stock trend strip intercepts the header on tall dialogs at 720p.
+            // Keep actions attached to WindowMain, clearing both HUD and close button.
+            int row = btnName == "SE_NextGenResearch" ? 2 :
+                (btnName == "SE_Optimization" || btnName == "SE_DevOptimization" ? 1 : 0);
+            bool wing = target.name == "WindowMain";
+            if (wing)
+            {
+                rt.pivot = new Vector2(0f, 1f);
+                float canvasWidth = Screen.width / Mathf.Max(0.01f, target.lossyScale.x);
+                float margin = (canvasWidth - ((RectTransform)target).rect.width) * 0.5f;
+                rt.sizeDelta = new Vector2(Mathf.Clamp(margin - 16f, 96f, 178f), 36f);
+                rt.anchoredPosition = new Vector2(4f, -92f - row * 40f);
+            }
+            else
+            {
+                rt.anchoredPosition = anchoredPos;
+                rt.sizeDelta = new Vector2(158f, 28f);
+            }
+            var img = go.GetComponent<Image>();
+            img.sprite = NativeWorldHubWindow.RoundedSprite;
+            img.type = Image.Type.Sliced;
+            img.color = ColHeader;
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            if (onClick != null) btn.onClick.AddListener(onClick);
+            MakeLabel(go.transform, NativeWorldHubWindow.ThemeFont, NativeOptimizationWindow.TranslateForBridge(label), 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-4f, -2f));
+            go.transform.SetAsLastSibling();
         }
 
         // Read config on the UI thread so both F1 edits and ConfigFile.Reload() update the live dock.
@@ -501,10 +628,10 @@ namespace Mgt2SiliconEraWorld
             rt.offsetMax = oMax;
             var t = go.GetComponent<Text>();
             t.font = font;
-            t.fontSize = size;
+            t.fontSize = Mathf.Max(size, 13);
             t.resizeTextForBestFit = true;
             t.resizeTextMinSize = 9;
-            t.resizeTextMaxSize = size;
+            t.resizeTextMaxSize = Mathf.Max(13, size);
             t.fontStyle = style;
             t.color = col;
             t.alignment = align;

@@ -96,7 +96,7 @@ namespace Mgt2SiliconEraWorld
         // before MenuPresentation.ShortcutDown(Escape) runs, vanilla Pause Menu won't pop up simultaneously!
         internal static void TrackUguiState()
         {
-            if (NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
+            if (NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
             {
                 _lastUguiOpenFrame = Time.frameCount;
                 return;
@@ -155,7 +155,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static bool IsAnyModWindowOpen()
         {
-            if (NativeWorldHubWindow.IsOpen) return true;
+            if (NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen) return true;
             if (NativeOptimizationWindow.IsOpen) return true;
             if (SiliconEraDockAndHubBridge.IsQuickMenuOpen) return true;
 

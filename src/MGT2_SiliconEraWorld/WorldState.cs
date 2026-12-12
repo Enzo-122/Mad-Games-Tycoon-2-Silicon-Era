@@ -75,7 +75,8 @@ namespace Mgt2SiliconEraWorld
         CommunityThread = 2,
         RivalHeadline = 3,
         IndustryEvent = 4,
-        ProductionOptimization = 5
+        ProductionOptimization = 5,
+        NextGenBreakthrough = 6
     }
 
     public sealed class CommunityPost
@@ -204,6 +205,8 @@ namespace Mgt2SiliconEraWorld
         internal static readonly List<AiReviewDossier> AiReviews = new List<AiReviewDossier>();
         internal static readonly Dictionary<int, GameStoryRecord> Stories = new Dictionary<int, GameStoryRecord>();
         internal static readonly List<StoryBuzzRecord> StoryBuzzes = new List<StoryBuzzRecord>();
+        internal static readonly List<NextGenTechnology> NextGenCompleted = new List<NextGenTechnology>();
+        internal static NextGenProject NextGenProject;
 
         internal static int NextId = 100;
         internal static int WeeksUntilNextEvent = 6;
@@ -234,6 +237,8 @@ namespace Mgt2SiliconEraWorld
             AiReviews.Clear();
             Stories.Clear();
             StoryBuzzes.Clear();
+            NextGenCompleted.Clear();
+            NextGenProject = null;
             OptimizationEngine.Reset();
             NextId = 100;
             WeeksUntilNextEvent = 6;
@@ -358,7 +363,7 @@ namespace Mgt2SiliconEraWorld
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t5\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t6\t" + NextId + "\t" + WeeksUntilNextEvent);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -475,6 +480,7 @@ namespace Mgt2SiliconEraWorld
                 }
 
                 OptimizationEngine.WriteState(sb);
+                NextGenResearch.WriteState(sb);
                 File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
             }
             catch (Exception ex)
@@ -500,6 +506,7 @@ namespace Mgt2SiliconEraWorld
                     if (c.Length < 2) continue;
 
                     if (OptimizationEngine.ReadStateRow(c)) continue;
+                    if (NextGenResearch.ReadStateRow(c)) continue;
                     if (c[0] == "VER" && c.Length >= 4)
                     {
                         int.TryParse(c[2], out NextId);

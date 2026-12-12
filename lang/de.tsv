@@ -1135,3 +1135,39 @@ AI 请求中…	KI wird kontaktiert …
 【行业突发事件】{0}	[Breaking Industry Event] {0}
 <b>行业突发事件（待决策）</b>\n{0}\n按 Ctrl+Shift+W 打开「行业生态中心」选择应对方案！	<b>Breaking industry event (decision required)</b>\n{0}\nPress Ctrl+Shift+W to choose a response in the Industry Hub.
 点击此处立即进入「动态事件中心」做出战略抉择（剩余 {0:d} 周）	Click to open Industry Events and choose a response ({0} weeks left).
+专利局	Patente
+优化工艺	Optimierung
+次世代研发	Zukunftslabor
+剧情工坊	Story-Werkstatt
+平台优化	Optimierung
+AI 深度评测	KI-Presse
+剧情编年史	Story-Archiv
+模组总控台	MGT2 Mod-Zentrale
+界面缩放：{0}%	UI-Größe: {0}%
+次世代超前研发	Zukunftsforschung
+游戏特性	Spielmechaniken
+引擎特性	Engine-Funktionen
+硬件部件	Bauteile
+硬件功能	Gerätefunktionen
+启动项目	Starten
+仅可提前研发未来 1–3 年的技术，同时只能进行一个项目。	1–3 Jahre früher forschen. Nur ein Projekt gleichzeitig.
+完成后将在原版研究菜单开放该技术。	Danach ist die Technik im Forschungsmenü verfügbar.
+联机模式：仅可浏览。	Mehrspieler: nur Ansicht.
+当前路线没有可超前研发的技术。	Keine passenden Technologien in dieser Kategorie.
+原定 {0} 年 · {1} · {2} 周	Geplant {0} · {1} · {2} Wochen
+项目进行中：{0} · 剩余 {1}/{2} 周	Aktiv: {0} · noch {1}/{2} Wochen
+已启动次世代研发项目。	Projekt gestartet.
+已有次世代研发项目在进行。	Es läuft bereits ein Projekt.
+该技术已不符合超前研发条件。	Diese Technik ist nicht mehr für die Vorabforschung geeignet.
+资金不足，所需预算为 {0}。	Geld fehlt. Benötigt: {0}.
+AI 机房已将项目工期缩短 25%。	Der KI-Serverraum verkürzt die Laufzeit um 25 %.
+【次世代突破】	Durchbruch
+工作室领先行业 {0} 年率先攻克 {1}！	Das Studio hat {1} um {0} Jahr(e) früher freigeschaltet!
+工作室已攻克 {0}！	Das Studio hat {0} freigeschaltet!
+科技新闻	Technik-News
+技术 #{0}	Technik #{0}
+当前存档尚未就绪。	Das Spiel lädt noch.
+界面缩放：	UI-Größe: 
+本作暂无深度评测。	Noch keine Rezension für dieses Spiel.
+该技术已由原版开放，超前研发费用已退回。	Die Technik ist verfügbar. Die Gebühr wurde erstattet.
+模组总控台 (MGT2 Mods Hub)	MGT2 Mod-Zentrale

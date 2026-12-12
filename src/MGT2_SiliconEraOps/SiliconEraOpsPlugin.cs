@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.1.3")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.1.4")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -63,7 +63,7 @@ namespace Mgt2SiliconEraOps
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.1.3 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Ops 1.1.4 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; IsolatedOverlayCanvas + SafeAddFans).");
         }
 

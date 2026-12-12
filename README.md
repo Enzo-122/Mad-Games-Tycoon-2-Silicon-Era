@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.4.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.5.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,12 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.5.0 · Research and native menus / 原版菜单与超前研发**
+  - Open the new tools from Research, game design, release confirmation, reviews and My Games. Research one future technology at a time in single-player. Technologies must be scheduled for the next one to three years. Multiplayer is read-only. Thanks to eddie2465 for both ideas.
+  - 从研究、游戏设计、发售确认、评分和「我的游戏」直接进入相应功能。单机每次可提前攻关一项未来一至三年计划开放的技术。联机只读。感谢 eddie2465 提供这两项建议。
+  - **F1** → **Silicon Era Living World** → **UI** lets you set `ShowFloatingDockPill` and `UiScale` (0.90–1.40, default 1.10). The quick menu includes **MGT2 Mods Hub** and four scale presets.
+  - 按 **F1** 可在世界插件的 **UI** 设置中隐藏或恢复悬浮按钮，调整界面缩放。快捷菜单提供总控台入口和四档缩放。
 
 - **v1.4.1 Update / 维护更新** — Faster weekly processing, a draggable Silicon Era menu button, and broader translation coverage. Drag the button to a safe spot or use **Reset Position**. Auto language follows the game.
   - **周结性能、按钮与翻译修复** — 「硅谷纪元」按钮可拖动并记住位置，快捷菜单内可复位。自动语言跟随游戏，新增文案缺少当前语言译文时可回退到英文。

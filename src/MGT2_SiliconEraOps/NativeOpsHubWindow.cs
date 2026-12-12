@@ -71,8 +71,33 @@ namespace Mgt2SiliconEraOps
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
                 scaler.matchWidthOrHeight = 0.5f;
+                float initialScale = 1.10f;
+                try
+                {
+                    Type scaleType = Type.GetType("Mgt2SiliconEraWorld.WorldUiScale, MGT2_SiliconEraWorld");
+                    if (scaleType != null)
+                    {
+                        var value = scaleType.GetProperty("Value", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                        if (value != null) initialScale = Convert.ToSingle(value.GetValue(null, null));
+                    }
+                }
+                catch { }
+                ApplyUiScale(initialScale);
             }
             return _overlayCanvasGo.transform;
+        }
+
+        internal static void ApplyUiScale(float scale)
+        {
+            if (_overlayCanvasGo == null) return;
+            CanvasScaler scaler = _overlayCanvasGo.GetComponent<CanvasScaler>();
+            if (scaler == null) return;
+            // CanvasScaler uses a logarithmic blend at match = 0.5.
+            float ratio = Screen.height > 0 ? Screen.width / (float)Screen.height : 16f / 9f;
+            float aspect = Mathf.Sqrt(Mathf.Max(0.001f, ratio * 9f / 16f));
+            float fit = Mathf.Min(1920f * aspect / 1084f, 1080f / (744f * aspect));
+            float effective = Mathf.Min(Mathf.Clamp(scale, 0.90f, 1.40f), fit);
+            scaler.referenceResolution = new Vector2(1920f / effective, 1080f / effective);
         }
 
         private static bool EnsureThemeReady()
@@ -241,13 +266,32 @@ namespace Mgt2SiliconEraOps
             if (_root != null) _root.SetActive(false);
         }
 
+        // Only rebuild visible cards when their data changes. UI actions refresh immediately.
+        private static long _displayKey;
+        private static long ReadDisplayKey()
+        {
+            mainScript main = SiliconEraOpsPlugin.GetMainCached();
+            if (main == null) return long.MinValue;
+            unchecked
+            {
+                long key = (main.year * 13L + main.month) * 6L + main.week;
+                key = key * 31 + main.money;
+                key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
+                key = key * 31 + OpsState.Policies.Count;
+                key = key * 31 + OpsState.Campaigns.Count;
+                key = key * 31 + OpsState.ActivityLog.Count;
+                if (OpsState.ActivityLog.Count > 0) key = key * 31 + OpsState.ActivityLog[0].GetHashCode();
+                return key;
+            }
+        }
+
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 1.0f;
-                RefreshUi();
+                if (_displayKey != ReadDisplayKey()) RefreshUi();
             }
         }
 
@@ -347,6 +391,7 @@ namespace Mgt2SiliconEraOps
 
         private static void RefreshUi()
         {
+            _displayKey = ReadDisplayKey();
             if (_root == null || _contentArea == null) return;
 
             for (int i = 0; i < 3; i++)
@@ -649,7 +694,7 @@ namespace Mgt2SiliconEraOps
             rt.offsetMax = oMax;
             var t = go.GetComponent<Text>();
             t.font = _font;
-            t.fontSize = size;
+            t.fontSize = Mathf.Max(size, 13);
             t.fontStyle = style;
             t.color = col;
             t.alignment = align;

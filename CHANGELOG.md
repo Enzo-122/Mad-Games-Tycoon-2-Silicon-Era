@@ -10,6 +10,30 @@
 ---
 
 
+## v1.5.0 (2026-12-12) — Native Integration, Next-Gen R&D, UI Readability & Performance
+
+Silicon Era v1.5.0 — Native menus, next-gen research and readability
+
+- Open Patents, Optimization and Next-Gen R&D from Research. Start a story or check platform optimization while designing a game. Revisit optimization before release, open AI Press from a review and browse the Story Chronicle from My Games.
+- In single-player, pay a premium to bring one technology forward by one to three years. Choose gameplay features, engine features, hardware components or hardware features. The project takes several weeks and opens the technology for normal research. Multiplayer offers a read-only preview.
+- The quick menu now opens MGT2 Mods Hub and cycles between 100%, 110%, 125% and 135% UI scale. The default is 110%. To hide the floating button, set ShowFloatingDockPill to false in the World plugin settings. You can turn it back on with F1.
+- Faster dynamic text matching and bounded translation caches reduce work during English and other localized sessions. Stock market rules and the stock market binary are unchanged.
+- Back up your saves and BepInEx configuration before installing. Extract the complete mod-only ZIP into the Steam game folder with the game closed. Use the same package on all multiplayer machines.
+
+Special thanks to eddie2465 for suggesting menu integration and next-generation research, and for reporting readability and mid-game performance issues.
+
+硅谷纪元 v1.5.0 — 原版菜单联动、次世代研发与界面易读性
+
+- 从研究菜单进入专利局、优化工艺和次世代研发。游戏设计阶段可打开剧情工坊与平台优化，发售确认时可以再次检查优化。评分窗口可查看对应作品的 AI 深度评测，「我的游戏」可打开剧情编年史。
+- 单机可投入高额经费，提前一至三年攻关游戏特性、引擎特性、硬件部件或硬件功能。一次只能推进一个项目，完成后进入原版研究流程。联机仅可浏览。
+- 快捷菜单加入 MGT2 模组总控台和 100%、110%、125%、135% 四档缩放，默认 110%。按 F1 在世界插件设置中关闭 ShowFloatingDockPill 即可隐藏悬浮入口，随时可以重新开启。
+- 优化英文等语言的动态文本匹配，限制翻译缓存占用。保留原有股市规则和股市插件文件。
+- 更新前请备份存档及 BepInEx 配置，退出游戏后将纯模组完整包解压至 Steam 游戏根目录。联机各方请使用同一版本。
+
+特别感谢 eddie2465 提出的原版菜单融合与次世代研发建议，以及对界面可读性和中期卡顿的反馈。
+
+---
+
 ## v1.4.1 (2026-12-11) — Performance, Draggable Dock & Global Localization
 
 ### English

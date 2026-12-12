@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.4.1")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.5.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -31,6 +31,8 @@ namespace Mgt2SiliconEraWorld
         internal static ConfigEntry<bool> CfgEnableEngineTradeoffs;
         internal static ConfigEntry<bool> CfgEnableAwardLobbying;
         internal static ConfigEntry<bool> CfgEnableGameStory;
+        internal static ConfigEntry<bool> CfgShowFloatingDockPill;
+        internal static ConfigEntry<float> CfgUiScale;
 
         // Optional BYOK OpenAI-compatible / DeepSeek / Local Ollama LLM settings (OFF by default -> zero latency world-aware offline engine)
         internal static ConfigEntry<bool> CfgLlmEnabled;
@@ -79,6 +81,11 @@ namespace Mgt2SiliconEraWorld
                 "v1.1.1: Enables annual Mad Games Awards lobbying/bribery with real scandal backlash when lobbying low-scoring games.");
             CfgEnableGameStory = Config.Bind("Gameplay", "EnableGameStoryWorkshop", true,
                 "v1.3.0: Enables the 100-tag Custom Game Story Workshop (Ctrl+Shift+G) with real EngineFeatures tech-ahead unlocks, quality/hype/controversy tradeoffs, and AI press review integration.");
+            CfgShowFloatingDockPill = Config.Bind("UI", "ShowFloatingDockPill", true,
+                "Show the optional Silicon Era floating quick-launch pill during gameplay.");
+            CfgUiScale = Config.Bind("UI", "UiScale", 1.10f,
+                "Global Silicon Era UI scale (0.90 to 1.40). Also available in the quick menu.");
+            CfgUiScale.Value = Mathf.Clamp(CfgUiScale.Value, 0.90f, 1.40f);
 
             CfgLlmEnabled = Config.Bind("OptionalLLM", "EnableLiveLlmReviews", false,
                 "v1.2.0 Optional: Enable live era-locked, Living-World-aware 3-outlet press & 5-player reviews via DeepSeek / OpenAI / local Ollama (async ThreadPool, zero FPS impact).");
@@ -113,6 +120,10 @@ namespace Mgt2SiliconEraWorld
                 "Postfix_SetPortFlags", sbf);
             patched += PatchPost(typeof(Menu_DevGame_Complete).GetMethod("Init", bf, null, new[] { typeof(gameScript), typeof(taskGame) }, null),
                 "Postfix_DevGameCompleteInit", sbf);
+            patched += PatchPost(typeof(Menu_Forschung).GetMethod("Init", bf, null, new[] { typeof(int), typeof(int) }, null), "Postfix_ResearchInit", sbf);
+            patched += PatchPost(typeof(Menu_DevGame).GetMethod("Init", bf, null, new[] { typeof(roomScript) }, null), "Postfix_DevGameInit", sbf);
+            patched += PatchPost(typeof(Menu_Review).GetMethod("Init", bf, null, new[] { typeof(gameScript) }, null), "Postfix_ReviewInit", sbf);
+            patched += PatchPost(typeof(Menu_Stats_MyGames_Main).GetMethod("Start", bf), "Postfix_MyGamesStart", sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Save", bf, null, new[] { typeof(int) }, null), "Postfix_Save", sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Load", bf, null, new[] { typeof(int) }, null), "Postfix_Load", sbf);
 
@@ -139,7 +150,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.4.1 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.5.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -167,6 +178,7 @@ namespace Mgt2SiliconEraWorld
                 SiliconEraDockAndHubBridge.OnSceneLoaded();
                 NativeWorldHubWindow.ResetUiState();
                 NativeOptimizationWindow.ResetUiState();
+                NextGenResearchWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
                 EscapeKeyGuard.OnSceneLoaded();
             }
@@ -284,6 +296,11 @@ namespace Mgt2SiliconEraWorld
                 {
                     CloseWorkbenchForEscape();
                 }
+                else if (NextGenResearchWindow.IsOpen)
+                {
+                    NextGenResearchWindow.Close();
+                    EscapeKeyGuard.MarkModConsumedEscape();
+                }
                 else if (NativeWorldHubWindow.IsOpen)
                 {
                     NativeWorldHubWindow.Close();
@@ -334,6 +351,8 @@ namespace Mgt2SiliconEraWorld
                 try { GameStoryEngine.TickWeekly(__instance); }
                 catch (Exception ex) { Log.LogWarning("GameStory TickWeekly: " + ex.Message); }
             }
+            try { NextGenResearch.TickWeekly(__instance); }
+            catch (Exception ex) { Log.LogWarning("NextGenResearch TickWeekly: " + ex.Message); }
         }
 
         private static void Postfix_InitNewGame(mainScript __instance)
@@ -347,6 +366,7 @@ namespace Mgt2SiliconEraWorld
                 SiliconEraDockAndHubBridge.HideAll();
                 NativeWorldHubWindow.ResetUiState();
                 NativeOptimizationWindow.ResetUiState();
+                NextGenResearchWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
             }
             catch (Exception ex)
@@ -417,6 +437,38 @@ namespace Mgt2SiliconEraWorld
         {
             try { WorkbenchIntegration.ShowWarning(__instance, s1_); }
             catch (Exception ex) { Log.LogWarning("Workbench release preview: " + ex.Message); }
+            try { SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_PlatformOptimization", "平台优化", delegate { NativeOptimizationWindow.OpenTab(1); }, new Vector2(-168f, -34f)); }
+            catch { }
+        }
+
+        private static void Postfix_ResearchInit(Menu_Forschung __instance)
+        {
+            if (__instance == null) return;
+            Transform frame = NativeWorldHubWindow.FindPopupWindowFrame(__instance.transform);
+            if (frame == null) return;
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_Patents", "专利局", delegate { NativeWorldHubWindow.OpenFocused(1); }, new Vector2(-218f, -34f));
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_Optimization", "优化工艺", delegate { NativeOptimizationWindow.OpenTab(0); }, new Vector2(-126f, -34f));
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_NextGenResearch", "次世代研发", delegate { NextGenResearchWindow.Open(); }, new Vector2(-34f, -34f));
+        }
+
+        private static void Postfix_DevGameInit(Menu_DevGame __instance)
+        {
+            if (__instance == null) return;
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_StoryWorkshop", "剧情工坊", delegate { NativeWorldHubWindow.OpenFocused(4); }, new Vector2(-168f, -34f));
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_DevOptimization", "平台优化", delegate { NativeOptimizationWindow.OpenTab(1); }, new Vector2(-338f, -34f));
+        }
+
+        private static void Postfix_ReviewInit(Menu_Review __instance, gameScript __0)
+        {
+            if (__instance == null) return;
+            gameScript reviewGame = __0;
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_AiPress", "AI 深度评测", delegate { NativeWorldHubWindow.OpenReviewForGame(reviewGame); }, new Vector2(-168f, -34f));
+        }
+
+        private static void Postfix_MyGamesStart(Menu_Stats_MyGames_Main __instance)
+        {
+            if (__instance == null) return;
+            SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_StoryChronicle", "剧情编年史", delegate { NativeWorldHubWindow.OpenStoryChronicle(); }, new Vector2(-168f, -34f));
         }
 
         private static void Postfix_GameSetOnMarket(gameScript __instance)
@@ -514,11 +566,19 @@ namespace Mgt2SiliconEraWorld
             try
             {
                 WorldState.LoadSlot(i);
+                mainScript loadedMain;
+                NativeWorldHubWindow.ResetUiState();
+                NativeOptimizationWindow.ResetUiState();
+                NextGenResearchWindow.ResetUiState();
+                loadedMain = UnityEngine.Object.FindObjectOfType<mainScript>();
+                if (loadedMain != null)
+                {
+                    _cachedMain = loadedMain;
+                    NextGenResearch.Restore(loadedMain);
+                }
                 GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
-                NativeWorldHubWindow.ResetUiState();
-                NativeOptimizationWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
             }
             catch (Exception ex)

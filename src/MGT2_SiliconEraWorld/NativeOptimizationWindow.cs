@@ -71,6 +71,13 @@ namespace Mgt2SiliconEraWorld
             _nextRefresh = Time.unscaledTime + 4f;
         }
 
+        internal static void OpenTab(int tab)
+        {
+            _tab = Mathf.Clamp(tab, 0, 2);
+            _selectedGameId = -1;
+            Open();
+        }
+
         internal static void Close()
         {
             ClearSelection();
@@ -104,13 +111,31 @@ namespace Mgt2SiliconEraWorld
             if (_scroll != null) _scroll.verticalNormalizedPosition = 1f;
         }
 
+        // Only rebuild visible cards when their data changes. UI actions refresh immediately.
+        private static long _displayKey;
+        private static long ReadDisplayKey()
+        {
+            mainScript main = SiliconEraWorldPlugin.GetMainCached();
+            if (main == null) return long.MinValue;
+            unchecked
+            {
+                long key = (main.year * 13L + main.month) * 6L + main.week;
+                key = key * 31 + main.money;
+                key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
+                key = key * 31 + OptimizationEngine.State.CraftLevel;
+                var research = OptimizationEngine.State.Research;
+                key = key * 31 + (research == null ? 0 : research.WeeksRemaining);
+                return key;
+            }
+        }
+
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
             if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(SiliconEraWorldPlugin.GetMainCached())) { Close(); return; }
             if (_tab != 0 || Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + 4f;
-            RefreshUi();
+            if (_displayKey != ReadDisplayKey()) RefreshUi();
         }
 
         private static string T(string text)
@@ -173,7 +198,7 @@ namespace Mgt2SiliconEraWorld
             {
                 int ix = i;
                 Button(tabs.transform, names[i], ColBlue, Color.white,
-                    new Vector2(0f, .5f), new Vector2(0f, .5f), new Vector2(14f + 220f * i, -16f), new Vector2(224f + 220f * i, 16f), delegate { _tab = ix; _notice = ""; RefreshUi(); });
+                    new Vector2(0f, .5f), new Vector2(0f, .5f), new Vector2(14f + 326f * i, -16f), new Vector2(330f + 326f * i, 16f), delegate { _tab = ix; _notice = ""; RefreshUi(); });
             }
 
             GameObject banner = Box(_root.transform, "StatusBanner", ColCard, Vector2.zero, new Vector2(1f, 0f), new Vector2(12f, 10f), new Vector2(-12f, 43f));
@@ -199,6 +224,7 @@ namespace Mgt2SiliconEraWorld
 
         private static void RefreshUi()
         {
+            _displayKey = ReadDisplayKey();
             if (_root == null || _content == null) return;
             float scrollPosition = _scroll != null ? _scroll.verticalNormalizedPosition : 1f;
             string selectedButtonName = null;
@@ -430,7 +456,7 @@ namespace Mgt2SiliconEraWorld
         {
             GameObject go = new GameObject("Label", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
             RectTransform rt = go.GetComponent<RectTransform>(); rt.anchorMin = amin; rt.anchorMax = amax; rt.offsetMin = omin; rt.offsetMax = omax;
-            Text t = go.GetComponent<Text>(); t.font = _font; t.fontSize = size; t.fontStyle = style; t.color = color; t.alignment = align; t.text = T(text); t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false; return t;
+            Text t = go.GetComponent<Text>(); t.font = _font; t.fontSize = Mathf.Max(size, 13); t.fontStyle = style; t.color = color; t.alignment = align; t.text = T(text); t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false; return t;
         }
         private static void AddText(Transform parent, string text, int size, FontStyle style, Color color, TextAnchor align, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax)
         {

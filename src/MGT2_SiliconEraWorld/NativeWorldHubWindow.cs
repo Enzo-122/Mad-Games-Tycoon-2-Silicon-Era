@@ -24,6 +24,10 @@ namespace Mgt2SiliconEraWorld
         private static Transform _canvasRoot;
 
         private static int _activeTab;
+        private static Text _heading;
+        private static Button _workbenchButton;
+        private static bool _focusedPage;
+        private const string FullHeading = "硅谷纪元 · 行业生态中心（AI 评测 / 专利引擎评奖 / 宿敌狙击 / 动态事件 / 剧情工坊）";
         private static float _nextRefresh;
         private static string _noticeText = "";
 
@@ -31,6 +35,7 @@ namespace Mgt2SiliconEraWorld
         private static int _selectedPartnerId = -1;
         private static bool _showWorldContextPreview;
         private static int _expandedReviewId = -1;
+        private static int _contextReviewGameId = -1;
 
         // v1.3.0 Game Story Workshop UI state
         private static int _storySelectedGameId = -1;
@@ -203,10 +208,49 @@ namespace Mgt2SiliconEraWorld
 
         internal static void OpenTab(int tabIdx)
         {
+            OpenPage(tabIdx, null, -1, false);
+        }
+
+        internal static void OpenFocused(int tabIdx)
+        {
+            OpenPage(tabIdx, tabIdx == 1 ? "专利局" : "剧情工坊", -1, false);
+        }
+
+        internal static void OpenReviewForGame(gameScript game)
+        {
+            if (game == null) { OpenTab(0); return; }
+            bool found = false;
+            for (int i = 0; i < WorldState.AiReviews.Count; i++)
+                if (WorldState.AiReviews[i].GameId == game.myID) { found = true; break; }
+            if (!found && game.mS_ != null && !game.mS_.multiplayer && !game.mS_.mpLobbyOpen)
+                AiReviewEngine.DispatchLaunchReview(game.mS_, game, true);
+            _expandedReviewId = -1;
+            OpenPage(0, "AI 深度评测", game.myID, false);
+        }
+
+        internal static void OpenStoryChronicle()
+        {
+            OpenPage(4, "剧情编年史", -1, true);
+        }
+
+        private static void OpenPage(int tabIdx, string heading, int reviewId, bool history)
+        {
             if (!EnsureThemeReady()) return;
             NativeOptimizationWindow.Close();
+            NextGenResearchWindow.Close();
             if (_root == null) BuildWindow();
             _activeTab = tabIdx;
+            _contextReviewGameId = reviewId;
+            _storyShowChronicle = history;
+            _focusedPage = heading != null;
+            _heading.text = heading ?? FullHeading;
+            _root.transform.Find("TabBar").gameObject.SetActive(!_focusedPage);
+            _workbenchButton.gameObject.SetActive(!_focusedPage);
+            var scroll = _root.transform.Find("Scroll").GetComponent<ScrollRect>();
+            ((RectTransform)scroll.transform).offsetMax = new Vector2(-12f, _focusedPage ? -54f : -96f);
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = 1f;
+            _contentArea.anchoredPosition = Vector2.zero;
             _noticeText = "";
             WorldAlertHud.HideToast();
             _root.SetActive(true);
@@ -233,6 +277,27 @@ namespace Mgt2SiliconEraWorld
             for (int k = 0; k < _storyDraftSlots.Length; k++) _storyDraftSlots[k] = 0;
         }
 
+        // Only rebuild visible cards when their data changes. UI actions refresh immediately.
+        private static long _displayKey;
+        private static long ReadDisplayKey()
+        {
+            mainScript main = SiliconEraWorldPlugin.GetMainCached();
+            if (main == null) return long.MinValue;
+            unchecked
+            {
+                long key = (main.year * 13L + main.month) * 6L + main.week;
+                key = key * 31 + main.money;
+                key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
+                key = key * 31 + WorldState.NextId;
+                key = key * 31 + WorldState.CountPendingEvents();
+                key = key * 31 + WorldState.AiReviews.Count;
+                key = key * 31 + (AiReviewEngine.IsBusy ? 1 : 0);
+                key = key * 31 + WorldState.Feed.Count;
+                if (AiReviewEngine.LastStatusMessage != null) key = key * 31 + AiReviewEngine.LastStatusMessage.GetHashCode();
+                return key;
+            }
+        }
+
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
@@ -241,7 +306,8 @@ namespace Mgt2SiliconEraWorld
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 1.5f;
-                RefreshUi();
+                LivingWorldAndAiEngine.DrainLlmQueue();
+                if (_displayKey != ReadDisplayKey()) RefreshUi();
             }
         }
 
@@ -267,11 +333,11 @@ namespace Mgt2SiliconEraWorld
 
             // Header
             var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
-            CreateText(hdr.transform, "硅谷纪元 · 行业生态中心（AI 评测 / 专利引擎评奖 / 宿敌狙击 / 动态事件 / 剧情工坊）", 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-322f, 0f));
+            _heading = CreateText(hdr.transform, FullHeading, 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-482f, 0f));
 
-            CreateButton(hdr.transform, NativeOptimizationWindow.TranslateForBridge("制作优化工作台 [Ctrl+Shift+O]"), ColBtnGreen, Color.white, 11,
-                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-310f, -14f), new Vector2(-90f, 14f),
+            _workbenchButton = CreateButton(hdr.transform, NativeOptimizationWindow.TranslateForBridge("制作优化工作台 [Ctrl+Shift+O]"), ColBtnGreen, Color.white, 11,
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-470f, -14f), new Vector2(-90f, 14f),
                 delegate { Close(); NativeOptimizationWindow.Open(); });
 
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
@@ -289,7 +355,7 @@ namespace Mgt2SiliconEraWorld
                 int idx = i;
                 var b = CreateButton(tabBar.transform, titles[i], ColBtn, ColDark, 13,
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                    new Vector2(12f + i * (tw + 9f), -16f), new Vector2(12f + i * (tw + 9f) + tw, 16f),
+                    new Vector2(12f + i * (tw + 9f), -20f), new Vector2(12f + i * (tw + 9f) + tw, 20f),
                     delegate { _activeTab = idx; _noticeText = ""; RefreshUi(); });
                 _tabImgs[i] = b.GetComponent<Image>();
                 _tabLbls[i] = b.GetComponentInChildren<Text>();
@@ -341,6 +407,7 @@ namespace Mgt2SiliconEraWorld
 
         private static void RefreshUi()
         {
+            _displayKey = ReadDisplayKey();
             if (_root == null || _contentArea == null) return;
 
             int pending = WorldState.CountPendingEvents();
@@ -390,6 +457,12 @@ namespace Mgt2SiliconEraWorld
         // TAB 0: LIVE PLAYER COMMUNITY, WORLD-AWARE AI PRESS & BRIDGE CONTROL
         // =====================================================================
         private static void BuildCommunityTab(mainScript mS)
+        {
+            if (_contextReviewGameId < 0) BuildPressControls(mS);
+            BuildDossiers(mS);
+        }
+
+        private static void BuildPressControls(mainScript mS)
         {
             // v1.2.0 AI Deep Press & Living World Bridge Control Panel
             bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled.Value;
@@ -454,15 +527,24 @@ namespace Mgt2SiliconEraWorld
                     Vector2.zero, Vector2.one, new Vector2(12f, 8f), new Vector2(-12f, -8f));
             }
 
+        }
+
+        private static void BuildDossiers(mainScript mS)
+        {
             // v1.2.0 Era-Locked 3-Outlet Deep Press & Player Review Dossiers
-            if (WorldState.AiReviews.Count > 0)
+            int contextualReviewCount = 0;
+            for (int i = 0; i < WorldState.AiReviews.Count; i++)
+                if (_contextReviewGameId < 0 || WorldState.AiReviews[i].GameId == _contextReviewGameId) contextualReviewCount++;
+            if (contextualReviewCount > 0)
             {
                 AddSectionTitle("时代深度首发评测特刊（三家分歧媒体 + 玩家口碑 + 行业世界联动）");
-                int showRev = Math.Min(WorldState.AiReviews.Count, 5);
-                for (int i = 0; i < showRev; i++)
+                int shownRev = 0;
+                for (int i = 0; i < WorldState.AiReviews.Count && shownRev < 5; i++)
                 {
                     var rev = WorldState.AiReviews[i];
-                    bool expanded = (_expandedReviewId == rev.Id) || (i == 0 && _expandedReviewId == -1);
+                    if (_contextReviewGameId >= 0 && rev.GameId != _contextReviewGameId) continue;
+                    bool expanded = (_expandedReviewId == rev.Id) || (shownRev == 0 && _expandedReviewId == -1);
+                    shownRev++;
                     string badge = rev.FromLlm ? "[AI 实时大模型]" : "[世界感知离线版]";
                     string trail = (!string.IsNullOrEmpty(rev.TrailblazerVerdict) && rev.TrailblazerVerdict != "无开创性" && rev.TrailblazerVerdict != "None")
                         ? (" · 开创性：" + rev.TrailblazerVerdict)
@@ -491,10 +573,20 @@ namespace Mgt2SiliconEraWorld
                         CreateButton(full.transform, "收起", ColSubtle, ColDark, 11,
                             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-88f, -30f), new Vector2(-12f, -6f),
                             delegate { _expandedReviewId = -2; RefreshUi(); });
-                        CreateText(full.transform, rev.FullText, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                        Text reviewBody = CreateText(full.transform, rev.FullText, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
                             new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 8f), new Vector2(-12f, -34f));
+                        var cardLayout = full.GetComponent<LayoutElement>();
+                        var settings = reviewBody.GetGenerationSettings(new Vector2(824f, 0f));
+                        float measured = reviewBody.cachedTextGeneratorForLayout.GetPreferredHeight(reviewBody.text, settings) / reviewBody.pixelsPerUnit;
+                        cardLayout.minHeight = cardLayout.preferredHeight = Mathf.Max(cardH, 50f + Mathf.Ceil(measured));
                     }
                 }
+            }
+
+            if (_contextReviewGameId >= 0)
+            {
+                if (contextualReviewCount == 0) AddInfoCard("本作暂无深度评测。", ColCard, ColMuted, 48f);
+                return;
             }
 
             AddSectionTitle("实时社区热帖与大厂舆论动态");
@@ -510,7 +602,7 @@ namespace Mgt2SiliconEraWorld
                 Color bg = p.Sentiment > 0 ? ColGoodBg : (p.Sentiment < 0 ? ColBadBg : ColCard);
                 Color titleCol = p.Sentiment > 0 ? ColGoodText : (p.Sentiment < 0 ? ColBadText : ColDark);
 
-                var card = CreateLayoutCard(bg, 82f);
+                var card = CreateLayoutCard(bg, 112f);
                 string meta = string.Format("[{0}Y W{1}] {2}{3}   ·   点赞 {4:N0}",
                     p.Year, p.Week, p.Author, p.FromLlm ? " [LLM]" : "", p.Upvotes);
                 CreateText(card.transform, meta, 11, FontStyle.Bold, ColMuted, TextAnchor.UpperLeft,
@@ -904,11 +996,11 @@ namespace Mgt2SiliconEraWorld
         private static void BuildStoryWorkshopTab(mainScript mS)
         {
             // Top bar: Mode toggle (In-Dev Editor vs Studio Story Chronicle)
-            var topCard = CreateLayoutCard(ColInfoBg, 62f);
+            var topCard = CreateLayoutCard(ColInfoBg, 94f);
             CreateText(topCard.transform,
                 "【游戏剧情设定工坊】5 槽位 × 20 标签（320 万种组合）· 真实引擎研发可提前解锁 ★ 先驱标签 · 联动品质/热度/话题销量与 AI 深度评测！",
                 12, FontStyle.Bold, ColInfoText, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -4f));
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -58f), new Vector2(-12f, -4f));
 
             CreateButton(topCard.transform,
                 _storyShowChronicle ? "切换至：开发中游戏编剧" : "● 当前：开发中游戏编剧",
@@ -1050,7 +1142,7 @@ namespace Mgt2SiliconEraWorld
                     RefreshUi();
                 });
 
-            // 5 Curated Tag Slots (5 columns x 4 rows = 20 tags per slot)
+            // 5 Curated Tag Slots (4 columns x 5 rows = 20 tags per slot)
             Color colAheadBg = new Color32(114, 72, 184, 255);
             Color colLockedBg = new Color32(214, 218, 224, 255);
             Color colLockedFg = new Color32(142, 150, 160, 255);
@@ -1060,17 +1152,17 @@ namespace Mgt2SiliconEraWorld
             {
                 var slot = GameStoryEngine.Slots[s];
                 bool ignoredTone = (s == 4 && pureMode);
-                var scard = CreateLayoutCard(ColCard, 154f);
+                var scard = CreateLayoutCard(ColCard, 286f);
                 CreateText(scard.transform,
                     "【槽位 " + (s + 1) + " · " + slot.Name + "】"
                     + (ignoredTone ? "（当前已选「无剧情纯玩法」，结局基调自动忽略）" : ("当前选择：" + slot.Tags[_storyDraftSlots[s]].Label)),
                     13, FontStyle.Bold, ignoredTone ? ColMuted : ColDark, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -4f));
 
-                int cols = 5;
-                float cellW = 166f;
+                int cols = 4;
+                float cellW = 208f;
                 float gapX = 6f;
-                float cellH = 26f;
+                float cellH = 46f;
                 float gapY = 4f;
 
                 for (int t = 0; t < slot.Tags.Length; t++)
@@ -1221,7 +1313,7 @@ namespace Mgt2SiliconEraWorld
             rt.offsetMax = oMax;
             var t = go.GetComponent<Text>();
             t.font = _font;
-            t.fontSize = size;
+            t.fontSize = Mathf.Max(size, 13);
             t.fontStyle = style;
             t.color = col;
             t.alignment = align;

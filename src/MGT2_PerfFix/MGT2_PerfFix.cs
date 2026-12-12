@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Threading;
 using BepInEx;
 using BepInEx.Configuration;
@@ -10,52 +12,50 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2PerfFix
 {
-    // Reduces recurring scene scans and routine weekly log traffic through runtime patches.
-    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.1.0")]
+    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.2.0")]
     public sealed class PerfFixPlugin : BaseUnityPlugin
     {
-        internal static ManualLogSource Log;
+        private static ManualLogSource _log;
         private Harmony _harmony;
         private int _patchedDebugOverloads;
         private static ConfigEntry<bool> _suppressVerboseModDebugLogs;
         private static long _suppressedDebugLogCount;
-        private static readonly string[] VerboseDebugLogPrefixes = {
-            "[StockAI]", "[MiyoStockMarket] Updating Weekly Stocks",
+        private static long _skippedStockAiLogBuilds;
+        private static long _sceneSearchCount;
+        private static int _stockAiLogSites;
+        private static readonly string[] PlatformLogPrefixes =
+        {
             "P_PC:", "P_CONSOLE:", "P_HANDHELD:", "P_PHONE:", "P_ARCADE:"
         };
 
-        // Cumulative for this process. QA can take the difference across one weekly update.
-        public static long SuppressedDebugLogCount
-        {
-            get { return Interlocked.Read(ref _suppressedDebugLogCount); }
-        }
+        private static readonly MethodInfo DebugLog = typeof(Debug).GetMethod("Log", new[] { typeof(object) });
+        private static readonly MethodInfo ConcatStringArray = typeof(string).GetMethod("Concat", new[] { typeof(string[]) });
 
         private static mainScript _cachedMain;
         private static GUI_Main _cachedGuiMain;
         private static Menu_Bank _cachedMenuBank;
         private static float _nextMainScan;
+        private static float _nextGuiScan;
         private static float _nextBankScan;
 
-        // Cached reflection for MiyoStockMarket.PlayerFinancialUI
-        private static FieldInfo _fiPfMs;
-        private static FieldInfo _fiPfGui;
-        private static FieldInfo _fiPfBank;
-        private static FieldInfo _fiPfLegalRep;
-        private static Type _tStockMgr;
-        private static FieldInfo _fiStockInst;
-        private static FieldInfo _fiStockInit;
-        private static MethodInfo _miStockInit;
+        public static long SuppressedDebugLogCount
+        {
+            get { return Interlocked.Read(ref _suppressedDebugLogCount); }
+        }
 
-        // Cached reflection for MGT2ChartEnhance.ChartPlugin
-        private static FieldInfo _fiChartEnabled;
-        private static FieldInfo _fiChartKey;
-        private static FieldInfo _fiChartOpen;
-        private static FieldInfo _fiChartLastStamp;
-        private static MethodInfo _miChartSample;
+        public static long SkippedStockAiLogBuilds
+        {
+            get { return Interlocked.Read(ref _skippedStockAiLogBuilds); }
+        }
+
+        public static long SceneSearchCount
+        {
+            get { return Interlocked.Read(ref _sceneSearchCount); }
+        }
 
         private void Awake()
         {
-            Log = Logger;
+            _log = Logger;
             _harmony = new Harmony("mgt2.perffix");
             _suppressVerboseModDebugLogs = Config.Bind("Logging", "SuppressVerboseModDebugLogs", true,
                 "Suppress recurring stock AI trade and platform share messages sent to Unity Debug.Log. Warnings, errors and startup messages remain enabled.");
@@ -66,21 +66,28 @@ namespace Mgt2PerfFix
 
         private void Start()
         {
-            // Patch mod updates after all plugins have loaded.
+            // Keep the original mod methods and other Harmony patches in place.
+            // Replace only the verified Unity object lookups in their bodies.
             int patched = 0;
-            if (PatchPlayerFinancialUi()) patched++;
-            if (PatchChartPlugin()) patched++;
-            Log.LogInfo("MGT2 Performance Fix 1.1.0 active (patched " + patched + " hot Update loops and "
-                + _patchedDebugOverloads + " Debug.Log overloads; verbose log suppression "
-                + (_suppressVerboseModDebugLogs.Value ? "enabled" : "disabled") + ").");
+            if (PatchModMethod("MiyoStockMarket.PlayerFinancialUI", "Update", "ReplaceSceneLookups", Type.EmptyTypes)) patched++;
+            if (PatchModMethod("MGT2ChartEnhance.ChartPlugin", "Update", "ReplaceSceneLookups", Type.EmptyTypes)) patched++;
+            if (PatchModMethod("MiyoStockMarket.StockMarketManager", "Update", "ReplaceSceneLookups", Type.EmptyTypes)) patched++;
+            if (PatchModMethod("MiyoStockMarket.StockMarketManager", "UpdateStocks", "ReplaceSceneLookups", Type.EmptyTypes)) patched++;
+            if (PatchModMethod("MiyoStockMarket.StockMarketUI", "OnGUI", "ReplaceSceneLookups", Type.EmptyTypes)) patched++;
+            PatchModMethod("MiyoStockMarket.StockMarketManager", "SimulateAiTrading", "GuardStockAiLogFormatting",
+                new[] { typeof(bool) });
+            _log.LogInfo("MGT2 Performance Fix 1.2.0 active (cached scene lookups in " + patched + " methods, "
+                + _stockAiLogSites + " guarded stock AI log sites, and " + _patchedDebugOverloads
+                + " filtered Debug.Log overloads).");
         }
 
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (_harmony != null) _harmony.UnpatchSelf();
             ResetSceneCaches();
             _suppressVerboseModDebugLogs = null;
-            if (_harmony != null) _harmony.UnpatchSelf();
+            _stockAiLogSites = 0;
         }
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -94,6 +101,7 @@ namespace Mgt2PerfFix
             _cachedGuiMain = null;
             _cachedMenuBank = null;
             _nextMainScan = 0f;
+            _nextGuiScan = 0f;
             _nextBankScan = 0f;
         }
 
@@ -101,228 +109,230 @@ namespace Mgt2PerfFix
         {
             try
             {
-                var original = typeof(Debug).GetMethod("Log", BindingFlags.Public | BindingFlags.Static,
-                    null, parameters, null);
-                if (original == null)
-                {
-                    Log.LogWarning("Unity Debug.Log overload with " + parameters.Length + " argument(s) was not found.");
-                    return 0;
-                }
-                var prefix = typeof(PerfFixPlugin).GetMethod("Prefix_DebugLog", BindingFlags.Static | BindingFlags.NonPublic);
-                _harmony.Patch(original, prefix: new HarmonyMethod(prefix));
+                var original = typeof(Debug).GetMethod("Log", parameters);
+                if (original == null) return 0;
+                _harmony.Patch(original, prefix: new HarmonyMethod(typeof(PerfFixPlugin), "Prefix_DebugLog"));
                 return 1;
             }
             catch (Exception ex)
             {
-                Log.LogWarning("Skip Unity Debug.Log patch with " + parameters.Length + " argument(s): " + ex.Message);
+                _log.LogWarning("Skip Unity Debug.Log patch with " + parameters.Length + " argument(s): " + ex.Message);
                 return 0;
             }
         }
 
         private static bool Prefix_DebugLog(object __0)
         {
-            ConfigEntry<bool> setting = _suppressVerboseModDebugLogs;
-            if (setting == null || !setting.Value) return true;
-
-            // Inspect only string payloads so custom objects keep their original logger behavior.
-            string message = __0 as string;
-            if (string.IsNullOrEmpty(message) || (message[0] != '[' && message[0] != 'P')) return true;
-            for (int i = 0; i < VerboseDebugLogPrefixes.Length; i++)
+            var message = __0 as string;
+            if (string.IsNullOrEmpty(message) || (message[0] != '[' && message[0] != 'P') ||
+                !SuppressVerboseLogs()) return true;
+            if (message[0] == '[')
             {
-                if (!message.StartsWith(VerboseDebugLogPrefixes[i], StringComparison.Ordinal)) continue;
-                Interlocked.Increment(ref _suppressedDebugLogCount);
-                return false;
+                if (message.StartsWith("[StockAI]", StringComparison.Ordinal) ||
+                    message.StartsWith("[MiyoStockMarket] Updating Weekly Stocks", StringComparison.Ordinal))
+                    return SuppressLog();
+                return true;
+            }
+            for (int i = 0; i < PlatformLogPrefixes.Length; i++)
+            {
+                if (message.StartsWith(PlatformLogPrefixes[i], StringComparison.Ordinal))
+                    return SuppressLog();
             }
             return true;
         }
 
+        private static bool SuppressVerboseLogs()
+        {
+            ConfigEntry<bool> setting = _suppressVerboseModDebugLogs;
+            return setting != null && setting.Value;
+        }
+
+        private static bool SuppressLog()
+        {
+            Interlocked.Increment(ref _suppressedDebugLogCount);
+            return false;
+        }
+
+        private static bool ShouldBuildStockAiLog()
+        {
+            if (!SuppressVerboseLogs()) return true;
+            Interlocked.Increment(ref _skippedStockAiLogBuilds);
+            return SuppressLog();
+        }
+
         private static Type FindType(string fullName)
         {
-            var asms = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < asms.Length; i++)
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < assemblies.Length; i++)
             {
-                var t = asms[i].GetType(fullName, false);
-                if (t != null) return t;
+                var type = assemblies[i].GetType(fullName, false);
+                if (type != null) return type;
             }
             return null;
         }
 
-        private static mainScript GetMainCached()
-        {
-            if (_cachedMain != null) return _cachedMain;
-            float now = Time.unscaledTime;
-            if (now < _nextMainScan) return null;
-            _nextMainScan = now + 0.5f;
-            _cachedMain = UnityEngine.Object.FindObjectOfType<mainScript>();
-            return _cachedMain;
-        }
-
-        private bool PatchPlayerFinancialUi()
+        private bool PatchModMethod(string typeName, string methodName, string transpilerName, Type[] parameters)
         {
             try
             {
-                var tUi = FindType("MiyoStockMarket.PlayerFinancialUI");
-                _tStockMgr = FindType("MiyoStockMarket.StockMarketManager");
-                if (tUi == null) return false;
-
-                var mUpdate = tUi.GetMethod("Update", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (mUpdate == null) return false;
-
-                const BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                _fiPfMs = tUi.GetField("mS", bf);
-                _fiPfGui = tUi.GetField("guiMain", bf);
-                _fiPfBank = tUi.GetField("menuBank", bf);
-                _fiPfLegalRep = tUi.GetField("legalRepInput", bf);
-
-                if (_tStockMgr != null)
-                {
-                    _fiStockInst = _tStockMgr.GetField("Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                    _fiStockInit = _tStockMgr.GetField("IsInitialized", bf);
-                    _miStockInit = _tStockMgr.GetMethod("Init", bf, null, new[] { typeof(mainScript) }, null);
-                }
-
-                var pre = typeof(PerfFixPlugin).GetMethod("Prefix_PlayerFinancialUI_Update", BindingFlags.Static | BindingFlags.NonPublic);
-                _harmony.Patch(mUpdate, prefix: new HarmonyMethod(pre));
+                Type type = FindType(typeName);
+                if (type == null) return false;
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo method = type.GetMethod(methodName, flags, null, parameters, null);
+                if (method == null) return false;
+                _harmony.Patch(method, transpiler: new HarmonyMethod(typeof(PerfFixPlugin), transpilerName));
                 return true;
             }
             catch (Exception ex)
             {
-                Log.LogWarning("Skip PlayerFinancialUI patch: " + ex.Message);
+                _log.LogWarning("Skip " + typeName + "." + methodName + " performance patch: " + ex.Message);
                 return false;
             }
         }
 
-        private bool PatchChartPlugin()
+        private static IEnumerable<CodeInstruction> ReplaceSceneLookups(
+            IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
-            try
+            int replacements = 0;
+            foreach (CodeInstruction instruction in instructions)
             {
-                var tChart = FindType("MGT2ChartEnhance.ChartPlugin");
-                if (tChart == null) return false;
-
-                var mUpdate = tChart.GetMethod("Update", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (mUpdate == null) return false;
-
-                const BindingFlags bf = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-                _fiChartEnabled = tChart.GetField("CfgEnabled", bf);
-                _fiChartKey = tChart.GetField("CfgPanelKey", bf);
-                _fiChartOpen = tChart.GetField("_open", bf);
-                _fiChartLastStamp = tChart.GetField("_lastStamp", bf);
-                _miChartSample = tChart.GetMethod("Sample", bf, null, new[] { typeof(mainScript) }, null);
-
-                if (_fiChartEnabled == null || _fiChartKey == null || _fiChartOpen == null || _fiChartLastStamp == null || _miChartSample == null)
+                var method = instruction.operand as MethodInfo;
+                if (instruction.opcode == OpCodes.Call && method != null && method.IsGenericMethod &&
+                    method.DeclaringType == typeof(UnityEngine.Object) && method.Name == "FindObjectOfType" &&
+                    method.GetParameters().Length == 0)
                 {
-                    Log.LogWarning("ChartPlugin fields missing: en=" + (_fiChartEnabled != null)
-                        + " key=" + (_fiChartKey != null) + " open=" + (_fiChartOpen != null)
-                        + " stamp=" + (_fiChartLastStamp != null) + " sample=" + (_miChartSample != null));
-                    return false;
-                }
-
-                var pre = typeof(PerfFixPlugin).GetMethod("Prefix_ChartPlugin_Update", BindingFlags.Static | BindingFlags.NonPublic);
-                _harmony.Patch(mUpdate, prefix: new HarmonyMethod(pre));
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Log.LogWarning("Skip ChartPlugin patch: " + ex.Message);
-                return false;
-            }
-        }
-
-        private static bool Prefix_PlayerFinancialUI_Update(object __instance)
-        {
-            if (__instance == null || _fiPfMs == null || _fiPfGui == null || _fiPfBank == null)
-                return true;
-
-            mainScript ms = (mainScript)_fiPfMs.GetValue(__instance);
-            if (ms == null)
-            {
-                ms = GetMainCached();
-                if (ms != null) _fiPfMs.SetValue(__instance, ms);
-            }
-
-            GUI_Main gm = (GUI_Main)_fiPfGui.GetValue(__instance);
-            if (gm == null)
-            {
-                if (_cachedGuiMain == null && Time.unscaledTime >= _nextBankScan)
-                {
-                    _cachedGuiMain = UnityEngine.Object.FindObjectOfType<GUI_Main>();
-                }
-                gm = _cachedGuiMain;
-                if (gm != null) _fiPfGui.SetValue(__instance, gm);
-            }
-
-            // Key fix: Menu_Bank is inactive until the Bank UI is opened, so FindObjectOfType<Menu_Bank>()
-            // previously scanned all 300,000+ Unity objects on EVERY frame!
-            // Instead, grab it once via GetComponentInChildren(true) or only scan when a menu is open (throttled).
-            Menu_Bank mb = (Menu_Bank)_fiPfBank.GetValue(__instance);
-            if (mb == null)
-            {
-                if (_cachedMenuBank != null)
-                {
-                    mb = _cachedMenuBank;
-                    _fiPfBank.SetValue(__instance, mb);
-                }
-                else if (Time.unscaledTime >= _nextBankScan)
-                {
-                    _nextBankScan = Time.unscaledTime + 1.0f;
-                    if (gm != null)
-                        mb = gm.GetComponentInChildren<Menu_Bank>(true);
-                    if (mb == null && gm != null && gm.menuOpen)
-                        mb = UnityEngine.Object.FindObjectOfType<Menu_Bank>();
-                    if (mb != null)
+                    string replacement = null;
+                    Type result = method.ReturnType;
+                    if (result == typeof(mainScript)) replacement = "GetMainCached";
+                    else if (result == typeof(GUI_Main)) replacement = "GetGuiCached";
+                    else if (result == typeof(Menu_Bank)) replacement = "GetBankCached";
+                    if (replacement != null)
                     {
-                        _cachedMenuBank = mb;
-                        _fiPfBank.SetValue(__instance, mb);
+                        instruction.operand = typeof(PerfFixPlugin).GetMethod(replacement,
+                            BindingFlags.Static | BindingFlags.NonPublic);
+                        replacements++;
                     }
                 }
+                yield return instruction;
             }
-
-            if (ms != null && _fiStockInst != null && _fiStockInit != null && _miStockInit != null)
-            {
-                var mgr = _fiStockInst.GetValue(null) as UnityEngine.Object;
-                if (mgr != null && !(bool)_fiStockInit.GetValue(mgr))
-                {
-                    _miStockInit.Invoke(mgr, new object[] { ms });
-                }
-            }
-
-            if (_fiPfLegalRep != null && ms != null)
-            {
-                string rep = (string)_fiPfLegalRep.GetValue(__instance);
-                if (string.IsNullOrEmpty(rep) && !string.IsNullOrEmpty(ms.playerName))
-                    _fiPfLegalRep.SetValue(__instance, ms.playerName);
-            }
-
-            return false;
+            if (replacements == 0)
+                _log.LogWarning("No scene lookups matched in " + original.DeclaringType.FullName + "." + original.Name);
         }
 
-        private static bool Prefix_ChartPlugin_Update(object __instance)
+        private static mainScript GetMainCached()
         {
-            if (__instance == null) return true;
+            return FindActiveCached(ref _cachedMain, ref _nextMainScan);
+        }
 
-            var cfgEnabled = _fiChartEnabled.GetValue(__instance) as ConfigEntry<bool>;
-            if (cfgEnabled == null || !cfgEnabled.Value) return false;
+        private static GUI_Main GetGuiCached()
+        {
+            return FindActiveCached(ref _cachedGuiMain, ref _nextGuiScan);
+        }
 
-            var cfgKey = _fiChartKey.GetValue(__instance) as ConfigEntry<KeyCode>;
-            if (cfgKey != null && Input.GetKeyDown(cfgKey.Value))
+        private static T FindActiveCached<T>(ref T cached, ref float nextScan) where T : Component
+        {
+            if (cached != null && cached.gameObject.activeInHierarchy) return cached;
+            float now = Time.unscaledTime;
+            if (now < nextScan) return null;
+            nextScan = now + 0.5f;
+            Interlocked.Increment(ref _sceneSearchCount);
+            cached = UnityEngine.Object.FindObjectOfType<T>();
+            return cached;
+        }
+
+        private static Menu_Bank GetBankCached()
+        {
+            if (_cachedMenuBank != null) return _cachedMenuBank;
+            float now = Time.unscaledTime;
+            if (now < _nextBankScan) return null;
+            _nextBankScan = now + 0.5f;
+            GUI_Main gui = GetGuiCached();
+            if (gui != null)
             {
-                bool open = (bool)_fiChartOpen.GetValue(__instance);
-                _fiChartOpen.SetValue(__instance, !open);
+                _cachedMenuBank = gui.GetComponentInChildren<Menu_Bank>(true);
+                if (_cachedMenuBank == null && gui.menuOpen)
+                {
+                    Interlocked.Increment(ref _sceneSearchCount);
+                    _cachedMenuBank = UnityEngine.Object.FindObjectOfType<Menu_Bank>();
+                }
+            }
+            return _cachedMenuBank;
+        }
+
+        private static IEnumerable<CodeInstruction> GuardStockAiLogFormatting(
+            IEnumerable<CodeInstruction> instructions, ILGenerator generator, MethodBase original)
+        {
+            var code = new List<CodeInstruction>(instructions);
+            var sites = new List<KeyValuePair<int, int>>();
+            for (int i = 0; i + 4 < code.Count; i++)
+            {
+                // The installed stock mod has two ten-part messages, one per
+                // side of a trade. Verify the formatting-only block before branching.
+                if (code[i].opcode != OpCodes.Ldc_I4_S || Convert.ToInt32(code[i].operand) != 10 ||
+                    code[i + 1].opcode != OpCodes.Newarr || !Equals(code[i + 1].operand, typeof(string)) ||
+                    code[i + 2].opcode != OpCodes.Dup || code[i + 3].opcode != OpCodes.Ldc_I4_0 ||
+                    code[i + 4].opcode != OpCodes.Ldstr || !Equals(code[i + 4].operand, "[StockAI] ")) continue;
+                int after = FindEndOfStockLog(code, i, original.DeclaringType);
+                if (after >= 0) sites.Add(new KeyValuePair<int, int>(i, after));
+            }
+            if (sites.Count != 2)
+            {
+                _stockAiLogSites = 0;
+                _log.LogWarning("Stock AI log formatting is unchanged because its two expected call sites did not match.");
+                return code;
             }
 
-            // Key fix: use cached mainScript instead of FindObjectOfType<mainScript>() every single frame!
-            mainScript ms = GetMainCached();
-            if (ms == null) return false;
+            var guard = typeof(PerfFixPlugin).GetMethod("ShouldBuildStockAiLog",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            for (int i = sites.Count - 1; i >= 0; i--)
+            {
+                int start = sites[i].Key;
+                int next = sites[i].Value;
+                Label skip = generator.DefineLabel();
+                code[next].labels.Add(skip);
+                var condition = new CodeInstruction(OpCodes.Call, guard);
+                condition.labels.AddRange(code[start].labels);
+                code[start].labels.Clear();
+                code.Insert(start, condition);
+                code.Insert(start + 1, new CodeInstruction(OpCodes.Brfalse, skip));
+            }
+            _stockAiLogSites = sites.Count;
+            return code;
+        }
 
-            int stamp = ms.year * 10000 + ms.month * 100 + ms.week;
-            int lastStamp = (int)_fiChartLastStamp.GetValue(__instance);
-            if (stamp == lastStamp) return false;
+        private static int FindEndOfStockLog(List<CodeInstruction> code, int start, Type stockType)
+        {
+            if (code[start].blocks.Count != 0) return -1;
+            for (int i = start + 1; i + 2 < code.Count; i++)
+            {
+                CodeInstruction instruction = code[i];
+                if (instruction.labels.Count != 0 || instruction.blocks.Count != 0) return -1;
+                MethodInfo call = instruction.operand as MethodInfo;
+                if (instruction.opcode == OpCodes.Call && Equals(call, ConcatStringArray))
+                {
+                    CodeInstruction log = code[i + 1];
+                    return log.opcode == OpCodes.Call && Equals(log.operand, DebugLog) &&
+                        log.labels.Count == 0 && log.blocks.Count == 0 && code[i + 2].blocks.Count == 0
+                         ? i + 2 : -1;
+                }
+                if (!IsStockFormatInstruction(instruction, call, stockType)) return -1;
+            }
+            return -1;
+        }
 
-            if (lastStamp >= 0)
-                _miChartSample.Invoke(_miChartSample.IsStatic ? null : __instance, new object[] { ms });
-
-            _fiChartLastStamp.SetValue(__instance, stamp);
-            return false;
+        private static bool IsStockFormatInstruction(CodeInstruction instruction, MethodInfo call, Type stockType)
+        {
+            OpCode op = instruction.opcode;
+            if (op == OpCodes.Call)
+            {
+                if (call == null) return false;
+                return (call.DeclaringType == stockType && call.Name == "StrategyName") ||
+                    (call.Name == "ToString" && (call.DeclaringType == typeof(long) || call.DeclaringType == typeof(float)));
+            }
+            return op == OpCodes.Newarr || op == OpCodes.Dup || op == OpCodes.Stelem_Ref ||
+                op == OpCodes.Ldloc_1 || op == OpCodes.Ldloca_S || op == OpCodes.Ldfld || op == OpCodes.Ldflda ||
+                op == OpCodes.Ldstr || op == OpCodes.Ldc_I4_S ||
+                (op.Value >= OpCodes.Ldc_I4_0.Value && op.Value <= OpCodes.Ldc_I4_8.Value);
         }
     }
 }

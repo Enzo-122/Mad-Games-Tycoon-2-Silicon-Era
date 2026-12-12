@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -177,9 +178,43 @@ namespace Mgt2Localization
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(1920f, 1080f);
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                ApplyLanguageScale(scaler);
                 scaler.matchWidthOrHeight = 0.5f;
             }
             return _fallbackCanvas.transform;
+        }
+
+        internal static void ApplyUiScale(float scale)
+        {
+            if (_fallbackCanvas == null) return;
+            CanvasScaler scaler = _fallbackCanvas.GetComponent<CanvasScaler>();
+            if (scaler != null) ApplyLanguageScale(scaler, scale);
+        }
+
+        private static void ApplyLanguageScale(CanvasScaler scaler)
+        {
+            float scale = 1.10f;
+            try
+            {
+                Type type = Type.GetType("Mgt2SiliconEraWorld.WorldUiScale, MGT2_SiliconEraWorld");
+                if (type != null)
+                {
+                    PropertyInfo value = type.GetProperty("Value", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (value != null) scale = Convert.ToSingle(value.GetValue(null, null));
+                }
+            }
+            catch { }
+            ApplyLanguageScale(scaler, scale);
+        }
+
+        private static void ApplyLanguageScale(CanvasScaler scaler, float scale)
+        {
+            // CanvasScaler uses a logarithmic blend at match = 0.5.
+            float ratio = Screen.height > 0 ? Screen.width / (float)Screen.height : 16f / 9f;
+            float aspect = Mathf.Sqrt(Mathf.Max(0.001f, ratio * 9f / 16f));
+            float fit = Mathf.Min(1920f * aspect / 1084f, 1080f / (744f * aspect));
+            float effective = Mathf.Min(Mathf.Clamp(scale, 0.90f, 1.40f), fit);
+            scaler.referenceResolution = new Vector2(1920f / effective, 1080f / effective);
         }
 
         private static void EnsureAssets()
@@ -376,7 +411,7 @@ namespace Mgt2Localization
             go.transform.SetParent(parent, false);
             var t = go.GetComponent<Text>();
             t.font = _uiFont;
-            t.fontSize = size;
+            t.fontSize = Mathf.Max(size, 13);
             t.fontStyle = style;
             t.color = color;
             t.alignment = align;
