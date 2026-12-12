@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.5.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.5.1")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -31,6 +31,8 @@ namespace Mgt2SiliconEraWorld
         internal static ConfigEntry<bool> CfgEnableEngineTradeoffs;
         internal static ConfigEntry<bool> CfgEnableAwardLobbying;
         internal static ConfigEntry<bool> CfgEnableGameStory;
+        internal static ConfigEntry<bool> CfgShowExactStoryNumbers;
+        internal const int DefaultReviewTokens = 2000;
         internal static ConfigEntry<bool> CfgShowFloatingDockPill;
         internal static ConfigEntry<float> CfgUiScale;
 
@@ -79,6 +81,8 @@ namespace Mgt2SiliconEraWorld
                 "v1.1.1: Private in-house engines start with an onboarding curve (slower dev + more bugs on Games 0-1) and unlock exclusive Mastery bonuses on Games 3+. Sold/3rd-party engines are neutral.");
             CfgEnableAwardLobbying = Config.Bind("Gameplay", "EnableAwardLobbyingAndBacklash", true,
                 "v1.1.1: Enables annual Mad Games Awards lobbying/bribery with real scandal backlash when lobbying low-scoring games.");
+            CfgShowExactStoryNumbers = Config.Bind("Gameplay", "ShowExactStoryNumbers", false,
+                "Show precise story modifiers in the Story Workshop instead of the creative director's notes. This does not change the simulation.");
             CfgEnableGameStory = Config.Bind("Gameplay", "EnableGameStoryWorkshop", true,
                 "v1.3.0: Enables the 100-tag Custom Game Story Workshop (Ctrl+Shift+G) with real EngineFeatures tech-ahead unlocks, quality/hype/controversy tradeoffs, and AI press review integration.");
             CfgShowFloatingDockPill = Config.Bind("UI", "ShowFloatingDockPill", true,
@@ -97,8 +101,9 @@ namespace Mgt2SiliconEraWorld
                 "Bearer API key (leave empty for local Ollama).");
             CfgLlmTemperature = Config.Bind("OptionalLLM", "Temperature", 1.0f,
                 "Sampling temperature for AI reviews (0.2 - 1.5; default 1.0 gives vivid press & player voices).");
-            CfgLlmMaxTokens = Config.Bind("OptionalLLM", "MaxTokens", 1200,
-                "Maximum response tokens per AI deep review (default 1200).");
+            CfgLlmMaxTokens = Config.Bind("OptionalLLM", "MaxTokens", DefaultReviewTokens,
+                new ConfigDescription("Maximum response tokens per AI review. Higher limits can increase provider charges.",
+                    new AcceptableValueRange<int>(64, 4096)));
             CfgLlmTimeoutSec = Config.Bind("OptionalLLM", "TimeoutSeconds", 60,
                 "HTTP request timeout in seconds for async LLM reviews.");
             CfgEnableExternalAiGameDescBridge = Config.Bind("OptionalLLM", "EnableExternalAiGameDescBridge", true,
@@ -150,7 +155,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.5.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.5.1 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");

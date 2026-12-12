@@ -42,6 +42,12 @@ namespace Mgt2SiliconEraWorld
         private static bool _storyShowChronicle;
         private static readonly int[] _storyDraftSlots = new int[5];
         private static int _storyDraftLoadedGameId = -1;
+        private static int _storyDraftSession;
+        private static bool _lastExactPreview;
+        private static bool ExactPreview
+        {
+            get { return SiliconEraWorldPlugin.CfgShowExactStoryNumbers != null && SiliconEraWorldPlugin.CfgShowExactStoryNumbers.Value; }
+        }
 
         // Vanilla MGT2 authentic palette
         private static readonly Color ColBg = new Color32(236, 239, 243, 255);
@@ -302,7 +308,11 @@ namespace Mgt2SiliconEraWorld
         {
             if (!IsOpen) return;
             // Don't auto-rebuild DOM every 1.5s while the player is scrolling & picking Story Workshop tags!
-            if (_activeTab == 4) return;
+            if (_activeTab == 4)
+            {
+                if (_lastExactPreview != ExactPreview) RefreshUi();
+                return;
+            }
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 1.5f;
@@ -407,6 +417,7 @@ namespace Mgt2SiliconEraWorld
 
         private static void RefreshUi()
         {
+            _lastExactPreview = ExactPreview;
             _displayKey = ReadDisplayKey();
             if (_root == null || _contentArea == null) return;
 
@@ -993,6 +1004,36 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         // TAB 4: CUSTOM GAME STORY WORKSHOP & STUDIO CHRONICLE (v1.3.0)
         // =====================================================================
+        private static string StoryNote(GameStoryEngine.StoryEvaluation e)
+        {
+            if (e.IsPureGameplay) return "剧情退到幕后，每一次操作的手感都会被玩家记住。";
+            if (e.NarrativeDifficulty >= 2 || e.ControversyLevel >= 2)
+            {
+                if (e.DesignerCount > 0 && e.DesignerQualityBonus > 0.004f)
+                    return "团队有把握驾驭这场冒险。只要伏笔落得准，结局也许会让玩家争论很多年。";
+                if (e.DesignerCount > 0 && e.DesignerQualityBonus < -0.004f)
+                    return "转折太密，团队可能顾不上铺垫。先让玩家在乎主角，再揭开最后的秘密。";
+                return "这套构想野心十足。有人会奉它为经典，也有人可能在反转时失去耐心。";
+            }
+            if (e.TechAheadCount > 0) return "新技术给了故事一副新面孔。让玩家亲手发现它的妙处，惊喜才会长久。";
+            if (e.HarmonyLevel >= 2) return "主角的愿望与这个世界的冲突紧紧相扣。最后的抉择或许会让玩家迟迟不愿按下确认。";
+            if (e.DesignerCount > 0 && e.DesignerQualityBonus < -0.004f)
+                return "故事的方向很清楚。留些时间打磨关键场景，别让人物的选择显得仓促。";
+            return "故事的骨架已经立住了。一个让玩家意外的小细节，或许就能让角色活起来。";
+        }
+
+        private static string SignedEffect(float value)
+        {
+            return value.ToString("+0.##;-0.##;0", System.Globalization.CultureInfo.CurrentCulture);
+        }
+
+        private static string StoryNumbers(GameStoryEngine.StoryEvaluation e)
+        {
+            string format = NativeOptimizationWindow.TranslateForBridge("评测点数 {0}% · 发售热度 {1} · 首月话题销量 {2}% · 预计 IP 声望 {3}");
+            return string.Format(System.Globalization.CultureInfo.CurrentCulture, format, SignedEffect(e.QualityBonus * 100f),
+                SignedEffect(e.LaunchHypeBonus), SignedEffect(e.SalesBuzzMult > 1.01f ? (e.SalesBuzzMult - 1f) * 100f : 0f), SignedEffect(e.IpPreLaunchEstimate));
+        }
+
         private static void BuildStoryWorkshopTab(mainScript mS)
         {
             // Top bar: Mode toggle (In-Dev Editor vs Studio Story Chronicle)
@@ -1042,8 +1083,9 @@ namespace Mgt2SiliconEraWorld
             _storySelectedGameId = targetGame.myID;
 
             // Load existing story draft when switching to a different game
-            if (_storyDraftLoadedGameId != targetGame.myID)
+            if (_storyDraftLoadedGameId != targetGame.myID || _storyDraftSession != WorldState.SessionGeneration)
             {
+                _storyDraftSession = WorldState.SessionGeneration;
                 _storyDraftLoadedGameId = targetGame.myID;
                 GameStoryRecord existing;
                 if (WorldState.Stories.TryGetValue(targetGame.myID, out existing))
@@ -1096,13 +1138,14 @@ namespace Mgt2SiliconEraWorld
             Color prevBg = eval.ControversyLevel >= 2 ? ColWarnBg : (eval.HarmonyLevel >= 2 || eval.TechAheadCount > 0 ? ColGoodBg : ColCard);
             Color prevHdr = eval.ControversyLevel >= 2 ? ColWarnText : (eval.HarmonyLevel >= 2 || eval.TechAheadCount > 0 ? ColGoodText : ColInfoText);
 
-            var prevCard = CreateLayoutCard(prevBg, 148f);
-            CreateText(prevCard.transform, "【实时剧情梗概与数值评估】" + eval.VerdictTitle, 14, FontStyle.Bold, prevHdr, TextAnchor.UpperLeft,
+            var prevCard = CreateLayoutCard(prevBg, 182f);
+            CreateText(prevCard.transform, ExactPreview ? "【实时剧情梗概与数值评估】" + eval.VerdictTitle : "创意总监手记", 14, FontStyle.Bold, prevHdr, TextAnchor.UpperLeft,
                 new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
             CreateText(prevCard.transform, syn, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -72f), new Vector2(-12f, -28f));
-            CreateText(prevCard.transform, eval.VerdictDetail, 12, FontStyle.Bold, prevHdr, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -106f), new Vector2(-12f, -74f));
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -88f), new Vector2(-12f, -28f));
+            Text directorNote = CreateText(prevCard.transform, ExactPreview ? StoryNumbers(eval) : StoryNote(eval), 12, FontStyle.Bold, prevHdr, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -138f), new Vector2(-12f, -90f));
+            directorNote.name = "StoryDirectorNote";
 
             // 3 Action buttons: Random Inspiration, Reset, Save to Game
             CreateButton(prevCard.transform, "随机灵感组合", ColBtnActive, Color.white, 12,
@@ -1246,7 +1289,7 @@ namespace Mgt2SiliconEraWorld
                 CreateText(card.transform, "《" + st.GameName + "》(" + yr + ") · " + st.VerdictTitle,
                     14, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
-                CreateText(card.transform, "标签：" + st.TagSummary + (string.IsNullOrEmpty(st.LaunchOutcome) ? "" : ("  |  " + st.LaunchOutcome)),
+                CreateText(card.transform, "标签：" + st.TagSummary + (string.IsNullOrEmpty(st.LaunchOutcome) ? "" : ("  |  " + NativeOptimizationWindow.TranslateForBridge(st.LaunchOutcome))),
                     11, FontStyle.Bold, ColInfoText, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -46f), new Vector2(-12f, -26f));
                 CreateText(card.transform, st.Synopsis, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,

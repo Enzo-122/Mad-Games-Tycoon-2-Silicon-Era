@@ -25,6 +25,10 @@
 
 ## ✨ Highlights / 核心特色
 
+- **v1.5.1 · Creative direction and AI reviews / 创意总监与 AI 深度评测**
+  - In **F1 → Silicon Era Living World**, set **Gameplay → ShowExactStoryNumbers** to see story modifiers. The default preview gives creative direction. Story outcomes factor in the team's average design skill (65%) and best designer (35%). Reviews now reserve separate space for gameplay and narrative. **OptionalLLM → MaxTokens** defaults to 2,000.
+  - 剧情工坊默认显示创意总监手记。在 **F1 → Silicon Era Living World → Gameplay** 开启 **ShowExactStoryNumbers** 可查看精确效果。设计能力取在岗游戏设计师平均值的 65% 和最高值的 35%。AI 评测将玩法与叙事分段，**OptionalLLM → MaxTokens** 默认 2,000。感谢 hudanping1 的建议。
+
 - **v1.5.0 · Research and native menus / 原版菜单与超前研发**
   - Open the new tools from Research, game design, release confirmation, reviews and My Games. Research one future technology at a time in single-player. Technologies must be scheduled for the next one to three years. Multiplayer is read-only. Thanks to eddie2465 for both ideas.
   - 从研究、游戏设计、发售确认、评分和「我的游戏」直接进入相应功能。单机每次可提前攻关一项未来一至三年计划开放的技术。联机只读。感谢 eddie2465 提供这两项建议。

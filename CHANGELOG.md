@@ -10,6 +10,32 @@
 ---
 
 
+## v1.5.1 (2026-12-12) — Creative direction / 创意总监手记
+
+Silicon Era v1.5.1 — Creative direction and deeper AI reviews
+
+Three fictional outlets now give gameplay, controls, visuals and sound their own space before turning to story, setting and technical polish. Each outlet gets two separate paragraphs. Five players share longer impressions in their own voices. The default AI response limit is now 2,000 tokens. You can adjust MaxTokens in F1. Longer responses may cost more with metered providers.
+
+The Story Workshop now considers both the average skill of your game designers and the strongest designer on staff. A seasoned team has a better chance of turning a risky story into a cult classic. An inexperienced team may struggle with a complex script. Your choices and their effects are saved with the project. Existing stories keep their previous balance until you save a new draft.
+
+Creative Director’s Notes replace the numerical preview by default. To see the exact effects, enable ShowExactStoryNumbers under Gameplay in the F1 settings for Silicon Era Living World. This changes only the preview.
+
+Back up saves and settings before updating. Keep a copy of any custom AI configuration and use the same modpack on all multiplayer machines.
+
+Thanks to hudanping1 for the suggestions.
+
+硅谷纪元 v1.5.1 — 创意总监手记与 AI 深度评测
+
+三家虚构媒体各用一段点评玩法、操作手感、画面和音效，再用一段讨论剧情、世界背景和技术优化。五位玩家也有更多篇幅讲述自己的游玩体验。AI 回复上限默认提高到 2,000 tokens，可在 F1 中调整 MaxTokens。使用按量计费的服务时，更长的回复可能增加费用。
+
+剧情工坊现在会参考在岗游戏设计师的平均能力和团队中最出色的设计师。资深团队更有机会把大胆的剧本做成经典，经验不足的团队驾驭复杂叙事则更容易失手。保存剧本时会记录相应效果，旧剧本沿用原有规则，直到你重新保存。
+
+默认由创意总监给出创作建议。想查看精确数值，可在 F1 的 Silicon Era Living World 设置中打开 Gameplay 下的 ShowExactStoryNumbers。切换显示方式不会改变结算。
+
+更新前请备份存档和配置。使用自定义 AI 接口的玩家请保留原有设置，联机各方请使用同一版本。
+
+感谢 hudanping1 提出的建议。
+
 ## v1.5.0 (2026-12-12) — Native Integration, Next-Gen R&D, UI Readability & Performance
 
 Silicon Era v1.5.0 — Native menus, next-gen research and readability

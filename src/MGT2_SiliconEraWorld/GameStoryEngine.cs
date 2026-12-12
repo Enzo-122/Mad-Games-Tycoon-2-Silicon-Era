@@ -23,6 +23,9 @@ namespace Mgt2SiliconEraWorld
     //  5. Deeply connected to AI Press Reviews (both Offline & Live LLM), WorldContextBridge, Community Feed, & Save Slots.
     internal static class GameStoryEngine
     {
+        private const int DefaultCultClassicThreshold = 80;
+        private const int DefaultBacklashThreshold = 76;
+
         internal sealed class StoryTagDef
         {
             public string Label;
@@ -55,7 +58,7 @@ namespace Mgt2SiliconEraWorld
         {
             public string VerdictTitle;
             public string VerdictDetail;
-            public float QualityBonus;       // -0.02 .. +0.10 applied in CalcReview
+            public float QualityBonus;       // -0.04 .. +0.14 applied in CalcReview
             public float LaunchHypeBonus;    // 0 .. +28 applied on launch
             public float SalesBuzzMult;      // 1.00 .. 1.18 for 4 weeks on launch
             public int ControversyLevel;     // 0=None, 1=Mild Debate, 2=High Controversy / Wild Mashup
@@ -63,6 +66,13 @@ namespace Mgt2SiliconEraWorld
             public int TechAheadCount;       // Count of ★ tags unlocked ahead of era via player R&D
             public bool IsPureGameplay;
             public int IpPreLaunchEstimate;  // Expected IP bonus if well received
+            public int DesignerCount;
+            public float AverageDesignSkill;
+            public float LeadDesignSkill;
+            public int NarrativeDifficulty; // 0=Pure Gameplay, 1=Standard, 2=Complex, 3=Ambitious
+            public float DesignerQualityBonus;
+            public int CultClassicThreshold;
+            public int BacklashThreshold;
         }
 
         internal static readonly StorySlotDef[] Slots = BuildSlots();
@@ -384,6 +394,64 @@ namespace Mgt2SiliconEraWorld
             return prefix + core;
         }
 
+        private static void ReadDesignerSkills(mainScript mS, ref StoryEvaluation ev)
+        {
+            // The vanilla personnel cache contains the local studio's employed Character objects.
+            // Applicants are stored separately, and multiplayer does not instantiate remote staff here.
+            var employees = mS != null ? mS.arrayCharactersScripts : null;
+            if (employees == null) return;
+
+            float totalSkill = 0f;
+            for (int i = 0; i < employees.Length; i++)
+            {
+                var employee = employees[i];
+                if (employee == null || employee.mS_ != mS || employee.myID <= 0 || employee.beruf != 0) continue;
+
+                float skill = employee.s_gamedesign;
+                if (float.IsNaN(skill) || float.IsInfinity(skill)) continue;
+                skill = Mathf.Clamp(skill, 0f, 100f);
+                totalSkill += skill;
+                ev.DesignerCount++;
+                ev.LeadDesignSkill = Mathf.Max(ev.LeadDesignSkill, skill);
+            }
+
+            if (ev.DesignerCount > 0)
+                ev.AverageDesignSkill = totalSkill / ev.DesignerCount;
+        }
+
+        private static int GetNarrativeDifficulty(int structure, int controversy, int techAheadCount)
+        {
+            if (controversy >= 2 || structure >= 13 || techAheadCount >= 2) return 3;
+            if (structure == 3 || structure >= 6 || techAheadCount == 1) return 2;
+            return 1;
+        }
+
+        private static void ApplyDesignerSkills(ref StoryEvaluation ev)
+        {
+            if (ev.DesignerCount == 0) return;
+
+            float designSkill = ev.AverageDesignSkill * 0.65f + ev.LeadDesignSkill * 0.35f;
+            float execution = (designSkill - 50f) / 50f;
+            float qualityAdjustment = execution * ev.NarrativeDifficulty *
+                (execution >= 0f ? 0.016f : 0.009f);
+            float baseQuality = ev.QualityBonus;
+            ev.QualityBonus = Mathf.Clamp(baseQuality + qualityAdjustment, -0.04f, 0.14f);
+            ev.DesignerQualityBonus = ev.QualityBonus - baseQuality;
+
+            if (ev.ControversyLevel >= 2)
+            {
+                int thresholdShift = Mathf.RoundToInt(execution * 5f);
+                ev.CultClassicThreshold -= thresholdShift;
+                ev.BacklashThreshold -= thresholdShift;
+            }
+            else if (ev.NarrativeDifficulty >= 2 && designSkill < 40f)
+            {
+                // A difficult but noncontroversial script can fall flat. This never grants a viral sales boost.
+                ev.BacklashThreshold = Mathf.RoundToInt(55f + (40f - designSkill) * 0.25f
+                    + (ev.NarrativeDifficulty == 3 ? 4f : 0f));
+            }
+        }
+
         // Evaluates real, balanced gameplay impact of the 5-tag combination + tech-ahead status!
         internal static StoryEvaluation Evaluate(mainScript mS, gameScript g, int[] indices)
         {
@@ -398,10 +466,13 @@ namespace Mgt2SiliconEraWorld
                 HarmonyLevel = 0,
                 TechAheadCount = 0,
                 IsPureGameplay = false,
-                IpPreLaunchEstimate = 6
+                IpPreLaunchEstimate = 6,
+                CultClassicThreshold = DefaultCultClassicThreshold,
+                BacklashThreshold = DefaultBacklashThreshold
             };
 
             if (indices == null || indices.Length < 5) return ev;
+            ReadDesignerSkills(mS, ref ev);
             int s0 = Mathf.Clamp(indices[0], 0, Slots[0].Tags.Length - 1);
             int s1 = Mathf.Clamp(indices[1], 0, Slots[1].Tags.Length - 1);
             int s2 = Mathf.Clamp(indices[2], 0, Slots[2].Tags.Length - 1);
@@ -450,7 +521,7 @@ namespace Mgt2SiliconEraWorld
             bool highTechHeroOrConflict = (s1 == 13 || s1 == 16 || s1 == 17 || s2 == 16); // Hacker / Programmer / Android / AI Rebellion
             bool wildMashup = ancientSetting && highTechHeroOrConflict;
 
-            bool plotKillControversy = (s4 == 1 && (s4 == 1 && (s3 == 3 || s3 == 6 || s3 == 17 || s2 == 0 || s2 == 1))) // 悲壮牺牲 + 反转/分支/寻亲复仇
+            bool plotKillControversy = (s4 == 1 && (s3 == 3 || s3 == 6 || s3 == 17 || s2 == 0 || s2 == 1)) // 悲壮牺牲 + 反转/分支/寻亲复仇
                                     || (s4 == 6 && s2 == 1); // 反转真相 + 复仇
             bool pretentiousDebate = (s4 == 15 || s4 == 16 || s4 == 14) // 虚无沉默 / 细思极恐 / 荒诞讽刺
                                   && (s3 == 3 || s3 == 7 || s3 == 13 || s3 == 17); // 多结局/碎片化/多周目/元叙事
@@ -480,6 +551,7 @@ namespace Mgt2SiliconEraWorld
             }
 
             ev.ControversyLevel = controversy;
+            ev.NarrativeDifficulty = GetNarrativeDifficulty(s3, controversy, aheadCount);
 
             // 5. Sequel continuity bonus
             bool hasPredecessor = FindPredecessorStory(mS, g) != null;
@@ -534,6 +606,8 @@ namespace Mgt2SiliconEraWorld
             }
 
             ev.QualityBonus = Mathf.Clamp(qBonus, -0.02f, 0.10f);
+            if (ev.ControversyLevel < 2) ev.BacklashThreshold = 0;
+            ApplyDesignerSkills(ref ev);
             ev.LaunchHypeBonus = Mathf.Clamp(hype, 0f, 28f);
             ev.SalesBuzzMult = buzzMult;
             ev.IpPreLaunchEstimate = ipEst;
@@ -543,7 +617,8 @@ namespace Mgt2SiliconEraWorld
             {
                 ev.VerdictTitle = wildMashup ? "破格跨界混搭（高争议 / 高流量）" : "高话题争议剧情（高风险 / 高爆发）";
                 ev.VerdictDetail = controversyReason + " · 发售热度 +" + Mathf.RoundToInt(ev.LaunchHypeBonus)
-                    + "，首月周销量 +" + Mathf.RoundToInt((ev.SalesBuzzMult - 1f) * 100f) + "%；评分≥80 封神，评分<76 遭口碑反噬！";
+                    + "，首月周销量 +" + Mathf.RoundToInt((ev.SalesBuzzMult - 1f) * 100f) + "%；评分≥"
+                    + ev.CultClassicThreshold + " 封神，评分<" + ev.BacklashThreshold + " 遭口碑反噬！";
             }
             else if (aheadCount > 0 && ev.HarmonyLevel >= 1)
             {
@@ -585,7 +660,7 @@ namespace Mgt2SiliconEraWorld
         internal static bool SaveStoryForGame(mainScript mS, gameScript g, int[] indices, out string message)
         {
             message = "";
-            if (mS == null || g == null) { message = "请先选择一款开发中的游戏。"; return false; }
+            if (mS == null || g == null || !g.inDevelopment) { message = "请先选择一款开发中的游戏。"; return false; }
             if (indices == null || indices.Length < 5) { message = "剧情槽位数据不完整。"; return false; }
 
             // Verify every selected tag is genuinely unlocked
@@ -627,13 +702,13 @@ namespace Mgt2SiliconEraWorld
                 TechAheadCount = eval.TechAheadCount,
                 IsPureGameplay = eval.IsPureGameplay,
                 IpPreLaunchEstimate = eval.IpPreLaunchEstimate,
+                CultClassicThreshold = eval.CultClassicThreshold,
+                BacklashThreshold = eval.BacklashThreshold,
                 LaunchEvaluated = false
             };
 
             WorldState.Stories[g.myID] = rec;
-            message = "已为《" + rec.GameName + "》保存剧情设定：【" + rec.VerdictTitle + "】（品质上限 "
-                + (rec.QualityBonus >= 0f ? "+" : "") + Mathf.RoundToInt(rec.QualityBonus * 100f) + "%，发售热度 +"
-                + Mathf.RoundToInt(rec.LaunchHypeBonus) + "）！";
+            message = "已保存剧情设定。";
             return true;
         }
 
@@ -708,7 +783,10 @@ namespace Mgt2SiliconEraWorld
 
             if (rec.ControversyLevel >= 2)
             {
-                if (score >= 80)
+                // Older records do not carry a designer snapshot and retain their original thresholds.
+                int cultClassicThreshold = rec.CultClassicThreshold > 0 ? rec.CultClassicThreshold : DefaultCultClassicThreshold;
+                int backlashThreshold = rec.BacklashThreshold > 0 ? rec.BacklashThreshold : DefaultBacklashThreshold;
+                if (score >= cultClassicThreshold)
                 {
                     // CULT CLASSIC / MASTERPIECE TWIST!
                     float ipGain = 22f + rec.TechAheadCount * 5f;
@@ -733,7 +811,7 @@ namespace Mgt2SiliconEraWorld
                         "IP 声望 +" + Mathf.RoundToInt(ipGain) + " · 粉丝 +" + fanGain.ToString("N0") + " · 首月话题销量 +" + Mathf.RoundToInt((rec.SalesBuzzMult - 1f) * 100f) + "%",
                         4, 1);
                 }
-                else if (score < 76)
+                else if (score < backlashThreshold)
                 {
                     // PLOT CONTROVERSY BACKLASH ("剧情杀 / 设定割裂")!
                     float ipLoss = 16f;
@@ -760,7 +838,7 @@ namespace Mgt2SiliconEraWorld
                 }
                 else
                 {
-                    // Mixed/polarizing reception (76..79)
+                    // Mixed or polarizing reception between the two thresholds.
                     ipRoot.ipPunkte = Mathf.Clamp(ipRoot.ipPunkte + 6f, 0f, 1000f);
                     rec.LaunchOutcome = "两极分化热议（评 " + score + "%）：首月话题销量 +" + Mathf.RoundToInt((rec.SalesBuzzMult - 1f) * 100f) + "%，IP +6";
                     WorldState.AddPost(new CommunityPost
@@ -778,6 +856,14 @@ namespace Mgt2SiliconEraWorld
             }
             else
             {
+                // Only new, explicitly marked complex scripts can fail this gate.
+                // Old records have a zero threshold. Pure gameplay never risks a story penalty.
+                if (!rec.IsPureGameplay && rec.BacklashThreshold > 0 && score < rec.BacklashThreshold)
+                {
+                    ipRoot.ipPunkte = Mathf.Clamp(ipRoot.ipPunkte - 4f, 0f, 1000f);
+                    rec.LaunchOutcome = "叙事失手，玩家没能跟上剧情转折，IP 声望下降。";
+                    return;
+                }
                 // Classic / Tech-Ahead / Pure-Gameplay story reward
                 float ipGain = score >= 75 ? rec.IpPreLaunchEstimate : (rec.IpPreLaunchEstimate * 0.4f);
                 if (ipGain > 1f)

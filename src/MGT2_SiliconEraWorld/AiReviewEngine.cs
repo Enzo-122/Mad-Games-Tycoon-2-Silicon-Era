@@ -128,10 +128,11 @@ namespace Mgt2SiliconEraWorld
                 }
                 sb.AppendLine();
                 sb.AppendLine("【输出格式要求（纯文本，严禁 Markdown / 加粗 / 编号）】");
-                sb.AppendLine("1. 模拟三家立场鲜明、符合当下年代气质的虚构媒体（禁止真实媒体名）：一家尖刻小报、一家权威大刊、一家口语化玩家社区。每家两行：第一行写「媒体名 分数/100」，第二行写 60~100 字具体尖锐短评。三家分数最高与最低须相差 8 分以上，且围绕综合评分 " + g.reviewTotal + "/100 分布。");
-                sb.AppendLine("2. 另起一行写「—— 玩家怎么说 ——」，下一行写「好评率 XX%」（与综合评分大致对应），随后写 5 条 20~38 字的玩家短评，格式为：「短评内容」—— 昵称（身份），5 个身份互不相同（如铁杆粉丝/路人玩家/黑子/老玩家/学生党/上班族/收藏党/云玩家）。");
-                sb.AppendLine("3. 最后一行单独写「综合评分：" + g.reviewTotal + "/100」。");
-                sb.AppendLine("4. 如该作品在玩法、技术或类型上具备真正里程碑级开创性，可在全文最末另起一行写「||| 开创性评语」，否则写「||| 无开创性」。全文控制在 550 字以内。");
+                sb.AppendLine("三家虚构媒体分别用尖刻小报、权威大刊和玩家社区的口吻写作。每家占三行，第一行写「媒体名 分数/100」。三家分数围绕综合评分 " + g.reviewTotal + "/100 分布，最高与最低至少相差 8 分。");
+                sb.AppendLine("第二行单独写 90-110 字，专评核心玩法、操作手感、画面和音效。用具体的游玩瞬间说明何处吸引人、何处失去节奏。这一段不谈剧情、安装体积、优化或行业新闻。");
+                sb.AppendLine("第三行另写 80-100 字，评剧情叙事、世界背景和技术优化如何影响体验。没有剧情的游戏可谈氛围、关卡节奏与运行表现。行业事件仅在相关时点到为止，不虚构测试数据。两段各自计字，三家各选不同切入点。");
+                sb.AppendLine("三家写完后另起一行写「—— 玩家怎么说 ——」，下一行写「好评率 XX%」。接着写恰好 5 条玩家短评，每条正文 35-55 字，分别写出不同玩家的具体感受。每条独占一行，格式为「短评内容」—— 昵称（身份），昵称和身份不计入字数。");
+                sb.AppendLine("另起一行写「综合评分：" + g.reviewTotal + "/100」。最后单独一行写「||| 无开创性」，仅在确有里程碑式创新时改写为「||| 一句开创性评语」。");
             }
             else
             {
@@ -167,9 +168,11 @@ namespace Mgt2SiliconEraWorld
                 }
                 sb.AppendLine();
                 sb.AppendLine("[OUTPUT FORMAT - PLAIN TEXT ONLY, NO MARKDOWN]");
-                sb.AppendLine("1. Write 3 fictional era-authentic outlets (a harsh tabloid, an authoritative magazine, and a passionate community forum), 2 lines each: 'Outlet Name XX/100' then a sharp 45-70 word review. Spread scores by >= 8 points around the true composite score " + g.reviewTotal + "/100.");
-                sb.AppendLine("2. Next write '--- Player Voices ---', 'Positive Rate XX%', and 5 punchy one-line player quotes with distinct personas ('\"Quote\" -- Nickname (Persona)').");
-                sb.AppendLine("3. Final line: 'Composite Score: " + g.reviewTotal + "/100', followed on a new line by '||| <Short Trailblazer verdict or None>'. Keep total under 420 words.");
+                sb.AppendLine("Write three fictional, era-appropriate outlets with distinct voices: a biting tabloid, a respected magazine and a player forum. Give each three lines. Line one is 'Outlet Name XX/100'. Spread their scores by at least 8 points around " + g.reviewTotal + "/100.");
+                sb.AppendLine("Line two: devote 65-80 words to core gameplay, how the controls feel, visuals and sound. Describe a moment of play. Keep story, optimization and industry news out of this paragraph.");
+                sb.AppendLine("Line three: spend a separate 55-70 words on narrative, world-building and technical optimization. For a story-free game, discuss atmosphere, pacing and performance. Mention industry events only where relevant. Never invent benchmarks. Give each outlet its own angle and both full paragraphs.");
+                sb.AppendLine("Then write '--- Player Voices ---' and 'Positive Rate XX%' on separate lines. Write exactly 5 one-line quotes of 25-40 words each, excluding nickname and role. Use distinct personas and concrete experiences. Format: \"Quote\" -- Nickname (Persona).");
+                sb.AppendLine("Write 'Composite Score: " + g.reviewTotal + "/100' on its own line. End with '||| None' or, only for a true innovation, '||| ' followed by a brief verdict. Localize headings and prose into the requested language. Keep the delimiter unchanged.");
             }
             return sb.ToString();
         }
@@ -440,7 +443,7 @@ namespace Mgt2SiliconEraWorld
             string model = SiliconEraWorldPlugin.CfgLlmModel.Value;
             string apiKey = SiliconEraWorldPlugin.CfgLlmApiKey.Value;
             float temp = SiliconEraWorldPlugin.CfgLlmTemperature != null ? SiliconEraWorldPlugin.CfgLlmTemperature.Value : 1.0f;
-            int maxTok = SiliconEraWorldPlugin.CfgLlmMaxTokens != null ? SiliconEraWorldPlugin.CfgLlmMaxTokens.Value : 1200;
+            int maxTok = SiliconEraWorldPlugin.CfgLlmMaxTokens != null ? SiliconEraWorldPlugin.CfgLlmMaxTokens.Value : SiliconEraWorldPlugin.DefaultReviewTokens;
             int timeoutMs = (SiliconEraWorldPlugin.CfgLlmTimeoutSec != null ? SiliconEraWorldPlugin.CfgLlmTimeoutSec.Value : 60) * 1000;
 
             if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(model))

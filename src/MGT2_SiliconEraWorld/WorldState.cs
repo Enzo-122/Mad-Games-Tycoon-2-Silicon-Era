@@ -177,6 +177,9 @@ namespace Mgt2SiliconEraWorld
         public int TechAheadCount;
         public bool IsPureGameplay;
         public int IpPreLaunchEstimate;
+        // Optional trailing fields on VER 6 STORY rows. Zero means the original release rules.
+        public int CultClassicThreshold;
+        public int BacklashThreshold;
         public bool LaunchEvaluated;
         public string LaunchOutcome = "";
     }
@@ -461,13 +464,14 @@ namespace Mgt2SiliconEraWorld
                       .Append(st.Slot3).Append('\t').Append(st.Slot4).Append('\t')
                       .Append(Esc(st.TagSummary)).Append('\t').Append(EscMultiline(st.Synopsis)).Append('\t')
                       .Append(Esc(st.VerdictTitle)).Append('\t')
-                      .Append(st.QualityBonus.ToString("0.000", CultureInfo.InvariantCulture)).Append('\t')
+                      .Append(st.QualityBonus.ToString("R", CultureInfo.InvariantCulture)).Append('\t')
                       .Append(st.LaunchHypeBonus.ToString("0.0", CultureInfo.InvariantCulture)).Append('\t')
                       .Append(st.SalesBuzzMult.ToString("0.000", CultureInfo.InvariantCulture)).Append('\t')
                       .Append(st.ControversyLevel).Append('\t').Append(st.HarmonyLevel).Append('\t')
                       .Append(st.TechAheadCount).Append('\t').Append(st.IsPureGameplay ? 1 : 0).Append('\t')
                       .Append(st.IpPreLaunchEstimate).Append('\t').Append(st.LaunchEvaluated ? 1 : 0).Append('\t')
-                      .Append(Esc(st.LaunchOutcome)).AppendLine();
+                      .Append(Esc(st.LaunchOutcome)).Append('\t').Append(st.CultClassicThreshold)
+                        .Append('\t').Append(st.BacklashThreshold).AppendLine();
                 }
 
                 for (int i = 0; i < StoryBuzzes.Count; i++)
@@ -664,6 +668,13 @@ namespace Mgt2SiliconEraWorld
                         int.TryParse(c[21], out st.IpPreLaunchEstimate);
                         st.LaunchEvaluated = c[22] == "1";
                         st.LaunchOutcome = c[23];
+                        int cult, backlash;
+                        if (c.Length >= 26 && int.TryParse(c[24], out cult) && int.TryParse(c[25], out backlash)
+                            && backlash >= 0 && cult > 0 && cult >= backlash && cult <= 100)
+                        {
+                            st.CultClassicThreshold = cult;
+                            st.BacklashThreshold = backlash;
+                        }
                         if (st.GameId > 0) Stories[st.GameId] = st;
                     }
                     else if (c[0] == "SBUZZ" && c.Length >= 5)
