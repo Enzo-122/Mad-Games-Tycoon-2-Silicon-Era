@@ -22,7 +22,7 @@ Creative Director’s Notes replace the numerical preview by default. To see the
 
 Back up saves and settings before updating. Keep a copy of any custom AI configuration and use the same modpack on all multiplayer machines.
 
-Thanks to hudanping1 for the suggestions.
+Thanks to shiqian114 for the suggestions.
 
 硅谷纪元 v1.5.1 — 创意总监手记与 AI 深度评测
 
@@ -34,7 +34,7 @@ Thanks to hudanping1 for the suggestions.
 
 更新前请备份存档和配置。使用自定义 AI 接口的玩家请保留原有设置，联机各方请使用同一版本。
 
-感谢 hudanping1 提出的建议。
+感谢 shiqian114 提出的建议。
 
 ## v1.5.0 (2026-12-12) — Native Integration, Next-Gen R&D, UI Readability & Performance
 
@@ -81,7 +81,7 @@ Special thanks to eddie2465 for suggesting menu integration and next-generation 
 ## v1.4.0 (2026-12-11) — Production & Optimization Workbench / 制作优化工作台
 
 ### English
-Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing the production optimization prototype and design suggestions.
+Special thanks to Nexus Mods contributor shiqian114 for sharing the production optimization prototype and design suggestions.
 
 - Open the workbench with Ctrl+Shift+O, the Silicon Era quick menu, or the in-game mod hub.
 - Fund five tiers of engine optimization research. Completed techniques carry over to all in-house engines. Third-party engines use a level-1 baseline. An eligible AI data center can reduce research cost and time and unlock aggressive compression.
@@ -91,7 +91,7 @@ Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing 
 
 
 ### 简体中文
-特别感谢 Nexus Mods 作者 shiqian114 和 hudanping1 分享制作优化原型和玩法建议。
+特别感谢 Nexus Mods 作者 shiqian114 分享制作优化原型和玩法建议。
 
 - 按 Ctrl+Shift+O，或从「硅谷纪元」快捷菜单及模组控制台打开工作台。
 - 投入资金和研发时间解锁五级引擎优化工艺，所有自研引擎继承研发成果。第三方引擎采用 Lv1 基准。可用的 AI 机房能降低研发成本、缩短工期，并解锁激进压缩。
@@ -107,13 +107,13 @@ Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing 
 
 ---
 
-## v1.3.0 (2026-12-10) — Custom Game Story Workshop & Narrative Risk/Reward Expansion (Integrated with shiqian114 / hudanping1)
-## v1.3.0 (2026-12-10) — 游戏剧情设定工坊与叙事数值博弈大更新（整合 shiqian114 / hudanping1 原型）
+## v1.3.0 (2026-12-10) — Custom Game Story Workshop & Narrative Risk/Reward Expansion (Integrated with shiqian114)
+## v1.3.0 (2026-12-10) — 游戏剧情设定工坊与叙事数值博弈大更新（整合 shiqian114 原型）
 
 ### English
 
 #### Major Feature — 100-Tag Custom Game Story Workshop & Real Narrative Mechanics (`MGT2_SiliconEraWorld.dll` v1.3.0)
-> **Special Credits**: Deeply integrated, expanded, and rebalanced from the *MGT2 GameLore* tag-based story prototype generously contributed by **NexusMods: shiqian114 / hudanping1**!
+> **Special Credits**: Deeply integrated, expanded, and rebalanced from the *MGT2 GameLore* tag-based story prototype generously contributed by **NexusMods: shiqian114**!
 
 1. **5-Slot × 20-Tag Curated Narrative Workshop (100 Handcrafted Tags · 3,200,000 Combinations!)**
    - Built **100% in Native Unity UGUI** as **Tab 5 (`Story Workshop` / `剧情设定工坊`)** inside our isolated `MGT2_SiliconEra_OverlayCanvas` (`Ctrl + Shift + G`, Silicon Era Quick Launcher, or NativeHub — **never hijacks single keys like `P` while typing!**).
@@ -139,7 +139,7 @@ Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing 
 ### 中文
 
 #### 重磅功能 —— 100 标签游戏剧情设定工坊与叙事数值博弈（`MGT2_SiliconEraWorld.dll` v1.3.0）
-> **特别致谢**：本版本的标签组合式剧情系统与科技树提前解锁理念，基于 **NexusMods: shiqian114 / hudanping1** 慷慨分享的 `MGT2 GameLore` 原型深度整合、全面数值化并重构为全原生 UGUI！
+> **特别致谢**：本版本的标签组合式剧情系统与科技树提前解锁理念，基于 **NexusMods: shiqian114** 慷慨分享的 `MGT2 GameLore` 原型深度整合、全面数值化并重构为全原生 UGUI！
 
 1. **5 槽位 × 20 精选标签（100 标签 · 320 万种剧情组合！）与全原生 UGUI 工坊**
    - 完整融入独立隔离画布 `MGT2_SiliconEra_OverlayCanvas` 下的**第 5 页签「剧情设定工坊」**（支持 **`Ctrl + Shift + G`**、顶部「硅谷纪元」快捷菜单及 NativeHub 一键进入，**彻底避免原型单键 `P` 与输入游戏名冲突的问题**）。
@@ -226,13 +226,13 @@ Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing 
 
 ---
 
-## v1.2.0 (2026-12-09) — Living-World AI Press Review & Context Bridge Expansion (Integrated with shiqian114 / hudanping1)
-## v1.2.0 (2026-12-09) — 行业生态 AI 时代深度评测与世界桥接大更新（整合 shiqian114 / hudanping1 桥接原型）
+## v1.2.0 (2026-12-09) — Living-World AI Press Review & Context Bridge Expansion (Integrated with shiqian114)
+## v1.2.0 (2026-12-09) — 行业生态 AI 时代深度评测与世界桥接大更新（整合 shiqian114 桥接原型）
 
 ### English
 
 #### Major Feature — Era-Locked, World-Context-Aware AI Press & Community Review Engine (`MGT2_SiliconEraWorld.dll` v1.2.0)
-> **Special Credits**: Deeply integrated and expanded from the Living World Bridge prototype & era-accurate review prompt engineering generously contributed by **NexusMods: shiqian114 / hudanping1**!
+> **Special Credits**: Deeply integrated and expanded from the Living World Bridge prototype & era-accurate review prompt engineering generously contributed by **NexusMods: shiqian114**!
 
 1. **Built-In Living World Context Bridge (`WorldContextBridge`) + Public API**
    - Dynamically synthesizes a token-budgeted **`【行业世界状态】`** snapshot covering your **active Rival Sales Blitzes & Counter-Crushes**, **top extreme Rival Studios (relations & agendas)**, **active Game Patents**, **recent Award Lobbying / Bribery Scandals**, **active Dynamic Events**, and **newest Community Buzz** (fixed newest-first ordering!).
@@ -251,7 +251,7 @@ Special thanks to Nexus Mods contributors shiqian114 and hudanping1 for sharing 
 ### 中文
 
 #### 重磅功能 —— 行业生态感知 AI 时代深度评测与世界桥接体系（`MGT2_SiliconEraWorld.dll` v1.2.0）
-> **特别致谢**：本版本的行业世界上下文桥接、时代锁定三媒体分歧评测提示词与 1952–2025 游戏史技术年表，基于 **NexusMods: shiqian114 / hudanping1** 慷慨分享的 `AI评测桥接原型` 深度整合与重构升级！
+> **特别致谢**：本版本的行业世界上下文桥接、时代锁定三媒体分歧评测提示词与 1952–2025 游戏史技术年表，基于 **NexusMods: shiqian114** 慷慨分享的 `AI评测桥接原型` 深度整合与重构升级！
 
 1. **内置 Living World 行业世界桥接（`WorldContextBridge`）与公开内存接口**
    - 自动汇总并控制 token 长度，生成实时 **`【行业世界状态】`** 上下文：涵盖**宿敌销量狙击/口碑反杀战况、头部极端关系大厂与野心、玩家有效专利、评奖公关与贿赂丑闻、进行中的行业事件**以及**最新社区热议**（按最新优先排序）。

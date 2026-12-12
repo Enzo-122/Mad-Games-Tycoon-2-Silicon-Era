@@ -27,7 +27,7 @@
 
 - **v1.5.1 · Creative direction and AI reviews / 创意总监与 AI 深度评测**
   - In **F1 → Silicon Era Living World**, set **Gameplay → ShowExactStoryNumbers** to see story modifiers. The default preview gives creative direction. Story outcomes factor in the team's average design skill (65%) and best designer (35%). Reviews now reserve separate space for gameplay and narrative. **OptionalLLM → MaxTokens** defaults to 2,000.
-  - 剧情工坊默认显示创意总监手记。在 **F1 → Silicon Era Living World → Gameplay** 开启 **ShowExactStoryNumbers** 可查看精确效果。设计能力取在岗游戏设计师平均值的 65% 和最高值的 35%。AI 评测将玩法与叙事分段，**OptionalLLM → MaxTokens** 默认 2,000。感谢 hudanping1 的建议。
+  - 剧情工坊默认显示创意总监手记。在 **F1 → Silicon Era Living World → Gameplay** 开启 **ShowExactStoryNumbers** 可查看精确效果。设计能力取在岗游戏设计师平均值的 65% 和最高值的 35%。AI 评测将玩法与叙事分段，**OptionalLLM → MaxTokens** 默认 2,000。感谢 shiqian114 的建议。
 
 - **v1.5.0 · Research and native menus / 原版菜单与超前研发**
   - Open the new tools from Research, game design, release confirmation, reviews and My Games. Research one future technology at a time in single-player. Technologies must be scheduled for the next one to three years. Multiplayer is read-only. Thanks to eddie2465 for both ideas.
@@ -40,7 +40,7 @@
 
 - **Production & Optimization Workbench (`Ctrl + Shift + O`)** — Research reusable in-house engine techniques, tune and compress releases for their target platforms, and plan staggered launches through the vanilla porting workflow. The workbench is read-only in multiplayer.
   - **制作优化工作台** — 研发自研引擎工艺，按平台调校及压缩作品，通过原版移植流程错峰发售。联机时工作台只读。
-  - Special thanks to **Nexus Mods: shiqian114 / hudanping1** for the prototype and design suggestions. / 特别感谢原型与玩法建议。
+  - Special thanks to **Nexus Mods: shiqian114** for the prototype and design suggestions. / 特别感谢原型与玩法建议。
 
 - **💻 In-House Laptops as Native PC Platforms (1985+)** — Hardware Lab engineer-driven R&D, **6 branded laptop shells** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), full vanilla PC platform market share, revenue/cost/RMA/upgrade tracking, and GPU synergy.
   - **自研笔记本（原生 PC 平台）**：硬件工程部立项、6 款专属品牌外壳、全面接入原版 PC 平台装机量与营业额系统。
@@ -109,4 +109,4 @@
 
 - Provided by / 整合与制作：**NexusMods: zjjans · GitHub: Enzo-122, hhx79**（由「NexusMods」zjjans、「GitHub」Enzo-122、hhx79 提供）
 - Based on & integrated with **[yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html)** and **MiyoMod**.
-- AI World-Context Bridge & Era-Accurate Press Review Engine inspired by & integrated from prototype by **NexusMods: shiqian114 / hudanping1**.
+- AI World-Context Bridge & Era-Accurate Press Review Engine inspired by & integrated from prototype by **NexusMods: shiqian114**.
