@@ -482,7 +482,7 @@ namespace Mgt2SiliconEraWorld
                 : "世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 深度评测）";
             string statusLine = !string.IsNullOrEmpty(AiReviewEngine.LastStatusMessage)
                 ? ("\n状态：" + AiReviewEngine.LastStatusMessage)
-                : "\n提示：世界上下文桥接与时代评测体系整合自 shiqian114 / hudanping1 原型，亦原生兼容外部 AI_GameDesc。";
+                : "\n提示：世界上下文桥接与时代评测体系整合自 shiqian114 原型，亦原生兼容外部 AI_GameDesc。";
 
             var ctrlCard = CreateLayoutCard(ColInfoBg, 94f);
             CreateText(ctrlCard.transform, llmMode + statusLine, 12, FontStyle.Normal, ColInfoText, TextAnchor.UpperLeft,

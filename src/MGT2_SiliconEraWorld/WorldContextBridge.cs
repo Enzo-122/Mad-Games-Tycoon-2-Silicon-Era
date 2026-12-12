@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Mgt2SiliconEraWorld
 {
     // v1.2.0 Public Living World Context Bridge!
-    // Inspired by & integrated from the WorldBridge prototype by NexusMods: shiqian114 / hudanping1.
+    // Inspired by & integrated from the WorldBridge prototype by NexusMods: shiqian114.
     //
     // Responsibilities:
     //  1. Builds a clean, token-budgeted "【行业世界状态】" snapshot directly from WorldState

@@ -5,7 +5,7 @@ using System.Text;
 namespace Mgt2SiliconEraWorld
 {
     // Era-Accurate Gaming History & Tech Benchmark Knowledge Base (1952 - 2025+)
-    // Adapted and curated from the AI Review Bridge prototype by NexusMods: shiqian114 / hudanping1.
+    // Adapted and curated from the AI Review Bridge prototype by NexusMods: shiqian114.
     // Strictly filters by releaseYear so era-locked critics NEVER reference future games or anachronistic tech!
     internal static class EraKnowledgeBase
     {

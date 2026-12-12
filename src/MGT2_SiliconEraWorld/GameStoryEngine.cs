@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Mgt2SiliconEraWorld
 {
     // v1.3.0 Custom Game Story & Narrative Mechanics Engine!
-    // Deeply integrated and expanded from the MGT2 GameLore prototype by NexusMods: shiqian114 / hudanping1.
+    // Deeply integrated and expanded from the MGT2 GameLore prototype by NexusMods: shiqian114.
     //
     // Features:
     //  1. 5 Curated Narrative Slots x 20 Handcrafted Tags = 100 Tags (3,200,000 story combinations).

@@ -710,7 +710,7 @@ GB	GB
 实时 AI 时代评委已开启（模型：{0} · 自动注入行业世界状态与 1976-2025 技术年表）	Live AI reviews enabled (model {0}). Industry context and the 1976–2025 technology timeline are included.
 世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 深度评测）	Offline reviews are active. Press F1 and open Silicon Era Living World to configure DeepSeek, OpenAI or local Ollama.
 状态：{0}	Status: {0}
-提示：世界上下文桥接与时代评测体系整合自 shiqian114 / hudanping1 原型，亦原生兼容外部 AI_GameDesc。	Industry context and era-aware reviews were inspired by shiqian114 / hudanping1. Also compatible with AI_GameDesc.
+提示：世界上下文桥接与时代评测体系整合自 shiqian114 原型，亦原生兼容外部 AI_GameDesc。	Industry context and era-aware reviews were inspired by shiqian114. Also compatible with AI_GameDesc.
 AI 请求中…	Contactando a IA…
 请先按 F1 → Silicon Era Living World 开启 EnableLiveLlmReviews 并填入 API Key 或本地 Ollama 地址。	Press F1, open Silicon Era Living World, enable live reviews and enter an API key or local Ollama address.
 【行业世界状态】当前存档尚无专利、宿敌狙击或社区热帖，游玩几周或发售首作后自动填充。	[Industry Status] Patents, rival campaigns and community posts will appear as you play or release your first game.

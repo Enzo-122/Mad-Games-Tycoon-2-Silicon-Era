@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Mgt2SiliconEraWorld
 {
     // v1.2.0 Era-Locked, Living-World-Aware AI Press & Community Review Engine!
-    // Built natively into Silicon Era (inspired by & integrated from NexusMods: shiqian114 / hudanping1).
+    // Built natively into Silicon Era (inspired by & integrated from NexusMods: shiqian114).
     //
     // Features:
     //  1. Zero-latency World-Aware Offline 3-Outlet Press & Player Review generator (works out of the box!).
