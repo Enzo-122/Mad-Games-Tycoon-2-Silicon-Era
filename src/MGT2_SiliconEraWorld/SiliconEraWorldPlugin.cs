@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.5.1")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.5.2")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -155,7 +155,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.5.1 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.5.2 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");

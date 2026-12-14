@@ -36,8 +36,8 @@ namespace Mgt2SiliconEraWorld
         private static bool _hasDockLayout;
         private static bool _hubHooked;
         private static MethodInfo _miHubClose;
-        private static GUIStyle _hubSectionStyle;
-        private static GUIStyle _hubBtnStyle;
+        private static readonly GUILayoutOption[] HubShortcutSize =
+            { GUILayout.Height(36f), GUILayout.ExpandWidth(true) };
         private static float _nextDockCheck;
 
         private const float DockMargin = 8f;
@@ -77,6 +77,8 @@ namespace Mgt2SiliconEraWorld
 
         internal static void OnSceneLoaded()
         {
+            CloseNativeHubPanel();
+            ControlCenterLayoutFix.Reset();
             HideAll();
             if (_dockBtnGo != null) UnityEngine.Object.Destroy(_dockBtnGo);
             if (_quickMenuRoot != null) UnityEngine.Object.Destroy(_quickMenuRoot);
@@ -112,13 +114,16 @@ namespace Mgt2SiliconEraWorld
                     if (biz != null)
                     {
                         var post = typeof(SiliconEraDockAndHubBridge).GetMethod("Postfix_HubBusiness", sbf);
-                        harmony.Patch(biz, postfix: new HarmonyMethod(post));
+                        harmony.Patch(biz, prefix: new HarmonyMethod(typeof(ControlCenterLayoutFix), "BeginBusiness"),
+                            postfix: new HarmonyMethod(post));
                         _hubHooked = true;
                     }
                 }
                 Type hubPanel = EscapeKeyGuard.FindType("MGT2NativeHub.HubPanel");
                 if (hubPanel != null)
                     _miHubClose = hubPanel.GetMethod("Close", sbf);
+                if (hubPanel != null && hubR54 != null)
+                    ControlCenterLayoutFix.Install(harmony, hubPanel, hubR54);
             }
             catch (Exception ex)
             {
@@ -127,7 +132,7 @@ namespace Mgt2SiliconEraWorld
             }
 
             if (SiliconEraWorldPlugin.Log != null)
-                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.5.0 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
+                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.5.2 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
         }
 
         // Throttled check (every 0.5s): show compact "硅谷纪元" dock pill ONLY while actively in-game!
@@ -670,54 +675,31 @@ namespace Mgt2SiliconEraWorld
             try { _miHubClose.Invoke(null, null); } catch { }
         }
 
-        // Appends a Silicon Era quick-button row right inside MGT2_NativeHub's "模组" -> "经营" tab!
+        // Let the existing localization hooks translate each caption once.
+        // Finish the IMGUI groups before opening a different window.
         private static void Postfix_HubBusiness()
         {
-            try
-            {
-                if (_hubSectionStyle == null)
-                {
-                    _hubSectionStyle = new GUIStyle(GUI.skin.label);
-                    _hubSectionStyle.fontStyle = FontStyle.Bold;
-                    _hubSectionStyle.normal.textColor = new Color(0.55f, 0.85f, 1f, 1f);
-                }
-                if (_hubBtnStyle == null)
-                {
-                    _hubBtnStyle = new GUIStyle(GUI.skin.button);
-                    _hubBtnStyle.fontStyle = FontStyle.Bold;
-                }
+            GUIStyle button = ControlCenterLayoutFix.Shortcut;
+            GUILayout.Space(6f);
+            GUILayout.Label("硅谷纪元生态与经营", ControlCenterLayoutFix.Section);
+            GUILayout.BeginHorizontal();
+            bool world = GUILayout.Button("行业生态与专利 [Ctrl+Shift+W]", button, HubShortcutSize);
+            bool story = GUILayout.Button("游戏剧情工坊 [Ctrl+Shift+G]", button, HubShortcutSize);
+            bool funding = GUILayout.Button("自定义众筹 [Ctrl+Shift+C]", button, HubShortcutSize);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            bool optimization = GUILayout.Button("制作优化工作台 [Ctrl+Shift+O]", button, HubShortcutSize);
+            bool subsidiaries = GUILayout.Button("子公司主动运营 [Ctrl+Shift+S]", button, HubShortcutSize);
+            GUILayout.EndHorizontal();
+            ControlCenterLayoutFix.EndBusiness();
 
-                GUILayout.Space(6f);
-                GUILayout.Label("硅谷纪元生态与经营", _hubSectionStyle);
-                GUILayout.BeginHorizontal();
-                if (GUILayout.Button("行业生态与专利 [Ctrl+Shift+W]", _hubBtnStyle, GUILayout.Height(28f)))
-                {
-                    CloseNativeHubPanel();
-                    NativeWorldHubWindow.OpenTab(0);
-                }
-                if (GUILayout.Button("游戏剧情工坊 [Ctrl+Shift+G]", _hubBtnStyle, GUILayout.Height(28f)))
-                {
-                    CloseNativeHubPanel();
-                    NativeWorldHubWindow.OpenTab(4);
-                }
-                if (GUILayout.Button(NativeOptimizationWindow.TranslateForBridge("制作优化工作台 [Ctrl+Shift+O]"), _hubBtnStyle, GUILayout.Height(28f)))
-                {
-                    CloseNativeHubPanel();
-                    NativeOptimizationWindow.Open();
-                }
-                if (GUILayout.Button("子公司主动运营 [Ctrl+Shift+S]", _hubBtnStyle, GUILayout.Height(28f)))
-                {
-                    CloseNativeHubPanel();
-                    OpenOpsTab(0);
-                }
-                if (GUILayout.Button("自定义众筹 [Ctrl+Shift+C]", _hubBtnStyle, GUILayout.Height(28f)))
-                {
-                    CloseNativeHubPanel();
-                    OpenOpsTab(1);
-                }
-                GUILayout.EndHorizontal();
-            }
-            catch { }
+            if (!world && !story && !funding && !optimization && !subsidiaries) return;
+            CloseNativeHubPanel();
+            if (world) NativeWorldHubWindow.OpenTab(0);
+            else if (story) NativeWorldHubWindow.OpenTab(4);
+            else if (funding) OpenOpsTab(1);
+            else if (optimization) NativeOptimizationWindow.Open();
+            else OpenOpsTab(0);
         }
     }
 

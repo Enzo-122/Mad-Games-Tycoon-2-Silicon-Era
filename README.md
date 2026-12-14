@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.5.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.5.2 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,11 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.5.2 · IP licensing and the Ctrl+H Control Center / IP 授权与控制中心**
+  - Original titles with at least 80 IP reputation can once again enter crossovers, adaptations and co-branding deals. Existing saves are supported. The draggable Ctrl+H window fits English labels and places its five Silicon Era shortcuts in two rows.
+  - 已发售、声望达到 80 点的自有原创 IP 恢复跨厂联动、影视动画改编和硬件周边联名，旧档无需重开。Ctrl+H 窗口会随分辨率调整，五个快捷按钮分两行显示。
+  - Thanks / 特别感谢 **shiqian114** (IP diagnosis / IP 问题定位) and **mengmeng20002** (layout report / 界面反馈)。
 
 - **v1.5.1 · Creative direction and AI reviews / 创意总监与 AI 深度评测**
   - In **F1 → Silicon Era Living World**, set **Gameplay → ShowExactStoryNumbers** to see story modifiers. The default preview gives creative direction. Story outcomes factor in the team's average design skill (65%) and best designer (35%). Reviews now reserve separate space for gameplay and narrative. **OptionalLLM → MaxTokens** defaults to 2,000.

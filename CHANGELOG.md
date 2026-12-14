@@ -10,6 +10,40 @@
 ---
 
 
+## v1.5.2 (2026-12-14) — Critical IP Licensing Fix & Ctrl+H Control Center Layout Fix / IP 授权与控制中心修复
+
+### IP licensing and cross-studio deals
+
+Eligible original games now appear even when the game links the original title to itself. This restores cross-studio crossovers, film and animation adaptations, and hardware and merchandise partnerships. The same fix applies to industry events and subsidiary IP management. Existing saves work without starting over. The 80-point reputation requirement still applies. Sequels and spin-offs remain under their original IP.
+
+### Ctrl+H Control Center
+
+The window now centers itself on opening and after resolution changes. You can still drag it. The five Silicon Era shortcuts use two rows, with room for longer English labels. The System Tools heading, licensing confirmations and partner labels now follow your language setting.
+
+Thanks to shiqian114 for pinpointing the IP bug and to mengmeng20002 for reporting the clipped Control Center text.
+
+Known issue on Windows. On our test PC, exiting the game after returning to the main menu can still produce a crash report. We reproduced this with v1.5.1 and with the loader alone. Save before quitting.
+
+Back up your saves and custom settings before extracting the complete pack into the game folder. Use the same version on the host and all clients.
+
+---
+
+### IP 授权与跨厂联动
+
+修复初代作品指向自身时被误认成续作的问题。符合条件的自有 IP 现在可以发起跨厂联动、影视动画改编、硬件与周边联名。行业事件和子公司 IP 维护也会正确识别初代作品。旧档无需重开，声望门槛仍为 80 点，续作和衍生作不会单独列出。
+
+### Ctrl+H 模组控制中心
+
+打开窗口或切换分辨率时自动居中，仍可拖动。五个硅谷纪元快捷按钮改为两行，长英文标签有足够的显示空间。「系统工具」页标题、授权签约提示和合作方称呼也会随语言设置切换。
+
+感谢 shiqian114 精准定位 IP 识别问题，感谢 mengmeng20002 反馈控制中心文字截断。
+
+已知问题。在测试电脑上，返回主菜单后退出游戏仍可能触发 Windows 崩溃报告。v1.5.1 和仅启用加载器时也能复现。请在退出前先存档。
+
+更新前请备份存档和自定义配置，将完整包解压到游戏根目录。联机时请让房主和所有客机使用同一版本。
+
+---
+
 ## v1.5.1 (2026-12-12) — Creative direction / 创意总监手记
 
 Silicon Era v1.5.1 — Creative direction and deeper AI reviews

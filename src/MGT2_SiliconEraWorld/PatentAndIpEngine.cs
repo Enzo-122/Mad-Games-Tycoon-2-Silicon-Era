@@ -166,6 +166,20 @@ namespace Mgt2SiliconEraWorld
             return true;
         }
 
+        internal static bool IsRootIpGame(gameScript g)
+        {
+            if (g == null) return false;
+            if (g.script_mainIP != null && g.script_mainIP != g) return false;
+            return g.mainIP == -1 || g.mainIP == g.myID;
+        }
+
+        // Recheck the selection on submit too: ownership may change while the panel is open.
+        private static bool CanLicense(mainScript mS, gameScript g)
+        {
+            return mS != null && IsRootIpGame(g) && !g.inDevelopment && !g.typ_contractGame
+                && g.ownerID == mS.myID && g.ipPunkte >= 80f;
+        }
+
         internal static List<gameScript> GetLicensableIps(mainScript mS)
         {
             var list = new List<gameScript>();
@@ -174,20 +188,27 @@ namespace Mgt2SiliconEraWorld
             for (int i = 0; i < arr.Length; i++)
             {
                 var g = arr[i];
-                if (g == null || g.inDevelopment || g.typ_contractGame) continue;
-                if (g.mainIP != -1 && g.script_mainIP != null) continue;
-                if (g.ownerID != mS.myID) continue;
-                if (g.ipPunkte < 80f) continue;
-                list.Add(g);
+                if (CanLicense(mS, g)) list.Add(g);
             }
             list.Sort(delegate(gameScript a, gameScript b) { return b.ipPunkte.CompareTo(a.ipPunkte); });
             return list;
         }
 
+        // GetMoney may embed a carriage return after the currency symbol.
+        // Translate the template before inserting player names or amounts.
+        private static string DealNotice(string template, params object[] values)
+        {
+            string format = NativeOptimizationWindow.TranslateForBridge(template);
+            string result;
+            try { result = string.Format(format, values); }
+            catch (FormatException) { result = string.Format(template, values); }
+            return result.Replace("\r", "").Replace("\n", " ");
+        }
+
         internal static bool StartIpDeal(mainScript mS, gameScript ipGame, IpDealType dealType, RivalProfile partner, out string message)
         {
             message = "";
-            if (mS == null || ipGame == null) { message = "请选择一个具备声望的自有 IP（IP 声望 ≥ 80）。"; return false; }
+            if (!CanLicense(mS, ipGame)) { message = "请选择一个具备声望的自有 IP（IP 声望 ≥ 80）。"; return false; }
 
             // Check no duplicate active deal on same IP + same type
             for (int i = 0; i < WorldState.IpDeals.Count; i++)
@@ -221,7 +242,7 @@ namespace Mgt2SiliconEraWorld
                         Sentiment = -1,
                         Upvotes = UnityEngine.Random.Range(800, 3200)
                     });
-                    message = partner.Name + " 拒绝了联动提案（双方关系 " + partner.Relation + " < -20，请先缓和关系或选择友好厂商）！";
+                    message = DealNotice("{0} 拒绝了联动提案（双方关系 {1} < -20，请先缓和关系或选择友好厂商）！", partner.Name, partner.Relation);
                     return false;
                 }
 
@@ -260,7 +281,7 @@ namespace Mgt2SiliconEraWorld
                     Upvotes = UnityEngine.Random.Range(3500, 14000)
                 });
                 PostLeftNews(mS, "<b>跨厂 IP 联动签约成功！</b>\n《" + ipName + "》× " + partner.Name + " 签约首付 " + mS.GetMoney(upfront, true) + "，IP 声望 +28，粉丝 +" + crossFans.ToString("N0") + "！", 33);
-                message = "跨厂联动签约成功：" + partner.Name + "（首付 " + mS.GetMoney(upfront, true) + "）";
+                message = DealNotice("跨厂联动签约成功：{0}（首付 {1}）", partner.Name, mS.GetMoney(upfront, true));
                 return true;
             }
             else if (dealType == IpDealType.AnimeFilmAdaptation)
@@ -302,9 +323,9 @@ namespace Mgt2SiliconEraWorld
                     Sentiment = smashHit ? 1 : -1,
                     Upvotes = UnityEngine.Random.Range(2200, 11000)
                 });
-                message = smashHit
-                    ? ("影视动画授权大爆！首付 " + mS.GetMoney(upfront, true) + "，IP +35")
-                    : ("影视改编签约首付 " + mS.GetMoney(upfront, true) + "（改编口碑不及预期，IP -12）");
+                message = DealNotice(smashHit
+                    ? "影视动画授权大爆！首付 {0}，IP +35"
+                    : "影视改编签约首付 {0}（改编口碑不及预期，IP -12）", mS.GetMoney(upfront, true));
                 return true;
             }
             else
@@ -329,7 +350,7 @@ namespace Mgt2SiliconEraWorld
                 WorldState.IpDeals.Insert(0, deal);
 
                 ipGame.ipPunkte = Mathf.Clamp(ipGame.ipPunkte + 12f, 0f, 1000f);
-                message = "硬件/全球联名授权已签约：首付 " + mS.GetMoney(upfront, true) + " + 24 周稳定版税！";
+                message = DealNotice("硬件/全球联名授权已签约：首付 {0} + 24 周稳定版税！", mS.GetMoney(upfront, true));
                 return true;
             }
         }

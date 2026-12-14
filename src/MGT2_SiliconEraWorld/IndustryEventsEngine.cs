@@ -366,8 +366,7 @@ namespace Mgt2SiliconEraWorld
             for (int i = 0; i < arr.Length; i++)
             {
                 var g = arr[i];
-                if (g == null || g.ownerID != mS.myID || g.inDevelopment) continue;
-                if (g.mainIP != -1 && g.script_mainIP != null) continue;
+                if (!PatentAndIpEngine.IsRootIpGame(g) || g.ownerID != mS.myID || g.inDevelopment) continue;
                 if (best == null || g.ipPunkte > best.ipPunkte) best = g;
             }
             if (best != null)

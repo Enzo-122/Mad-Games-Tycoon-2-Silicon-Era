@@ -126,6 +126,14 @@ namespace Mgt2SiliconEraOps
             return true;
         }
 
+        // Keep this predicate in step with the World plugin while Ops remains independently loadable.
+        private static bool IsRootIpGame(gameScript g)
+        {
+            if (g == null) return false;
+            if (g.script_mainIP != null && g.script_mainIP != g) return false;
+            return g.mainIP == -1 || g.mainIP == g.myID;
+        }
+
         private static bool RunIpStewardship(mainScript mS, publisherScript sub, SubsidiaryPolicy pol, gameScript[] allGames)
         {
             gameScript bestIp = null;
@@ -134,9 +142,7 @@ namespace Mgt2SiliconEraOps
             for (int i = 0; i < allGames.Length; i++)
             {
                 var g = allGames[i];
-                if (g == null || g.inDevelopment || g.typ_contractGame) continue;
-                // Root IP entry owned by player or subsidiary
-                if (g.mainIP != -1 && g.script_mainIP != null) continue;
+                if (!IsRootIpGame(g) || g.inDevelopment || g.typ_contractGame) continue;
                 if (g.ownerID != mS.myID && g.ownerID != sub.myID) continue;
                 if (g.ipPunkte >= 960f) continue; // already near max prestige
 

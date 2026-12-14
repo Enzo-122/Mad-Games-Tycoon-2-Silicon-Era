@@ -1183,3 +1183,14 @@ AI 机房已将项目工期缩短 25%。	The AI server room cuts project time by
 故事的方向很清楚。留些时间打磨关键场景，别让人物的选择显得仓促。	The story has direction. Give the key scenes time so the characters’ choices feel earned.
 故事的骨架已经立住了。一个让玩家意外的小细节，或许就能让角色活起来。	The story has a solid shape. One unexpected detail could bring a character to life.
 叙事失手，玩家没能跟上剧情转折，IP 声望下降。	Players lost track of the twists. The series lost some of its reputation.
+系统维护与配置工具	Maintenance & Settings
+@phrase 国际影视流媒体集团	International Streaming Group
+@phrase 全球硬件与周边联名商	Global Hardware & Merch Partner
+请选择一个具备声望的自有 IP（IP 声望 ≥ 80）。	Choose one of your own IPs with at least 80 reputation.
+该 IP 已有同类型合作正在进行中，请等待到期。	This IP already has a deal of this type. Wait for it to end.
+当前没有可联动的外部大厂。	No partner studio is available.
+{0} 拒绝了联动提案（双方关系 {1} < -20，请先缓和关系或选择友好厂商）！	{0} declined. Relations are {1}. Improve them to −20 or choose a different partner.
+跨厂联动签约成功：{0}（首付 {1}）	Crossover signed with {0}. Upfront payment {1}.
+影视动画授权大爆！首付 {0}，IP +35	The screen adaptation is a hit! Upfront payment {0}. IP reputation +35.
+影视改编签约首付 {0}（改编口碑不及预期，IP -12）	Screen rights sold for {0} upfront. The adaptation disappointed fans. IP reputation −12.
+硬件/全球联名授权已签约：首付 {0} + 24 周稳定版税！	Hardware and merchandise deal signed. Upfront payment {0} plus 24 weeks of royalties.
