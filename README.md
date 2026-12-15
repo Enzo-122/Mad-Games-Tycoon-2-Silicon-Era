@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.5.2 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.6.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,13 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.6.0 · Hardware Suite, trading fixes and the Financial Research Desk / 核心配件研发、交易修复与股市投研**
+  - **F11** opens component R&D in single-player. Build your own laptop parts and use compatible components in consoles and handhelds. Laptop cooling and tech progression have been corrected. The optional review lock now applies only to your games.
+  - 单机按 **F11** 研发 CPU、内存、存储、屏幕和电池。笔记本可选自研部件，适用部件也能用于主机和掌机设计。修复笔记本散热与技术等级。开启锁定满分后，AI 游戏仍按正常规则评分。
+  - **F8** now reports order status, respects limit prices after slippage and accounts for fees when sizing a market buy. **Ctrl+Shift+F** opens a paid three-tier desk that follows 5, 8 or 10 companies. Calls are scored against the following trading week. The desk is read-only in multiplayer.
+  - **F8** 显示挂单、成交与拒单原因。限价单考虑滑点，按资金比例买入会预留手续费。**Ctrl+Shift+F** 打开股市投研。团队每周收费，三级团队可借助自有算力降低 20% 维护费。命中率按下一交易周实绩计算，联机只读。
+  - [Release notes and compatibility / 更新与兼容说明](CHANGELOG.md)
 
 - **v1.5.2 · IP licensing and the Ctrl+H Control Center / IP 授权与控制中心**
   - Original titles with at least 80 IP reputation can once again enter crossovers, adaptations and co-branding deals. Existing saves are supported. The draggable Ctrl+H window fits English labels and places its five Silicon Era shortcuts in two rows.
@@ -65,6 +72,8 @@
 | Hotkey | Function | 功能 |
 | --- | --- | --- |
 | `Ctrl + Shift + O` | Production & Optimization Workbench | 制作优化工作台 |
+| `F11` | Hardware Suite (single-player) | 核心配件全家桶（单机） |
+| `Ctrl + Shift + F` | Financial Research Desk | 股市投研部门 |
 | `F8` | Real Stock Market Terminal | 真实股市系统 |
 | `F9` | Laptop R&D & Business | 自研笔记本研发与经营 |
 | `Ctrl + Shift + Ins` | Discrete GPU & Compute Card R&D | 独立游戏显卡 / 算力卡研发制造 |
@@ -94,12 +103,13 @@
 
 - `docs/` — Full installation & feature guides in all **11 languages**
 - `lang/` — Editable `.tsv` localization packs (10 UI translation tables + `games.tsv` + `games_all.tsv` covering 10,838+ game titles)
+- `src/MGT2_HardwareSuite/` — Component design, production, console and laptop integration, save handling and the F11 window
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
 - `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
-- `src/MGT2_SiliconEraBalance/` — C# source for the console/handheld review fix, realistic historical company valuations, currency formatting safeguard & AI/GPU management rebalance
+- `src/MGT2_SiliconEraBalance/` — C# source for run-time stock trading repairs, laptop cooling, tech progression, player-only review locks, the console/handheld review fix, realistic historical company valuations, currency formatting safeguard & AI/GPU management rebalance
 - `src/MGT2_SiliconEraOps/` — C# source for Active Subsidiary Operations & Custom Crowdfunding Goals / Public Backlash (100% native UGUI)
-- `src/MGT2_SiliconEraWorld/` — C# source for the Production & Optimization Workbench, Living World & Era-Locked AI Press Engine: Living World Context Bridge (`WorldContextBridge`), 1952–2025 Era Knowledge Base (`EraKnowledgeBase`), 3-Outlet + 5-Player World-Aware Offline & Async LLM Reviews (`AiReviewEngine`), Floating HUD Alerts, Top-Bar Quick Launcher & ESC Guard, Real 8-Week Rival Sales Blitzes & Counter-Crush, Proprietary Engine Tradeoffs, Award Lobbying Backlash, Game Patents, IP Crossovers & Dynamic Events (100% native UGUI)
+- `src/MGT2_SiliconEraWorld/` — C# source for the Financial Research Desk, Production & Optimization Workbench, Living World & Era-Locked AI Press Engine: Living World Context Bridge (`WorldContextBridge`), 1952–2025 Era Knowledge Base (`EraKnowledgeBase`), 3-Outlet + 5-Player World-Aware Offline & Async LLM Reviews (`AiReviewEngine`), Floating HUD Alerts, Top-Bar Quick Launcher & ESC Guard, Real 8-Week Rival Sales Blitzes & Counter-Crush, Proprietary Engine Tradeoffs, Award Lobbying Backlash, Game Patents, IP Crossovers & Dynamic Events (100% native UGUI)
 
 ---
 
@@ -114,4 +124,6 @@
 
 - Provided by / 整合与制作：**NexusMods: zjjans · GitHub: Enzo-122, hhx79**（由「NexusMods」zjjans、「GitHub」Enzo-122、hhx79 提供）
 - Based on & integrated with **[yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html)** and **MiyoMod**.
+- **NexusMods: wutuwenli** — Hardware Suite, laptop and Game of the Year fixes / 核心配件、笔记本与年度最佳游戏评分修复。
+- **NexusMods: shiqian114** — Trading report, research desk concept and earlier AI, story and workbench contributions / 交易反馈、投研构想与此前的 AI、剧情及工作台设计。
 - AI World-Context Bridge & Era-Accurate Press Review Engine inspired by & integrated from prototype by **NexusMods: shiqian114**.

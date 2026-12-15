@@ -44,7 +44,8 @@ namespace Mgt2SiliconEraWorld
         private const float MenuGap = 6f;
         private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
         private static readonly Vector2 DockSize = new Vector2(106f, 30f);
-        private static readonly Vector2 MenuSize = new Vector2(310f, 474f);
+        private static readonly Vector2 MenuSize = new Vector2(360f, 556f);
+        private static MethodInfo _openParts;
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
         private static readonly Color ColPanel = new Color32(236, 240, 246, 252);
@@ -107,6 +108,8 @@ namespace Mgt2SiliconEraWorld
             // Hook MGT2_NativeHub_R54UI's BusinessPrefix Postfix (pure IMGUI, zero Transform mutation!)
             try
             {
+                Type parts = EscapeKeyGuard.FindType("Mgt2HardwareSuite.HardwareSuitePlugin");
+                if (parts != null) _openParts = parts.GetMethod("OpenPanel", BindingFlags.Static | BindingFlags.Public);
                 Type hubR54 = EscapeKeyGuard.FindType("Mgt2NativeHubR61.HubUiR54Plugin");
                 if (hubR54 != null)
                 {
@@ -132,7 +135,7 @@ namespace Mgt2SiliconEraWorld
             }
 
             if (SiliconEraWorldPlugin.Log != null)
-                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.5.2 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
+                SiliconEraWorldPlugin.Log.LogInfo("SiliconEraDockAndHubBridge v1.6.0 active (IsolatedOverlayDock=True, NativeHubBridge=" + _hubHooked + ").");
         }
 
         // Throttled check (every 0.5s): show compact "硅谷纪元" dock pill ONLY while actively in-game!
@@ -320,7 +323,10 @@ namespace Mgt2SiliconEraWorld
                     delegate { CloseQuickMenu(); OpenLanguagePicker(); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 7, "重置按钮位置", ColBtnMuted, ResetDockPosition);
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 8, "模组总控台 (MGT2 Mods Hub)", ColBtn, OpenModsHub);
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 9, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 9, NativeOptimizationWindow.TranslateForBridge("核心配件全家桶  [F11]"), ColBtnGreen,
+                    delegate { CloseQuickMenu(); if (_openParts != null) _openParts.Invoke(null, null); });
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 10, NativeOptimizationWindow.TranslateForBridge("股市投研  [Ctrl+Shift+F]"), ColBtn, FinancialDeskWindow.Open);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 11, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
                 _scaleCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
 
                 _quickMenuRoot.SetActive(false);

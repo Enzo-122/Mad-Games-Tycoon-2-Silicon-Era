@@ -243,6 +243,7 @@ namespace Mgt2SiliconEraWorld
             NextGenCompleted.Clear();
             NextGenProject = null;
             OptimizationEngine.Reset();
+            FinancialResearchDesk.Reset();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -485,6 +486,7 @@ namespace Mgt2SiliconEraWorld
 
                 OptimizationEngine.WriteState(sb);
                 NextGenResearch.WriteState(sb);
+                FinancialResearchDesk.WriteState(sb);
                 File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
             }
             catch (Exception ex)
@@ -511,6 +513,7 @@ namespace Mgt2SiliconEraWorld
 
                     if (OptimizationEngine.ReadStateRow(c)) continue;
                     if (NextGenResearch.ReadStateRow(c)) continue;
+                    if (FinancialResearchDesk.ReadStateRow(c)) continue;
                     if (c[0] == "VER" && c.Length >= 4)
                     {
                         int.TryParse(c[2], out NextId);

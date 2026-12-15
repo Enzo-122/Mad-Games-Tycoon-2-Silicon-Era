@@ -10,6 +10,46 @@
 ---
 
 
+## v1.6.0 (2026-12-15) — Full Hardware Ecosystem, Stock Trading Fix & Financial Research Desk / 硬件全家桶、股市交易修复与投研部门
+
+### 中文
+
+- 单机按 F11，或从硬件工程部和顶部快捷菜单进入核心配件研发。自研 CPU、内存、存储、屏幕和电池可用于笔记本。适用的部件与自研显卡也能进入主机和掌机设计。
+- 修正笔记本散热与平台技术等级。打开满分锁定后，只有玩家开发的游戏会被锁为 100 分，AI 作品按正常规则评分。
+- F8 修复限价买卖和部分市价买入无响应的问题。按资金比例买入会计入手续费和滑点。挂单、成交、资金不足、持股不足及滑点超限都有提示。
+- 按 Ctrl+Shift+F 或从 F8 打开股市投研。三级团队每期分别跟踪 5、8、10 家公司。升级解锁风险提示、重点信号与实际命中记录。自有算力可为三级团队节省 20% 维护费。每期预测按下一交易周的实际涨跌结算，读档不会刷新预测。
+- 联机时投研只读，新增核心配件业务限单机使用。升级前请备份存档和配置，将完整包解压到游戏根目录。房主和客机请使用同一版本。
+- 已知问题：部分电脑在返回主菜单后退出游戏仍可能出现崩溃报告，请在退出前先存档。
+
+**特别感谢**
+
+- NexusMods: wutuwenli 贡献硬件全家桶、笔记本及年度最佳游戏评分修复方案。
+- NexusMods: shiqian114 反馈股市交易问题、提出投研部门构想，并参与此前的 AI、剧情工坊与制作优化工作台设计。
+
+### English
+
+- Press F11 in single-player or open the Hardware Department or the top shortcut menu to develop CPUs, RAM, storage, displays and batteries for laptops. Compatible parts and in-house GPUs are also available in console and handheld designs.
+- Fixed laptop cooling and platform tech progression. The optional 100-point review lock now applies only to games you develop. AI games keep their normal scores.
+- Fixed limit buys and sells and intermittent market-buy failures in F8. Percentage presets account for fees and slippage. Orders now explain when they fill, wait or fail because of cash, holdings or price limits.
+- Open the Financial Research Desk with Ctrl+Shift+F or from F8. Three tiers cover 5, 8 or 10 companies per report. Upgrades unlock risk warnings, highlighted signals and an actual track record. In-house compute cuts tier-three upkeep by 20%. Calls settle against the next trading week and cannot be rerolled by reloading.
+- The desk is read-only in multiplayer. The new component business is single-player only. Back up saves and configuration, then extract the full mod pack into the game folder. All players should use the same version.
+- Known issue: On some systems, quitting after returning to the main menu may still trigger a crash report. Save before exiting.
+
+**Special thanks**
+
+- NexusMods: wutuwenli for the Hardware Suite and the laptop and Game of the Year fixes.
+- NexusMods: shiqian114 for the trading report, the research desk idea and earlier contributions to AI, the Story Workshop and the Production & Optimization Workbench.
+
+### Compatibility and settings / 兼容与设置
+
+- Hardware Suite 2.1.1 · Silicon Era Balance 1.1.0 · Silicon Era World 1.6.0. Ten translation tables updated. Simplified Chinese is built in. Some uncommon hardware descriptions fall back to English.
+- 新增硬件业务随游戏存档保存。投研记录随对应槽位的配套存档保存，迁移时请一并复制。三级投研会分别列出全部方向预测和提前标星信号的实绩，目标命中率会随行情变化而偏离实绩。
+- Hardware data travels with your save. Copy the companion files for each slot when moving research history. The desk tracks all calls and pre-marked signals separately. Targets are estimates and actual results vary.
+- F1 → Silicon Era Balance → `EnableImprovedCooling`, `EnablePlatformTechCalibration`, `EnablePlayerOnlyReviewLock`. These fixes default to on. Restart after changing them. 三项修复默认开启，调整后请重启。满分限制只改变已有锁分选项的作用对象。
+- The stock-market, laptop, industry, review and sync plug-ins keep their original binaries. 股市、笔记本、显卡与 AI、评分及联机同步插件沿用原版文件，本次修正在运行时生效。
+
+---
+
 ## v1.5.2 (2026-12-14) — Critical IP Licensing Fix & Ctrl+H Control Center Layout Fix / IP 授权与控制中心修复
 
 ### IP licensing and cross-studio deals

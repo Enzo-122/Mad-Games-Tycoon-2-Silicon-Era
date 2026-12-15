@@ -96,7 +96,7 @@ namespace Mgt2SiliconEraWorld
         // before MenuPresentation.ShortcutDown(Escape) runs, vanilla Pause Menu won't pop up simultaneously!
         internal static void TrackUguiState()
         {
-            if (NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
+            if (FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
             {
                 _lastUguiOpenFrame = Time.frameCount;
                 return;
@@ -155,7 +155,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static bool IsAnyModWindowOpen()
         {
-            if (NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen) return true;
+            if (FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen) return true;
             if (NativeOptimizationWindow.IsOpen) return true;
             if (SiliconEraDockAndHubBridge.IsQuickMenuOpen) return true;
 
@@ -209,6 +209,8 @@ namespace Mgt2SiliconEraWorld
             const BindingFlags ibf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
             // Our native UGUI windows
+            AddStaticPropProbe("Mgt2HardwareSuite.NativeHardwareSuiteWindow", "IsOpen", sbf);
+            AddInstancePropProbe("Mgt2HardwareSuite.HardwareSuitePlugin", "WindowOpen", ibf);
             AddStaticPropProbe("Mgt2SiliconEraOps.NativeOpsHubWindow", "IsOpen", sbf);
             AddStaticPropProbe("Mgt2Localization.NativeLanguageWindow", "IsOpen", sbf);
             AddStaticPropProbe("Mgt2HardwareNativeUI.HardwareNativeUiPlugin", "AnyModalOpen", sbf);

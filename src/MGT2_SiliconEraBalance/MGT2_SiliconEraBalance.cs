@@ -31,13 +31,16 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.0.3")]
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.1.0")]
     public sealed class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         private Harmony _harmony;
 
         // Config entries (all user-tunable in BepInEx/config/mgt2.siliconerabalance.cfg)
+        private static ConfigEntry<bool> CfgEnableLaptopCooling;
+        private static ConfigEntry<bool> CfgEnableLaptopTechCalibration;
+        private static ConfigEntry<bool> CfgEnablePlayerOnlyReviewLock;
         private static ConfigEntry<bool> CfgEnableConsoleFix;
         private static ConfigEntry<bool> CfgEnableRealisticValuations;
         private static ConfigEntry<float> CfgValuationScale;
@@ -108,6 +111,12 @@ namespace Mgt2SiliconEraBalance
             Log = Logger;
             _harmony = new Harmony("mgt2.siliconerabalance");
 
+            CfgEnableLaptopCooling = Config.Bind("Laptops", "EnableImprovedCooling", true,
+                "Use the expanded thermal limit for self-developed laptops. Restart the game after changing.");
+            CfgEnableLaptopTechCalibration = Config.Bind("Laptops", "EnablePlatformTechCalibration", true,
+                "Calibrate self-developed laptop platform tech against hardware performance and design year. Restart the game after changing.");
+            CfgEnablePlayerOnlyReviewLock = Config.Bind("Reviews", "EnablePlayerOnlyReviewLock", true,
+                "Apply the Extras and MiyoMods review locks only to games developed by the player. Restart the game after changing.");
             CfgEnableConsoleFix = Config.Bind("ConsoleFix", "EnableConsoleReviewFix", true,
                 "Fixes console/handheld forced re-release & 0-score bug (bounds-safe review scoring + component exclusivity enforcement).");
             CfgEnableRealisticValuations = Config.Bind("Valuations", "EnableRealisticValuations", true,
@@ -138,9 +147,23 @@ namespace Mgt2SiliconEraBalance
             if (CfgEnableAiManagementBoost.Value || CfgEnableGpuEcosystemBoost.Value)
                 patched += PatchManagementSystems();
 
-            Log.LogInfo("MGT2 Silicon Era Balance 1.0.3 active (applied " + patched + " patches: ConsoleFix="
+            patched += LaptopAndReviewFixes.Install(_harmony, CfgEnableLaptopCooling.Value,
+                CfgEnableLaptopTechCalibration.Value, CfgEnablePlayerOnlyReviewLock.Value);
+            try
+            {
+                if (FindType("MiyoStockMarket.StockMarketManager") != null)
+                    StockRepair.Install(_harmony);
+            }
+            catch (Exception ex)
+            {
+                Log.LogWarning("Could not install StockRepair: " + ex);
+            }
+
+            Log.LogInfo("MGT2 Silicon Era Balance 1.1.0 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
-                + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value + ").");
+                + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value
+                + ", LaptopCooling=" + CfgEnableLaptopCooling.Value + ", LaptopTech=" + CfgEnableLaptopTechCalibration.Value
+                + ", PlayerOnlyReviewLock=" + CfgEnablePlayerOnlyReviewLock.Value + ").");
         }
 
         private static void EnsureStandardCurrencyIfNonChinese()
@@ -179,7 +202,7 @@ namespace Mgt2SiliconEraBalance
             catch { }
         }
 
-        private static Type FindType(string fullName)
+        internal static Type FindType(string fullName)
         {
             var asms = AppDomain.CurrentDomain.GetAssemblies();
             for (int i = 0; i < asms.Length; i++)

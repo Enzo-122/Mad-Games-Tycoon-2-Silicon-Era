@@ -1194,3 +1194,189 @@ AI 机房已将项目工期缩短 25%。	The AI server room cuts project time by
 影视动画授权大爆！首付 {0}，IP +35	The screen adaptation is a hit! Upfront payment {0}. IP reputation +35.
 影视改编签约首付 {0}（改编口碑不及预期，IP -12）	Screen rights sold for {0} upfront. The adaptation disappointed fans. IP reputation −12.
 硬件/全球联名授权已签约：首付 {0} + 24 周稳定版税！	Hardware and merchandise deal signed. Upfront payment {0} plus 24 weeks of royalties.
+硬件套件·071	Processor (CPU)
+硬件套件·072	Memory (RAM)
+硬件套件·073	Storage
+硬件套件·074	Displays
+硬件套件·075	Battery Packs
+硬件套件·076	Components
+硬件套件·077	Memory
+硬件套件·078	Storage
+硬件套件·079	Display
+硬件套件·080	Battery
+硬件套件·081	Component
+硬件套件·082	High-clock x86
+硬件套件·083	Low-power ARM/RISC
+硬件套件·084	Balanced multicore
+硬件套件·085	High-frequency overclocked RAM
+硬件套件·086	Low-voltage LPDDR
+硬件套件·087	Stable JEDEC standard
+硬件套件·088	Flagship controller / SLC
+硬件套件·089	Efficient high capacity
+硬件套件·090	Balanced TLC/HDD
+硬件套件·091	Wide-gamut high-refresh OLED
+硬件套件·092	Low-power eye-care panel
+硬件套件·093	Balanced standard display
+硬件套件·094	High-density extended life
+硬件套件·095	Long-life low-failure cell
+硬件套件·096	Standard budget cell
+硬件套件·097	Standard design
+硬件套件·098	Consumer / Laptop
+硬件套件·099	Server / Workstation
+硬件套件·100	ECC Server
+硬件套件·101	Enterprise Storage
+硬件套件·102	Professional Color / Gaming
+硬件套件·103	Industrial High-Density Cell
+硬件套件·104	Enterprise
+硬件套件·105	Entry (T1)
+硬件套件·106	Mainstream (T2)
+硬件套件·107	High-End (T3)
+硬件套件·108	Flagship (T4)
+硬件套件·109	Hardware engineering room missing
+硬件套件·110	Hardware engineering room is busy
+硬件套件·111	Hardware engineering room is paused
+硬件套件·112	Hardware engineering room has no staff
+硬件套件·114	No free hardware engineering room
+硬件套件·116	Build a hardware engineering room and assign technicians.
+硬件套件·117	Game is loading
+硬件套件·127	Research is still in progress
+硬件套件·130	Stock limit reached
+硬件套件·131	Insufficient funds for production
+硬件套件·149	Overview & Ecosystem
+硬件套件·150	Laptop Integration
+硬件套件·151	Hardware Suite [Close]
+硬件套件·156	Clear
+硬件套件·158	<b>Category</b>
+硬件套件·159	<b>Capacity</b>
+硬件套件·160	<b>Products</b>
+硬件套件·161	<b>Brand Reputation</b>
+硬件套件·162	<b>Installed Units</b>
+硬件套件·163	<b>Total Revenue</b>
+硬件套件·164	<b>Total Investment</b>
+硬件套件·165	<b>Net Profit</b>
+硬件套件·181	Start R&D
+硬件套件·191	 wk
+硬件套件·192	 · Super Refresh
+硬件套件·193	 · Firmware Optimized
+硬件套件·195	New Name:
+硬件套件·196	Save Name
+硬件套件·199	Cancel
+硬件套件·202	Rename
+硬件套件·205	+5K
+硬件套件·206	+20K
+硬件套件·207	+100K
+硬件套件·208	Max Capacity
+硬件套件·209	Auto Restock
+硬件套件·210	−10% Price
+硬件套件·211	+10% Price
+硬件套件·212	Super Refresh (+6%)
+硬件套件·213	Firmware (+3%)
+硬件套件·214	Discontinue
+硬件套件·216	Resume Sales
+硬件套件·218	Archive
+硬件套件·241	Remove
+硬件套件·252	Laptop Parts
+硬件套件·253	Hardware Engineering · Component R&D and Manufacturing
+硬件套件·254	Loading hardware engineering...
+硬件套件·255	Dismiss
+硬件套件·256	<b>{0}/{1}, Week {2}</b> · Funds <b>{3}</b> · Free Hardware Rooms <b>{4}</b> · PC Ecosystem Bonus <b>+{5:0.0}%</b>
+硬件套件·257	Shipped / Installed
+硬件套件·259	Last Week’s Revenue
+硬件套件·260	Total Net Profit
+硬件套件·261	PC Ecosystem Bonus
+硬件套件·262	<b>Component Business Overview</b>
+硬件套件·263	<b>Line Level</b>
+硬件套件·264	<b>Installed Units</b>
+硬件套件·265	<b>Hardware and Ecosystem Guide</b>
+硬件套件·272	<b>Line Maxed</b>
+硬件套件·274	<b>Market</b>
+硬件套件·275	<b>Tier</b>
+硬件套件·276	<b>Architecture</b>
+硬件套件·277	<b>Model Name</b>
+硬件套件·278	Default name:
+硬件套件·284	Start R&D · Pay
+硬件套件·286	No models in this category. Configure one above and start R&D.
+硬件套件·287	<b>New Name</b>
+硬件套件·288	Enter a model name...
+硬件套件·296	Cancel R&D (50% refund)
+硬件套件·297	Restock: On
+硬件套件·298	Restock: Off
+硬件套件·307	None
+硬件套件·313	Switch Part
+硬件套件·314	Equip Custom
+硬件套件·318	Remove
+硬件套件·324	Select Best
+硬件套件·325	Use Stock Parts
+硬件套件·326	Component R&D
+硬件套件·331	Select Custom
+硬件套件·332	Use Stock
+硬件套件·334	Develop Components
+硬件套件·335	Hardware Suite · CPU / RAM / Storage / Display / Battery
+股市尚未就绪，请稍后重试。	The stock market is still loading. Try again shortly.
+股市休市，订单将在开市后处理。	Market closed. Pending orders resume when it reopens.
+交易需要玩家公司已上市，且该股票仍在交易。	Your company must be listed, and the stock must be trading.
+请输入大于零的整数股数。	Enter a positive whole number of shares.
+请输入不低于 0.01 的有效限价。	Enter a valid limit price of at least 0.01.
+可用资金不足以支付成交额与手续费。	Insufficient cash to cover the trade and fees.
+可买股份不足，请减少数量。	Too few shares are available. Reduce the quantity.
+持有股份不足，请减少数量。	Too few shares are held. Reduce the quantity.
+计入滑点的成交价超出限价，订单仍在等待。	The price including slippage is outside your limit. Order pending.
+限价单已提交，等待达到成交条件。	Limit order placed. Waiting for the fill conditions.
+订单已成交。	Order filled.
+交易已提交，等待主机确认。	Trade submitted. Waiting for host confirmation.
+订单未成交，请核对交易状态后重试。	The order did not fill. Check the trading status and try again.
+交易暂未成交，限价单仍在等待。	Trade could not fill. The limit order is still pending.
+滑点 {0:P2} · 约 ${1:N0}	Slippage {0:P2} · about ${1:N0}
+滑点 {0:P2} · 约 ${1:N0}（按现价估算）	Slippage {0:P2} · about ${1:N0} at the current quote
+核心配件全家桶  [F11]	Hardware Lab  [F11]
+股市投研  [Ctrl+Shift+F]	Stock Research  [Ctrl+Shift+F]
+股市投研	Research
+股市投研分析部门	Financial Research Desk
+尚未设立	Not established
+市场情报组	Market Intelligence
+量化投研部	Quantitative Research
+AI 首席投研团队	Lead AI Research Team
+近期动量	Price momentum
+销售与硬件动能	Sales and hardware
+新作上市	New release
+偏离估值基准	Valuation gap
+大盘趋势	Market trend
+经营承压	Business slowdown
+正常波动	Normal
+波动较大	High volatility
+估值偏高	Overvalued
+经营风险	Business risk
+确认投入	Confirm investment
+自有算力加持	In-house compute
+每周维护	Weekly upkeep
+下一级	Next level
+本周实付	Paid this week
+联机模式只读	Read-only in multiplayer
+已达最高等级	Maximum level
+设立部门	Establish desk
+升级部门	Upgrade desk
+历史命中率	All-time hit rate
+上期命中	Last report
+平盘或缺报	Flat or unavailable
+量化组解锁风险提示，AI 团队解锁历史命中率	Level 2 unlocks risk alerts. Level 3 tracks your hit rate.
+首期周报包含在设立费内	The first report is included.
+方向目标	Target accuracy
+等待行情更新	Waiting for market data
+本期标的	Picks
+设立部门后，每个交易周跟踪公司动向。	Open the desk to track companies each trading week.
+自有算力可为三级部门增加 4 个百分点的目标准度，维护费减免 20%。	At level 3, in-house compute raises the target by 4 percentage points and cuts upkeep by 20%.
+资金不足，已暂停本期研报	Insufficient funds. This report is paused.
+预测仅供参考。按下期实际涨跌计分，平盘与缺报不计入命中率。	Forecasts can miss. Results use the next price move and exclude flat or missing quotes.
+看涨	Bullish
+看跌	Bearish
+关注公司	Watchlist
+基准股价	Reference price
+下周方向	Next week
+主要信号	Key driver
+风险提示	Risk alert
+公司资金不足	Insufficient company funds
+本周研报已发布	This week’s report is ready.
+升级将在下期研报生效	Upgrade applies to the next report.
+偏离近期均价	Price vs. recent average
+偏离年初股价	Price vs. year open
+重点信号	Strong calls

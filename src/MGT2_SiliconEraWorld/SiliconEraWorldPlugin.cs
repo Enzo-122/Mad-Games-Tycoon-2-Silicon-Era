@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.5.2")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.6.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -150,12 +150,13 @@ namespace Mgt2SiliconEraWorld
 
             // v1.1.2: Fix MenuPresentation ESC hijack + always-accessible Top-Bar & NativeHub buttons
             EscapeKeyGuard.Install(_harmony);
+            FinancialResearchDesk.Install(_harmony);
             SiliconEraDockAndHubBridge.Configure(Config);
             SiliconEraDockAndHubBridge.Install(_harmony);
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.5.2 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.6.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -184,6 +185,7 @@ namespace Mgt2SiliconEraWorld
                 NativeWorldHubWindow.ResetUiState();
                 NativeOptimizationWindow.ResetUiState();
                 NextGenResearchWindow.ResetUiState();
+                FinancialDeskWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
                 EscapeKeyGuard.OnSceneLoaded();
             }
@@ -275,10 +277,16 @@ namespace Mgt2SiliconEraWorld
             WorkbenchIntegration.TickWarning();
             WorldAlertHud.Tick();
             SiliconEraDockAndHubBridge.TickDock();
+            FinancialDeskWindow.Tick();
 
             bool ctrlShift = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                           && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
-            if (ctrlShift && Input.GetKeyDown(KeyCode.W))
+            if (ctrlShift && Input.GetKeyDown(KeyCode.F) && !WorkbenchIntegration.IsEditingText())
+            {
+                if (FinancialDeskWindow.IsOpen) FinancialDeskWindow.Close();
+                else FinancialDeskWindow.Open();
+            }
+            else if (ctrlShift && Input.GetKeyDown(KeyCode.W))
             {
                 NativeWorldHubWindow.ToggleTab(0);
             }
@@ -295,6 +303,11 @@ namespace Mgt2SiliconEraWorld
                 if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
                 {
                     SiliconEraDockAndHubBridge.CloseQuickMenu();
+                    EscapeKeyGuard.MarkModConsumedEscape();
+                }
+                else if (FinancialDeskWindow.IsOpen)
+                {
+                    FinancialDeskWindow.Close();
                     EscapeKeyGuard.MarkModConsumedEscape();
                 }
                 else if (NativeOptimizationWindow.IsOpen)
@@ -372,6 +385,7 @@ namespace Mgt2SiliconEraWorld
                 NativeWorldHubWindow.ResetUiState();
                 NativeOptimizationWindow.ResetUiState();
                 NextGenResearchWindow.ResetUiState();
+                FinancialDeskWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
             }
             catch (Exception ex)
@@ -575,6 +589,7 @@ namespace Mgt2SiliconEraWorld
                 NativeWorldHubWindow.ResetUiState();
                 NativeOptimizationWindow.ResetUiState();
                 NextGenResearchWindow.ResetUiState();
+                FinancialDeskWindow.ResetUiState();
                 loadedMain = UnityEngine.Object.FindObjectOfType<mainScript>();
                 if (loadedMain != null)
                 {

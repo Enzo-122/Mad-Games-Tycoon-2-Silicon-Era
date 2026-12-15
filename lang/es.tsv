@@ -1194,3 +1194,189 @@ AI 机房已将项目工期缩短 25%。	La sala de IA reduce la duración un 25
 影视动画授权大爆！首付 {0}，IP +35	¡Adaptación de éxito! Anticipo de {0}. Reputación +35.
 影视改编签约首付 {0}（改编口碑不及预期，IP -12）	Anticipo de {0}. La adaptación decepcionó a los fans. Reputación −12.
 硬件/全球联名授权已签约：首付 {0} + 24 周稳定版税！	Acuerdo de hardware y productos. Anticipo de {0} y 24 semanas de regalías.
+硬件套件·071	Procesador (CPU)
+硬件套件·072	Memoria (RAM)
+硬件套件·073	Almacenamiento
+硬件套件·074	Pantallas
+硬件套件·075	Baterías
+硬件套件·076	Componentes
+硬件套件·077	Memoria
+硬件套件·078	Almacenamiento
+硬件套件·079	Pantalla
+硬件套件·080	Batería
+硬件套件·081	Componente
+硬件套件·082	x86 de alta frecuencia
+硬件套件·083	ARM/RISC de bajo consumo
+硬件套件·084	Multinúcleo equilibrado
+硬件套件·085	RAM de alta frecuencia
+硬件套件·086	LPDDR de bajo voltaje
+硬件套件·087	Estándar JEDEC estable
+硬件套件·088	Controlador de gama alta / SLC
+硬件套件·089	Alta capacidad y bajo consumo
+硬件套件·090	TLC/HDD equilibrado
+硬件套件·091	OLED de gran gama y alta frecuencia
+硬件套件·092	Pantalla de bajo consumo y protección ocular
+硬件套件·093	Pantalla estándar equilibrada
+硬件套件·094	Alta densidad y autonomía
+硬件套件·095	Celda duradera de bajo fallo
+硬件套件·096	Celda económica estándar
+硬件套件·097	Diseño estándar
+硬件套件·098	Consumo / Portátil
+硬件套件·099	Servidor / Estación de trabajo
+硬件套件·100	Servidor ECC
+硬件套件·101	Almacenamiento empresarial
+硬件套件·102	Color profesional / Juegos
+硬件套件·103	Celdas industriales de alta densidad
+硬件套件·104	Empresarial
+硬件套件·105	Básico (T1)
+硬件套件·106	General (T2)
+硬件套件·107	Gama alta (T3)
+硬件套件·108	Insignia (T4)
+硬件套件·109	No existe el departamento de hardware
+硬件套件·110	El departamento de hardware está ocupado
+硬件套件·111	El departamento de hardware está en pausa
+硬件套件·112	El departamento no tiene personal
+硬件套件·114	No hay un departamento de hardware libre
+硬件套件·116	Construye un departamento de hardware y asigna técnicos.
+硬件套件·117	Cargando partida
+硬件套件·127	La investigación sigue en curso
+硬件套件·130	Almacén lleno
+硬件套件·131	Fondos insuficientes para producir
+硬件套件·149	Resumen
+硬件套件·150	Integración de portátiles
+硬件套件·151	Hardware [Cerrar]
+硬件套件·156	Borrar
+硬件套件·158	<b>Categoría</b>
+硬件套件·159	<b>Capacidad</b>
+硬件套件·160	<b>Productos</b>
+硬件套件·161	<b>Reputación</b>
+硬件套件·162	<b>Unidades instaladas</b>
+硬件套件·163	<b>Ingresos totales</b>
+硬件套件·164	<b>Inversión</b>
+硬件套件·165	<b>Beneficio neto</b>
+硬件套件·181	Iniciar I+D
+硬件套件·191	 sem.
+硬件套件·192	 · Revisión Super
+硬件套件·193	 · Firmware optimizado
+硬件套件·195	Nombre nuevo:
+硬件套件·196	Guardar nombre
+硬件套件·199	Cancelar
+硬件套件·202	Renombrar
+硬件套件·205	+5 mil
+硬件套件·206	+20 mil
+硬件套件·207	+100 mil
+硬件套件·208	Capacidad máx.
+硬件套件·209	Reposición auto.
+硬件套件·210	Precio −10 %
+硬件套件·211	Precio +10 %
+硬件套件·212	Revisión Super (+6 %)
+硬件套件·213	Firmware (+3 %)
+硬件套件·214	Descontinuar
+硬件套件·216	Reanudar ventas
+硬件套件·218	Archivar
+硬件套件·241	Retirar
+硬件套件·252	Piezas de portátil
+硬件套件·253	Ingeniería de hardware · I+D y fabricación
+硬件套件·254	Cargando departamento de hardware…
+硬件套件·255	Cerrar
+硬件套件·256	<b>{0}/{1}, semana {2}</b> · Fondos <b>{3}</b> · Departamentos libres <b>{4}</b> · Bonificación PC <b>+{5:0.0}%</b>
+硬件套件·257	Envíos / Instalaciones
+硬件套件·259	Ingresos de la semana pasada
+硬件套件·260	Beneficio neto total
+硬件套件·261	Bonificación del ecosistema PC
+硬件套件·262	<b>Resumen de componentes</b>
+硬件套件·263	<b>Nivel de línea</b>
+硬件套件·264	<b>Unidades instaladas</b>
+硬件套件·265	<b>Guía de hardware y ecosistema</b>
+硬件套件·272	<b>Línea al máximo</b>
+硬件套件·274	<b>Mercado objetivo</b>
+硬件套件·275	<b>Gama</b>
+硬件套件·276	<b>Arquitectura</b>
+硬件套件·277	<b>Nombre del modelo</b>
+硬件套件·278	Nombre predeterminado:
+硬件套件·284	Iniciar I+D · Pagar
+硬件套件·286	Sin modelos. Configura uno arriba e inicia la I+D.
+硬件套件·287	<b>Nombre nuevo</b>
+硬件套件·288	Escribe un nombre…
+硬件套件·296	Cancelar I+D (50 % de reembolso)
+硬件套件·297	Reposición auto.: Sí
+硬件套件·298	Reposición auto.: No
+硬件套件·307	Ninguno
+硬件套件·313	Cambiar
+硬件套件·314	Equipar
+硬件套件·318	Retirar
+硬件套件·324	Elegir mejores
+硬件套件·325	Piezas de serie
+硬件套件·326	I+D de componentes
+硬件套件·331	Elegir pieza propia
+硬件套件·332	Pieza de serie
+硬件套件·334	Desarrollar componentes
+硬件套件·335	Suite de hardware · CPU / RAM / Almacenamiento / Pantalla / Batería
+股市尚未就绪，请稍后重试。	La bolsa se está cargando. Inténtalo en breve.
+股市休市，订单将在开市后处理。	Mercado cerrado. Las órdenes se reanudan al abrir.
+交易需要玩家公司已上市，且该股票仍在交易。	Tu empresa debe cotizar en bolsa y la acción debe estar en negociación.
+请输入大于零的整数股数。	Introduce un número entero positivo de acciones.
+请输入不低于 0.01 的有效限价。	Introduce un precio límite válido de al menos 0,01.
+可用资金不足以支付成交额与手续费。	Saldo insuficiente para cubrir la operación y las comisiones.
+可买股份不足，请减少数量。	Hay pocas acciones disponibles. Reduce la cantidad.
+持有股份不足，请减少数量。	No posees suficientes acciones. Reduce la cantidad.
+计入滑点的成交价超出限价，订单仍在等待。	El precio con deslizamiento supera tu límite. La orden sigue pendiente.
+限价单已提交，等待达到成交条件。	Orden limitada enviada. Pendiente de las condiciones de ejecución.
+订单已成交。	Orden ejecutada.
+交易已提交，等待主机确认。	Operación enviada. Pendiente de confirmación del anfitrión.
+订单未成交，请核对交易状态后重试。	La orden no se ejecutó. Comprueba el estado e inténtalo de nuevo.
+交易暂未成交，限价单仍在等待。	No se pudo ejecutar la operación. La orden limitada sigue pendiente.
+滑点 {0:P2} · 约 ${1:N0}	Deslizamiento {0:P2} · aprox. ${1:N0}
+滑点 {0:P2} · 约 ${1:N0}（按现价估算）	Deslizamiento {0:P2} · aprox. ${1:N0} al precio actual
+核心配件全家桶  [F11]	Laboratorio de hardware  [F11]
+股市投研  [Ctrl+Shift+F]	Análisis bursátil  [Ctrl+Shift+F]
+股市投研	Análisis
+股市投研分析部门	Departamento de análisis bursátil
+尚未设立	Sin crear
+市场情报组	Información de mercado
+量化投研部	Análisis cuantitativo
+AI 首席投研团队	Equipo de análisis con IA
+近期动量	Tendencia de precios
+销售与硬件动能	Ventas y hardware
+新作上市	Nuevo lanzamiento
+偏离估值基准	Brecha de valoración
+大盘趋势	Tendencia del mercado
+经营承压	Caída de actividad
+正常波动	Normal
+波动较大	Alta volatilidad
+估值偏高	Sobrevalorada
+经营风险	Riesgo comercial
+确认投入	Confirmar inversión
+自有算力加持	Cómputo propio
+每周维护	Coste semanal
+下一级	Siguiente nivel
+本周实付	Pagado esta semana
+联机模式只读	Solo lectura en multijugador
+已达最高等级	Nivel máximo
+设立部门	Crear departamento
+升级部门	Mejorar departamento
+历史命中率	Aciertos históricos
+上期命中	Último informe
+平盘或缺报	Sin cambios o sin datos
+量化组解锁风险提示，AI 团队解锁历史命中率	El nivel 2 muestra riesgos y el 3, los aciertos.
+首期周报包含在设立费内	Primer informe incluido.
+方向目标	Acierto objetivo
+等待行情更新	Esperando cotizaciones
+本期标的	Valores
+设立部门后，每个交易周跟踪公司动向。	Abre el departamento para seguir empresas cada semana bursátil.
+自有算力可为三级部门增加 4 个百分点的目标准度，维护费减免 20%。	En el nivel 3, el cómputo propio suma 4 puntos al objetivo y reduce el coste un 20 %.
+资金不足，已暂停本期研报	Fondos insuficientes. Informe en pausa.
+预测仅供参考。按下期实际涨跌计分，平盘与缺报不计入命中率。	La previsión puede fallar. Solo cuentan las subidas y bajadas de la próxima semana.
+看涨	Al alza
+看跌	A la baja
+关注公司	Empresa
+基准股价	Precio base
+下周方向	Próxima semana
+主要信号	Señal principal
+风险提示	Riesgo
+公司资金不足	Fondos insuficientes
+本周研报已发布	Informe publicado.
+升级将在下期研报生效	Mejora activa en el próximo informe.
+偏离近期均价	Desvío de la media
+偏离年初股价	Frente a inicio de año
+重点信号	Señales fuertes

@@ -1194,3 +1194,189 @@ AI 机房已将项目工期缩短 25%。	I server IA riducono i tempi del 25%.
 影视动画授权大爆！首付 {0}，IP +35	Adattamento di successo! Anticipo di {0}. Reputazione +35.
 影视改编签约首付 {0}（改编口碑不及预期，IP -12）	Anticipo di {0}. L’adattamento ha deluso i fan. Reputazione −12.
 硬件/全球联名授权已签约：首付 {0} + 24 周稳定版税！	Accordo hardware e merchandising. Anticipo di {0} e royalties per 24 settimane.
+硬件套件·071	Processore (CPU)
+硬件套件·072	Memoria (RAM)
+硬件套件·073	Archiviazione
+硬件套件·074	Schermi
+硬件套件·075	Batterie
+硬件套件·076	Componenti
+硬件套件·077	Memoria
+硬件套件·078	Archiviazione
+硬件套件·079	Schermo
+硬件套件·080	Batteria
+硬件套件·081	Componente
+硬件套件·082	x86 ad alta frequenza
+硬件套件·083	ARM/RISC a basso consumo
+硬件套件·084	Multicore bilanciato
+硬件套件·085	RAM ad alta frequenza
+硬件套件·086	LPDDR a bassa tensione
+硬件套件·087	Standard JEDEC stabile
+硬件套件·088	Controller di fascia alta / SLC
+硬件套件·089	Alta capacità, bassi consumi
+硬件套件·090	TLC/HDD bilanciato
+硬件套件·091	OLED veloce ad ampia gamma
+硬件套件·092	Schermo a basso consumo e riposante
+硬件套件·093	Schermo standard bilanciato
+硬件套件·094	Alta densità e autonomia
+硬件套件·095	Cella durevole e affidabile
+硬件套件·096	Cella economica standard
+硬件套件·097	Progetto standard
+硬件套件·098	Consumer / Portatile
+硬件套件·099	Server / Workstation
+硬件套件·100	Server ECC
+硬件套件·101	Archiviazione aziendale
+硬件套件·102	Colore professionale / Gaming
+硬件套件·103	Celle industriali ad alta densità
+硬件套件·104	Aziendale
+硬件套件·105	Base (T1)
+硬件套件·106	Fascia media (T2)
+硬件套件·107	Fascia alta (T3)
+硬件套件·108	Top di gamma (T4)
+硬件套件·109	Reparto hardware assente
+硬件套件·110	Reparto hardware occupato
+硬件套件·111	Reparto hardware in pausa
+硬件套件·112	Reparto hardware senza personale
+硬件套件·114	Nessun reparto hardware libero
+硬件套件·116	Costruisci un reparto hardware e assegna dei tecnici.
+硬件套件·117	Caricamento partita
+硬件套件·127	Ricerca ancora in corso
+硬件套件·130	Scorte al limite
+硬件套件·131	Fondi insufficienti per produrre
+硬件套件·149	Panoramica
+硬件套件·150	Integrazione portatili
+硬件套件·151	Hardware [Chiudi]
+硬件套件·156	Pulisci
+硬件套件·158	<b>Categoria</b>
+硬件套件·159	<b>Capacità</b>
+硬件套件·160	<b>Prodotti</b>
+硬件套件·161	<b>Reputazione</b>
+硬件套件·162	<b>Unità installate</b>
+硬件套件·163	<b>Ricavi totali</b>
+硬件套件·164	<b>Investimento</b>
+硬件套件·165	<b>Utile netto</b>
+硬件套件·181	Avvia R&S
+硬件套件·191	 sett.
+硬件套件·192	 · Revisione Super
+硬件套件·193	 · Firmware ottimizzato
+硬件套件·195	Nuovo nome:
+硬件套件·196	Salva nome
+硬件套件·199	Annulla
+硬件套件·202	Rinomina
+硬件套件·205	+5 mila
+硬件套件·206	+20 mila
+硬件套件·207	+100 mila
+硬件套件·208	Capacità max
+硬件套件·209	Riordino auto
+硬件套件·210	Prezzo −10%
+硬件套件·211	Prezzo +10%
+硬件套件·212	Revisione Super (+6%)
+硬件套件·213	Firmware (+3%)
+硬件套件·214	Ritira
+硬件套件·216	Riprendi vendite
+硬件套件·218	Archivia
+硬件套件·241	Rimuovi
+硬件套件·252	Componenti portatili
+硬件套件·253	Ingegneria hardware · R&S e produzione
+硬件套件·254	Caricamento reparto hardware…
+硬件套件·255	Chiudi
+硬件套件·256	<b>{0}/{1}, settimana {2}</b> · Fondi <b>{3}</b> · Reparti liberi <b>{4}</b> · Bonus PC <b>+{5:0.0}%</b>
+硬件套件·257	Spedite / Installate
+硬件套件·259	Ricavi della scorsa settimana
+硬件套件·260	Utile netto totale
+硬件套件·261	Bonus ecosistema PC
+硬件套件·262	<b>Panoramica componenti</b>
+硬件套件·263	<b>Livello linea</b>
+硬件套件·264	<b>Unità installate</b>
+硬件套件·265	<b>Guida hardware ed ecosistema</b>
+硬件套件·272	<b>Linea al massimo</b>
+硬件套件·274	<b>Mercato obiettivo</b>
+硬件套件·275	<b>Fascia</b>
+硬件套件·276	<b>Architettura</b>
+硬件套件·277	<b>Nome modello</b>
+硬件套件·278	Nome predefinito:
+硬件套件·284	Avvia R&S · Paga
+硬件套件·286	Nessun modello. Configurane uno sopra e avvia la R&S.
+硬件套件·287	<b>Nuovo nome</b>
+硬件套件·288	Inserisci un nome…
+硬件套件·296	Annulla R&S (rimborso 50%)
+硬件套件·297	Riordino auto: Sì
+硬件套件·298	Riordino auto: No
+硬件套件·307	Nessuno
+硬件套件·313	Cambia
+硬件套件·314	Installa
+硬件套件·318	Rimuovi
+硬件套件·324	Scegli migliori
+硬件套件·325	Componenti di serie
+硬件套件·326	R&S componenti
+硬件套件·331	Scegli parte propria
+硬件套件·332	Componente di serie
+硬件套件·334	Sviluppa componenti
+硬件套件·335	Suite hardware · CPU / RAM / Archiviazione / Schermo / Batteria
+股市尚未就绪，请稍后重试。	Il mercato azionario è in caricamento. Riprova tra poco.
+股市休市，订单将在开市后处理。	Mercato chiuso. Gli ordini in sospeso riprenderanno alla riapertura.
+交易需要玩家公司已上市，且该股票仍在交易。	La tua azienda dev’essere quotata e il titolo deve essere negoziabile.
+请输入大于零的整数股数。	Inserisci un numero intero positivo di azioni.
+请输入不低于 0.01 的有效限价。	Inserisci un prezzo limite valido di almeno 0,01.
+可用资金不足以支付成交额与手续费。	Fondi insufficienti per coprire l’operazione e le commissioni.
+可买股份不足，请减少数量。	Le azioni disponibili sono insufficienti. Riduci la quantità.
+持有股份不足，请减少数量。	Non possiedi abbastanza azioni. Riduci la quantità.
+计入滑点的成交价超出限价，订单仍在等待。	Il prezzo con slippage è fuori dal limite. L’ordine resta in sospeso.
+限价单已提交，等待达到成交条件。	Ordine limite inserito. In attesa delle condizioni di esecuzione.
+订单已成交。	Ordine eseguito.
+交易已提交，等待主机确认。	Ordine inviato. In attesa della conferma dell’host.
+订单未成交，请核对交易状态后重试。	Ordine non eseguito. Controlla lo stato e riprova.
+交易暂未成交，限价单仍在等待。	Operazione non eseguita. L’ordine limite resta in sospeso.
+滑点 {0:P2} · 约 ${1:N0}	Slippage {0:P2} · circa ${1:N0}
+滑点 {0:P2} · 约 ${1:N0}（按现价估算）	Slippage {0:P2} · circa ${1:N0} al prezzo attuale
+核心配件全家桶  [F11]	Laboratorio hardware  [F11]
+股市投研  [Ctrl+Shift+F]	Analisi di borsa  [Ctrl+Shift+F]
+股市投研	Analisi
+股市投研分析部门	Ufficio analisi di borsa
+尚未设立	Non istituito
+市场情报组	Osservatorio di mercato
+量化投研部	Analisi quantitativa
+AI 首席投研团队	Squadra di analisi IA
+近期动量	Tendenza del prezzo
+销售与硬件动能	Vendite e hardware
+新作上市	Nuova uscita
+偏离估值基准	Scarto di valutazione
+大盘趋势	Tendenza di mercato
+经营承压	Attività in calo
+正常波动	Normale
+波动较大	Alta volatilità
+估值偏高	Sopravvalutata
+经营风险	Rischio operativo
+确认投入	Conferma spesa
+自有算力加持	Calcolo interno
+每周维护	Costo settimanale
+下一级	Livello successivo
+本周实付	Pagato in settimana
+联机模式只读	Sola lettura in multiplayer
+已达最高等级	Livello massimo
+设立部门	Apri ufficio
+升级部门	Potenzia ufficio
+历史命中率	Accuratezza storica
+上期命中	Ultimo rapporto
+平盘或缺报	Invariati o assenti
+量化组解锁风险提示，AI 团队解锁历史命中率	Il livello 2 mostra i rischi, il 3 la percentuale di successi.
+首期周报包含在设立费内	Primo rapporto incluso.
+方向目标	Precisione attesa
+等待行情更新	In attesa delle quotazioni
+本期标的	Titoli
+设立部门后，每个交易周跟踪公司动向。	Apri l’ufficio per seguire le aziende ogni settimana di borsa.
+自有算力可为三级部门增加 4 个百分点的目标准度，维护费减免 20%。	Al livello 3, il calcolo interno alza l’obiettivo di 4 punti e riduce i costi del 20%.
+资金不足，已暂停本期研报	Fondi insufficienti. Rapporto sospeso.
+预测仅供参考。按下期实际涨跌计分，平盘与缺报不计入命中率。	Le previsioni possono sbagliare. Contano solo i rialzi e i ribassi successivi.
+看涨	Rialzo
+看跌	Ribasso
+关注公司	Azienda
+基准股价	Prezzo di base
+下周方向	Prossima settimana
+主要信号	Segnale principale
+风险提示	Rischio
+公司资金不足	Fondi aziendali insufficienti
+本周研报已发布	Rapporto pubblicato.
+升级将在下期研报生效	Potenziamento dal prossimo rapporto.
+偏离近期均价	Scarto dalla media
+偏离年初股价	Rispetto all’apertura
+重点信号	Segnali forti
