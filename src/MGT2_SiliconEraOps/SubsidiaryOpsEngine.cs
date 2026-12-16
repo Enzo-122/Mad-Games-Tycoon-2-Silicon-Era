@@ -9,6 +9,36 @@ namespace Mgt2SiliconEraOps
     // real operational partners that patch legacy titles, cultivate owned IPs, and initiate projects.
     internal static class SubsidiaryOpsEngine
     {
+        internal static bool SetMode(mainScript main, publisherScript subsidiary, SubsidiaryMode mode)
+        {
+            if (!CoDevSupportEngine.Enabled(main) || subsidiary == null || subsidiary.mS_ != main ||
+                !subsidiary.IsMyTochterfirma() || subsidiary.tf_geschlossen ||
+                !Enum.IsDefined(typeof(SubsidiaryMode), mode))
+                return false;
+            SubsidiaryPolicy policy = OpsState.GetOrCreatePolicy(subsidiary.myID);
+            if (policy.Mode == mode) return true;
+            policy.Mode = mode;
+            if (mode == SubsidiaryMode.CoDevSupport)
+            {
+                if (subsidiary.FindGameInDevelopment() != null)
+                    policy.CoDevReleaseWeek = SiliconEraOpsPlugin.WeekIndex(main) + Math.Max(1, subsidiary.newGameInWeeks);
+                subsidiary.newGameInWeeks = Math.Max(4, subsidiary.newGameInWeeks);
+            }
+            else
+            {
+                if (policy.CoDevReleaseWeek >= 0 && subsidiary.FindGameInDevelopment() != null)
+                    subsidiary.newGameInWeeks = Math.Max(1, policy.CoDevReleaseWeek - SiliconEraOpsPlugin.WeekIndex(main));
+                policy.CoDevReleaseWeek = -1;
+            }
+            CoDevSupportEngine.InvalidateRoster();
+            return true;
+        }
+
+        internal static CoDevStatus GetCoDevStatus(mainScript main)
+        {
+            return CoDevSupportEngine.GetStatus(main);
+        }
+
         internal static List<publisherScript> GetActiveSubsidiaries(mainScript mS)
         {
             var result = new List<publisherScript>();
@@ -26,7 +56,7 @@ namespace Mgt2SiliconEraOps
 
         internal static void TickWeekly(mainScript mS)
         {
-            if (mS == null || !SiliconEraOpsPlugin.CfgEnableSubsidiaryOps.Value) return;
+            if (!CoDevSupportEngine.Enabled(mS)) return;
             var subs = GetActiveSubsidiaries(mS);
             if (subs.Count == 0) return;
 
@@ -38,6 +68,11 @@ namespace Mgt2SiliconEraOps
                 var sub = subs[i];
                 var pol = OpsState.GetOrCreatePolicy(sub.myID);
                 if (pol.Mode == SubsidiaryMode.Passive) continue;
+                if (pol.Mode == SubsidiaryMode.CoDevSupport)
+                {
+                    sub.newGameInWeeks = Math.Max(4, sub.newGameInWeeks);
+                    continue;
+                }
 
                 // 1. Legacy Game Maintenance & Auto-Patching (FullOps or LiveSupportAndIp)
                 if (pol.Mode == SubsidiaryMode.FullOps || pol.Mode == SubsidiaryMode.LiveSupportAndIp)
@@ -198,9 +233,14 @@ namespace Mgt2SiliconEraOps
         internal static bool GreenlightProject(mainScript mS, publisherScript sub, out string statusMsg, bool manualOrder)
         {
             statusMsg = "";
-            if (mS == null || sub == null || !sub.IsMyTochterfirma() || sub.tf_geschlossen)
+            if (!CoDevSupportEngine.Enabled(mS) || sub == null || sub.mS_ != mS || !sub.IsMyTochterfirma() || sub.tf_geschlossen)
             {
                 statusMsg = "该子公司当前不可立项。";
+                return false;
+            }
+            if (CoDevSupportEngine.IsAssigned(sub))
+            {
+                statusMsg = "联合开发期间暂缓子公司独立立项。";
                 return false;
             }
             var existing = sub.FindGameInDevelopment();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -14,6 +15,7 @@ namespace Mgt2SiliconEraOps
         private static GameObject _root;
         private static RectTransform _contentArea;
         private static Text _statusBanner;
+        private static Text _hubTitle;
         private static Button[] _tabBtns;
         private static Image[] _tabImgs;
         private static Text[] _tabLbls;
@@ -29,6 +31,19 @@ namespace Mgt2SiliconEraOps
         // Crowdfunding selection state
         private static int _selectedGameId = -1;
         private static float _goalMultiplier = 1.0f;
+        private static int _equityPercent = 5;
+        private static int _equityConfirmId = -1;
+        private static int _buybackConfirmId = -1;
+        private static int _equityPage;
+        private static string _equitySearch = "";
+        private static InputField _equityInput;
+        private static long _confirmedPrice;
+        private static readonly string[] TabNames = { "子公司主动运营", "自定义众筹管理", "战略股东与入股" };
+        private static readonly string[] ModeNames = { "全权协同运营", "老游戏与 IP 维护", "专注自主立项", "仅被动分红", "抽调联合开发" };
+        private static readonly int[] Shares = { 5, 10, 15 };
+        private static MethodInfo _uiTranslateMethod;
+        private static bool _uiTranslateResolved;
+        private const int EquityPageSize = 10;
 
         // Vanilla MGT2 authentic palette
         private static readonly Color ColBg = new Color32(236, 239, 243, 255);
@@ -253,7 +268,9 @@ namespace Mgt2SiliconEraOps
         {
             if (!EnsureThemeReady()) return;
             if (_root == null) BuildWindow();
-            _activeTab = tabIdx;
+            _activeTab = Mathf.Clamp(tabIdx, 0, 2);
+            ResetConfirmation();
+            ScrollToStart();
             _noticeText = "";
             _root.SetActive(true);
             _root.transform.SetAsLastSibling();
@@ -263,7 +280,38 @@ namespace Mgt2SiliconEraOps
 
         internal static void Close()
         {
+            ResetConfirmation();
+            _equitySearch = "";
+            _equityPage = 0;
             if (_root != null) _root.SetActive(false);
+        }
+
+        private static void ResetConfirmation()
+        {
+            _equityConfirmId = _buybackConfirmId = -1;
+            _confirmedPrice = -1L;
+            _noticeText = "";
+        }
+
+        private static void ScrollToStart()
+        {
+            if (_contentArea == null) return;
+            var scroll = _contentArea.GetComponentInParent<ScrollRect>();
+            if (scroll != null) scroll.StopMovement();
+            _contentArea.anchoredPosition = Vector2.zero;
+        }
+
+        private static string Money(mainScript main, long amount)
+        {
+            return main.GetMoney(amount, true).Replace("\r", "").Replace("\n", " ");
+        }
+
+        private static void ChangePage(int page)
+        {
+            _equityPage = page;
+            ResetConfirmation();
+            ScrollToStart();
+            RefreshUi();
         }
 
         // Only rebuild visible cards when their data changes. UI actions refresh immediately.
@@ -291,6 +339,7 @@ namespace Mgt2SiliconEraOps
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 1.0f;
+                if (_activeTab == 2 && _equityInput != null && _equityInput.isFocused) return;
                 if (_displayKey != ReadDisplayKey()) RefreshUi();
             }
         }
@@ -317,7 +366,7 @@ namespace Mgt2SiliconEraOps
 
             // Header bar
             var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
-            CreateText(hdr.transform, "硅谷纪元 · 企业运营中心（子公司与众筹）", 18, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
+            _hubTitle = CreateText(hdr.transform, T("硅谷纪元 · 企业运营中心"), 18, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
                 new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(16f, 0f), new Vector2(-120f, 0f));
 
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
@@ -326,7 +375,7 @@ namespace Mgt2SiliconEraOps
 
             // Tab bar
             var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
-            string[] tabTitles = new string[] { "子公司主动运营 (Ctrl+Shift+S)", "自定义众筹管理 (Ctrl+Shift+C)", "运营动态日志" };
+            string[] tabTitles = TabNames;
             _tabBtns = new Button[3];
             _tabImgs = new Image[3];
             _tabLbls = new Text[3];
@@ -337,7 +386,7 @@ namespace Mgt2SiliconEraOps
                 var b = CreateButton(tabBar.transform, tabTitles[i], ColBtn, ColDark, 14,
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                     new Vector2(12f + i * (w + 10f), -16f), new Vector2(12f + i * (w + 10f) + w, 16f),
-                    delegate { _activeTab = idx; _noticeText = ""; RefreshUi(); });
+                    delegate { _activeTab = idx; ResetConfirmation(); ScrollToStart(); RefreshUi(); });
                 _tabBtns[i] = b;
                 _tabImgs[i] = b.GetComponent<Image>();
                 _tabLbls[i] = b.GetComponentInChildren<Text>();
@@ -393,11 +442,13 @@ namespace Mgt2SiliconEraOps
         {
             _displayKey = ReadDisplayKey();
             if (_root == null || _contentArea == null) return;
+            _hubTitle.text = T("硅谷纪元 · 企业运营中心");
 
             for (int i = 0; i < 3; i++)
             {
                 bool sel = (i == _activeTab);
                 _tabImgs[i].color = sel ? ColBtnActive : ColBtn;
+                _tabLbls[i].text = T(TabNames[i]);
                 _tabLbls[i].color = sel ? Color.white : ColDark;
             }
 
@@ -414,7 +465,7 @@ namespace Mgt2SiliconEraOps
 
             if (_activeTab == 0) BuildSubsidiaryTab(mS);
             else if (_activeTab == 1) BuildCrowdfundingTab(mS);
-            else BuildLogTab();
+            else BuildEquityTab(mS);
 
             _statusBanner.text = string.IsNullOrEmpty(_noticeText)
                 ? "快捷键：Ctrl+Shift+S 子公司主动运营 · Ctrl+Shift+C 自定义众筹 · Esc 关闭窗口"
@@ -426,26 +477,49 @@ namespace Mgt2SiliconEraOps
         // =====================================================================
         private static void BuildSubsidiaryTab(mainScript mS)
         {
+            CoDevStatus cd = SubsidiaryOpsEngine.GetCoDevStatus(mS);
+            string coDevLine;
+            bool editable = CoDevSupportEngine.Enabled(mS);
+            if (!SiliconEraOpsPlugin.CanMutate(mS)) coDevLine = T("联机模式只读");
+            else if (!cd.HasProject)
+            {
+                List<publisherScript> subsidiaries = SubsidiaryOpsEngine.GetActiveSubsidiaries(mS);
+                List<string> assigned = new List<string>();
+                for (int i = 0; i < subsidiaries.Count; i++)
+                {
+                    SubsidiaryPolicy policy = OpsState.GetOrCreatePolicy(subsidiaries[i].myID);
+                    if (policy.Mode == SubsidiaryMode.CoDevSupport) assigned.Add(subsidiaries[i].GetName());
+                }
+                if (assigned.Count == 0) coDevLine = T("尚未指定联合开发子公司") + " · " + Money(mS, 0L);
+                else coDevLine = string.Format(T("本周无在研项目，免收协同津贴：{0} · 周成本 {1}"), string.Join(", ", assigned.ToArray()), Money(mS, 0L));
+            }
+            else if (cd.StudioNames.Count == 0)
+                coDevLine = (cd.PausedForCash ? T("资金不足，协同暂停") : T("尚未指定联合开发子公司")) + " · " + Money(mS, 0L);
+            else
+                coDevLine = string.Format(T("联合开发状态：+{0}% · {1} · 周成本 {2}{3}"), (cd.Bonus * 100f).ToString("0"), string.Join(", ", cd.StudioNames.ToArray()), Money(mS, cd.WeeklyCost), cd.PausedForCash ? " · " + T("资金不足，协同暂停") : "");
+            AddInfoCard(coDevLine, cd.PausedForCash ? ColWarnBg : ColGoodBg, cd.PausedForCash ? ColWarnText : ColGoodText);
             AddInfoCard("子公司主动运营：已收购子公司不再只是被动收钱账户，可自动维护老游戏（除虫/更新/回血热度）、培育旗下 IP 声望，并加速或由你一键批准自主立项开发新作。", ColCard, ColDark);
 
             var subs = SubsidiaryOpsEngine.GetActiveSubsidiaries(mS);
             if (subs.Count == 0)
             {
                 AddInfoCard("当前暂无已收购的在运营子公司。请在原版「发行商/开发商」收购工作室后，在此分配运营指令！", ColWarnBg, ColWarnText);
-                return;
             }
 
             for (int i = 0; i < subs.Count; i++)
             {
                 var sub = subs[i];
-                var pol = OpsState.GetOrCreatePolicy(sub.myID);
+                SubsidiaryPolicy pol;
+                if (!OpsState.Policies.TryGetValue(sub.myID, out pol))
+                    pol = editable ? OpsState.GetOrCreatePolicy(sub.myID) : new SubsidiaryPolicy { PublisherId = sub.myID };
                 var devGame = sub.FindGameInDevelopment();
 
-                var card = CreateLayoutCard(ColCard, 118f);
+                var card = CreateLayoutCard(ColCard, 128f);
+                bool loaned = pol.Mode == SubsidiaryMode.CoDevSupport;
                 string devStatus = devGame != null
-                    ? ("正在研发：《" + devGame.GetNameSimple() + "》")
-                    : ("空闲待命（距下次自主立项约 " + Math.Max(1, sub.newGameInWeeks) + " 周）");
-
+                    ? string.Format(T("正在研发：《{0}》"), devGame.GetNameSimple())
+                    : (loaned ? T("联合开发中，暂停独立立项") :
+                        string.Format(T("预计 {0} 周后自主立项"), Math.Max(1, sub.newGameInWeeks)));
                 CreateText(card.transform, sub.GetName() + "   ·   " + devStatus, 15, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -30f), new Vector2(-160f, -8f));
 
@@ -456,37 +530,235 @@ namespace Mgt2SiliconEraOps
 
                 // Greenlight autonomous project button
                 var capturedSub = sub;
-                bool canGreenlight = (devGame == null && pol.Mode != SubsidiaryMode.Passive);
-                CreateButton(card.transform, devGame != null ? "研发进行中" : "立即批准立项",
+                bool canGreenlight = editable && devGame == null && !loaned && pol.Mode != SubsidiaryMode.Passive;
+                var start = CreateButton(card.transform, devGame != null ? T("研发进行中") : (loaned ? T("抽调联合开发") : T("立即批准立项")),
                     canGreenlight ? ColBtnGreen : ColSubtle, canGreenlight ? Color.white : ColMuted, 13,
                     new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-148f, -44f), new Vector2(-12f, -10f),
                     delegate
                     {
+                        if (!SiliconEraOpsPlugin.CanMutate(mS)) return;
                         string msg;
                         SubsidiaryOpsEngine.GreenlightProject(mS, capturedSub, out msg, true);
                         _noticeText = msg;
                         RefreshUi();
                     });
+                start.interactable = canGreenlight;
 
-                // 4 directive mode buttons
-                string[] modeNames = new string[] { "全权协同运营", "老游戏与 IP 维护", "专注自主立项", "仅被动分红" };
-                float bw = 186f;
-                for (int m = 0; m < 4; m++)
+                const float bw = 156f;
+                for (int m = 0; m < ModeNames.Length; m++)
                 {
-                    int capturedMode = m;
+                    int mode = m;
                     bool isCur = ((int)pol.Mode == m);
-                    CreateButton(card.transform, modeNames[m],
+                    var pick = CreateButton(card.transform, T(ModeNames[m]),
                         isCur ? ColBtnActive : ColBtn, isCur ? Color.white : ColDark, 12,
                         new Vector2(0f, 0f), new Vector2(0f, 0f),
-                        new Vector2(12f + m * (bw + 8f), 12f), new Vector2(12f + m * (bw + 8f) + bw, 42f),
+                        new Vector2(12f + m * (bw + 4f), 10f), new Vector2(12f + m * (bw + 4f) + bw, 53f),
                         delegate
                         {
-                            pol.Mode = (SubsidiaryMode)capturedMode;
-                            _noticeText = capturedSub.GetName() + " 运营指令已切换为：" + modeNames[capturedMode];
+                            if (!SubsidiaryOpsEngine.SetMode(mS, capturedSub, (SubsidiaryMode)mode)) return;
+                            _noticeText = string.Format(T("{0} 运营指令已切换为：{1}"), capturedSub.GetName(), T(ModeNames[mode]));
                             RefreshUi();
                         });
+                    pick.interactable = editable;
                 }
             }
+            if (OpsState.ActivityLog.Count > 0)
+            {
+                AddSectionTitle("运营动态日志");
+                BuildLogTab(mS);
+            }
+        }
+
+        private static void BuildEquityTab(mainScript mS)
+        {
+            bool listed = StrategicEquityEngine.IsPlayerListed(mS);
+            bool editable = SiliconEraOpsPlugin.CanMutate(mS);
+            int total = StrategicEquityEngine.GetTotalPercent();
+            long value = StrategicEquityEngine.GetCompanyValuation(mS);
+            AddSectionTitle(T("当前战略股东与回购") + "   ·   " +
+                string.Format(T("外部股东合计持股 {0}% / 45% · 公司估值 {1}"), total, Money(mS, value)));
+            AddInfoCard(T("战略投资将注入资金并共享擅长类型加成。股东分红按季度盈利结算，回购价格含 20% 溢价。"), ColGoodBg, ColGoodText);
+            if (!editable) AddInfoCard(T("联机模式只读"), ColWarnBg, ColWarnText);
+            else if (!listed) AddInfoCard(T("玩家公司必须先上市，才能邀请战略股东。"), ColWarnBg, ColWarnText);
+
+            List<StrategicShareholder> holders = StrategicEquityEngine.GetShareholders(mS);
+            if (holders.Count == 0) AddInfoCard(T("当前暂无战略股东。"), ColCard, ColMuted);
+            foreach (var sh in holders)
+            {
+                int heldId = sh.PublisherId;
+                var pub = StrategicEquityEngine.GetPublisher(mS, heldId);
+                string name = pub == null ? "#" + heldId : pub.GetName();
+                long price = StrategicEquityEngine.GetBuybackQuote(mS, heldId);
+                if (_buybackConfirmId == heldId && _confirmedPrice != price) ResetConfirmation();
+                bool confirm = _buybackConfirmId == heldId;
+                var card = CreateLayoutCard(ColCard, 70f);
+                CreateText(card.transform, string.Format(T("{0} · 持股 {1}% · 回购金额 {2}"), name, sh.Percent, Money(mS, price)),
+                    13, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                    new Vector2(10f, -42f), new Vector2(-264f, -3f));
+                string benefit = pub != null ? T("擅长类型") + "  " + GetGenreName(mS, pub.fanGenre) : T("未知类型");
+                CreateText(card.transform, confirm ? T("确认后将支付回购金额并解除类型协同。") : benefit,
+                    12, FontStyle.Normal, ColMuted, TextAnchor.MiddleLeft, Vector2.zero, new Vector2(1f, 0f),
+                    new Vector2(10f, 2f), new Vector2(-264f, 30f));
+                Button buyback = CreateButton(card.transform, T(confirm ? "确认回购" : "溢价回购"), confirm ? ColBtnDanger : ColBtnWarn,
+                    Color.white, 12, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-140f, -20f), new Vector2(-8f, 20f),
+                    delegate
+                    {
+                        long now = StrategicEquityEngine.GetBuybackQuote(mS, heldId);
+                        if (_buybackConfirmId != heldId || _confirmedPrice != now)
+                        {
+                            ResetConfirmation();
+                            _buybackConfirmId = heldId;
+                            _confirmedPrice = now;
+                            _noticeText = T("将支付显示的回购金额，是否继续？");
+                        }
+                        else
+                        {
+                            ResetConfirmation();
+                            string error = StrategicEquityEngine.TryBuyback(mS, heldId);
+                            _noticeText = T(string.IsNullOrEmpty(error) ? "股权回购完成" : error);
+                        }
+                        RefreshUi();
+                    });
+                buyback.interactable = editable;
+                if (confirm) AddCancelButton(card.transform);
+            }
+
+            AddSectionTitle(T("战略入股候选"));
+            var searchCard = CreateLayoutCard(ColCard, 52f);
+            CreateSearchInput(searchCard.transform, Vector2.zero, new Vector2(0f, 1f), new Vector2(12f, 7f), new Vector2(470f, -7f),
+                _equitySearch, delegate(string query)
+                {
+                    query = (query ?? "").Trim();
+                    if (_equitySearch == query) return;
+                    _equitySearch = query;
+                    _equityPage = 0;
+                    ResetConfirmation();
+                    RefreshUi();
+                });
+            for (int j = 0; j < Shares.Length; j++)
+            {
+                int pct = Shares[j];
+                CreateButton(searchCard.transform, pct + "%", _equityPercent == pct ? ColBtnActive : ColBtn,
+                    _equityPercent == pct ? Color.white : ColDark, 12, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                    new Vector2(-216f + j * 66f, -13f), new Vector2(-156f + j * 66f, 13f),
+                    delegate { _equityPercent = pct; ResetConfirmation(); RefreshUi(); });
+            }
+            List<publisherScript> candidates = StrategicEquityEngine.GetCandidates(mS);
+            candidates.Sort(delegate(publisherScript a, publisherScript b)
+            {
+                int n = string.Compare(a.GetName(), b.GetName(), StringComparison.OrdinalIgnoreCase);
+                return n != 0 ? n : a.myID.CompareTo(b.myID);
+            });
+            if (_equitySearch.Length > 0)
+                candidates.RemoveAll(delegate(publisherScript p) { return p.GetName().IndexOf(_equitySearch, StringComparison.OrdinalIgnoreCase) < 0; });
+            int pageCount = Math.Max(1, (candidates.Count + EquityPageSize - 1) / EquityPageSize);
+            _equityPage = Mathf.Clamp(_equityPage, 0, pageCount - 1);
+            long quote = StrategicEquityEngine.GetInvestmentQuote(mS, _equityPercent);
+            if (_equityConfirmId >= 0 && _confirmedPrice != quote) ResetConfirmation();
+            int start = _equityPage * EquityPageSize;
+            int end = Math.Min(candidates.Count, start + EquityPageSize);
+            if (total + _equityPercent > StrategicEquityEngine.MaxExternalPercent)
+                AddInfoCard(T("外部战略持股总额不得超过 45%"), ColWarnBg, ColWarnText);
+            for (int i = start; i < end; i++)
+            {
+                var pub = candidates[i];
+                int id = pub.myID;
+                bool confirm = _equityConfirmId == id;
+                var card = CreateLayoutCard(ColCard, 66f);
+                CreateText(card.transform, pub.GetName() + " · " + T("擅长类型") + "  " + GetGenreName(mS, pub.fanGenre),
+                    14, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(1f, 1f),
+                    new Vector2(10f, -40f), new Vector2(-264f, -2f));
+                CreateText(card.transform, T("融资") + "  " + Money(mS, quote) + "   ·   " + _equityPercent + "%",
+                    13, FontStyle.Bold, ColGoodText, TextAnchor.MiddleLeft, Vector2.zero, new Vector2(1f, 0f),
+                    new Vector2(10f, 4f), new Vector2(-264f, 29f));
+                var invite = CreateButton(card.transform, T(confirm ? "确认入股" : "邀约入股"), confirm ? ColBtnWarn : ColBtnGreen,
+                    Color.white, 12, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-140f, -20f), new Vector2(-8f, 20f),
+                    delegate
+                    {
+                        long now = StrategicEquityEngine.GetInvestmentQuote(mS, _equityPercent);
+                        if (_equityConfirmId != id || _confirmedPrice != now)
+                        {
+                            ResetConfirmation();
+                            _equityConfirmId = id;
+                            _confirmedPrice = now;
+                            _noticeText = string.Format(T("确认向该厂商出让 {0}% 股权？再次点击确认。"), _equityPercent);
+                        }
+                        else
+                        {
+                            ResetConfirmation();
+                            string error = StrategicEquityEngine.TryInvite(mS, pub, _equityPercent);
+                            _noticeText = T(string.IsNullOrEmpty(error) ? "战略入股签约完成" : error);
+                            if (string.IsNullOrEmpty(error)) { _equitySearch = ""; _equityPage = 0; ScrollToStart(); }
+                        }
+                        RefreshUi();
+                    });
+                invite.interactable = listed && editable && total + _equityPercent <= StrategicEquityEngine.MaxExternalPercent;
+                if (confirm) AddCancelButton(card.transform);
+            }
+            if (candidates.Count == 0) AddInfoCard(T("未找到匹配厂商"), ColWarnBg, ColWarnText);
+            var pager = CreateLayoutCard(ColSubtle, 40f);
+            CreateText(pager.transform, string.Format(T("第 {0} / {1} 页"), _equityPage + 1, pageCount),
+                13, FontStyle.Bold, ColDark, TextAnchor.MiddleCenter, new Vector2(.25f, 0f), new Vector2(.75f, 1f), Vector2.zero, Vector2.zero);
+            Button prev = CreateButton(pager.transform, T("上一页"), ColBtn, ColDark, 12, new Vector2(0f, .5f), new Vector2(0f, .5f),
+                new Vector2(8f, -15f), new Vector2(128f, 15f), delegate { ChangePage(Math.Max(0, _equityPage - 1)); });
+            Button next = CreateButton(pager.transform, T("下一页"), ColBtn, ColDark, 12, new Vector2(1f, .5f), new Vector2(1f, .5f),
+                new Vector2(-128f, -15f), new Vector2(-8f, 15f), delegate { ChangePage(Math.Min(pageCount - 1, _equityPage + 1)); });
+            prev.interactable = _equityPage > 0;
+            next.interactable = _equityPage < pageCount - 1;
+        }
+
+        private static void AddCancelButton(Transform parent)
+        {
+            CreateButton(parent, T("取消确认"), ColBtn, ColDark, 11, new Vector2(1f, .5f), new Vector2(1f, .5f),
+                new Vector2(-256f, -20f), new Vector2(-148f, 20f), delegate { ResetConfirmation(); RefreshUi(); });
+        }
+
+        private static string T(string key)
+        {
+            if (!_uiTranslateResolved)
+            {
+                _uiTranslateResolved = true;
+                try
+                {
+                    Type type = Type.GetType("Mgt2SiliconEraWorld.NativeOptimizationWindow, MGT2_SiliconEraWorld");
+                    if (type != null) _uiTranslateMethod = type.GetMethod("TranslateForBridge", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new Type[] { typeof(string) }, null);
+                }
+                catch { _uiTranslateMethod = null; }
+            }
+            if (_uiTranslateMethod != null)
+            {
+                try { return (string)_uiTranslateMethod.Invoke(null, new object[] { key }) ?? key; }
+                catch { }
+            }
+            return key;
+        }
+
+        private static string GetGenreName(mainScript mS, int genreId)
+        {
+            try
+            {
+                if (mS != null && mS.genres_ != null && mS.genres_.genres_FANS != null && genreId >= 0 && genreId < mS.genres_.genres_FANS.Length)
+                    return mS.genres_.GetName(genreId);
+            }
+            catch { }
+            return T("未知类型");
+        }
+
+        private static void CreateSearchInput(Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, string value, UnityAction<string> onSubmit)
+        {
+            var go = new GameObject("CompanySearch", typeof(RectTransform), typeof(Image), typeof(InputField));
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = anchorMin; rt.anchorMax = anchorMax; rt.offsetMin = offsetMin; rt.offsetMax = offsetMax;
+            Image image = go.GetComponent<Image>(); image.sprite = _roundedSprite; image.type = Image.Type.Sliced; image.color = Color.white;
+            var textGo = new GameObject("InputText", typeof(RectTransform), typeof(Text)); textGo.transform.SetParent(go.transform, false);
+            RectTransform textRt = textGo.GetComponent<RectTransform>(); textRt.anchorMin = Vector2.zero; textRt.anchorMax = Vector2.one; textRt.offsetMin = new Vector2(8f, 2f); textRt.offsetMax = new Vector2(-8f, -2f);
+            Text inputText = textGo.GetComponent<Text>(); inputText.font = _font; inputText.fontSize = 13; inputText.color = ColDark; inputText.alignment = TextAnchor.MiddleLeft; inputText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var placeholderGo = new GameObject("Placeholder", typeof(RectTransform), typeof(Text)); placeholderGo.transform.SetParent(go.transform, false);
+            RectTransform phRt = placeholderGo.GetComponent<RectTransform>(); phRt.anchorMin = Vector2.zero; phRt.anchorMax = Vector2.one; phRt.offsetMin = new Vector2(8f, 2f); phRt.offsetMax = new Vector2(-8f, -2f);
+            Text placeholder = placeholderGo.GetComponent<Text>(); placeholder.font = _font; placeholder.fontSize = 13; placeholder.color = ColMuted; placeholder.fontStyle = FontStyle.Italic; placeholder.alignment = TextAnchor.MiddleLeft; placeholder.text = T("搜索公司");
+            InputField field = go.GetComponent<InputField>(); _equityInput = field; field.textComponent = inputText; field.placeholder = placeholder; field.lineType = InputField.LineType.SingleLine; field.text = value ?? "";
+            field.onEndEdit.AddListener(delegate(string text) { if (onSubmit != null) onSubmit(text); });
         }
 
         // =====================================================================
@@ -620,7 +892,36 @@ namespace Mgt2SiliconEraOps
         // =====================================================================
         // TAB 2: ACTIVITY LOG
         // =====================================================================
-        private static void BuildLogTab()
+        private static string FormatActivity(mainScript main, string line)
+        {
+            if (!line.StartsWith("@SE17|", StringComparison.Ordinal)) return line;
+            string[] fields = line.Split('|');
+            int id, stake;
+            long amount;
+            if (fields.Length != 7 || !int.TryParse(fields[2], out id) || !long.TryParse(fields[3], out amount) ||
+                !int.TryParse(fields[4], out stake)) return "";
+            try
+            {
+                var publisher = StrategicEquityEngine.GetPublisher(main, id);
+                string name = publisher != null ? publisher.GetName() :
+                    System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(fields[5]));
+                string value = Money(main, amount);
+                switch (fields[1])
+                {
+                    case "invite": return string.Format(T("战略入股：{0} 获得 {1}% 股权，注资 {2}。"), name, stake, value);
+                    case "buyback": return string.Format(T("已支付 {1} 回购 {0} 的战略股权。"), name, value);
+                    case "synergy": return string.Format(T("战略协同：{0} 助力《{1}》发售。"), name,
+                        System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(fields[6])));
+                    case "loss": return string.Format(T("季度亏损 {1}，{0} 本季度无分红。"), name, value);
+                    case "dividend": return string.Format(T("{0} 收到季度分红 {1}。"), name, value);
+                    case "missed": return string.Format(T("现金不足，未能向 {0} 支付季度分红 {1}。"), name, value);
+                }
+            }
+            catch (FormatException) { return ""; }
+            return "";
+        }
+
+        private static void BuildLogTab(mainScript main)
         {
             if (OpsState.ActivityLog.Count == 0)
             {
@@ -629,8 +930,11 @@ namespace Mgt2SiliconEraOps
             }
             for (int i = 0; i < OpsState.ActivityLog.Count; i++)
             {
-                string entry = OpsState.ActivityLog[i];
-                bool isBad = entry.Contains("反噬") || entry.Contains("失败");
+                string row = OpsState.ActivityLog[i];
+                string entry = FormatActivity(main, row);
+                if (string.IsNullOrEmpty(entry)) continue;
+                bool isBad = row.StartsWith("@SE17|missed|", StringComparison.Ordinal) ||
+                    row.StartsWith("@SE17|loss|", StringComparison.Ordinal) || entry.Contains("反噬") || entry.Contains("失败");
                 AddInfoCard(entry, isBad ? ColBadBg : ColCard, isBad ? ColBadText : ColDark);
             }
         }
@@ -721,8 +1025,11 @@ namespace Mgt2SiliconEraOps
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
             if (onClick != null) btn.onClick.AddListener(onClick);
-            CreateText(go.transform, label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
+            Text caption = CreateText(go.transform, label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-4f, -2f));
+            caption.resizeTextForBestFit = true;
+            caption.resizeTextMinSize = 10;
+            caption.resizeTextMaxSize = Mathf.Max(size, 13);
             return btn;
         }
     }

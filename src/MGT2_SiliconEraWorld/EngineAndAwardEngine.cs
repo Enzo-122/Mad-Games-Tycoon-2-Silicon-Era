@@ -332,6 +332,7 @@ namespace Mgt2SiliconEraWorld
                 Summary = "等待本届年度游戏大赏揭晓（媒体评分 " + g.reviewTotal + "% · 反噬风险 " + risk + "%）"
             };
             WorldState.AddAwardLobby(rec);
+            OpinionEngine.Pulse(mS, "award.lobby", gName, "", -7, -4);
 
             if (g.reviewTotal < 80)
             {
@@ -421,6 +422,8 @@ namespace Mgt2SiliconEraWorld
             int roll = forcedRoll >= 0 ? forcedRoll : UnityEngine.Random.Range(0, 100);
             bool scandal = (chance > 0) && (roll < chance);
             rec.BacklashTriggered = scandal;
+            OpinionEngine.Pulse(mS, scandal ? "award.scandal" : (wonAward ? "award.win" : "award.clear"),
+                rec.GameName, "", scandal ? -28 : (wonAward ? 12 : 5), scandal ? -22 : (wonAward ? 13 : 3));
 
             string gName = rec.GameName;
             int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;

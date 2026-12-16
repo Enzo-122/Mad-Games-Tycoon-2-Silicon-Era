@@ -27,6 +27,12 @@ namespace Mgt2SiliconEraWorld
         private static string _lastExternalInjected = "";
         private static string _gameRootCached;
 
+        internal static void ResetSnapshot()
+        {
+            _lastContext = "";
+            _lastExternalInjected = "";
+        }
+
         public static string GetLastWorldContext()
         {
             return _lastContext ?? "";
@@ -36,6 +42,12 @@ namespace Mgt2SiliconEraWorld
         {
             var mS = SiliconEraWorldPlugin.GetMainCached();
             return BuildWorldContext(mS, 6, 6, 8, 4);
+        }
+
+        public static void PublishStrategicInvestorOpinion(mainScript mS, string action, string company, string subject,
+            int playerDelta, int investorDelta)
+        {
+            OpinionEngine.Strategic(mS, action, company, subject, playerDelta, investorDelta);
         }
 
         public static string GetEraTechBenchmark(int year)
@@ -58,6 +70,11 @@ namespace Mgt2SiliconEraWorld
                     sb.AppendFormat("当前行业纪年：{0}年 第{1}周", mS.year, mS.week).AppendLine();
 
                 int sections = 0;
+                if (mS != null)
+                {
+                    sb.AppendLine(OpinionEngine.WorldMood(mS));
+                    sections++;
+                }
 
                 // 1. Active Rival Sales Blitzes & Quality Counter-Crushes (v1.1.1)
                 if (WorldState.ActiveBlitzes.Count > 0)
@@ -194,8 +211,9 @@ namespace Mgt2SiliconEraWorld
                     for (int i = 0; i < take; i++)
                     {
                         var post = WorldState.Feed[i];
-                        if (string.IsNullOrEmpty(post.Title)) continue;
-                        sb.AppendFormat("  · [{0}] {1}（{2} 赞）", post.Author, post.Title, post.Upvotes).AppendLine();
+                        string title = OpinionEngine.PostTitle(post);
+                        if (string.IsNullOrEmpty(title)) continue;
+                        sb.AppendFormat("  · [{0}] {1}（{2} 赞）", OpinionEngine.PostAuthor(post), title, post.Upvotes).AppendLine();
                     }
                 }
 

@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.6.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.7.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,14 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.7.0 · Public opinion, co-development and strategic investors / 双视角舆论、联合开发与战略入股**
+  - **Ctrl+Shift+W** opens the community feed and investor forum. Compare how players and investors react to releases, disputes and stock moves. Sentiment affects launch hype, fan growth and the tone of reviews. Posts work offline. Optional AI posts use the configured review service at most once every three in-game weeks.
+  - **Ctrl+Shift+W** 查看社区与股吧。发售表现、专利争议和股价波动会引发两种视角的讨论。口碑影响新作热度和涨粉，股民情绪影响评测语气。默认离线可用，启用实时评测后可在 F1 单独关闭 AI 舆论请求。
+  - **Ctrl+Shift+S** opens Corporate Operations. Assign paid subsidiary teams for up to 55% faster development. After listing, open the third tab to invite genre specialists, share quarterly profit and buy back their stakes at a premium. Combined external ownership is capped at 45% on a separate ledger.
+  - **Ctrl+Shift+S** 打开企业运营中心。抽调子公司赶工，最多提速 55%，按实际支援周付费。上市后打开第三页邀请擅长特定类型的战略股东。合计持股上限 45%，按季分红，可溢价回购。
+  - These features settle in single-player and are read-only in multiplayer. Back up your saves and settings before upgrading. / 新功能仅单机结算，联机只读。升级前请备份存档、伴随存档及配置。
+  - Thanks / 特别感谢 **NexusMods: shiqian114** · [Release notes and compatibility / 更新与兼容说明](CHANGELOG.md)
 
 - **v1.6.0 · Hardware Suite, trading fixes and the Financial Research Desk / 核心配件研发、交易修复与股市投研**
   - **F11** opens component R&D in single-player. Build your own laptop parts and use compatible components in consoles and handhelds. Laptop cooling and tech progression have been corrected. The optional review lock now applies only to your games.
@@ -82,9 +90,9 @@
 | `Ctrl + Shift + F7` | Official Esports Sponsorship | 官方电竞赛事赞助 |
 | `G` | Business Trend Charts | 经营趋势图表 |
 | `F1` | Mod Configuration Manager | 模组配置管理器 |
-| `Ctrl + Shift + W` | Living World Hub (AI Press Reviews / Patents, Engines & Award Lobbying / Rival Sales Blitzes / Dynamic Events / Story Workshop) | 行业生态中心（AI 深度评测 / 专利引擎评奖 / 宿敌销量狙击 / 动态事件 / 剧情工坊） |
+| `Ctrl + Shift + W` | Living World Hub (Community & Investor Forum / AI Press Reviews / Patents, Engines & Award Lobbying / Rival Sales Blitzes / Dynamic Events / Story Workshop) | 行业生态中心（社区与股吧 / AI 深度评测 / 专利引擎评奖 / 宿敌销量狙击 / 动态事件 / 剧情工坊） |
 | `Ctrl + Shift + G` | Custom Game Story Workshop & Studio Chronicle (100 Tags · Tech-Ahead `★` Unlocks) | 游戏剧情设定工坊与作品编年史（100 标签 · 研发 `★` 提前解锁） |
-| `Ctrl + Shift + S` | Active Subsidiary Operations (Patching / IP / Autonomous Dev) | 子公司主动运营（老游戏维护 / IP 培育 / 自主立项） |
+| `Ctrl + Shift + S` | Corporate Operations (Subsidiaries, Co-Development, Crowdfunding, Strategic Investors) | 企业运营中心（子公司 / 联合开发 / 众筹 / 战略股东） |
 | `Ctrl + Shift + C` | Custom Crowdfunding & Public Backlash Hub | 自定义众筹与舆论反噬管理 |
 | `Ctrl + Shift + L` | 11-Language Switcher | 11 国语言选择器 |
 | `Esc` | Close Active Mod Window | 关闭当前模组窗口 |

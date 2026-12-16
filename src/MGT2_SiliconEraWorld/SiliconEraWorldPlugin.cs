@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.6.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.7.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -38,6 +38,7 @@ namespace Mgt2SiliconEraWorld
 
         // Optional BYOK OpenAI-compatible / DeepSeek / Local Ollama LLM settings (OFF by default -> zero latency world-aware offline engine)
         internal static ConfigEntry<bool> CfgLlmEnabled;
+        internal static ConfigEntry<bool> CfgLlmDynamicOpinion;
         internal static ConfigEntry<string> CfgLlmEndpoint;
         internal static ConfigEntry<string> CfgLlmModel;
         internal static ConfigEntry<string> CfgLlmApiKey;
@@ -93,6 +94,8 @@ namespace Mgt2SiliconEraWorld
 
             CfgLlmEnabled = Config.Bind("OptionalLLM", "EnableLiveLlmReviews", false,
                 "v1.2.0 Optional: Enable live era-locked, Living-World-aware 3-outlet press & 5-player reviews via DeepSeek / OpenAI / local Ollama (async ThreadPool, zero FPS impact).");
+            CfgLlmDynamicOpinion = Config.Bind("OptionalLLM", "EnableLlmDynamicOpinion", true,
+                "Generate dynamic community and investor discussions using the configured LLM when live reviews are enabled.");
             CfgLlmEndpoint = Config.Bind("OptionalLLM", "ApiEndpoint", "https://api.deepseek.com/v1/chat/completions",
                 "OpenAI-compatible chat completions URL (e.g. https://api.deepseek.com/v1/chat/completions, https://api.openai.com/v1/chat/completions, or local Ollama http://localhost:11434/v1/chat/completions).");
             CfgLlmModel = Config.Bind("OptionalLLM", "ModelName", "deepseek-chat",
@@ -151,12 +154,13 @@ namespace Mgt2SiliconEraWorld
             // v1.1.2: Fix MenuPresentation ESC hijack + always-accessible Top-Bar & NativeHub buttons
             EscapeKeyGuard.Install(_harmony);
             FinancialResearchDesk.Install(_harmony);
+            OpinionEngine.Install(_harmony);
             SiliconEraDockAndHubBridge.Configure(Config);
             SiliconEraDockAndHubBridge.Install(_harmony);
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.6.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.7.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -369,6 +373,8 @@ namespace Mgt2SiliconEraWorld
                 try { GameStoryEngine.TickWeekly(__instance); }
                 catch (Exception ex) { Log.LogWarning("GameStory TickWeekly: " + ex.Message); }
             }
+            try { OpinionEngine.TickWeekly(__instance); }
+            catch (Exception ex) { Log.LogWarning("Opinion weekly update: " + ex.Message); }
             try { NextGenResearch.TickWeekly(__instance); }
             catch (Exception ex) { Log.LogWarning("NextGenResearch TickWeekly: " + ex.Message); }
         }
@@ -500,6 +506,8 @@ namespace Mgt2SiliconEraWorld
                 catch (Exception ex) { Log.LogWarning("GameStory OnGameReleased: " + ex.Message); }
             }
 
+            try { OpinionEngine.OnReleased(__instance); }
+            catch (Exception ex) { Log.LogWarning("Opinion launch: " + ex.Message); }
             try { LivingWorldAndAiEngine.OnGameReleased(__instance); }
             catch (Exception ex) { Log.LogWarning("LivingWorld OnGameReleased: " + ex.Message); }
 

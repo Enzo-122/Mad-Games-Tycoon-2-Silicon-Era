@@ -12,7 +12,8 @@ namespace Mgt2SiliconEraOps
         FullOps = 0,
         LiveSupportAndIp = 1,
         AutonomousStudio = 2,
-        Passive = 3
+        Passive = 3,
+        CoDevSupport = 4
     }
 
     public sealed class SubsidiaryPolicy
@@ -25,6 +26,8 @@ namespace Mgt2SiliconEraOps
         public int BugsFixedTotal;
         public int IpPointsGained;
         public int ProjectsGreenlit;
+        public int CoDevPaidWeek = -1;
+        public int CoDevReleaseWeek = -1;
     }
 
     public sealed class CrowdfundingCampaign
@@ -51,6 +54,10 @@ namespace Mgt2SiliconEraOps
         internal static readonly Dictionary<int, SubsidiaryPolicy> Policies = new Dictionary<int, SubsidiaryPolicy>();
         internal static readonly Dictionary<int, CrowdfundingCampaign> Campaigns = new Dictionary<int, CrowdfundingCampaign>();
         internal static readonly List<string> ActivityLog = new List<string>();
+        internal static readonly Dictionary<int, StrategicShareholder> Shareholders = new Dictionary<int, StrategicShareholder>();
+        internal static readonly HashSet<int> FormerOrCurrentInvestors = new HashSet<int>();
+        internal static readonly HashSet<int> StrategicLaunches = new HashSet<int>();
+        internal static decimal StrategicCapital;
         internal static int CurrentSlot = -1;
 
         private const int MaxLogEntries = 30;
@@ -60,6 +67,12 @@ namespace Mgt2SiliconEraOps
             Policies.Clear();
             Campaigns.Clear();
             ActivityLog.Clear();
+            Shareholders.Clear();
+            FormerOrCurrentInvestors.Clear();
+            StrategicLaunches.Clear();
+            StrategicCapital = 0m;
+            CurrentSlot = -1;
+            CoDevSupportEngine.InvalidateRoster();
         }
 
         internal static SubsidiaryPolicy GetOrCreatePolicy(int publisherId)
@@ -106,7 +119,7 @@ namespace Mgt2SiliconEraOps
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t1");
+                sb.AppendLine("VER\t2");
                 foreach (var kv in Policies)
                 {
                     var p = kv.Value;
@@ -118,7 +131,9 @@ namespace Mgt2SiliconEraOps
                       .Append(p.PatchesShipped).Append('\t')
                       .Append(p.BugsFixedTotal).Append('\t')
                       .Append(p.IpPointsGained).Append('\t')
-                      .Append(p.ProjectsGreenlit).AppendLine();
+                      .Append(p.ProjectsGreenlit).Append('\t')
+                      .Append(p.CoDevPaidWeek).Append('\t')
+                      .Append(p.CoDevReleaseWeek).AppendLine();
                 }
                 foreach (var kv in Campaigns)
                 {
@@ -144,7 +159,33 @@ namespace Mgt2SiliconEraOps
                 {
                     sb.Append("LOG\t").Append(Esc(ActivityLog[i])).AppendLine();
                 }
-                File.WriteAllText(GetSaveFilePath(slot), sb.ToString(), new UTF8Encoding(false));
+                sb.Append("CAPITAL\t").Append(StrategicCapital.ToString(CultureInfo.InvariantCulture)).AppendLine();
+                foreach (var shareholder in Shareholders.Values)
+                {
+                    sb.Append("EQUITY\t").Append(shareholder.PublisherId).Append('\t')
+                      .Append(shareholder.Percent).Append('\t')
+                      .Append(shareholder.NextSettlementWeek).Append('\t')
+                      .Append(shareholder.BasisYear).Append('\t')
+                      .Append(shareholder.CashBasis.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                      .Append(shareholder.OperatingBasis.ToString(CultureInfo.InvariantCulture)).AppendLine();
+                }
+                foreach (int gameId in StrategicLaunches)
+                    sb.Append("EQUITYLAUNCH\t").Append(gameId).AppendLine();
+                foreach (int publisherId in FormerOrCurrentInvestors)
+                    sb.Append("EQUITYHISTORY\t").Append(publisherId).AppendLine();
+
+                string path = GetSaveFilePath(slot);
+                string pending = path + ".tmp";
+                try
+                {
+                    File.WriteAllText(pending, sb.ToString(), new UTF8Encoding(false));
+                    if (File.Exists(path)) File.Replace(pending, path, null);
+                    else File.Move(pending, path);
+                }
+                finally
+                {
+                    if (File.Exists(pending)) File.Delete(pending);
+                }
             }
             catch (Exception ex)
             {
@@ -173,13 +214,18 @@ namespace Mgt2SiliconEraOps
                     {
                         var p = new SubsidiaryPolicy();
                         int.TryParse(cols[1], out p.PublisherId);
-                        int m; int.TryParse(cols[2], out m); p.Mode = (SubsidiaryMode)m;
+                        int m;
+                        if (int.TryParse(cols[2], out m) && Enum.IsDefined(typeof(SubsidiaryMode), m)) p.Mode = (SubsidiaryMode)m;
                         int.TryParse(cols[3], out p.PatchCooldown);
                         int.TryParse(cols[4], out p.IpCooldown);
                         int.TryParse(cols[5], out p.PatchesShipped);
                         int.TryParse(cols[6], out p.BugsFixedTotal);
                         int.TryParse(cols[7], out p.IpPointsGained);
                         int.TryParse(cols[8], out p.ProjectsGreenlit);
+                        int paidWeek;
+                        if (cols.Length > 9 && int.TryParse(cols[9], out paidWeek)) p.CoDevPaidWeek = paidWeek;
+                        int releaseWeek;
+                        if (cols.Length > 10 && int.TryParse(cols[10], out releaseWeek)) p.CoDevReleaseWeek = releaseWeek;
                         Policies[p.PublisherId] = p;
                     }
                     else if (cols[0] == "CF" && cols.Length >= 16)
@@ -206,6 +252,24 @@ namespace Mgt2SiliconEraOps
                     {
                         ActivityLog.Add(cols[1]);
                     }
+                    else if (cols[0] == "CAPITAL")
+                    {
+                        decimal.TryParse(cols[1], NumberStyles.Number, CultureInfo.InvariantCulture, out StrategicCapital);
+                    }
+                    else if (cols[0] == "EQUITY" && cols.Length >= 7)
+                    {
+                        ReadShareholder(cols);
+                    }
+                    else if (cols[0] == "EQUITYLAUNCH")
+                    {
+                        int gameId;
+                        if (int.TryParse(cols[1], out gameId) && gameId >= 0) StrategicLaunches.Add(gameId);
+                    }
+                    else if (cols[0] == "EQUITYHISTORY")
+                    {
+                        int publisherId;
+                        if (int.TryParse(cols[1], out publisherId) && publisherId >= 0) FormerOrCurrentInvestors.Add(publisherId);
+                    }
                 }
             }
             catch (Exception ex)
@@ -213,6 +277,23 @@ namespace Mgt2SiliconEraOps
                 if (SiliconEraOpsPlugin.Log != null)
                     SiliconEraOpsPlugin.Log.LogWarning("LoadSlot(" + slot + ") error: " + ex.Message);
             }
+        }
+
+        private static void ReadShareholder(string[] cols)
+        {
+            var investor = new StrategicShareholder();
+            if (!int.TryParse(cols[1], out investor.PublisherId) || investor.PublisherId < 0 ||
+                !int.TryParse(cols[2], out investor.Percent) ||
+                (investor.Percent != 5 && investor.Percent != 10 && investor.Percent != 15) ||
+                !int.TryParse(cols[3], out investor.NextSettlementWeek) || investor.NextSettlementWeek < 0 ||
+                !int.TryParse(cols[4], out investor.BasisYear) ||
+                !decimal.TryParse(cols[5], NumberStyles.Number, CultureInfo.InvariantCulture, out investor.CashBasis) ||
+                !decimal.TryParse(cols[6], NumberStyles.Number, CultureInfo.InvariantCulture, out investor.OperatingBasis) ||
+                Shareholders.ContainsKey(investor.PublisherId) ||
+                StrategicEquityEngine.GetTotalPercent() + investor.Percent > StrategicEquityEngine.MaxExternalPercent)
+                return;
+            Shareholders.Add(investor.PublisherId, investor);
+            FormerOrCurrentInvestors.Add(investor.PublisherId);
         }
     }
 }

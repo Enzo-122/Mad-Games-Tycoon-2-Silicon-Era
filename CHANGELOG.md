@@ -10,6 +10,44 @@
 ---
 
 
+## v1.7.0 (2026-12-16) — Dynamic AI Public Opinion & Investor Forum, Subsidiary Co-Development Support & Strategic NPC Equity Investors / 动态舆论与股吧、子公司联合开发、战略股东
+
+### 中文
+
+这次更新让你在三个地方看到经营决策的后果。玩家会讨论作品，股民会评价风险，收购的工作室也能抽调人手帮你赶工。
+
+- **社区与股吧 · Ctrl+Shift+W**　同一场专利纠纷、一次有争议的发售，或自家股价单周涨跌超过 8%，都会引发玩家与投资者的不同反应。可筛选帖子，也可生成局势速报。口碑达到 +35 后，新作热度增加 6 至 12 点，每周还会自然涨粉。口碑降到 −35 或以下，新作热度减少 6 至 10 点。股民情绪会影响评测语气，股市行情保持只读。
+- **抽调联合开发 · Ctrl+Shift+S**　让已收购的工作室暂停独立立项，支援自家在研项目。每家提速 12% 至 22%，类型契合再加 5 个百分点，多家合计最多提速 55%。仅实际提供支援的周次收取津贴。没有项目时免费，现金不足时暂停相应支援。
+- **战略股东与入股 · 企业运营中心第三页**　上市后可邀请擅长特定类型的独立厂商投资。单次出让 5%、10% 或 15%，外部合计上限 45%。匹配类型的作品享受 4% 至 7% 品质协同、8 点发售热度和额外类型粉丝。同一作品只取最强协同。每 12 周按盈利分红，亏损免付，欠付会影响关系与股民信心。回购价为当前持股估值的 120%。战略持股独立记账，不改变 F8 的股票或交易。
+
+**使用与升级**
+
+- 下载本版 ModPack.zip，备份存档、伴随存档及配置，退出游戏后解压到 Steam 游戏根目录。无需先安装旧包。保留已有的 SiliconEraWorld_Saves、SiliconEraOps_Saves 和个人配置。
+- 默认离线生成帖子。若已为实时评测配置模型，F1 中的 EnableLlmDynamicOpinion 可单独关闭舆论请求。每 3 个游戏周最多请求一次，超时或应答无效时保留离线内容。
+- 三项新增玩法限单机结算，联机只读。World 存档格式 7 可读 1–6，Ops 格式 2 可读 1。更新了十套翻译。
+- 已知问题与上一版相同。部分环境在返回主菜单后退出游戏时可能出现崩溃报告，请先存档。
+
+感谢 NexusMods: shiqian114 提供玩法建议与反馈。
+
+### English
+
+This update gives players and shareholders distinct voices, lets acquired studios help ship your next game, and adds an alternative way to fund expansion after an IPO.
+
+- **Community and investor forum · Ctrl+Shift+W** — Patent disputes, controversial releases and weekly moves of more than 8% in your company's share price draw two perspectives. Filter the feed or request a briefing. At +35 player sentiment, launches gain 6–12 hype and fans grow each week. At −35 or below, launches lose 6–10 hype. Investor sentiment shapes the tone of reviews. Market data remains read-only.
+- **Subsidiary co-development · Ctrl+Shift+S** — Assign a studio to help your own projects and pause its new independent projects. Each team adds 12–22% speed, plus 5 percentage points for a genre match. Combined support is capped at 55%. Only active support weeks incur fees. Teams pause when you cannot afford them.
+- **Strategic investors · third Corporate Operations tab** — Once listed, raise capital from independent genre specialists in 5%, 10% or 15% stakes, up to 45% combined. Matching titles get a 4–7% quality contribution bonus, 8 launch hype and extra genre fans. Only the strongest match counts. Profit is shared every 12 weeks. Losses owe no dividend. Missed payments hurt relations and confidence. Buybacks cost 120% of the stake's current estimated value. This separate ledger leaves F8 holdings and trading intact.
+
+**Installation and compatibility**
+
+- Download the ModPack.zip asset from the release page. Back up your saves, companion files and settings, exit the game and extract into the Steam game directory. No earlier modpack is required. Keep SiliconEraWorld_Saves, SiliconEraOps_Saves and your personal settings.
+- Posts work offline by default. If live reviews are configured, you can disable opinion requests separately with EnableLlmDynamicOpinion in F1. The system makes at most one such request every three in-game weeks and keeps the offline posts if the response fails.
+- New mechanics settle in single-player only. Multiplayer is read-only. World format 7 reads formats 1–6 and Ops format 2 reads format 1. All ten translation packs have been updated.
+- Known issue carried over from the previous release. Some systems may show a crash report when quitting the game after returning to the main menu. Save before exiting.
+
+Thanks to NexusMods: shiqian114 for the suggestions and feedback.
+
+---
+
 ## v1.6.0 (2026-12-15) — Full Hardware Ecosystem, Stock Trading Fix & Financial Research Desk / 硬件全家桶、股市交易修复与投研部门
 
 ### 中文

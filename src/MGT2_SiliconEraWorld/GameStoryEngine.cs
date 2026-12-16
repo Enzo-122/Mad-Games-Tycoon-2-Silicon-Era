@@ -23,8 +23,8 @@ namespace Mgt2SiliconEraWorld
     //  5. Deeply connected to AI Press Reviews (both Offline & Live LLM), WorldContextBridge, Community Feed, & Save Slots.
     internal static class GameStoryEngine
     {
-        private const int DefaultCultClassicThreshold = 80;
-        private const int DefaultBacklashThreshold = 76;
+        internal const int DefaultCultClassicThreshold = 80;
+        internal const int DefaultBacklashThreshold = 76;
 
         internal sealed class StoryTagDef
         {

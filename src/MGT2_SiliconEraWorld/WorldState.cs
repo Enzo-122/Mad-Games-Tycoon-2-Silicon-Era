@@ -76,7 +76,8 @@ namespace Mgt2SiliconEraWorld
         RivalHeadline = 3,
         IndustryEvent = 4,
         ProductionOptimization = 5,
-        NextGenBreakthrough = 6
+        NextGenBreakthrough = 6,
+        InvestorForum = 7
     }
 
     public sealed class CommunityPost
@@ -90,6 +91,10 @@ namespace Mgt2SiliconEraWorld
         public int Sentiment; // -1 Negative/Backlash, 0 Neutral/Mixed, +1 Positive
         public int Upvotes;
         public bool FromLlm;
+        internal string OpinionAction, OpinionSubject, OpinionDetail, OpinionLanguage;
+        internal bool OpinionBrief, OpinionStockKnown;
+        internal double OpinionStockChange;
+        internal int OpinionPlayerSentiment, OpinionInvestorSentiment;
     }
 
     public sealed class IndustryEventDilemma
@@ -215,10 +220,13 @@ namespace Mgt2SiliconEraWorld
         internal static int WeeksUntilNextEvent = 6;
         internal static int CurrentSlot = -1;
         internal static int SessionGeneration = 1;
+        internal static int PlayerSentiment;
+        internal static int InvestorSentiment;
 
         internal static void BumpSession()
         {
             System.Threading.Interlocked.Increment(ref SessionGeneration);
+            WorldContextBridge.ResetSnapshot();
         }
 
         private const int MaxFeed = 45;
@@ -244,6 +252,8 @@ namespace Mgt2SiliconEraWorld
             NextGenProject = null;
             OptimizationEngine.Reset();
             FinancialResearchDesk.Reset();
+            PlayerSentiment = InvestorSentiment = 0;
+            OpinionEngine.Reset();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -367,7 +377,8 @@ namespace Mgt2SiliconEraWorld
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t6\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t7\t" + NextId + "\t" + WeeksUntilNextEvent);
+                OpinionEngine.WriteState(sb);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -404,7 +415,9 @@ namespace Mgt2SiliconEraWorld
                       .Append((int)f.Kind).Append('\t').Append(Esc(f.Author)).Append('\t')
                       .Append(Esc(f.Title)).Append('\t').Append(Esc(f.Body)).Append('\t')
                       .Append(f.Sentiment).Append('\t').Append(f.Upvotes).Append('\t')
-                      .Append(f.FromLlm ? 1 : 0).AppendLine();
+                      .Append(f.FromLlm ? 1 : 0);
+                    OpinionEngine.WritePost(sb, f);
+                    sb.AppendLine();
                 }
 
                 for (int i = 0; i < Events.Count; i++)
@@ -514,6 +527,7 @@ namespace Mgt2SiliconEraWorld
                     if (OptimizationEngine.ReadStateRow(c)) continue;
                     if (NextGenResearch.ReadStateRow(c)) continue;
                     if (FinancialResearchDesk.ReadStateRow(c)) continue;
+                    if (OpinionEngine.ReadState(c)) continue;
                     if (c[0] == "VER" && c.Length >= 4)
                     {
                         int.TryParse(c[2], out NextId);
@@ -571,6 +585,7 @@ namespace Mgt2SiliconEraWorld
                         int.TryParse(c[7], out f.Sentiment);
                         int.TryParse(c[8], out f.Upvotes);
                         f.FromLlm = c[9] == "1";
+                        OpinionEngine.ReadPost(f, c);
                         Feed.Add(f);
                     }
                     else if (c[0] == "EVT" && c.Length >= 14)

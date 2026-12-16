@@ -7,6 +7,16 @@ namespace Mgt2SiliconEraWorld
     // Gives late-game runs genuine unpredictability and strategic executive decisions.
     internal static class IndustryEventsEngine
     {
+        private static readonly int[,] PlayerOpinion =
+        {
+            { 8, 13, 3 }, { 9, 3, -10 }, { 14, -11, -6 }, { 16, -13, -3 },
+            { 14, -3, 10 }, { 6, 10, 4 }, { 12, 10, -12 }, { 12, 6, -3 }
+        };
+        private static readonly int[,] InvestorOpinion =
+        {
+            { 9, 6, 5 }, { 4, -5, -11 }, { 9, 4, -7 }, { 9, -6, -3 },
+            { 11, -9, 9 }, { -4, 8, 2 }, { 10, 5, 11 }, { 7, 3, 2 }
+        };
         internal static void TickWeekly(mainScript mS)
         {
             if (mS == null || !SiliconEraWorldPlugin.CfgEnableRandomEvents.Value) return;
@@ -140,6 +150,8 @@ namespace Mgt2SiliconEraWorld
         {
             if (mS == null || ev == null || ev.Resolved) return "该事件已处理。";
             ev.Resolved = true;
+            choiceIdx = Mathf.Clamp(choiceIdx, 0, 2);
+            bool injunction = false;
 
             long s = Math.Max(50000L, ev.ScaleAmount);
             int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
@@ -259,6 +271,7 @@ namespace Mgt2SiliconEraWorld
                         }
                         else
                         {
+                            injunction = true;
                             long fine = s * 3L;
                             if (mS.money > fine) mS.Pay(fine, 12);
                             summary = "法院判处临时禁令并赔偿 " + mS.GetMoney(fine, true) + "，舆论博弈失利。";
@@ -331,6 +344,11 @@ namespace Mgt2SiliconEraWorld
             }
 
             ev.ResolutionText = summary;
+            int type = Mathf.Clamp(ev.EventTypeId, 0, 7);
+            string subject = type == 0 ? OpinionEngine.FeaturedGame(mS) :
+                OpinionEngine.RivalName(ev.TargetPublisherId, ev.TargetPublisherId >= 0 ? ev.TargetName : "");
+            OpinionEngine.Pulse(mS, "event." + type + "." + (injunction ? 3 : choiceIdx), subject, "",
+                injunction ? -15 : PlayerOpinion[type, choiceIdx], injunction ? -19 : InvestorOpinion[type, choiceIdx]);
             WorldState.AddPost(new CommunityPost
             {
                 Year = mS.year,

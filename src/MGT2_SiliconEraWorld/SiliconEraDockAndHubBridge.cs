@@ -23,6 +23,8 @@ namespace Mgt2SiliconEraWorld
         private static GameObject _overlayCanvasGo;
         private static GameObject _dockBtnGo;
         private static GameObject _quickMenuRoot;
+        private static Text _strategicCaption;
+        private static Text _optimizationCaption;
         private static RectTransform _canvasRect;
         private static RectTransform _dockRect;
         private static RectTransform _menuRect;
@@ -44,7 +46,7 @@ namespace Mgt2SiliconEraWorld
         private const float MenuGap = 6f;
         private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
         private static readonly Vector2 DockSize = new Vector2(106f, 30f);
-        private static readonly Vector2 MenuSize = new Vector2(360f, 556f);
+        private static readonly Vector2 MenuSize = new Vector2(360f, 597f);
         private static MethodInfo _openParts;
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
@@ -220,6 +222,8 @@ namespace Mgt2SiliconEraWorld
             EnsureOverlayBuilt();
             if (_quickMenuRoot == null) return;
             _quickMenuRoot.SetActive(true);
+            if (_optimizationCaption != null) _optimizationCaption.text = NativeOptimizationWindow.TranslateForBridge("制作优化 [Ctrl+Shift+O]");
+            if (_strategicCaption != null) _strategicCaption.text = NativeOptimizationWindow.TranslateForBridge("战略股东与入股");
             if (_scaleCaption != null)
                 _scaleCaption.text = NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel();
             RefreshDockLayout(false);
@@ -313,20 +317,24 @@ namespace Mgt2SiliconEraWorld
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(4); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 2, "专利、引擎与年度评奖", ColBtn,
                     delegate { CloseQuickMenu(); NativeWorldHubWindow.OpenTab(1); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 3, "制作优化工作台  [Ctrl+Shift+O]", ColBtnGreen,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 3, NativeOptimizationWindow.TranslateForBridge("制作优化 [Ctrl+Shift+O]"), ColBtnGreen,
                     delegate { CloseQuickMenu(); NativeOptimizationWindow.Open(); });
+                _optimizationCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 4, "子公司主动运营  [Ctrl+Shift+S]", ColBtnGreen,
                     delegate { CloseQuickMenu(); OpenOpsTab(0); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 5, "自定义众筹与风控  [Ctrl+Shift+C]", ColBtnWarn,
                     delegate { CloseQuickMenu(); OpenOpsTab(1); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 6, "11 国语言切换  [Ctrl+Shift+L]", ColBtnMuted,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 6, NativeOptimizationWindow.TranslateForBridge("战略股东与入股"), ColBtnGreen,
+                    delegate { CloseQuickMenu(); OpenOpsTab(2); });
+                _strategicCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 7, "11 国语言切换  [Ctrl+Shift+L]", ColBtnMuted,
                     delegate { CloseQuickMenu(); OpenLanguagePicker(); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 7, "重置按钮位置", ColBtnMuted, ResetDockPosition);
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 8, "模组总控台 (MGT2 Mods Hub)", ColBtn, OpenModsHub);
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 9, NativeOptimizationWindow.TranslateForBridge("核心配件全家桶  [F11]"), ColBtnGreen,
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 8, "重置按钮位置", ColBtnMuted, ResetDockPosition);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 9, "模组总控台 (MGT2 Mods Hub)", ColBtn, OpenModsHub);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 10, NativeOptimizationWindow.TranslateForBridge("核心配件全家桶  [F11]"), ColBtnGreen,
                     delegate { CloseQuickMenu(); if (_openParts != null) _openParts.Invoke(null, null); });
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 10, NativeOptimizationWindow.TranslateForBridge("股市投研  [Ctrl+Shift+F]"), ColBtn, FinancialDeskWindow.Open);
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 11, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 11, NativeOptimizationWindow.TranslateForBridge("股市投研  [Ctrl+Shift+F]"), ColBtn, FinancialDeskWindow.Open);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 12, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
                 _scaleCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
 
                 _quickMenuRoot.SetActive(false);

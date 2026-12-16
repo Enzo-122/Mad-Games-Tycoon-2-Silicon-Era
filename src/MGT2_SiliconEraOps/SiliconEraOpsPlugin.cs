@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2SiliconEraOps
 {
-    // Mad Games Tycoon 2 - Silicon Era v1.0.3 Executive Operations & Crowdfunding
+    // Mad Games Tycoon 2 - Silicon Era Executive Operations, Crowdfunding & Strategic Equity
     // Provided by NexusMods: zjjans | GitHub: Enzo-122, hhx79
     //
     // Features:
@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Subsidiary Ops & Crowdfunding", "1.1.5")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.2.0")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -32,6 +32,12 @@ namespace Mgt2SiliconEraOps
         private static float _nextMainLookup;
         private static MethodInfo _miMarkEscape;
         private static bool _markEscapeResolved;
+
+        private struct ReviewPoints
+        {
+            internal bool Active;
+            internal float Gameplay, Graphics, Sound, Technology;
+        }
 
         private void Awake()
         {
@@ -51,8 +57,16 @@ namespace Mgt2SiliconEraOps
             int patched = 0;
 
             patched += PatchPost(typeof(mainScript).GetMethod("WochenUpdates", bf), "Postfix_WochenUpdates", sbf);
+            patched += PatchPost(typeof(mainScript).GetMethod("MonatlicheUpdates", bf), "Postfix_MonatlicheUpdates", sbf);
             patched += PatchPost(typeof(mainScript).GetMethod("InitNewGame", bf), "Postfix_InitNewGame", sbf);
-            patched += PatchPost(typeof(gameScript).GetMethod("SetOnMarket", bf), "Postfix_GameSetOnMarket", sbf);
+            patched += PatchHooks(typeof(gameScript).GetMethod("SetOnMarket", bf),
+                "Prefix_GameSetOnMarket", "Postfix_GameSetOnMarket", null, sbf);
+            patched += PatchHooks(typeof(gameScript).GetMethod("CalcReview", bf, null, new[] { typeof(bool) }, null),
+                "Prefix_GameCalcReview", null, "Finalizer_GameCalcReview", sbf);
+            patched += PatchHooks(typeof(taskGame).GetMethod("Work", bf, null, new[] { typeof(float), typeof(int) }, null),
+                "Prefix_TaskGameWork", null, null, sbf);
+            patched += PatchHooks(typeof(publisherScript).GetMethod("CreateNewGame2", bf, null, new[] { typeof(bool), typeof(bool) }, null),
+                "Prefix_CreateNewGame2", null, null, sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Save", bf, null, new[] { typeof(int) }, null), "Postfix_Save", sbf);
             patched += PatchPost(typeof(savegameScript).GetMethod("Load", bf, null, new[] { typeof(int) }, null), "Postfix_Load", sbf);
 
@@ -63,7 +77,7 @@ namespace Mgt2SiliconEraOps
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.1.5 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Ops 1.2.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; IsolatedOverlayCanvas + SafeAddFans).");
         }
 
@@ -78,6 +92,7 @@ namespace Mgt2SiliconEraOps
             {
                 _cachedMain = null;
                 _nextMainLookup = 0f;
+                if (mode == LoadSceneMode.Single) OpsState.Reset();
                 NativeOpsHubWindow.Close();
             }
             catch { }
@@ -85,12 +100,16 @@ namespace Mgt2SiliconEraOps
 
         private int PatchPost(MethodBase target, string postfixName, BindingFlags sbf)
         {
+            return PatchHooks(target, null, postfixName, null, sbf);
+        }
+
+        private int PatchHooks(MethodBase target, string prefixName, string postfixName, string finalizerName, BindingFlags sbf)
+        {
             if (target == null) return 0;
             try
             {
-                var m = typeof(SiliconEraOpsPlugin).GetMethod(postfixName, sbf);
-                if (m == null) return 0;
-                _harmony.Patch(target, postfix: new HarmonyMethod(m));
+                _harmony.Patch(target, prefix: GetHook(prefixName, sbf), postfix: GetHook(postfixName, sbf),
+                    finalizer: GetHook(finalizerName, sbf));
                 return 1;
             }
             catch (Exception ex)
@@ -98,6 +117,22 @@ namespace Mgt2SiliconEraOps
                 Log.LogWarning("Skip Ops patch " + target.DeclaringType.Name + "." + target.Name + ": " + ex.Message);
                 return 0;
             }
+        }
+
+        private static HarmonyMethod GetHook(string name, BindingFlags flags)
+        {
+            return name == null ? null : new HarmonyMethod(typeof(SiliconEraOpsPlugin).GetMethod(name, flags));
+        }
+
+        internal static bool CanMutate(mainScript main)
+        {
+            return main != null && !main.multiplayer && !main.mpLobbyOpen &&
+                (main.save_ == null || !main.save_.loadingSavegame);
+        }
+
+        internal static int WeekIndex(mainScript main)
+        {
+            return main.year * 48 + (main.month - 1) * 4 + Mathf.Clamp(main.week - 1, 0, 3);
         }
 
         internal static mainScript GetMainCached()
@@ -166,6 +201,66 @@ namespace Mgt2SiliconEraOps
             catch (Exception ex) { Log.LogWarning("Crowdfunding TickWeekly: " + ex.Message); }
         }
 
+        private static void Postfix_MonatlicheUpdates(mainScript __instance)
+        {
+            try { StrategicEquityEngine.TickQuarterly(__instance); }
+            catch (Exception ex) { Log.LogWarning("Strategic equity settlement: " + ex.Message); }
+        }
+
+        private static bool Prefix_CreateNewGame2(publisherScript __instance, bool forceContractGame, bool newTryForTochterfirma,
+            ref gameScript __result)
+        {
+            if (__instance == null || !CoDevSupportEngine.Enabled(__instance.mS_) ||
+                !CoDevSupportEngine.IsAssigned(__instance) || !__instance.IsMyTochterfirma())
+                return true;
+            try { CoDevSupportEngine.HoldIndependentProjects(__instance, forceContractGame, newTryForTochterfirma); }
+            catch (Exception ex) { Log.LogWarning("Co-development subsidiary schedule: " + ex.Message); }
+            __result = null;
+            return false;
+        }
+
+        private static void Prefix_TaskGameWork(taskGame __instance, ref float f, int what)
+        {
+            try { CoDevSupportEngine.ApplyWork(__instance, ref f, what); }
+            catch (Exception ex) { Log.LogWarning("Co-development work: " + ex.Message); }
+        }
+
+        [HarmonyAfter("mgt2.siliconerabalance")]
+        [HarmonyBefore("mgt2.siliconeraworld")]
+        private static void Prefix_GameCalcReview(gameScript __instance, out ReviewPoints __state)
+        {
+            __state = default(ReviewPoints);
+            try
+            {
+                if (__instance == null || __instance.reviewTotal > 0) return;
+                float bonus = StrategicEquityEngine.GetQualityBonus(__instance);
+                if (bonus <= 0f) return;
+                __state.Gameplay = __instance.points_gameplay;
+                __state.Graphics = __instance.points_grafik;
+                __state.Sound = __instance.points_sound;
+                __state.Technology = __instance.points_technik;
+                __state.Active = true;
+                __instance.points_gameplay *= 1f + bonus;
+                __instance.points_grafik *= 1f + bonus;
+                __instance.points_sound *= 1f + bonus;
+                __instance.points_technik *= 1f + bonus;
+            }
+            catch (Exception ex) { Log.LogWarning("Strategic equity review: " + ex.Message); }
+        }
+
+        [HarmonyAfter("mgt2.siliconeraworld")]
+        private static Exception Finalizer_GameCalcReview(gameScript __instance, ReviewPoints __state, Exception __exception)
+        {
+            if (__instance != null && __state.Active)
+            {
+                __instance.points_gameplay = __state.Gameplay;
+                __instance.points_grafik = __state.Graphics;
+                __instance.points_sound = __state.Sound;
+                __instance.points_technik = __state.Technology;
+            }
+            return __exception;
+        }
+
         private static void Postfix_InitNewGame(mainScript __instance)
         {
             try
@@ -177,23 +272,32 @@ namespace Mgt2SiliconEraOps
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_InitNewGame: " + ex.Message); }
         }
 
-        private static void Postfix_GameSetOnMarket(gameScript __instance)
+        private static void Prefix_GameSetOnMarket(gameScript __instance, out bool __state)
+        {
+            __state = __instance != null && !__instance.isOnMarket;
+        }
+
+        private static void Postfix_GameSetOnMarket(gameScript __instance, bool __state)
         {
             try { CrowdfundingEngine.EvaluateOnLaunch(__instance); }
             catch (Exception ex) { Log.LogWarning("Crowdfunding EvaluateOnLaunch: " + ex.Message); }
+            if (!__state) return;
+            try { StrategicEquityEngine.ApplyLaunch(__instance); }
+            catch (Exception ex) { Log.LogWarning("Strategic equity launch: " + ex.Message); }
         }
 
-        private static void Postfix_Save(int i)
+        private static void Postfix_Save(int i, mainScript ___mS_)
         {
-            try { OpsState.SaveSlot(i); }
+            try { if (CanMutate(___mS_)) OpsState.SaveSlot(i); }
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_Save: " + ex.Message); }
         }
 
-        private static void Postfix_Load(int i)
+        private static void Postfix_Load(int i, mainScript ___mS_)
         {
             try
             {
-                OpsState.LoadSlot(i);
+                if (CanMutate(___mS_)) OpsState.LoadSlot(i);
+                else OpsState.Reset();
                 NativeOpsHubWindow.Close();
             }
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_Load: " + ex.Message); }

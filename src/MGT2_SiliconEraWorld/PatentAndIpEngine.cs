@@ -163,6 +163,9 @@ namespace Mgt2SiliconEraWorld
                     LivingWorldAndAiEngine.ShiftRelation(rival, -15, "专利诉讼驳回引发敌意");
                 message = "法院驳回侵权指控，损失诉讼费 " + mS.GetMoney(legalFee, true) + "。";
             }
+            OpinionEngine.Pulse(mS, won ? "patent.won" : "patent.lost", pat.Name,
+                OpinionEngine.RivalName(rival == null ? -1 : rival.PublisherId, rival == null ? "" : rival.Name),
+                won ? -8 : -10, won ? 13 : -14);
             return true;
         }
 
@@ -242,6 +245,8 @@ namespace Mgt2SiliconEraWorld
                         Sentiment = -1,
                         Upvotes = UnityEngine.Random.Range(800, 3200)
                     });
+                    OpinionEngine.Pulse(mS, "ip.reject", ipName,
+                        OpinionEngine.RivalName(partner.PublisherId, partner.Name), -3, -5);
                     message = DealNotice("{0} 拒绝了联动提案（双方关系 {1} < -20，请先缓和关系或选择友好厂商）！", partner.Name, partner.Relation);
                     return false;
                 }
@@ -281,6 +286,8 @@ namespace Mgt2SiliconEraWorld
                     Upvotes = UnityEngine.Random.Range(3500, 14000)
                 });
                 PostLeftNews(mS, "<b>跨厂 IP 联动签约成功！</b>\n《" + ipName + "》× " + partner.Name + " 签约首付 " + mS.GetMoney(upfront, true) + "，IP 声望 +28，粉丝 +" + crossFans.ToString("N0") + "！", 33);
+                OpinionEngine.Pulse(mS, "ip.cross", ipName,
+                    OpinionEngine.RivalName(partner.PublisherId, partner.Name), 15, 13);
                 message = DealNotice("跨厂联动签约成功：{0}（首付 {1}）", partner.Name, mS.GetMoney(upfront, true));
                 return true;
             }
@@ -323,6 +330,8 @@ namespace Mgt2SiliconEraWorld
                     Sentiment = smashHit ? 1 : -1,
                     Upvotes = UnityEngine.Random.Range(2200, 11000)
                 });
+                OpinionEngine.Pulse(mS, smashHit ? "ip.adapt.hit" : "ip.adapt.miss", ipName, "",
+                    smashHit ? 11 : -9, smashHit ? 14 : -4);
                 message = DealNotice(smashHit
                     ? "影视动画授权大爆！首付 {0}，IP +35"
                     : "影视改编签约首付 {0}（改编口碑不及预期，IP -12）", mS.GetMoney(upfront, true));
@@ -350,6 +359,7 @@ namespace Mgt2SiliconEraWorld
                 WorldState.IpDeals.Insert(0, deal);
 
                 ipGame.ipPunkte = Mathf.Clamp(ipGame.ipPunkte + 12f, 0f, 1000f);
+                OpinionEngine.Pulse(mS, "ip.brand", ipName, "", 6, 9);
                 message = DealNotice("硬件/全球联名授权已签约：首付 {0} + 24 周稳定版税！", mS.GetMoney(upfront, true));
                 return true;
             }
