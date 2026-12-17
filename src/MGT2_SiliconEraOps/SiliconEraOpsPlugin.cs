@@ -20,11 +20,12 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.2.0")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.2.1")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> CfgEnableSubsidiaryOps;
+        internal static ConfigEntry<bool> CfgEnableBleedingEdgeTechDrag;
         internal static ConfigEntry<bool> CfgEnableCrowdfunding;
 
         private Harmony _harmony;
@@ -46,6 +47,8 @@ namespace Mgt2SiliconEraOps
 
             CfgEnableSubsidiaryOps = Config.Bind("SubsidiaryOps", "EnableActiveSubsidiaries", true,
                 "Enables active subsidiary operations: legacy game auto-patching, IP maintenance, and autonomous project initiation (Ctrl+Shift+S).");
+            CfgEnableBleedingEdgeTechDrag = Config.Bind("SubsidiaryOps", "EnableBleedingEdgeTechDrag", true,
+                "Apply integration delays and extra development bugs when your games use features ahead of their original year. Supporting subsidiaries reduce the extra bugs. Switch off to disable both penalties without disabling co-development.");
             CfgEnableCrowdfunding = Config.Bind("Crowdfunding", "EnableCustomCrowdfunding", true,
                 "Enables custom-goal crowdfunding campaigns with over-promise & post-launch public backlash mechanics (Ctrl+Shift+C).");
         }
@@ -77,7 +80,7 @@ namespace Mgt2SiliconEraOps
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.2.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Ops 1.2.1 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; IsolatedOverlayCanvas + SafeAddFans).");
         }
 

@@ -111,6 +111,10 @@ namespace Mgt2SiliconEraWorld
             result.Add("launch.port", new Article { Title = "《{0}》错峰移植后登陆新平台", EnglishTitle = "A staggered port brings {0} to a new platform", Perspectives = perspectives["port"] });
             result.Add("stock.up", new Article { Title = "{0} 股价单周走强", EnglishTitle = "{0} shares jump over the week", Perspectives = perspectives["stock"] });
             result.Add("stock.down", new Article { Title = "{0} 股价单周重挫", EnglishTitle = "{0} shares slide over the week", Perspectives = perspectives["stock"] });
+            result.Add("stock.rally", new Article { Title = "{0} 股民盯上这波连涨", EnglishTitle = "{0} investors take notice of the winning streak", Perspectives = perspectives["brief"] });
+            result.Add("stock.chop", new Article { Title = "{0} 股吧等行情走出方向", EnglishTitle = "{0} investors wait for the chart to pick a direction", Perspectives = perspectives["brief"] });
+            result.Add("stock.slide", new Article { Title = "{0} 股价延续跌势", EnglishTitle = "{0} shares extend their slide", Perspectives = perspectives["brief"] });
+            result.Add("stock.rebound", new Article { Title = "{0} 股价自近期低位反弹", EnglishTitle = "{0} shares bounce from recent lows", Perspectives = perspectives["brief"] });
             result.Add("invest.invite", new Article { Title = "{0} 成为战略股东", EnglishTitle = "{0} takes a strategic stake", Perspectives = perspectives["invite"] });
             result.Add("invest.synergy", new Article { Title = "战略股东 {0} 的类型专长助力《{1}》", EnglishTitle = "Strategic shareholder {0} lends its genre expertise to {1}", Perspectives = perspectives["synergy"] });
             result.Add("invest.dividend", new Article { Title = "战略股东 {0} 获得季度分红", EnglishTitle = "Strategic shareholder {0} receives a quarterly dividend", Perspectives = perspectives["dividend"] });

@@ -95,6 +95,11 @@ namespace Mgt2SiliconEraWorld
         internal bool OpinionBrief, OpinionStockKnown;
         internal double OpinionStockChange;
         internal int OpinionPlayerSentiment, OpinionInvestorSentiment;
+        // Freeze market context with the post, including for asynchronous replies and save reloads.
+        internal string OpinionVoice, OpinionCompany;
+        internal int OpinionDownWeeks, OpinionUpWeeks;
+        internal double OpinionDrawdown, OpinionPct4W;
+        internal bool OpinionHas4W;
     }
 
     public sealed class IndustryEventDilemma

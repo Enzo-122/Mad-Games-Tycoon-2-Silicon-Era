@@ -35,6 +35,7 @@ namespace Mgt2SiliconEraWorld
             _lastAiWeek = _lastFanWeek = _stockWeek = -1;
             _stockPrice = _stockChange = 0;
             _hasStockChange = false;
+            ResetInvestorQuotes();
             EvaluatedLaunches.Clear();
             Touch();
         }
@@ -106,16 +107,20 @@ namespace Mgt2SiliconEraWorld
                         if (MarketCalendar.IsClosed(___mS_))
                         {
                             // Closed sessions contribute a baseline for the opening bell only.
+                            ResetInvestorQuotes();
                             _stockWeek = week;
-                            _stockPrice = company.CurrentPrice;
+                            _stockPrice = ValidQuote(company.CurrentPrice) ? company.CurrentPrice : 0;
+                            _stockChange = 0;
                             _hasStockChange = false;
                         }
                         else
                             ObservePlayerPrice(___mS_, week, company.CurrentPrice);
                     }
-                    else if (!company.IsListed)
+                    else if (!company.IsListed || company.StockShares <= 0)
                     {
+                        ResetInvestorQuotes();
                         _stockPrice = 0;
+                        _stockChange = 0;
                         _hasStockChange = false;
                     }
                     break;
@@ -126,19 +131,21 @@ namespace Mgt2SiliconEraWorld
 
         internal static void ObservePlayerPrice(mainScript m, int week, double price)
         {
-            if (!CanWrite(m) || week <= _stockWeek || price <= 0 || double.IsNaN(price) || double.IsInfinity(price)) return;
+            if (!CanWrite(m) || week <= _stockWeek || !ValidQuote(price)) return;
             double previous = _stockPrice;
             int previousWeek = _stockWeek;
             _stockWeek = week;
             _stockPrice = price;
-            _hasStockChange = previous > 0 && previousWeek == week - 1;
-            if (!_hasStockChange) return;
-            _stockChange = price / previous - 1;
-            if (Math.Abs(_stockChange) <= .08000001d) return;
-            bool rising = _stockChange > 0;
-            int investorDelta = Math.Min(25, 7 + (int)Math.Min(18, Math.Abs(_stockChange) * 40));
-            Pulse(m, rising ? "stock.up" : "stock.down", m.GetCompanyName(), "",
-                rising ? 3 : -4, rising ? investorDelta : -investorDelta);
+            _stockChange = ValidQuote(previous) && previousWeek == week - 1 ? price / previous - 1 : double.NaN;
+            _hasStockChange = !double.IsNaN(_stockChange) && !double.IsInfinity(_stockChange);
+            if (!_hasStockChange)
+            {
+                _stockChange = 0;
+                ResetInvestorQuotes();
+                AppendForumQuote(price);
+                return;
+            }
+            OnForumQuote(m, week, previous, price);
         }
 
         internal static void OnReleased(gameScript g)
@@ -191,28 +198,41 @@ namespace Mgt2SiliconEraWorld
 
         internal static void Pulse(mainScript m, string action, string subject, string detail, int playerDelta, int investorDelta)
         {
+            ApplyPulse(m, action, subject, detail, playerDelta, investorDelta,
+                action != null && FinancialVoices.ContainsKey(action) ? action : null);
+        }
+
+        private static void ApplyPulse(mainScript m, string action, string subject, string detail,
+            int playerDelta, int investorDelta, string voice)
+        {
             if (!CanWrite(m) || !Articles.ContainsKey(action ?? "")) return;
             playerDelta = ClampSentiment(playerDelta);
             investorDelta = ClampSentiment(investorDelta);
             WorldState.PlayerSentiment = ClampSentiment(WorldState.PlayerSentiment + playerDelta);
             WorldState.InvestorSentiment = ClampSentiment(WorldState.InvestorSentiment + investorDelta);
-            AddPair(m, action, subject, detail, playerDelta, investorDelta, false);
+            AddPair(m, action, subject, detail, playerDelta, investorDelta, false, voice);
         }
 
-        private static void AddPair(mainScript m, string action, string subject, string detail, int playerDelta, int investorDelta, bool briefing)
+        private static void AddPair(mainScript m, string action, string subject, string detail,
+            int playerDelta, int investorDelta, bool briefing, string voice = null)
         {
-            var community = NewPost(m, PostKind.CommunityThread, action, subject, detail, playerDelta, briefing);
-            var forum = NewPost(m, PostKind.InvestorForum, action, subject, detail, investorDelta, briefing);
+            var community = NewPost(m, PostKind.CommunityThread, action, subject, detail, playerDelta, briefing, null);
+            var forum = NewPost(m, PostKind.InvestorForum, action, subject, detail, investorDelta, briefing, voice);
             WorldState.AddPost(forum);
             WorldState.AddPost(community);
             Touch();
 
-            int week = CalendarWeek(m);
+            QueueOpinion(m, community, forum, CalendarWeek(m));
+        }
+
+        private static void QueueOpinion(mainScript m, CommunityPost community, CommunityPost forum, int week)
+        {
             if (week - _lastAiWeek >= 3 && AiReviewEngine.QueueOpinion(m, community, forum))
                 _lastAiWeek = week;
         }
 
-        private static CommunityPost NewPost(mainScript m, PostKind kind, string action, string subject, string detail, int delta, bool briefing)
+        private static CommunityPost NewPost(mainScript m, PostKind kind, string action, string subject, string detail,
+            int delta, bool briefing, string voice)
         {
             int week = CalendarWeek(m);
             var post = new CommunityPost
@@ -223,6 +243,15 @@ namespace Mgt2SiliconEraWorld
                 OpinionBrief = briefing, OpinionStockKnown = _hasStockChange, OpinionStockChange = _stockChange,
                 OpinionPlayerSentiment = WorldState.PlayerSentiment, OpinionInvestorSentiment = WorldState.InvestorSentiment
             };
+            if (kind == PostKind.InvestorForum)
+            {
+                post.OpinionVoice = voice;
+                post.OpinionCompany = m.GetCompanyName();
+                post.OpinionUpWeeks = Math.Max(0, _stockStreakWeeks);
+                post.OpinionDownWeeks = Math.Max(0, -_stockStreakWeeks);
+                post.OpinionDrawdown = ForumQuotes.Count < 2 && _hasStockChange ? Math.Max(0d, -_stockChange) : ForumDrawdown();
+                post.OpinionHas4W = FourWeekChange(out post.OpinionPct4W);
+            }
             post.Author = PostAuthor(post);
             post.Title = PostTitle(post);
             post.Body = PostBody(post);
@@ -232,6 +261,8 @@ namespace Mgt2SiliconEraWorld
         internal static string PostAuthor(CommunityPost p)
         {
             if (string.IsNullOrEmpty(p.OpinionAction)) return LegacyPostText.Translate(p.Author);
+            InvestorVoice voice;
+            if (TryGetInvestorVoice(p, out voice)) return InvestorAuthor(voice);
             if (p.Kind == PostKind.InvestorForum) return Copy("散户股吧", "Retail Investor Forum");
             return Copy("玩家社区讨论", "Player Community");
         }
@@ -242,6 +273,9 @@ namespace Mgt2SiliconEraWorld
             Article a;
             if (!Articles.TryGetValue(p.OpinionAction, out a)) return p.Title;
             if (p.FromLlm && GeneratedLanguageMatches(p)) return p.Title;
+            InvestorVoice voice;
+            if (TryGetInvestorVoice(p, out voice) && voice.Title != null)
+                return Copy(voice.Title, voice.EnglishTitle, p.OpinionCompany);
             string title = Render(a, p.Kind == PostKind.InvestorForum ? 2 : 0, ResolveName(p.OpinionSubject), ResolveName(p.OpinionDetail));
             return p.OpinionBrief ? Copy("局势速报 · {0}", "Situation briefing · {0}", title) : title;
         }
@@ -252,6 +286,8 @@ namespace Mgt2SiliconEraWorld
             Article a;
             if (!Articles.TryGetValue(p.OpinionAction, out a)) return p.Body;
             if (p.FromLlm && GeneratedLanguageMatches(p)) return p.Body;
+            InvestorVoice voice;
+            if (TryGetInvestorVoice(p, out voice)) return InvestorBody(p, voice);
             bool forum = p.Kind == PostKind.InvestorForum;
             string body = Render(a, forum ? 3 : 1, ResolveName(p.OpinionSubject), ResolveName(p.OpinionDetail));
             if (forum || p.OpinionAction.StartsWith("stock.", StringComparison.Ordinal))
@@ -345,11 +381,17 @@ namespace Mgt2SiliconEraWorld
               .Append('\t').Append(_lastAiWeek).Append('\t').Append(_lastFanWeek).Append('\t').Append(_stockWeek)
               .Append('\t').Append(_stockPrice.ToString("R", Inv)).Append('\t').Append(_stockChange.ToString("R", Inv))
               .Append('\t').Append(_hasStockChange ? 1 : 0).AppendLine();
+            WriteInvestorQuotes(sb);
             foreach (int id in EvaluatedLaunches) sb.Append("OPLAUNCH\t").Append(id).AppendLine();
         }
 
         internal static bool ReadState(string[] c)
         {
+            if (c[0] == "OPQUOTE")
+            {
+                ReadInvestorQuotes(c);
+                return true;
+            }
             if (c.Length >= 2 && c[0] == "OPLAUNCH")
             {
                 int id;
@@ -379,6 +421,10 @@ namespace Mgt2SiliconEraWorld
               .Append('\t').Append(p.OpinionBrief ? 1 : 0).Append('\t').Append(p.OpinionStockKnown ? 1 : 0)
               .Append('\t').Append(p.OpinionStockChange.ToString("R", Inv)).Append('\t').Append(p.OpinionPlayerSentiment)
               .Append('\t').Append(p.OpinionInvestorSentiment).Append('\t').Append(Pack(p.OpinionLanguage));
+            if (!string.IsNullOrEmpty(p.OpinionCompany) && !p.OpinionBrief)
+                sb.Append('\t').Append(p.OpinionVoice).Append('\t').Append(p.OpinionDownWeeks).Append('\t').Append(p.OpinionUpWeeks)
+                  .Append('\t').Append(p.OpinionDrawdown.ToString("R", Inv)).Append('\t').Append(Pack(p.OpinionCompany))
+                  .Append('\t').Append(p.OpinionHas4W ? 1 : 0).Append('\t').Append(p.OpinionPct4W.ToString("R", Inv));
         }
 
         internal static void ReadPost(CommunityPost p, string[] c)
@@ -393,6 +439,26 @@ namespace Mgt2SiliconEraWorld
             int.TryParse(c[16], out p.OpinionPlayerSentiment);
             int.TryParse(c[17], out p.OpinionInvestorSentiment);
             p.OpinionLanguage = Unpack(c[18]);
+            if (c.Length < 26 || p.Kind != PostKind.InvestorForum || p.OpinionBrief) return;
+            bool stockVoice = StockVoices.ContainsKey(c[19]) && p.OpinionStockKnown &&
+                p.OpinionAction.StartsWith("stock.", StringComparison.Ordinal);
+            bool financialVoice = FinancialVoices.ContainsKey(c[19]) && c[19] == p.OpinionAction;
+            if (c[19].Length != 0 && !stockVoice && !financialVoice) return;
+            string company = Unpack(c[23]);
+            int down, up;
+            double drawdown, pct4W = 0;
+            if (string.IsNullOrEmpty(company) || !int.TryParse(c[20], out down) || !int.TryParse(c[21], out up) ||
+                down < 0 || down > 48000 || up < 0 || up > 48000 || (down > 0 && up > 0) ||
+                !double.TryParse(c[22], NumberStyles.Float, Inv, out drawdown) ||
+                !(drawdown >= 0 && drawdown <= 1)) return;
+            p.OpinionVoice = c[19];
+            p.OpinionCompany = company;
+            p.OpinionDownWeeks = down;
+            p.OpinionUpWeeks = up;
+            p.OpinionDrawdown = drawdown;
+            p.OpinionHas4W = c[24] == "1" && double.TryParse(c[25], NumberStyles.Float, Inv, out pct4W) &&
+                pct4W >= -1 && !double.IsInfinity(pct4W);
+            if (p.OpinionHas4W) p.OpinionPct4W = pct4W;
         }
 
         private static string Pack(string text)

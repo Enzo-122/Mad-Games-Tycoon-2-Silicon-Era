@@ -32,6 +32,7 @@ namespace Mgt2SiliconEraWorld
         private static Font _font;
         private static Sprite _sprite;
         private static int _tab;
+        private static string _windowLanguage;
         private static int _selectedGameId = -1;
         private static bool _useAi;
         private static string _notice = "";
@@ -58,7 +59,18 @@ namespace Mgt2SiliconEraWorld
             mainScript main = SiliconEraWorldPlugin.GetMainCached();
             if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(main)) return;
             if (!EnsureThemeReady()) return;
-            if (_root == null) BuildWindow();
+            string language = AiReviewEngine.DetectActiveLang();
+            if (_root != null && _windowLanguage != language)
+            {
+                Close();
+                UnityEngine.Object.Destroy(_root);
+                _root = null;
+            }
+            if (_root == null)
+            {
+                _windowLanguage = language;
+                BuildWindow();
+            }
             NativeWorldHubWindow.Close();
             SiliconEraDockAndHubBridge.CloseQuickMenu();
             if (_root == null) return;
@@ -123,6 +135,7 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + main.money;
                 key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
                 key = key * 31 + OptimizationEngine.State.CraftLevel;
+                if (_tab == 1) key = key * 31 + TechDragReadout.ProjectsKey(main);
                 var research = OptimizationEngine.State.Research;
                 key = key * 31 + (research == null ? 0 : research.WeeksRemaining);
                 return key;
@@ -133,9 +146,10 @@ namespace Mgt2SiliconEraWorld
         {
             if (!IsOpen) return;
             if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(SiliconEraWorldPlugin.GetMainCached())) { Close(); return; }
-            if (_tab != 0 || Time.unscaledTime < _nextRefresh) return;
-            _nextRefresh = Time.unscaledTime + 4f;
-            if (_displayKey != ReadDisplayKey()) RefreshUi();
+            if (Time.unscaledTime < _nextRefresh) return;
+            if (_windowLanguage != AiReviewEngine.DetectActiveLang()) { Open(); return; }
+            _nextRefresh = Time.unscaledTime + (_tab == 1 ? 1f : 4f);
+            if (_tab != 2 && _displayKey != ReadDisplayKey()) RefreshUi();
         }
 
         private static string T(string text)
@@ -318,9 +332,15 @@ namespace Mgt2SiliconEraWorld
                 OptimizationReport report = OptimizationEngine.Evaluate(mS, game);
                 bool selected = _selectedGameId == game.myID;
                 string name = string.IsNullOrEmpty(game.myName) ? ("#" + game.myID) : game.myName;
-                GameObject card = NewCard("Project_" + game.myID, selected ? ColInfo : ColCard, selected ? 74f : 66f);
-                AddText(card.transform, report != null ? F("{0} · 档位 {1} · 引擎 Lv{2} · 特性 {3}", name, report.GameSize, report.TechLevel, report.FeatureCount) : F("{0} · 制作中", name), 17, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
-                    new Vector2(0f, .5f), new Vector2(1f, .5f), new Vector2(14f, -20f), new Vector2(-172f, 20f));
+                string drag = TechDragReadout.ProjectLine(game);
+                bool affected = drag.Length > 0;
+                float height = selected ? 86f : 66f;
+                GameObject card = NewCard("Project_" + game.myID, selected ? ColInfo : ColCard, height + (affected ? 28f : 0f));
+                AddText(card.transform, report != null ? F("{0} · 档位 {1} · 引擎 Lv{2} · 玩法特性 {3}", name, report.GameSize, report.TechLevel, report.FeatureCount) : F("{0} · 制作中", name), 17, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(14f, -45f), new Vector2(-172f, -5f));
+                if (affected)
+                    AddText(card.transform, drag, 15, FontStyle.Bold, ColBlue, TextAnchor.MiddleLeft,
+                        new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(14f, -75f), new Vector2(-164f, -43f));
                 Button(card.transform, selected ? "已选项目" : "配置方案", selected ? ColBlue : ColBtn, selected ? Color.white : ColDark,
                     new Vector2(1f, .5f), new Vector2(1f, .5f), new Vector2(-152f, -19f), new Vector2(-12f, 19f), delegate { _selectedGameId = game.myID; RefreshUi(); });
                 if (!selected || report == null) continue;

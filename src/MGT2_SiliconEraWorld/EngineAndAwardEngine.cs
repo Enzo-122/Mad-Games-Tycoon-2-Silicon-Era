@@ -155,7 +155,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static void OnTaskGameWorkPrefix(taskGame task, ref float f, int what)
         {
-            if (task == null || task.gS_ == null || task.gS_.mS_ == null) return;
+            if (task == null || task.gS_ == null || !OpinionEngine.CanWrite(task.gS_.mS_)) return;
             if (SiliconEraWorldPlugin.CfgEnableEngineTradeoffs != null && !SiliconEraWorldPlugin.CfgEnableEngineTradeoffs.Value) return;
             var g = task.gS_;
             if (g.developerID != g.mS_.myID || g.typ_contractGame) return;
@@ -171,7 +171,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static void OnTaskGameWorkPostfix(taskGame task, int what)
         {
-            if (task == null || task.gS_ == null || task.gS_.mS_ == null) return;
+            if (task == null || task.gS_ == null || !OpinionEngine.CanWrite(task.gS_.mS_)) return;
             if (SiliconEraWorldPlugin.CfgEnableEngineTradeoffs != null && !SiliconEraWorldPlugin.CfgEnableEngineTradeoffs.Value) return;
             if (what < 0 || what > 3) return;
             var g = task.gS_;

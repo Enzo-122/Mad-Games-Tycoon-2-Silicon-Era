@@ -329,6 +329,7 @@ namespace Mgt2SiliconEraOps
                 key = key * 31 + OpsState.Campaigns.Count;
                 key = key * 31 + OpsState.ActivityLog.Count;
                 if (OpsState.ActivityLog.Count > 0) key = key * 31 + OpsState.ActivityLog[0].GetHashCode();
+                if (_activeTab == 0) key = key * 31 + CoDevSupportEngine.GetDisplayKey(main);
                 return key;
             }
         }
@@ -498,6 +499,15 @@ namespace Mgt2SiliconEraOps
             else
                 coDevLine = string.Format(T("联合开发状态：+{0}% · {1} · 周成本 {2}{3}"), (cd.Bonus * 100f).ToString("0"), string.Join(", ", cd.StudioNames.ToArray()), Money(mS, cd.WeeklyCost), cd.PausedForCash ? " · " + T("资金不足，协同暂停") : "");
             AddInfoCard(coDevLine, cd.PausedForCash ? ColWarnBg : ColGoodBg, cd.PausedForCash ? ColWarnText : ColGoodText);
+            if (cd.AheadFeatureCount > 0)
+            {
+                string progress = string.Format(T("《{0}》 · 超前技术 {1} 项 · 开发阻力 −{2}%"),
+                    cd.ProjectName, cd.AheadFeatureCount, cd.DragPercent);
+                string net = string.Format(T("实际开发速度 {0}% · 额外缺陷 +{1}% → +{2}%"),
+                    (cd.ProgressBasisPoints / 100.0).ToString("0.##"), cd.ExtraBugs, cd.RemainingExtraBugs);
+                AddInfoCard(progress, ColCard, ColDark);
+                AddInfoCard(net, ColCard, ColDark);
+            }
             AddInfoCard("子公司主动运营：已收购子公司不再只是被动收钱账户，可自动维护老游戏（除虫/更新/回血热度）、培育旗下 IP 声望，并加速或由你一键批准自主立项开发新作。", ColCard, ColDark);
 
             var subs = SubsidiaryOpsEngine.GetActiveSubsidiaries(mS);

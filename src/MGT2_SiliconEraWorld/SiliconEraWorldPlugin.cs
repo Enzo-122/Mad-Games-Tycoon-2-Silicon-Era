@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.7.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.7.1")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -160,7 +160,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.7.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.7.1 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -191,6 +191,7 @@ namespace Mgt2SiliconEraWorld
                 NextGenResearchWindow.ResetUiState();
                 FinancialDeskWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
+                TechDragReadout.Reset();
                 EscapeKeyGuard.OnSceneLoaded();
             }
             catch { }
@@ -279,6 +280,7 @@ namespace Mgt2SiliconEraWorld
         {
             LivingWorldAndAiEngine.DrainLlmQueue();
             WorkbenchIntegration.TickWarning();
+            TechDragReadout.Tick();
             WorldAlertHud.Tick();
             SiliconEraDockAndHubBridge.TickDock();
             FinancialDeskWindow.Tick();
@@ -393,6 +395,7 @@ namespace Mgt2SiliconEraWorld
                 NextGenResearchWindow.ResetUiState();
                 FinancialDeskWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
+                TechDragReadout.Reset();
             }
             catch (Exception ex)
             {
@@ -493,6 +496,7 @@ namespace Mgt2SiliconEraWorld
         private static void Postfix_MyGamesStart(Menu_Stats_MyGames_Main __instance)
         {
             if (__instance == null) return;
+            TechDragReadout.Bind(__instance);
             SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_StoryChronicle", "剧情编年史", delegate { NativeWorldHubWindow.OpenStoryChronicle(); }, new Vector2(-168f, -34f));
         }
 
@@ -583,16 +587,24 @@ namespace Mgt2SiliconEraWorld
             catch (Exception ex) { Log.LogWarning("AwardLobby Postfix: " + ex.Message); }
         }
 
-        private static void Postfix_Save(int i)
+        private static void Postfix_Save(int i, mainScript ___mS_)
         {
-            WorldState.SaveSlot(i);
+            // The vanilla multiplayer and single-player files have different names.
+            // Our legacy sidecar is keyed by slot, so a network save must not touch it.
+            if (OpinionEngine.CanWrite(___mS_)) WorldState.SaveSlot(i);
         }
 
-        private static void Postfix_Load(int i)
+        private static void Postfix_Load(int i, mainScript ___mS_)
         {
             try
             {
-                WorldState.LoadSlot(i);
+                bool single = OpinionEngine.CanWrite(___mS_);
+                if (single) WorldState.LoadSlot(i);
+                else
+                {
+                    WorldState.Reset();
+                    WorldState.CurrentSlot = -1;
+                }
                 mainScript loadedMain;
                 NativeWorldHubWindow.ResetUiState();
                 NativeOptimizationWindow.ResetUiState();
@@ -602,12 +614,13 @@ namespace Mgt2SiliconEraWorld
                 if (loadedMain != null)
                 {
                     _cachedMain = loadedMain;
-                    NextGenResearch.Restore(loadedMain);
+                    if (single) NextGenResearch.Restore(loadedMain);
                 }
-                GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);
+                if (single) GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
                 WorkbenchIntegration.HideWarning();
+                TechDragReadout.Reset();
             }
             catch (Exception ex)
             {

@@ -10,6 +10,54 @@
 ---
 
 
+## v1.7.1 (2026-12-17) — Bleeding-Edge Tech Complexity Drag & Emotional Retail Investor Forum Voices / 超前科技研发磨合与股吧众生相
+
+### 简体中文 · 超前科技研发磨合与股吧众生相
+
+技术抢跑，现在要算上磨合时间。把三项未来技术装进同一个自研项目，独立开发的速度约为平时的 90%。如果三家子公司把联合开发加成推到上限，速度就能达到约 153%，额外 Bug 也会从 10% 降到 4%。
+
+#### 开发与联合攻关
+- 系统只看玩家自研、非外包项目实际选用的引擎与玩法特性。每项技术到了原定年份，就不再计入阻力。
+- 超前 1 至 2 项时开发减速 6%。第 3 项起从 10% 逐步增加，最高 26%。原本会产生 Bug 的工作动作额外产生 8% 至 16% 的 Bug。独立除虫不受影响。
+- 每家实际参与的子公司提速 15% 至 25%，类型匹配再加 6 个百分点。总加速上限为 70%，每家另抵消 2 个百分点的额外 Bug。仍需支付周津贴，参与支援的工作室暂停独立立项。
+- 在「我的游戏」、制作优化工作台（Ctrl+Shift+O）和企业运营中心（Ctrl+Shift+S）查看项目影响。F1 中的 `EnableBleedingEdgeTechDrag` 默认开启，关闭后仍可联合开发。
+
+#### 股吧有了脾气
+- Ctrl+Shift+W 打开「股吧热议」。有人追涨怕踏空，有人横盘磨到想换股，有人被套后催老板发游戏救场。跌深了会有人赌反弹，刚回暖又有人舍不得卖。
+- 新增 15 组离线股民人设与帖子。可选的 AI 舆论也会参考连涨连跌周数、近四周累计涨跌幅和距近期高点的回撤。报价不够时不编造四周收益。股吧只读行情，不改变股价或持股。
+- 支持简体中文和另外 10 种语言。默认离线可用。启用实时评测与 AI 舆论后，相关事件和行情会发往玩家配置的模型服务，费用取决于服务商。
+
+#### 升级与兼容
+- 这是完整纯模组包，需要 Steam 原版游戏。退出游戏，备份存档、伴随存档和配置后，解压到游戏根目录。保留个人设置，无需先装旧版本。
+- World 继续使用格式 7，Ops 继续使用格式 2。新增机制在单机结算，联机只读。联机保存不会覆盖同槽位的单机舆论记录。
+- 部分环境在返回主菜单后退出程序时仍可能出现 Mono 崩溃报告，请先保存进度。
+
+感谢 NexusMods: shiqian114 提供这两项建议。
+
+### English · Silicon Era v1.7.1
+
+Getting a head start on technology takes integration work. Pick three features ahead of their time and your studio develops at about 90% of its usual pace. If three subsidiaries bring support to the cap, that rises to about 153%, and the extra bug rate drops from 10% to 4%.
+
+#### Development and co-development
+- Only engine and gameplay features selected for your own non-contract projects count. Each feature stops adding drag when the game reaches its original year.
+- One or two early features slow development by 6%. With three or more, the penalty starts at 10% and rises to 26%. Actions that already generate bugs produce 8–16% more. Dedicated debugging is unaffected.
+- Each contributing subsidiary boosts development speed by 15–25%, plus 6 percentage points for a genre match. Total support is capped at 70%. Each team also removes 2 percentage points of the extra bug rate. Teams still cost money each week they contribute and put their own new projects on hold.
+- Check Own Games, the Production & Optimization Workbench (Ctrl+Shift+O) or Corporate Operations (Ctrl+Shift+S). `EnableBleedingEdgeTechDrag` is on by default in F1. Turning it off keeps co-development available.
+
+#### A livelier investor forum
+- Open the Investor Forum with Ctrl+Shift+W. Traders chase rallies, lose patience in flat markets, complain to the boss when they’re underwater, bet on a bounce and start dreaming big again as soon as prices recover.
+- Meet 15 offline trader personas. Optional AI posts use winning or losing streaks, the four-week return and the drawdown from a recent high. Missing price history stays unknown. Posts read prices without changing quotes or holdings.
+- All 11 languages work offline. If you enable live reviews and AI posts, game events and market figures go to your configured provider. Its usual charges may apply.
+
+#### Installation and compatibility
+- This complete mod-only pack requires the Steam base game. Exit the game, back up saves, companion files and settings, then extract into the game root. Keep personal settings. No earlier pack is required.
+- World stays on save format 7 and Ops on format 2. These features run in single-player and remain read-only in multiplayer. Saving a multiplayer game leaves the single-player forum history in that slot untouched.
+- Some systems still report a Mono crash during process shutdown after returning to the main menu. Save before quitting.
+
+Thanks to NexusMods: shiqian114 for both suggestions.
+
+---
+
 ## v1.7.0 (2026-12-16) — Dynamic AI Public Opinion & Investor Forum, Subsidiary Co-Development Support & Strategic NPC Equity Investors / 动态舆论与股吧、子公司联合开发、战略股东
 
 ### 中文

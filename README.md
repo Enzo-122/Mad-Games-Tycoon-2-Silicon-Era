@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.7.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.7.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -25,12 +25,14 @@
 
 ## ✨ Highlights / 核心特色
 
-- **v1.7.0 · Public opinion, co-development and strategic investors / 双视角舆论、联合开发与战略入股**
-  - **Ctrl+Shift+W** opens the community feed and investor forum. Compare how players and investors react to releases, disputes and stock moves. Sentiment affects launch hype, fan growth and the tone of reviews. Posts work offline. Optional AI posts use the configured review service at most once every three in-game weeks.
-  - **Ctrl+Shift+W** 查看社区与股吧。发售表现、专利争议和股价波动会引发两种视角的讨论。口碑影响新作热度和涨粉，股民情绪影响评测语气。默认离线可用，启用实时评测后可在 F1 单独关闭 AI 舆论请求。
-  - **Ctrl+Shift+S** opens Corporate Operations. Assign paid subsidiary teams for up to 55% faster development. After listing, open the third tab to invite genre specialists, share quarterly profit and buy back their stakes at a premium. Combined external ownership is capped at 45% on a separate ledger.
-  - **Ctrl+Shift+S** 打开企业运营中心。抽调子公司赶工，最多提速 55%，按实际支援周付费。上市后打开第三页邀请擅长特定类型的战略股东。合计持股上限 45%，按季分红，可溢价回购。
-  - These features settle in single-player and are read-only in multiplayer. Back up your saves and settings before upgrading. / 新功能仅单机结算，联机只读。升级前请备份存档、伴随存档及配置。
+- **v1.7.1 · Bleeding-edge technology, co-development and investor voices / 超前科技、子公司联合开发与股吧众生相**
+  - Three early engine or gameplay features reduce solo development speed to 90%. Paid teams can bring it to 153% at the support cap. Each team offsets 2 percentage points of extra bugs. Integration drag ends as the features reach their original year. Toggle `EnableBleedingEdgeTechDrag` in **F1**.
+  - 自研项目采用三项超前技术时，单独开发的速度为平时的 90%。子公司支援达到上限时可提高到 153%，每家实际参与的团队还能抵消 2 个百分点的额外 Bug。技术到了原定年份就不再产生阻力。按 **F1** 可关闭 `EnableBleedingEdgeTechDrag`。
+  - **Ctrl+Shift+O** shows project details. **Ctrl+Shift+S** assigns subsidiaries for up to 70% additional speed. Support costs money and ties up the studio. Listed companies can still invite strategic investors on the third tab, with a 45% combined stake limit.
+  - **Ctrl+Shift+O** 查看在研项目，**Ctrl+Shift+S** 抽调子公司，最高提速 70%。支援按周收费，参与的团队暂停独立立项。公司上市后可在第三页邀请战略股东，合计持股上限 45%。
+  - **Ctrl+Shift+W** opens the community and investor forum. Fifteen offline traders react to rallies, choppy prices, sell-offs, deep dips and rebounds. Optional AI posts use price streaks, four-week returns and drawdown. They never place trades.
+  - **Ctrl+Shift+W** 打开社区和股吧。15 个离线股民会追涨、抱怨横盘、被套吐槽、赌反弹或庆祝解套。可选的 AI 舆论会参考涨跌连击、近四周涨跌幅和高点回撤，股吧不会替玩家下单。
+  - Single-player simulation, read-only in multiplayer. Back up saves, companion files and settings before upgrading. / 单机结算，联机只读。升级前请备份存档、伴随存档和个人配置。
   - Thanks / 特别感谢 **NexusMods: shiqian114** · [Release notes and compatibility / 更新与兼容说明](CHANGELOG.md)
 
 - **v1.6.0 · Hardware Suite, trading fixes and the Financial Research Desk / 核心配件研发、交易修复与股市投研**
