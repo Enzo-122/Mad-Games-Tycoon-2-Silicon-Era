@@ -230,6 +230,17 @@ namespace Mgt2SiliconEraWorld
 
         private static readonly Dictionary<string, InvestorVoice> FinancialVoices = new Dictionary<string, InvestorVoice>(StringComparer.Ordinal)
         {
+            { "dlc.hit", new InvestorVoice("greed.0", "{0} 这波 {1} 联动把两个圈子都拉回来了，我昨晚挂的卖单还能撤吗？", "{0} has two fandoms buzzing over {1}. Can I still cancel last night’s sell order?") },
+            { "dlc.flop", new InvestorVoice("panic.0", "{0}，{1} 这种换皮也敢卖？我看着自己的持仓快哭了！", "{0}, you charged for a reskin of {1}? I’m staring at my shares trying not to cry.") },
+            { "store.open", new InvestorVoice("greed.2", "{0} 的 {1} 开张了！今晚别问我估值，我在数排队的人。", "{0} just opened {1}! Forget the spreadsheets tonight. I’m counting people in line.") },
+            { "store.upgrade", new InvestorVoice("relief.0", "{0} 给 {1} 升级了。广告都看三遍了，等着看分成入账！", "{0} upgraded {1}. I’ve seen the ad three times. Show me those commissions!") },
+            { "store.sale", new InvestorVoice("greed.1", "{0} 在 {1} 开大促。我买了六款，算不算亲手把股价往上抬？", "{0} kicked off a sale on {1}. I bought six games. Does that count as propping up the stock?") },
+            { "store.gift", new InvestorVoice("chop.0", "{0} 在 {1} 烧钱换用户。游戏我领了，股东的心也在滴血。", "{0} is burning cash for signups on {1}. Claimed my game. My shareholder heart hurts.") },
+            { "creator.sponsor", new InvestorVoice("chop.2", "{0} 又给 {1} 买曝光了。这次能不能把围观的人变成买家？", "{0} paid to get eyes on {1}. Any chance those viewers actually buy it?") },
+            { "creator.flop", new InvestorVoice("panic.2", "{0} 花钱让全网看 {1} 翻车？董事长，你替我看看账户吧！", "{0} paid to show the world what’s wrong with {1}? Boss, you can check my portfolio for me!") },
+            { "creator.viral", new InvestorVoice("greed.0", "{0} 的 {1} 霸屏了！谁昨晚劝我止盈的？出来聊聊！", "{0} is everywhere thanks to {1}! Who told me to take profits last night? Let’s talk.") },
+            { "creator.direct", new InvestorVoice("greed.1", "{0} 刚亮出 {1}。我明明来挑毛病，怎么又开始盼开盘了？", "{0} just showed {1}. I came to nitpick. Why am I counting down to the opening bell?") },
+            { "creator.invest", new InvestorVoice("chop.1", "{0} 把直播合作升到 {1} 级。会员分成快点到账，我先把计算器拿出来！", "{0} took streaming to level {1}. Bring on that membership money. I’ve got my calculator ready!") },
             { "invest.invite", new InvestorVoice("greed.0", "{0} 拉来 {1} 持股 {2}。牌子是挺响，下一次开销和收入摆到一张表上，我再决定这掌声拍多久。", "{0} brought in {1} for a {2} stake. Big name, sure. Put the next round of costs and income on one page and I’ll know how long to keep clapping.") },
             { "invest.synergy", new InvestorVoice("greed.1", "{1} 的类型经验用在了《{2}》上。{0}，我已经把这游戏记下了，下次贴销量别只挑最顺眼那天。", "{1} put its genre know-how into {2}. I’ve made a note of it, {0}. When the sales figures come out, try showing more than the nicest-looking day.") },
             { "invest.dividend", new InvestorVoice("chop.2", "{0} 给 {1} 付了 {2} 季度分红。人家领钱，我在这儿琢磨下一款游戏还剩多少预算，怎么我比领钱的人还忙？", "{0} paid {1} a {2} quarterly dividend. They collect the money and I sit here wondering what’s left in the next game’s budget. Why am I the busy one?") },

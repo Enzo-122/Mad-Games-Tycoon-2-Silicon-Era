@@ -10,6 +10,50 @@
 ---
 
 
+## v1.8.0 (2026-12-18) — Two-Way In-House & Subsidiary Crossover DLCs, Original Digital Storefront & Livestreaming Creator Ecosystem
+
+### 中文
+
+- 在 Ctrl+Shift+W 的「专利、引擎与评奖」里，把自家或子公司的两款游戏配成联动。先选在售主游戏和客座作品，再亲手为主游戏制作并发售新的资料片。仅立项没有收益。
+- 联动成功后，两款在售作品互相带动 8 周。在研客座先获得热度，等它发售再享受 4 周销量加成。资料片评分低于 65 分，加成减半，社区和股吧都会有反应。离线评测与可选的 AI 评测都会关注这次合作。
+- 按 Ctrl+Shift+D 打开数字发行与直播窗口。2003 年或提前掌握联网技术后，花费 60 万美元、筹建 4 周即可开设商城。选择 12%、20% 或 30% 的抽成，权衡首发独占、大促与免费送。独占期按实际 PC 数字销量返还渠道费，小平台也会损失部分销量。自研硬件预装能带来自然增长。
+- 2008 年开放三档主播赞助、工作室直面会与创作者分成。直面会最多展示 3 款在研作品。顶流试玩可能让高分佳作持续走红，也可能让低分作品当场翻车。
+- 新增「我的游戏」与营销菜单入口，支持 11 种语言。三项新玩法只在单机结算，联机只读。支持旧档，升级前请备份存档、伴随存档和个人配置。
+- 部分环境在返回主菜单后退出程序时会出现 Unity 崩溃报告。请在退出前保存进度。
+
+感谢 NexusMods: shiqian114 提出双向 IP 联动建议，感谢 NexusMods: ywys0722 提出数字商城与直播生态建议。
+
+### English
+
+- Pair two titles from your studio or its subsidiaries in Ctrl+Shift+W → Patents, Engines & Awards. Choose a host still on sale, then develop and release a new expansion for it. Planning alone grants no bonus.
+- Released games boost each other for eight weeks. An unreleased guest builds hype now and receives four weeks of extra demand at launch. An expansion scoring below 65 halves the lift and draws criticism. Offline reviews, optional AI reviews and both forums react to the crossover.
+- Press Ctrl+Shift+D to open your storefront and creator tools. From 2003, or earlier with online research, spend $600,000 and four weeks to launch. Choose a 12%, 20% or 30% cut, run sales and giveaways, or try launch exclusivity. The rebate follows actual digital PC sales, but a small audience can cost you sales. Your own hardware brings in new users.
+- From 2008, sponsor creators at three levels, showcase up to three games in a Studio Direct and invest in revenue sharing. A star streamer can turn a hit into weeks of fan creations or expose a weak game to a huge audience.
+- New shortcuts in Own Games and Marketing. All 11 languages supported. The new systems are read-only in multiplayer. Older saves load normally. Back up your saves, companion files and personal settings before upgrading.
+- On some systems Unity reports a crash when exiting the application after returning to the main menu. Save before quitting.
+
+Thanks to NexusMods: shiqian114 for the crossover idea and NexusMods: ywys0722 for the storefront and creator ecosystem.
+### 玩法与存档 / Gameplay and saves
+
+- 主题皮肤与彩蛋、剧情任务、角色与武器包都需要真实发售。只有立项后新做且对应主游戏的资料片能激活，既有资料片、合集与其他本体的内容不计入。评分决定 8 周内主游戏 +14%–28%、在售客座 +16%–34% 的需求加成。在研客座预热 +14–24，发售后 4 周需求 +10%。低于 65 分时上述销量加成减半。相同根 IP 只计一次声望。
+- 主机与其他平台混合发行时，渠道费只计 PC 份额。商城升至二级需要 5 万月活，三级需要 35 万。初期独占可能压低销量，促销和赠送都要付费。大促持续 2 周、冷却 16 周，免费送冷却 8 周。服务器与带宽按周结算。
+- 直面会冷却 20 周。顶流试玩评分低于 68 分的作品时有 75% 概率翻车，82 分及以上则有 40% 概率触发六周二创热潮。赞助预热合约最多等待 52 周，建议靠近发行时再签。
+- World 1.8.0 写入格式 8，可读取 1–7。Ops 1.3.0 写入格式 3，可读取 1–2。升级后请另存新槽位。回退需配套恢复此前的存档和伴随文件。
+- A qualifying crossover needs a newly commissioned expansion for the chosen host. Skins, quests and character packs all count. Reissues and bundles do not. Demand rises by 14–28% for the host and 16–34% for a released guest over eight weeks. An upcoming guest gains 14–24 hype and 10% extra demand for its first four weeks. Scores below 65 halve these demand bonuses. A shared root IP earns prestige once.
+- On multi-platform releases the store rebate uses only the PC share. Level 2 requires 50,000 monthly users and level 3 requires 350,000. Sales last two weeks and have a 16-week cooldown. Giveaways have an eight-week cooldown. Both cost cash, and hosting and bandwidth are billed weekly.
+- Studio Direct has a 20-week cooldown. A top-tier stream has a 75% chance of backfiring below 68 and a 40% chance of starting a six-week community boost at 82 or higher. Sign close to release. Pre-release sponsorships wait for up to 52 weeks.
+- World 1.8.0 reads formats 1–7 and writes 8. Ops 1.3.0 reads formats 1–2 and writes 3. Save to a new slot after upgrading. Restore the matching original save and companion files if you roll back.
+
+### 验收范围与退出问题 / Testing and exit issue
+
+2020 新档的实机测试覆盖双向销量、主播推广、商城结算、资料片选择器、英文界面和返回主菜单。v1.7.1 独立测试档已另存并重读，筹建只扣了一次款。联机只读检查使用模拟状态，未做双机测试。评测检查覆盖离线成品和在线提示词，未调用付费模型。
+
+本机测试完成并返回主菜单后，退出桌面时仍复现了旧版也有的程序崩溃。Steam 记录的退出码为 0xC0000374，隔离测试记录为 0xC0000005。请在退出前手动保存。本版未修复该退出问题。
+
+The 2020 tests covered demand on both titles, creator sponsorships, store billing, expansion pickers, the English UI and return to the main menu. A v1.7.1 test save was saved to a new slot and reloaded without a second setup charge. Multiplayer checks used read-only state flags. No two-PC session or paid model call was run. Both the offline reviews and the generated AI prompt were checked.
+
+After the tests returned to the main menu, quitting to desktop reproduced a crash also seen on earlier builds. Steam recorded exit code 0xC0000374 and the isolated copy recorded 0xC0000005. Save before quitting. This release does not fix the exit crash.
+
 ## v1.7.1 (2026-12-17) — Bleeding-Edge Tech Complexity Drag & Emotional Retail Investor Forum Voices / 超前科技研发磨合与股吧众生相
 
 ### 简体中文 · 超前科技研发磨合与股吧众生相

@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.7.1 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (v1.8.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,14 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.8.0 · Crossover DLCs, digital storefronts and creators / 双向联动 DLC、数字商城与主播生态**
+  - Open **Ctrl+Shift+W → Patents, Engines & Awards** to pair a host with another studio or subsidiary title. Release a new expansion for the host to activate the crossover. An unreleased guest gets a launch boost. Poor expansions face a backlash.
+  - **Ctrl+Shift+D** opens the storefront (2003 or earlier with online research) and creator tools (2008). Set your commission, run promotions and build a hardware audience. Sponsor streamers or reveal three projects at a Studio Direct.
+  - 按 **Ctrl+Shift+W** 进入「专利、引擎与评奖」，为两款作品拟定联动。亲手发售新资料片后，老游戏可以回暖，在研新作可以预热。低分联动会引发反噬。
+  - **Ctrl+Shift+D** 打开商城与直播。2003 年或提前掌握联网技术后可自建商城，2008 年可签约主播、举办直面会并投资创作者分成。「我的游戏」与营销菜单也有快捷入口。
+  - Single-player settlement only. Back up the base save and both companion folders before upgrading. / 新玩法在联机中只读。升级前请备份原版存档和两套伴随存档。 [Release notes / 更新说明](CHANGELOG.md)
+  - Thanks / 致谢 · NexusMods: shiqian114 · NexusMods: ywys0722
 
 - **v1.7.1 · Bleeding-edge technology, co-development and investor voices / 超前科技、子公司联合开发与股吧众生相**
   - Three early engine or gameplay features reduce solo development speed to 90%. Paid teams can bring it to 153% at the support cap. Each team offsets 2 percentage points of extra bugs. Integration drag ends as the features reach their original year. Toggle `EnableBleedingEdgeTechDrag` in **F1**.

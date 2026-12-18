@@ -211,6 +211,7 @@ namespace Mgt2SiliconEraWorld
             // Our native UGUI windows
             AddStaticPropProbe("Mgt2HardwareSuite.NativeHardwareSuiteWindow", "IsOpen", sbf);
             AddInstancePropProbe("Mgt2HardwareSuite.HardwareSuitePlugin", "WindowOpen", ibf);
+            AddStaticPropProbe("Mgt2SiliconEraOps.NativePlatformAndStreamWindow", "IsOpen", sbf);
             AddStaticPropProbe("Mgt2SiliconEraOps.NativeOpsHubWindow", "IsOpen", sbf);
             AddStaticPropProbe("Mgt2Localization.NativeLanguageWindow", "IsOpen", sbf);
             AddStaticPropProbe("Mgt2HardwareNativeUI.HardwareNativeUiPlugin", "AnyModalOpen", sbf);

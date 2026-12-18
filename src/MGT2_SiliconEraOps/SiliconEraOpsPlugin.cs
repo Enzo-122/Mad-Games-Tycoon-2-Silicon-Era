@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.2.1")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.3.0")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -78,9 +78,11 @@ namespace Mgt2SiliconEraOps
             patched += PatchPost(typeof(Menu_Statistics_Tochterfirmen).GetMethod("Init", bf), "Postfix_TochterListInit", sbf);
             patched += PatchPost(typeof(Menu_Marketing_Main).GetMethod("Init", bf), "Postfix_MarketingMainInit", sbf);
 
+            patched += PatchHooks(typeof(gameScript).GetMethod("SellGame", bf, null, Type.EmptyTypes, null),
+                "Prefix_StoreSales", "Postfix_StoreSales", null, sbf);
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.2.1 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Ops 1.3.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; IsolatedOverlayCanvas + SafeAddFans).");
         }
 
@@ -96,6 +98,7 @@ namespace Mgt2SiliconEraOps
                 _cachedMain = null;
                 _nextMainLookup = 0f;
                 if (mode == LoadSceneMode.Single) OpsState.Reset();
+                NativePlatformAndStreamWindow.Cleanup();
                 NativeOpsHubWindow.Close();
             }
             catch { }
@@ -151,7 +154,17 @@ namespace Mgt2SiliconEraOps
         {
             bool ctrlShift = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                           && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
-            if (ctrlShift && Input.GetKeyDown(KeyCode.S))
+            if (ctrlShift && Input.GetKeyDown(KeyCode.D))
+            {
+                if (NativePlatformAndStreamWindow.IsOpen) PlatformBridge.Close();
+                else PlatformBridge.Open(0);
+            }
+            else if (NativePlatformAndStreamWindow.IsOpen && Input.GetKeyDown(KeyCode.Escape))
+            {
+                PlatformBridge.Close();
+                NotifyEscapeConsumed();
+            }
+            else if (ctrlShift && Input.GetKeyDown(KeyCode.S))
             {
                 NativeOpsHubWindow.ToggleTab(0);
             }
@@ -198,6 +211,8 @@ namespace Mgt2SiliconEraOps
         private static void Postfix_WochenUpdates(mainScript __instance)
         {
             _cachedMain = __instance;
+            try { PlatformBridge.Tick(__instance); }
+            catch (Exception ex) { Log.LogWarning("Store & creators: " + ex.Message); }
             try { SubsidiaryOpsEngine.TickWeekly(__instance); }
             catch (Exception ex) { Log.LogWarning("SubsidiaryOps TickWeekly: " + ex.Message); }
             try { CrowdfundingEngine.TickWeekly(__instance); }
@@ -270,6 +285,7 @@ namespace Mgt2SiliconEraOps
             {
                 _cachedMain = __instance;
                 OpsState.Reset();
+                NativePlatformAndStreamWindow.Cleanup();
                 NativeOpsHubWindow.Close();
             }
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_InitNewGame: " + ex.Message); }
@@ -285,8 +301,35 @@ namespace Mgt2SiliconEraOps
             try { CrowdfundingEngine.EvaluateOnLaunch(__instance); }
             catch (Exception ex) { Log.LogWarning("Crowdfunding EvaluateOnLaunch: " + ex.Message); }
             if (!__state) return;
+            if (__instance != null && __instance.isOnMarket && CanMutate(__instance.mS_))
+            {
+                DigitalStorefront.OnLaunch(__instance);
+                CreatorEcosystem.OnRelease(__instance);
+            }
             try { StrategicEquityEngine.ApplyLaunch(__instance); }
             catch (Exception ex) { Log.LogWarning("Strategic equity launch: " + ex.Message); }
+        }
+
+        private struct SaleRecord
+        {
+            internal long Sold;
+            internal float Hype;
+            internal bool Own;
+        }
+        private static void Prefix_StoreSales(gameScript __instance, out SaleRecord __state)
+        {
+            __state = default(SaleRecord);
+            if (__instance == null || !__instance.isOnMarket || __instance.inDevelopment ||
+                !CanMutate(__instance.mS_) || __instance.developerID != __instance.mS_.myID) return;
+            __state.Own = true;
+            __state.Sold = __instance.sellsTotalOnline;
+            __state.Hype = __instance.hype;
+        }
+        private static void Postfix_StoreSales(gameScript __instance, SaleRecord __state)
+        {
+            if (!__state.Own || __instance == null) return;
+            DigitalStorefront.RecordSales(__instance, __state.Sold);
+            CreatorEcosystem.RetainHype(__instance, __state.Hype);
         }
 
         private static void Postfix_Save(int i, mainScript ___mS_)
@@ -301,6 +344,7 @@ namespace Mgt2SiliconEraOps
             {
                 if (CanMutate(___mS_)) OpsState.LoadSlot(i);
                 else OpsState.Reset();
+                NativePlatformAndStreamWindow.Cleanup();
                 NativeOpsHubWindow.Close();
             }
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_Load: " + ex.Message); }

@@ -259,6 +259,7 @@ namespace Mgt2SiliconEraWorld
             FinancialResearchDesk.Reset();
             PlayerSentiment = InvestorSentiment = 0;
             OpinionEngine.Reset();
+            CrossoverEngine.Reset();
             NextId = 100;
             WeeksUntilNextEvent = 6;
         }
@@ -382,8 +383,9 @@ namespace Mgt2SiliconEraWorld
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t7\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t8\t" + NextId + "\t" + WeeksUntilNextEvent);
                 OpinionEngine.WriteState(sb);
+                CrossoverEngine.Write(sb);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -533,6 +535,7 @@ namespace Mgt2SiliconEraWorld
                     if (NextGenResearch.ReadStateRow(c)) continue;
                     if (FinancialResearchDesk.ReadStateRow(c)) continue;
                     if (OpinionEngine.ReadState(c)) continue;
+                    if (c[0] == "XDL") { CrossoverEngine.Read(c); continue; }
                     if (c[0] == "VER" && c.Length >= 4)
                     {
                         int.TryParse(c[2], out NextId);

@@ -107,6 +107,18 @@ namespace Mgt2SiliconEraWorld
             string workbenchBlock = WorkbenchIntegration.BuildTechnicalBlock(mS, g, isZh);
 
             var sb = new StringBuilder(2400);
+            var crossover = CrossoverEngine.Review(g.myID);
+            if (crossover != null)
+            {
+                string[] themes = { "skins and hidden references", "a story quest", "guest characters and weapons" };
+                sb.AppendLine(isZh ? "双向联动 DLC " : "Two-way crossover DLC ").AppendLine(crossover.Pair);
+                sb.AppendLine(isZh ? CrossoverEngine.Themes[crossover.Theme] : themes[crossover.Theme]);
+                sb.AppendLine(crossover.Score + "/100, " + (crossover.Score < 65 ? "backlash" : "cross-promotion"));
+                sb.AppendLine(isZh
+                    ? "三家媒体和五位玩家必须各自谈到联动。分别从彩蛋设计、角色还原和双向引流切入，结合实得评分评价诚意。区分在研作品与已发售作品，不虚构具体销量。"
+                    : "All three outlets and all five players must address this crossover. Vary the focus across hidden references, character fidelity, and whether each audience wants to try the other title. Judge the effort by the real score. Do not invent sales.");
+                sb.AppendLine(crossover.Preview ? "Guest was in development at activation." : "Guest was already released.");
+            }
             if (WorldState.PlayerSentiment <= -35 || WorldState.InvestorSentiment <= -35)
                 sb.AppendLine(isZh ? "玩家或投资者近期信心低迷。写出更审慎、更挑剔的评论，保持真实评分，不夸大事实。"
                     : "Recent player or investor confidence is poor. Use a more skeptical tone and specific criticism while honoring the supplied score and facts.");
@@ -311,6 +323,11 @@ namespace Mgt2SiliconEraWorld
             int week = mS != null ? mS.week : 1;
             string gName = g.GetNameSimple();
             int score = Mathf.Clamp(g.reviewTotal, 1, 100);
+            var crossover = CrossoverEngine.Review(g.myID);
+            if (crossover != null)
+                return new AiReviewDossier { Id = WorldState.AllocId(), GameId = g.myID, GameName = gName,
+                    Year = year, Week = week, Score = crossover.Score, FromLlm = false,
+                    FullText = CrossoverPress.Offline(crossover), TrailblazerVerdict = "" };
 
             string tabloid, mag, forum;
             EraKnowledgeBase.GetEraFictionalOutlets(year, out tabloid, out mag, out forum);

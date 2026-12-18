@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.7.1")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.8.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -121,7 +121,11 @@ namespace Mgt2SiliconEraWorld
 
             patched += PatchPost(typeof(mainScript).GetMethod("WochenUpdates", bf), "Postfix_WochenUpdates", sbf);
             patched += PatchPost(typeof(mainScript).GetMethod("InitNewGame", bf), "Postfix_InitNewGame", sbf);
-            patched += PatchPost(typeof(gameScript).GetMethod("SetOnMarket", bf), "Postfix_GameSetOnMarket", sbf);
+            patched += PatchPreAndPost(typeof(gameScript).GetMethod("SetOnMarket", bf), "Prefix_GameSetOnMarket", "Postfix_GameSetOnMarket", sbf);
+            patched += PatchPost(typeof(Menu_Dev_AddonSelectGame).GetMethod("CheckGameData", bf), "Postfix_ExpansionHost", sbf);
+            patched += PatchPost(typeof(Menu_Dev_AddonMMOSelectGame).GetMethod("CheckGameData", bf), "Postfix_MmoHost", sbf);
+            patched += PatchPost(typeof(Menu_Marketing_Main).GetMethod("Start", bf), "Postfix_MarketingStart", sbf);
+            SalesLink.Install(_harmony);
             patched += PatchPreAndFinalizer(typeof(gameScript).GetMethod("CalcReview", bf),
                 "Prefix_GameCalcReview", "Finalizer_GameCalcReview", sbf);
             patched += PatchPost(typeof(games).GetMethod("SetPortFlags", bf, null, new[] { typeof(gameScript) }, null),
@@ -160,7 +164,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.7.1 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.8.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -192,6 +196,7 @@ namespace Mgt2SiliconEraWorld
                 FinancialDeskWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
+                PlatformEntries.Reset();
                 EscapeKeyGuard.OnSceneLoaded();
             }
             catch { }
@@ -281,6 +286,7 @@ namespace Mgt2SiliconEraWorld
             LivingWorldAndAiEngine.DrainLlmQueue();
             WorkbenchIntegration.TickWarning();
             TechDragReadout.Tick();
+            PlatformEntries.Tick();
             WorldAlertHud.Tick();
             SiliconEraDockAndHubBridge.TickDock();
             FinancialDeskWindow.Tick();
@@ -352,6 +358,8 @@ namespace Mgt2SiliconEraWorld
         private static void Postfix_WochenUpdates(mainScript __instance)
         {
             _cachedMain = __instance;
+            try { CrossoverEngine.Tick(__instance); }
+            catch (Exception ex) { Log.LogWarning("Crossover weekly: " + ex.Message); }
             try { WorkbenchIntegration.TickResearch(__instance); }
             catch (Exception ex) { Log.LogWarning("Workbench weekly update: " + ex.Message); }
 
@@ -396,6 +404,7 @@ namespace Mgt2SiliconEraWorld
                 FinancialDeskWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
+                PlatformEntries.Reset();
             }
             catch (Exception ex)
             {
@@ -497,11 +506,27 @@ namespace Mgt2SiliconEraWorld
         {
             if (__instance == null) return;
             TechDragReadout.Bind(__instance);
+            PlatformEntries.Bind(__instance, 0);
             SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_StoryChronicle", "剧情编年史", delegate { NativeWorldHubWindow.OpenStoryChronicle(); }, new Vector2(-168f, -34f));
         }
 
-        private static void Postfix_GameSetOnMarket(gameScript __instance)
+        private static void Postfix_MarketingStart(Menu_Marketing_Main __instance) { PlatformEntries.Bind(__instance, 1); }
+        private static void Postfix_ExpansionHost(gameScript __0, ref bool __result)
         {
+            if (!__result) __result = CrossoverEngine.NativeCandidate(__0, false);
+        }
+        private static void Postfix_MmoHost(gameScript __0, ref bool __result)
+        {
+            if (!__result) __result = CrossoverEngine.NativeCandidate(__0, true);
+        }
+        private static void Prefix_GameSetOnMarket(gameScript __instance, out bool __state)
+        {
+            __state = __instance != null && !__instance.isOnMarket && !__instance.auftragsspiel;
+        }
+        private static void Postfix_GameSetOnMarket(gameScript __instance, bool __state)
+        {
+            try { if (__state) CrossoverEngine.OnRelease(__instance); }
+            catch (Exception ex) { Log.LogWarning("Crossover release: " + ex.Message); }
             try { WorkbenchIntegration.OnReleased(__instance); }
             catch (Exception ex) { Log.LogWarning("Workbench release: " + ex.Message); }
             if (__instance != null && __instance.mS_ != null)
@@ -528,7 +553,7 @@ namespace Mgt2SiliconEraWorld
             if (__instance == null) return;
             if (!__instance.isOnMarket || __instance.inDevelopment) return;
 
-            float combinedMult = 1f;
+            float combinedMult = SalesLink.Installed ? 1f : SalesLink.Scale(1f, __instance);
             if (CfgEnableLivingWorld.Value)
             {
                 var blitz = WorldState.GetActiveBlitzForGame(__instance.myID);
@@ -621,6 +646,7 @@ namespace Mgt2SiliconEraWorld
                 SiliconEraDockAndHubBridge.HideAll();
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
+                PlatformEntries.Reset();
             }
             catch (Exception ex)
             {

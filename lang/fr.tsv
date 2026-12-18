@@ -1737,3 +1737,194 @@ AI 时代评鉴团 [{0}]	Panel de critique à l’ère de l’IA [{0}]
 《{0}》 · 前沿黑科技磨合阻力 −{1}% · 额外 Bug +{2}%	{0} · Frein technique −{1}% · Bugs en plus +{2}%
 另有 {0} 个受影响项目 · Ctrl+Shift+O 查看详情	{0} autres projets touchés · Détails avec Ctrl+Maj+O
 {0} · 档位 {1} · 引擎 Lv{2} · 玩法特性 {3}	{0} · Taille {1} · Moteur niv. {2} · Fonctions de jeu {3}
+自家与子公司 · 双向 IP 联动 DLC	DLC crossover entre votre studio et vos filiales
+主游戏	Jeu hôte
+客座作品	Jeu invité
+请选择在售的主游戏和另一部作品。	Choisissez un jeu en vente et un autre titre comme invité.
+主游戏需支持资料片。可选自家或子公司作品，客座作品也可尚未发售。	Choisissez un jeu de votre studio ou d’une filiale qui accepte les extensions. Le jeu invité peut être en développement.
+在研	En développement
+已退市	Retiré de la vente
+主题皮肤与彩蛋	Skins thématiques et clins d’œil
+联动剧情任务	Quête crossover
+角色与武器包	Pack de personnages et d’armes
+拟定联动计划	Planifier le crossover
+待制作联动 DLC	En attente du DLC
+请为主游戏《{0}》制作并发售一款新资料片以激活联动。	Développez et publiez une nouvelle extension pour « {0} » afin d’activer le crossover.
+取消企划	Annuler le projet
+已取消待制作企划。	Le projet en attente a été annulé.
+同一作品已有待制作或生效中的联动。	Un de ces jeux participe déjà à un crossover en attente ou actif.
+已立项。只有自行制作并发售主游戏的新资料片才能激活收益。	Projet prêt. Les bonus démarrent à la sortie d’une nouvelle extension que vous développez pour le jeu hôte.
+不可用或归属已变更。	Indisponible ou plus en votre possession.
+联机只读	Lecture seule en multijoueur
+待客座作品发售 · 首月销量 +{0}%	En attente du jeu invité · Ventes du premier mois +{0}%
+{0} 分 · 主游戏 +{1}%（{2} 周） · 客座 +{3}%（{4} 周）	Note {0} · Hôte +{1}% ({2} sem.) · Invité +{3}% ({4} sem.)
+低于 65 分，销量增幅减半。	En dessous de 65, les bonus de ventes sont divisés par deux.
+新联动不收立项费。需自行承担原版资料片的开发成本，评分低于 65 会引发反噬。	La planification est gratuite. Vous payez le développement. Une note inférieure à 65 entraîne des réactions négatives.
+数字发行平台	Boutique numérique
+直播与直面会	Streaming et Studio Direct
+商城与直播 [Ctrl+Shift+D]	Boutique et streaming [Ctrl+Shift+D]
+联动评测 · {0} × {1} · {2}	Test du crossover · {0} × {1} · {2}
+玩法月刊	Jeux Mensuel
+像素周报	Pixel Hebdo
+玩家电台	Radio Joueurs
+玩家短评	Avis des joueurs
+客座角色原有的招式变成了新解法，老玩家一眼就能认出来。	Les techniques du personnage invité offrent de nouvelles solutions. Les fans les reconnaîtront aussitôt.
+彩蛋藏得巧，即使没玩过另一部也能顺着线索找到乐趣。	Les secrets récompensent la curiosité, même sans connaître l’autre jeu.
+这次客串让两边的玩家都有理由去试试对方的作品。	Ce crossover donne aux fans des deux jeux une raison d’essayer l’autre.
+换了一套衣服，角色的手感却丢了。	Une nouvelle tenue ne suffit pas à retrouver les sensations du personnage d’origine.
+彩蛋更像一张广告牌，几乎没有探索空间。	Le clin d’œil ressemble à un panneau publicitaire. Il n’y a presque rien à découvrir.
+两边的玩家都来了，却很难说服他们留下。	Les deux publics sont venus. Ils ont peu de raisons de rester.
+居然连那个小动作都还原了！	Ils ont même reproduit ce petit geste !
+我为了找彩蛋把老存档翻出来了。	J’ai ressorti ma vieille sauvegarde pour dénicher les secrets.
+以前只玩主线，这次支线我全清了。	D’habitude je zappe les quêtes annexes. Cette fois, je les ai toutes faites.
+从隔壁来的，这里比想象中好玩。	J’arrive de l’autre jeu. Celui-ci est plus sympa que prévu.
+下次能让两边的角色真正组队吗？	La prochaine fois, les personnages des deux jeux pourront vraiment faire équipe ?
+除了徽标，哪里像我喜欢的角色？	À part le logo, où est le personnage que j’aime ?
+我还以为彩蛋背后有隐藏关呢。	Je pensais que le secret menait à un niveau caché.
+原来预告片已经把联动演完了。	En fait, la bande-annonce montrait déjà tout le crossover.
+没玩过另一部，完全接不上这个梗。	Je n’ai pas compris la blague, je n’ai jamais joué à l’autre jeu.
+先把手感做好再谈情怀吧。	Peaufinez les commandes avant de me vendre de la nostalgie.
+联动未能兑现承诺	Crossover en deçà des attentes
+两边玩家都能找到惊喜	Un régal pour les deux publics
+暂无可选作品。	Aucun jeu éligible.
+发售后持续 8 周，未发售客座作品将在首月受益。	Dure 8 semaines. Un jeu invité inédit en profite pendant son premier mois de vente.
+{0} 联动 DLC 获评 {1} 分	Le DLC crossover de {0} obtient la note de {1}
+我本来只想看个彩蛋，结果连另一边的本体也装好了。	Je cherchais juste un easter egg et j’ai fini par installer l’autre jeu aussi.
+{0} 这波 {1} 联动把两个圈子都拉回来了，我昨晚挂的卖单还能撤吗？	{0} fait parler les deux communautés avec {1}. Je peux encore annuler mon ordre de vente d’hier soir ?
+{0} 联动仅获 {1} 分	Seulement {1} pour le crossover de {0}
+贴个标就叫联动？两边的老玩家都想要个说法。	Changer un logo, ça suffit pour appeler ça un crossover ? Les deux communautés veulent des explications.
+{0}，{1} 这种换皮也敢卖？我看着自己的持仓快哭了！	{0}, vous faites payer un simple reskin de {1} ? Je regarde mes actions et je me retiens de pleurer.
+{0} 开门营业	{0} ouvre ses portes
+又一个启动器？先让我看看首发阵容。	Encore un lanceur ? Montrez-moi d’abord les jeux disponibles au lancement.
+{0} 的 {1} 开张了！今晚别问我估值，我在数排队的人。	{0} vient d’ouvrir {1} ! Ce soir, oubliez les tableaux. Je compte les gens dans la file.
+{0} 完成扩建	{0} s’agrandit
+终于不用在几个商店间来回找游戏了。	Enfin, moins de boutiques à parcourir pour trouver un jeu.
+{0} 给 {1} 升级了。广告都看三遍了，等着看分成入账！	{0} a amélioré {1}. J’ai vu la pub trois fois. Maintenant, je veux voir les commissions rentrer !
+{0} 季节特卖开启	Promotions saisonnières sur {0}
+愿望单便宜了一半，购物车却比昨天还贵。	Ma liste de souhaits est à moitié prix. Comment ça se fait que mon panier coûte plus cher qu’hier ?
+{0} 在 {1} 开大促。我买了六款，算不算亲手把股价往上抬？	{0} a lancé des promos sur {1}. J’ai acheté six jeux. Ça compte comme un coup de pouce au cours de l’action ?
+{0} 免费送游戏	Jeu offert sur {0}
+为免费游戏注册的，顺手把朋友也拉来了。	Je me suis inscrit pour le jeu gratuit et j’ai embarqué mes potes au passage.
+{0} 在 {1} 烧钱换用户。游戏我领了，股东的心也在滴血。	{0} brûle du cash pour attirer des inscrits sur {1}. J’ai récupéré mon jeu. Mon cœur d’actionnaire saigne.
+{0} 签下直播合作	Accord de streaming pour {0}
+等主播上手，预告片里可看不出操作手感。	J’attendrai le live. Une bande-annonce ne montre pas ce que donnent les commandes en main.
+{0} 又给 {1} 买曝光了。这次能不能把围观的人变成买家？	{0} a payé pour faire parler de {1}. Vous croyez que les spectateurs vont vraiment l’acheter, cette fois ?
+{0} 直播试玩翻车	{0} vire au fiasco en direct
+主播当场退游，那段沉默比任何差评都狠。	Le streamer a lâché le jeu en plein direct. Ce silence faisait plus mal que n’importe quelle mauvaise critique.
+{0} 花钱让全网看 {1} 翻车？董事长，你替我看看账户吧！	{0} a payé pour montrer au monde entier le fiasco de {1} ? Patron, regardez mon portefeuille à ma place !
+{0} 二创刷屏	Les clips de fans de {0} deviennent viraux
+主播还在通宵，玩家已经剪出了十种玩法。	Le live continue et les fans ont déjà sorti des clips avec dix façons de jouer.
+{0} 的 {1} 霸屏了！谁昨晚劝我止盈的？出来聊聊！	{0} est partout grâce à {1} ! Qui m’a dit de prendre mes bénéfices hier soir ? Venez, on va discuter !
+工作室直面会 · {0}	Présentation du studio · {0}
+发布会看完了，下一步该把试玩版放出来了吧？	Belle présentation. On peut avoir une démo jouable maintenant ?
+{0} 刚亮出 {1}。我明明来挑毛病，怎么又开始盼开盘了？	{0} vient de dévoiler {1}. J’étais venu pour chipoter. Pourquoi je compte les minutes avant l’ouverture de la Bourse ?
+创作者合作升至 {0} 级	Le partenariat avec les créateurs passe au niveau {0}
+希望小主播也有机会试到新作。	J’espère que les petites chaînes pourront aussi essayer les nouveautés en avant-première.
+{0} 把直播合作升到 {1} 级。会员分成快点到账，我先把计算器拿出来！	{0} a fait passer son partenariat de streaming au niveau {1}. Vivement les revenus des abonnements, j’ai déjà sorti la calculatrice !
+数字发行平台仅在单机经营中可操作。	La boutique numérique peut uniquement être gérée en mode solo.
+数字发行平台尚未上线。	La boutique numérique n’est pas encore en ligne.
+数字发行平台预算不足。	Le budget de la boutique numérique est insuffisant.
+数字发行平台于 2003 年解锁，也可通过互联网或在线技术提前开放。	La boutique numérique se débloque en 2003. Les technologies Internet ou en ligne permettent de la débloquer plus tôt.
+数字发行平台已经立项。	Le projet de boutique numérique a déjà été lancé.
+数字发行平台开始筹建，预计 4 周上线。	La mise en place de la boutique numérique a commencé. Son ouverture est prévue dans 4 semaines.
+请先创立数字发行平台。	Créez d’abord une boutique numérique.
+数字发行平台名称已更新。	Le nom de la boutique numérique a été modifié.
+数字发行平台已达到最高等级。	La boutique numérique a déjà atteint son niveau maximal.
+开放第三方商城需要 50,000 月活用户。	L’ouverture de la boutique aux éditeurs tiers nécessite 50 000 utilisateurs actifs par mois.
+建设全球云游戏生态需要 350,000 月活用户。	La création d’un écosystème mondial de jeu en nuage nécessite 350 000 utilisateurs actifs par mois.
+第三方数字商城已开放。	La boutique numérique est désormais ouverte aux éditeurs tiers.
+全球云游戏与生态旗舰已上线。	Votre plateforme mondiale de jeu en nuage est en ligne.
+商城抽成可设为 12%、20% 或 30%。	La commission de la boutique peut être fixée à 12 %, 20 % ou 30 %.
+商城抽成策略已更新。	Le taux de commission de la boutique a été mis à jour.
+后续符合条件的自家 PC 新游将首发独占 4 周。	Les prochains jeux PC éligibles de votre studio seront exclusifs à votre boutique pendant 4 semaines après leur sortie.
+后续自家 PC 新游恢复普通发行，已发售作品履行原有约定。	Les prochains jeux PC de votre studio reprendront leur distribution habituelle. Les accords en cours restent valables pour les jeux déjà sortis.
+季节性大促尚在冷却。	Le délai avant les prochaines soldes saisonnières n’est pas écoulé.
+夏季特卖已开启，持续 2 周。	Les soldes d’été sont lancées pour 2 semaines.
+冬季特卖已开启，持续 2 周。	Les soldes d’hiver sont lancées pour 2 semaines.
+每周喜加一尚在冷却。	Le délai avant la prochaine offre de jeu gratuit hebdomadaire n’est pas écoulé.
+喜加一活动已开始，版权补贴带来一批新用户。	L’offre de jeu gratuit est lancée. Le financement de la licence a attiré de nouveaux utilisateurs.
+直播合作在 2008 年起的单人游戏中开放。	Le parrainage de streamers est disponible à partir de 2008 en mode solo.
+请选择有效的主播档位与自家游戏。	Sélectionnez un niveau de parrainage valide et un jeu de votre studio.
+此游戏已有主播合作，或仍在合作冷却期内。	Ce jeu bénéficie déjà d’un parrainage ou le délai avant le prochain partenariat n’est pas écoulé.
+每周只能签约一次主播推广。	Vous ne pouvez signer qu’un contrat de parrainage avec un streamer par semaine.
+资金不足，无法签约主播推广。	Vous n’avez pas assez de fonds pour parrainer un streamer.
+已签约主播推广，直播试玩将在游戏发售时结算。	Le contrat est signé. L’impact du direct sera calculé à la sortie du jeu.
+顶流主播试玩翻车，游戏热度、IP 声望和短期销量下滑。	La session de jeu d’un streamer vedette a tourné au fiasco. La popularité du jeu, la réputation de la franchise et les ventes à court terme baissent.
+顶流主播带动二创热潮，销量加成延长至 6 周。	Un streamer vedette a déclenché une vague de créations de fans. Le bonus de ventes est prolongé à 6 semaines.
+主播试玩推广已生效。	La promotion sponsorisée en direct est désormais active.
+官方直面会在 2008 年起的单人游戏中开放。	Les présentations Studio Direct sont disponibles à partir de 2008 en mode solo.
+官方直面会仍在冷却期内。	Le délai avant la prochaine présentation Studio Direct n’est pas écoulé.
+资金不足，无法举办官方直面会。	Vous n’avez pas assez de fonds pour organiser une présentation Studio Direct.
+官方直面会已举办，参展新作获得预热。	La présentation Studio Direct est terminée. L’attente autour des jeux présentés a augmenté.
+暂无可参展的在研游戏。	Aucun jeu en développement ne peut être présenté pour le moment.
+直播平台合作在 2008 年起的单人游戏中开放。	Les partenariats avec les plateformes de streaming sont disponibles à partir de 2008 en mode solo.
+创作者合作已达到最高等级。	Les partenariats avec les créateurs ont déjà atteint leur niveau maximal.
+上一级合作仍在部署中。	La précédente amélioration du partenariat est toujours en cours de déploiement.
+资金不足，无法升级创作者合作。	Vous n’avez pas assez de fonds pour améliorer les partenariats avec les créateurs.
+创作者合作已升级。	Les partenariats avec les créateurs ont été améliorés.
+数字平台与创作者生态	Plateformes numériques et écosystème de créateurs
+Silicon Era  /  数字平台与创作者生态	Silicon Era / Plateformes numériques et écosystème de créateurs
+直播与直面会生态	Streaming et écosystème de créateurs
+打造自有数字渠道，以长期运营积累玩家与合作伙伴。	Développez votre propre canal numérique et fidélisez joueurs et partenaires au fil du temps.
+平台：{0}    等级 Lv.{1}    MAU {2}    合作发行商 {3}	Plateforme : {0}    Niveau {1}    MAU {2}    Éditeurs partenaires {3}
+抽成 {0}%   最近佣金 {1}   维护费 {2}   硬件装机 {3}	Commission {0}%   Dernières commissions {1}   Maintenance {2}   Appareils installés {3}
+大促冷却 {0} 周    喜加一冷却 {1} 周    平台筹建 {2} 周	Délai avant les soldes {0} semaines    Délai avant le jeu gratuit {1} semaines    Mise en place de la boutique {2} semaines
+更新名称	Modifier le nom
+创立平台	Créer la plateforme
+升级平台	Améliorer la plateforme
+12% 激进让利	Partage avantageux à 12 %
+20% 均衡分成	Partage équilibré à 20 %
+30% 行业标准	Standard du secteur à 30 %
+✓ 自家 PC 新游首发独占	✓ Exclusivité PC au lancement des nouveaux jeux
+启用自家 PC 新游首发独占	Activer l’exclusivité PC au lancement
+举办季节性大促	Organiser des soldes saisonnières
+每周喜加一免费送	Lancer un jeu gratuit hebdomadaire
+与主播和创作者建立长期合作，让作品触达新的玩家群体。	Nouez des partenariats durables avec des streamers et des créateurs pour toucher de nouveaux publics.
+创作者平台 Lv.{0}    最近周分成 {1}    直面会冷却 {2} 周	Plateforme de créateurs niv. {0}    Dernier revenu hebdomadaire {1}    Délai du Studio Direct {2} semaines
+选择合作作品（在售或开发中）	Choisissez un jeu à promouvoir (sorti ou en développement)
+直面会最多展示 3 款开发中作品	Un Studio Direct peut présenter jusqu’à trois jeux en développement
+直面会最多展示 3 款开发中作品，目前可选 {0}	Un Studio Direct peut présenter jusqu’à trois jeux en développement. Disponibles actuellement : {0}.
+举办官方直面会	Organiser un Studio Direct
+请先选择一款作品	Veuillez d’abord choisir un jeu
+2003 年或提前研发联网技术后开放。筹建需 4 周。	Débloqué en 2003 ou après la recherche de technologies en ligne. Mise en place : 4 semaines.
+自家启动器	Lanceur maison
+第三方数字商城	Boutique numérique tierce
+全球云游戏旗舰	Plateforme mondiale de cloud gaming
+尚未创立	Non créée
+筹建中 · 剩余 {0} 周	En préparation · encore {0} semaines
+下一级需 {0} 月活用户	Le niveau suivant requiert {0} utilisateurs actifs mensuels
+月活用户	Utilisateurs actifs mensuels
+合作发行商	Éditeurs partenaires
+每周佣金	Commission hebdomadaire
+服务器与带宽	Serveurs et bande passante
+硬件装机量合计	Utilisateurs préinstallés sur le matériel
+独占返还	Remboursement d’exclusivité
+平台名称	Nom de la boutique
+硅谷数字商城	Boutique numérique Silicon
+创立与升级	Créer et améliorer
+首发独占 4 周，返还自家 PC 数字收入的 30%，但会损失部分销量。	L’exclusivité de lancement pendant 4 semaines reverse 30 % des revenus numériques maison sur PC, mais peut réduire les ventes.
+大促持续 2 周，冷却 16 周。免费送可提升月活，冷却 8 周。	Les soldes durent 2 semaines, avec 16 semaines de délai. Les cadeaux augmentent les utilisateurs actifs, avec 8 semaines de délai.
+大促剩余 {0} 周	Fin des soldes dans {0} semaines
+活动冷却 {0} 周	Délai avant l’événement : {0} semaines
+赞助主播团	Sponsoriser des créateurs
+垂类主播团	Groupe de créateurs spécialisés
+头部主播	Créateur vedette
+全球顶流	Star mondiale
+低分作品请顶流有翻车风险，佳作可能引发持续 6 周的二次创作。	Les stars risquent un retour de bâton avec les jeux mal notés. Les bons jeux peuvent inspirer 6 semaines de créations de fans.
+直播合作于 2008 年开放。	Les partenariats avec les créateurs sont débloqués en 2008.
+没有符合条件的作品。	Aucun jeu admissible.
+开发中	En développement
+在售中	En vente
+上周直播分成	Part des créateurs de la semaine passée
+提升创作者分成	Améliorer la part des créateurs
+本次发布会阵容	Programme de cette présentation
+档案只读，无法执行操作。	La sauvegarde est en lecture seule. Actions indisponibles.
+自家作品最高优先展示 3 款在研新作。	Jusqu’à 3 jeux maison en développement sont affichés en priorité.
+预热合约待发售	Promotion avant lancement en attente
+销量变化 {0}% · 剩余 {1} 周	Variation des ventes {0} % · {1} semaines restantes
+直播赞助已结束	Le sponsoring du créateur est terminé
+新作预热	Promotion du nouveau jeu
+数字平台与直播	Boutique numérique et streaming
+首发独占已开启	Exclusivité au lancement activée
+首发独占已关闭	Exclusivité au lancement désactivée
+营收与增长	Revenus et croissance

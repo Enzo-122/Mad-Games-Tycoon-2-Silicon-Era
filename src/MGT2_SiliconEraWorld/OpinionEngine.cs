@@ -289,7 +289,10 @@ namespace Mgt2SiliconEraWorld
             InvestorVoice voice;
             if (TryGetInvestorVoice(p, out voice)) return InvestorBody(p, voice);
             bool forum = p.Kind == PostKind.InvestorForum;
-            string body = Render(a, forum ? 3 : 1, ResolveName(p.OpinionSubject), ResolveName(p.OpinionDetail));
+            string body;
+            if (forum && FinancialVoices.TryGetValue(p.OpinionAction, out voice))
+                body = Copy(voice.Body, voice.EnglishBody, p.OpinionCompany, ResolveName(p.OpinionSubject), ResolveName(p.OpinionDetail));
+            else body = Render(a, forum ? 3 : 1, ResolveName(p.OpinionSubject), ResolveName(p.OpinionDetail));
             if (forum || p.OpinionAction.StartsWith("stock.", StringComparison.Ordinal))
                 body += p.OpinionStockKnown ? " " + Copy("最近一周股价变动 {0}。", "Latest weekly share-price move: {0}.", PriceChange(p.OpinionStockChange))
                     : " " + Copy("暂时没有可比较的连续两周行情。", "Two consecutive weekly quotes are not available yet.");

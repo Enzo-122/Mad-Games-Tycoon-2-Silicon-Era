@@ -11,7 +11,7 @@ namespace Mgt2SiliconEraWorld
     // Tab 1: Game Patent Office & IP Licensing / Cross-Studio Crossovers
     // Tab 2: Rival Studios, Personalities, Agendas & Executive Diplomacy
     // Tab 3: Choice-Driven Dynamic Industry Events
-    internal static class NativeWorldHubWindow
+    internal static partial class NativeWorldHubWindow
     {
         private static GameObject _root;
         private static RectTransform _contentArea;
@@ -242,6 +242,7 @@ namespace Mgt2SiliconEraWorld
 
         private static void OpenPage(int tabIdx, string heading, int reviewId, bool history)
         {
+            SiliconEraDockAndHubBridge.ClosePlatform();
             if (!EnsureThemeReady()) return;
             NativeOptimizationWindow.Close();
             NextGenResearchWindow.Close();
@@ -277,6 +278,7 @@ namespace Mgt2SiliconEraWorld
             Close();
             _communityFilter = 0;
             _selectedIpGameId = -1;
+            _host = _guest = -1; _theme = 0;
             _selectedPartnerId = -1;
             _expandedReviewId = -1;
             _storySelectedGameId = -1;
@@ -626,7 +628,7 @@ namespace Mgt2SiliconEraWorld
                         CreateButton(full.transform, "收起", ColSubtle, ColDark, 11,
                             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-88f, -30f), new Vector2(-12f, -6f),
                             delegate { _expandedReviewId = -2; RefreshUi(); });
-                        Text reviewBody = CreateText(full.transform, rev.FullText, 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                        Text reviewBody = CreateText(full.transform, CrossoverPress.Display(rev), 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
                             new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 8f), new Vector2(-12f, -34f));
                         var cardLayout = full.GetComponent<LayoutElement>();
                         var settings = reviewBody.GetGenerationSettings(new Vector2(824f, 0f));
@@ -691,6 +693,7 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         private static void BuildPatentsAndIpTab(mainScript mS)
         {
+            CrossoverCards(mS);
             // =================================================================
             // v1.1.1: PROPRIETARY IN-HOUSE ENGINE ONBOARDING & MASTERY CARD
             // =================================================================

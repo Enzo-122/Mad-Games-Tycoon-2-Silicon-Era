@@ -20,8 +20,8 @@ namespace Mgt2SiliconEraOps
         private static Image[] _tabImgs;
         private static Text[] _tabLbls;
 
-        private static Font _font;
-        private static Sprite _roundedSprite;
+        internal static Font _font;
+        internal static Sprite _roundedSprite;
         private static Transform _canvasRoot;
 
         private static int _activeTab;
@@ -69,7 +69,7 @@ namespace Mgt2SiliconEraOps
             get { return _root != null && _root.activeSelf; }
         }
 
-        private static Transform GetOrCreateOverlayCanvas()
+        internal static Transform GetOrCreateOverlayCanvas()
         {
             if (_overlayCanvasGo == null)
             {
@@ -115,7 +115,7 @@ namespace Mgt2SiliconEraOps
             scaler.referenceResolution = new Vector2(1920f / effective, 1080f / effective);
         }
 
-        private static bool EnsureThemeReady()
+        internal static bool EnsureThemeReady()
         {
             _canvasRoot = GetOrCreateOverlayCanvas();
             if (_font == null)
@@ -266,6 +266,7 @@ namespace Mgt2SiliconEraOps
 
         internal static void OpenTab(int tabIdx)
         {
+            PlatformBridge.Close();
             if (!EnsureThemeReady()) return;
             if (_root == null) BuildWindow();
             _activeTab = Mathf.Clamp(tabIdx, 0, 2);
@@ -723,7 +724,7 @@ namespace Mgt2SiliconEraOps
                 new Vector2(-256f, -20f), new Vector2(-148f, 20f), delegate { ResetConfirmation(); RefreshUi(); });
         }
 
-        private static string T(string key)
+        internal static string T(string key)
         {
             if (!_uiTranslateResolved)
             {
@@ -904,6 +905,13 @@ namespace Mgt2SiliconEraOps
         // =====================================================================
         private static string FormatActivity(mainScript main, string line)
         {
+            if (line.StartsWith("@SE18|", StringComparison.Ordinal))
+            {
+                int sep = line.IndexOf('|', 6);
+                if (sep < 0) return "";
+                string text = T(line.Substring(6, sep-6));
+                return sep == line.Length-1 ? text : line.Substring(sep+1) + " · " + text;
+            }
             if (!line.StartsWith("@SE17|", StringComparison.Ordinal)) return line;
             string[] fields = line.Split('|');
             int id, stake;

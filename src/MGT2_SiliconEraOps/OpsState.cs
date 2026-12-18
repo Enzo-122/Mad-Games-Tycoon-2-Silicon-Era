@@ -70,6 +70,8 @@ namespace Mgt2SiliconEraOps
             Shareholders.Clear();
             FormerOrCurrentInvestors.Clear();
             StrategicLaunches.Clear();
+            DigitalStorefront.Reset();
+            CreatorEcosystem.Reset();
             StrategicCapital = 0m;
             CurrentSlot = -1;
             CoDevSupportEngine.InvalidateRoster();
@@ -119,7 +121,9 @@ namespace Mgt2SiliconEraOps
             {
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t2");
+                sb.AppendLine("VER\t3");
+                DigitalStorefront.Write(sb);
+                CreatorEcosystem.Write(sb);
                 foreach (var kv in Policies)
                 {
                     var p = kv.Value;
@@ -210,7 +214,9 @@ namespace Mgt2SiliconEraOps
                     string[] cols = line.Split('\t');
                     if (cols.Length < 2) continue;
 
-                    if (cols[0] == "SUB" && cols.Length >= 9)
+                    if (cols[0] == "STORE" || cols[0] == "STORELAUNCH") DigitalStorefront.Read(cols);
+                    else if (cols[0] == "CREATOR" || cols[0] == "CREATORDEAL") CreatorEcosystem.Read(cols);
+                    else if (cols[0] == "SUB" && cols.Length >= 9)
                     {
                         var p = new SubsidiaryPolicy();
                         int.TryParse(cols[1], out p.PublisherId);

@@ -46,7 +46,7 @@ namespace Mgt2SiliconEraWorld
         private const float MenuGap = 6f;
         private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
         private static readonly Vector2 DockSize = new Vector2(106f, 30f);
-        private static readonly Vector2 MenuSize = new Vector2(360f, 597f);
+        private static readonly Vector2 MenuSize = new Vector2(360f, 638f);
         private static MethodInfo _openParts;
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
@@ -334,7 +334,8 @@ namespace Mgt2SiliconEraWorld
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 10, NativeOptimizationWindow.TranslateForBridge("核心配件全家桶  [F11]"), ColBtnGreen,
                     delegate { CloseQuickMenu(); if (_openParts != null) _openParts.Invoke(null, null); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 11, NativeOptimizationWindow.TranslateForBridge("股市投研  [Ctrl+Shift+F]"), ColBtn, FinancialDeskWindow.Open);
-                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 12, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 12, NativeOptimizationWindow.TranslateForBridge("商城与直播 [Ctrl+Shift+D]"), ColBtnGreen, delegate { OpenPlatform(0); });
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 13, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
                 _scaleCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
 
                 _quickMenuRoot.SetActive(false);
@@ -658,6 +659,23 @@ namespace Mgt2SiliconEraWorld
             t.text = text;
         }
 
+        private static readonly Type Platform = Type.GetType("Mgt2SiliconEraOps.PlatformBridge, MGT2_SiliconEraOps", false);
+        private static readonly Action<int> OpenPlatformUi = Platform == null ? null :
+            Delegate.CreateDelegate(typeof(Action<int>), Platform, "Open", false, false) as Action<int>;
+        private static readonly Action ClosePlatformUi = Platform == null ? null :
+            Delegate.CreateDelegate(typeof(Action), Platform, "Close", false, false) as Action;
+        internal static readonly Func<gameScript, float> CampaignFactor = Platform == null ? null :
+            Delegate.CreateDelegate(typeof(Func<gameScript, float>), Platform, "SaleFactor", false, false) as Func<gameScript, float>;
+        internal static void OpenPlatform(int tab)
+        {
+            CloseQuickMenu();
+            if (OpenPlatformUi != null) OpenPlatformUi(tab);
+        }
+        internal static void ClosePlatform()
+        {
+            if (ClosePlatformUi != null) ClosePlatformUi();
+        }
+
         internal static void OpenOpsTab(int tabIdx)
         {
             try
@@ -703,16 +721,18 @@ namespace Mgt2SiliconEraWorld
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             bool optimization = GUILayout.Button("制作优化工作台 [Ctrl+Shift+O]", button, HubShortcutSize);
+            bool platform = GUILayout.Button("商城与直播 [Ctrl+Shift+D]", button, HubShortcutSize);
             bool subsidiaries = GUILayout.Button("子公司主动运营 [Ctrl+Shift+S]", button, HubShortcutSize);
             GUILayout.EndHorizontal();
             ControlCenterLayoutFix.EndBusiness();
 
-            if (!world && !story && !funding && !optimization && !subsidiaries) return;
+            if (!world && !story && !funding && !optimization && !subsidiaries && !platform) return;
             CloseNativeHubPanel();
             if (world) NativeWorldHubWindow.OpenTab(0);
             else if (story) NativeWorldHubWindow.OpenTab(4);
             else if (funding) OpenOpsTab(1);
             else if (optimization) NativeOptimizationWindow.Open();
+            else if (platform) OpenPlatform(0);
             else OpenOpsTab(0);
         }
     }

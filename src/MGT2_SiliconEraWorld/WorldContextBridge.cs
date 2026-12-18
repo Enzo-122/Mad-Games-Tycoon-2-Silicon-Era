@@ -44,6 +44,27 @@ namespace Mgt2SiliconEraWorld
             return BuildWorldContext(mS, 6, 6, 8, 4);
         }
 
+        public static void PublishPlatformOpinion(mainScript main, string action, string subject, int players, int investors)
+        {
+            OpinionEngine.Pulse(main, action, subject, "", players, investors);
+        }
+        public static void SafeAddFans(mainScript main, int amount, int genre)
+        {
+            if (OpinionEngine.CanWrite(main)) PatentAndIpEngine.SafeAddFans(main, amount, genre);
+        }
+        public static bool CanOpenPlatform(mainScript main)
+        {
+            return SiliconEraDockAndHubBridge.IsInActiveGameplay(main);
+        }
+        public static void ClosePlatformPeers()
+        {
+            NativeWorldHubWindow.Close();
+            NativeOptimizationWindow.Close();
+            NextGenResearchWindow.Close();
+            FinancialDeskWindow.Close();
+            SiliconEraDockAndHubBridge.CloseQuickMenu();
+        }
+
         public static void PublishStrategicInvestorOpinion(mainScript mS, string action, string company, string subject,
             int playerDelta, int investorDelta)
         {
@@ -73,6 +94,7 @@ namespace Mgt2SiliconEraWorld
                 if (mS != null)
                 {
                     sb.AppendLine(OpinionEngine.WorldMood(mS));
+                    CrossoverEngine.AppendContext(sb);
                     sections++;
                 }
 
