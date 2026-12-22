@@ -77,8 +77,8 @@ namespace Mgt2SiliconEraWorld
                     State.Releases[id] = new OptimizationReport {
                         GameId = id, GameName = U(c[2]), GameSize = Clamp(I(c[3]), 0, 5),
                         TechLevel = (float)Clamp(F(c[4]), 1d, 10d), FeatureCount = Math.Max(0, I(c[5])),
-                        CraftLevel = Clamp(I(c[6]), 0, MaxCraftLevel), QualityModifier = (float)Clamp(F(c[7]), -.09d, .12d),
-                        StaggerBonus = (float)Clamp(F(c[8]), 0d, .07d), StaggerWeeks = Math.Max(0, I(c[9])),
+                        CraftLevel = Clamp(I(c[6]), 0, MaxCraftLevel), QualityModifier = (float)Clamp(F(c[7]), -.09d, .21d),
+                        StaggerBonus = (float)Clamp(F(c[8]), 0d, .16d), StaggerWeeks = Math.Max(0, I(c[9])),
                         OriginalGameId = I(c[10]), SourceType = Clamp(I(c[11]), -1, 4), TargetType = Clamp(I(c[12]), -1, 4),
                         Year = Clamp(I(c[13]), 1976, 9999), Month = Clamp(I(c[14]), 1, 12), Week = Clamp(I(c[15]), 1, 5),
                         Severe = (flags & 1) != 0, Oversize = (flags & 2) != 0, MultiPlatformRisk = (flags & 4) != 0,

@@ -10,6 +10,32 @@
 ---
 
 
+## v1.9.1 · 七项体验修复 / Seven gameplay fixes
+
+1. 显卡研发会提交输入框里的最新名称和售价。改完直接启动即可，移开焦点会更新预览。外壳跟随最终型号。
+2. 硬件工程部前 6 人按实际技能线性贡献，之后增员仍能加快研发，边际收益逐步降低。状态栏显示在岗人数、研发力和预计工期。
+3. 投研周报分蓝筹、中盘、小盘三个层次。打开投研部门，搜索上市公司并按 + 号，最多自选 5 家。从下一期开始跟踪，不挤占常规席位，不重复计算命中率。
+4. 单机中，原版已全资收购的上市子公司会标明 100% 控股。原有证券和成本单独保留，控股期间暂停买卖与限价单撮合，解除归属后恢复。联机沿用原交易规则。
+5. 数字商店按年代与等级拓展月活和合作发行商规模。抽成、运维和营销费用按有效用户规模递减折算，大平台仍需平衡佣金与增长。
+6. 单一生态首发后第 6–40 周跨生态移植，可同时选同一目标生态的多个平台。第 12–24 周为黄金期。品质加成 10%–16%，首发热度增加 22–34 点，销量加成 18%–32% 持续 8 周。原有优化奖惩仍独立生效。
+7. 续作、重制与外传会对照前作销量、评分、间隔及已记录的故事线。离线媒体和玩家短评也能谈及老玩家回归与新手门槛。系列沉寂满 8 年后会标明重启。
+
+感谢 NexusMods: shiqian114 提供细致的体验反馈。
+升级前请备份存档及 BepInEx/config，退出游戏后将完整包解压到 Steam 游戏根目录。联机双方请使用相同版本。
+
+1. GPU research reads the current name and price on submission. Leaving the field refreshes the preview. The shell is assigned to the final model name.
+2. Each of the first six hardware engineers contributes according to skill. Larger teams still finish sooner, with diminishing returns. The status bar shows staffing, output and estimated weeks.
+3. Weekly research balances large, mid and small caps. Search for a listed company and press + to follow up to five stocks from the next issue. Watchlist entries take no extra report seats and do not count twice toward accuracy.
+4. In single player, an acquired subsidiary displays 100% corporate control separately from share balances and cost basis. Trades and limit fills pause during ownership and resume when the company becomes independent. Multiplayer trading rules are unchanged.
+5. Store capacity and publisher reach now grow with the era and platform tier. Commission revenue, server costs and promotion budgets scale with effective reach.
+6. After launching in a single ecosystem, port to one or more platforms in another ecosystem during weeks 6–40. Weeks 12–24 give the strongest bonus. Gain 10–16% quality, 22–34 launch hype and 18–32% more sales for eight weeks. Optimization penalties still apply separately.
+7. Sequels, remasters and spin-offs now draw on previous sales, scores, release gaps and story records. Offline reviews and player reactions address returning fans and newcomers, with a comeback angle after eight years away.
+
+Thanks to NexusMods: shiqian114 for the detailed feedback.
+Back up saves and BepInEx/config, exit the game and extract the full package into the Steam game folder. Both multiplayer clients should use the same version.
+
+---
+
 ## v1.9.0 · 影视改编工坊、IP 营收估值、众筹 2.0、4A 开发与内存优化 / Film Adaptation Workshop, IP Valuation, Crowdfunding 2.0, 4A Balance and Memory Improvements
 
 4A 开发与 Bug 密度平滑

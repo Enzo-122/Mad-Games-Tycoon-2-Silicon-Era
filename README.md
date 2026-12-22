@@ -25,6 +25,10 @@
 
 ## ✨ Highlights / 核心特色
 
+- **v1.9.1 · 七项体验修复 / Seven gameplay fixes**
+  - 显卡改名与定价即时生效，硬件大团队研发提速，股市投研支持分层周报与五家自选，原版全资收购显示独立控股标识。数字商店容量随年代扩展，错峰移植支持同阵营多平台，评测会对照前作。感谢 NexusMods: shiqian114。
+  - GPU submissions, hardware staffing, tiered research and watchlists, full ownership labels, scalable digital stores, staggered ports and series-aware reviews. [更新说明 / Changelog](CHANGELOG.md)
+
 - **v1.9.0 · 影视改编工坊、IP 营收估值、众筹 2.0 与 4A 内存优化 / Film Adaptation Workshop, IP Valuation, Crowdfunding 2.0, 4A Balance and Memory Improvements**
   - 4A 工作量与 Bug 密度平滑、无上限系列营收 IP 估值、64 位 IP 购买及五档 IP 分级众筹。
   - Smoother 4A development, revenue-backed IP pricing, 64-bit IP purchases and five IP-tiered crowdfunding levels.

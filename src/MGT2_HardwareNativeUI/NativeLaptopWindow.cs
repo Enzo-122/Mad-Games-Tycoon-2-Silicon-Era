@@ -365,6 +365,7 @@ namespace Mgt2HardwareNativeUI
                     (st.developmentUnlocked && st.readyRoomId >= 0) ? Color.white : NativeThemeKit.ColTextMuted,
                     delegate
                     {
+                        _draftName = inp.text;
                         int pid; string err;
                         if (LaptopApi.StartDevelopment(_draftName, _draftParts, _selectedGpuName, _preferredRoomId, out pid, out err))
                         {

@@ -21,7 +21,7 @@ namespace Mgt2HardwareSuite
     {
         public const string PluginGuid = "mgt2.hardwaresuite";
         public const string PluginName = "MGT2 Hardware Suite";
-        public const string PluginVersion = "1.9.0";
+        public const string PluginVersion = "1.9.1";
 
         public static HardwareSuitePlugin Instance { get; private set; }
         private static ManualLogSource _log;

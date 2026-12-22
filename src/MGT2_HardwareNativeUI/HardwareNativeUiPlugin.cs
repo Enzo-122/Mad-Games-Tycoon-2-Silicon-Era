@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2HardwareNativeUI
 {
-    [BepInPlugin("mgt2.hardware.nativeui", "MGT2 Hardware Native UI", "1.9.0")]
+    [BepInPlugin("mgt2.hardware.nativeui", "MGT2 Hardware Native UI", "1.9.1")]
     [BepInDependency("mgt2.laptopbiz", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("mgt2.industrybusiness", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("mgt2.subscription", BepInDependency.DependencyFlags.SoftDependency)]

@@ -2030,3 +2030,56 @@ IP 信任加成 +{0} 个百分点	IP trust bonus +{0} pp
 《{0}》发售未达众筹承诺	{0} falls short of its crowdfunding promise
 支持者等到的是 {1}。下次再说能做成神作，我可要先看试玩了。	We backed this and got {1}. Next time they promise a masterpiece, I want a demo first.
 《{0}》失约，老玩家还愿意为下一作掏钱吗？	After {0} missed its target, will fans still pay for the next game?
+巨头蓝筹	Blue chip
+中盘成长	Mid-cap growth
+小盘异动	Small-cap mover
+自选追踪	Watchlist
+本周研报	Weekly picks
+市值分层	Cap tier
+未找到公司	No companies found
+自选从下期跟踪，不额外计入命中率。	Tracking starts next issue. Watchlist picks do not add to the accuracy score.
+错峰移植隔了 {0} 周进入新平台生态，移植品质 +{1:0.#}%，新玩家带来 8 周销量热潮（+{2:0.#}%）。	The port reached a new platform ecosystem after {0} weeks, gaining {1:0.#}% quality and an eight-week sales surge (+{2:0.#}%).
+部分版本仍有体积或调校问题。	Some versions still have size or tuning issues.
+单张成本 ${0:N0}  ·  发售价 <b>${1:N0}</b>  ·  单张毛利 ${2:N0}  ·  档内周需求 {3:N0} 张  ·  <b>研发启动费 ${4:N0}</b>	Unit cost ${0:N0} · Launch price <b>${1:N0}</b> · Unit margin ${2:N0} · Weekly segment demand {3:N0} cards · <b>R&D start fee ${4:N0}</b>
+在硬件工程部启动显卡研发 · 支付 ${0}	Start GPU R&D in Hardware Lab · Pay ${0}
+硬件工程部 #{0} · 在岗 {1} 人 · 研发算力 {2:0.0} 点/周 · 旗舰 CPU 预计 {3} 周（4 名满技能技师：{4} 周）	Hardware Lab #{0} · {1} on duty · {2:0.0} R&D points/wk · Flagship CPU: {3} wk (4 max-skill techs: {4} wk)
+已全资控股 100% · 全资子公司	100% owned · Wholly owned subsidiary
+全资控股期间暂停股票交易和待成交订单。	Share trading and pending orders are paused during full ownership.
+请选择与首发生态不同、且同属一个生态的移植平台。	Choose port platforms from a single ecosystem different from the original.
+距错峰窗口还有 {0} 周。	The staggered port window opens in {0} weeks.
+黄金错峰窗口 · 预计品质 +{0:0.#}% / 8 周销量 +{1:0.#}%	Prime port window · Projected quality +{0:0.#}% / 8-week sales +{1:0.#}%
+错峰窗口 · 预计品质 +{0:0.#}% / 8 周销量 +{1:0.#}%	Staggered port window · Projected quality +{0:0.#}% / 8-week sales +{1:0.#}%
+单一生态首发后第 6–40 周可错峰移植，第 12–24 周收益最高。	Port to another ecosystem 6–40 weeks after an exclusive launch. Weeks 12–24 give the biggest bonus.
+{0} · 首发生态 {1} · 已过 {2} 周	{0} · Original ecosystem {1} · {2} weeks elapsed
+错峰移植掀起跨平台销量热潮	Staggered port drives a cross-platform sales surge
+移植版品质 +{0:0.#}%，首发热度 +{1}，接下来 8 周销量 +{2:0.#}%。	Port quality +{0:0.#}%, launch hype +{1}, sales +{2:0.#}% for the next 8 weeks.
+进步	Improvement
+持平	Unchanged
+滑坡	Decline
+前作《{0}》 · {1} 年发售 · 相隔 {2} 年 · 评分 {3}/100 · 累计销量 {4:N0} · 本作 {5:+0;-0;0} 分（{6}）	Predecessor {0} · Released {1} · {2} years ago · Score {3}/100 · {4:N0} units sold · This title {5:+0;-0;0} points ({6})
+系列累计发售 {0} 部 · 历史最高 {1}/100 · 历史均分 {2:0.#}/100	Series · {0} releases · Best {1}/100 · Average {2:0.#}/100
+时隔 {0} 年，经典 IP 重启回归。	The classic series returns after {0} years.
+前作剧情梗概：{0}\n前作剧情标签：{1}	Predecessor synopsis: {0}\nPredecessor story tags: {1}
+这次完成度比《{0}》更高，系列的招牌体验得到了打磨。	This feels more polished than {0}, refining what gives the series its identity.
+这一部的完成度没赶上《{0}》，熟悉系列的玩家会察觉落差。	This falls short of the polish in {0}, and series veterans will feel the difference.
+综合表现和《{0}》打平，熟悉系列的玩家仍有自己的取舍。	Overall it matches {0}, leaving longtime fans to weigh their own preferences.
+可以从这一部补课，现有剧情档案还看不出前后篇是否直接相连。	You can start here. The available story notes leave the direct connection between the two games unclear.
+前作的「{0}」与本作的「{1}」是对照剧情承接的线索。	Compare the predecessor’s “{0}” with this game’s “{1}” for clues about story continuity.
+可先回顾前作的「{0}」，再看这一部如何交代旧故事。	Revisit the predecessor’s “{0}” to see how the new game handles its earlier story.
+等了这么多年又见到这个系列，老粉有旧回忆，新人还得有跟得上的第一章。	After all these years, fans have memories to revisit. Newcomers still need an opening they can follow.
+久违的系列回到货架，老玩家急着重温设定，新玩家更在乎能否跟上。	The long-absent series is back on shelves. Veterans are eager to revisit the setting and newcomers want to know if they can keep up.
+追过前作的玩家有许多话题，新玩家更关心游戏能否把旧设定说清楚。	Returning players have plenty to discuss. Newcomers will want the game to explain the established setting clearly.
+等了 {0} 年，终于又看到这个系列发新作了。	After {0} years, I finally get to see a new game in this series.
+《{0}》之后我就一直等下一部，这次总算玩到了。	I’ve been waiting for the next game since {0}. I finally got to play it.
+《{0}》我也玩过，这次整体完成度更合我意。	I played {0} too. The extra polish in this one suits me better.
+通关后我还是更喜欢《{0}》，续篇有几次让我想回去重玩。	After finishing this, I still prefer {0}. A few moments made me want to replay it.
+玩完和《{0}》的感受差不多，各有值得回去玩的地方。	This felt about as good as {0}. Both have parts I’d go back to.
+我没玩过《{0}》，希望开场能把之前的事交代清楚。	I haven’t played {0}. I hope the opening explains what happened before.
+《{0}》的口碑我还记得，先看看到底有哪些地方改了。	I remember the buzz around {0}. I’ll wait to see what actually changed.
+阿诚（老玩家）	Cheng (longtime fan)
+阿哲（新玩家）	Zhe (newcomer)
+小林（玩法玩家）	Lin (gameplay-focused player)
+小舟（剧情玩家）	Zhou (story fan)
+老K（观望玩家）	K (cautious buyer)
+重制《{0}》的难题是把体验打磨好，同时保留当年让人记住它的节奏。	The challenge in remastering {0} is polishing the experience while retaining the pacing that made it memorable.
+评价这部外传，要看熟悉《{0}》的玩家能否找到共同的世界观，新玩家能否独立读懂。	This spin-off needs a recognizable setting for fans of {0} and a story newcomers can follow on its own.

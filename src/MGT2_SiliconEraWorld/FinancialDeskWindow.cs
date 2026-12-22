@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Collections.Generic;
+using HarmonyLib;
 using MiyoStockMarket;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -23,8 +24,18 @@ namespace Mgt2SiliconEraWorld
         private static GameObject _root;
         private static Text _team, _stats, _price, _footer, _buy, _empty, _issue;
         private static Button _upgrade;
-        private static readonly Text[,] Cells = new Text[10,5];
+        private static readonly Text[,] Cells = new Text[10,7];
         private static readonly GameObject[] Rows = new GameObject[10];
+        private static readonly string[] Sectors={"巨头蓝筹","中盘成长","小盘异动"};
+        private static readonly List<StockCompany> Ranked=new List<StockCompany>();
+        private static readonly List<int> Matches=new List<int>();
+        private static readonly Button[] WatchButtons=new Button[10];
+        private static readonly Text[] WatchLabels=new Text[10];
+        private static readonly int[] RowIds=new int[10];
+        private static Button _previous,_nextPage;
+        private static Text _pager, _watchCounter, _weeklyText, _allText;
+        private static InputField _search;
+        private static int _mode,_page;
         private static bool _requested, _restore, _confirm, _pendingReturn;
         private static string _caption;
         internal static bool IsOpen { get { return _root != null && _root.activeInHierarchy; } }
@@ -94,6 +105,7 @@ namespace Mgt2SiliconEraWorld
             NextGenResearchWindow.Close();
             SiliconEraDockAndHubBridge.CloseQuickMenu();
             _root.transform.SetAsLastSibling();
+            _valueKey=long.MinValue;
             _root.SetActive(true);
             WorldWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             _confirm = false;
@@ -108,6 +120,7 @@ namespace Mgt2SiliconEraWorld
                 if (es != null && es.currentSelectedGameObject != null &&
                     es.currentSelectedGameObject.transform.IsChildOf(_root.transform)) es.SetSelectedGameObject(null);
                 _root.SetActive(false);
+                Ranked.Clear(); Matches.Clear();
             }
             if (_restore && StockMarketUI.Instance != null)
             {
@@ -119,6 +132,13 @@ namespace Mgt2SiliconEraWorld
 
         internal static void ResetUiState()
         {
+            _mode=_page=0;
+            Ranked.Clear(); Matches.Clear();
+            _weeklyText=_allText=null;
+            _previous=_nextPage=null;
+            _search=null; _pager=_watchCounter=null;
+            System.Array.Clear(WatchButtons,0,10);
+            System.Array.Clear(WatchLabels,0,10);
             _requested = _restore = _confirm = _pendingReturn = false;
             _caption = null;
             _valueKey=long.MinValue;
@@ -183,20 +203,104 @@ namespace Mgt2SiliconEraWorld
                 T(Desk.Paused ? "资金不足，已暂停本期研报" : "等待行情更新");
             _footer.text = m.multiplayer ? T("联机模式只读") : !string.IsNullOrEmpty(status) ? T(status) :
                 T(Desk.Paused ? "资金不足，已暂停本期研报" : "预测仅供参考。按下期实际涨跌计分，平盘与缺报不计入命中率。");
-            for (int i=0;i<Rows.Length;i++)
+            BindRows(m);
+        }
+
+        private static void Navigate(int mode,int page)
+        {
+            _mode=mode; _page=Mathf.Max(0,page);
+            _valueKey=long.MinValue;
+            Refresh("");
+        }
+
+        private static string Firm(StockCompany c)
+        {
+            return c.Script!=null && !string.IsNullOrEmpty(c.Script.name_EN)?c.Script.name_EN:c.Name??"";
+        }
+
+        private static Desk.Pick Rating(int id)
+        {
+            foreach(var p in Desk.Report) if (p.Id==id) return p;
+            foreach(var p in Desk.Tracking) if (p.Id==id) return p;
+            return null;
+        }
+
+        private static void BindRows(mainScript m)
+        {
+            var manager=StockMarketManager.Instance;
+            Ranked.Clear();
+            if(manager!=null && manager.Companies!=null)
+                foreach(var c in manager.Companies) if(Desk.Eligible(c)) Ranked.Add(c);
+            Ranked.Sort(Desk.ByCapital);
+            Matches.Clear();
+            bool browse=_mode==2;
+            if(!browse && _search.text.Length>0)_search.SetTextWithoutNotify("");
+            _weeklyText.color=_mode==0?Blue:Ink;
+            _watchCounter.color=_mode==1?Blue:Ink;
+            _allText.color=_mode==2?Blue:Ink;
+            string query=_search.text.Trim();
+            if(browse)
+                for(int i=0;i<Ranked.Count;i++)
+                {
+                    var c=Ranked[i];
+                    if(query.Length==0 || Firm(c).IndexOf(query,System.StringComparison.OrdinalIgnoreCase)>=0 ||
+                        (c.Name??"").IndexOf(query,System.StringComparison.OrdinalIgnoreCase)>=0 || c.ID.ToString()==query)
+                        Matches.Add(i);
+                }
+            int count=browse?Matches.Count:_mode==1?Desk.Watch.Count:Desk.Report.Count;
+            int pages=Mathf.Max(1,(count+9)/10);
+            _page=Mathf.Min(_page,pages-1);
+            _pager.text=(_page+1)+" / "+pages;
+            _watchCounter.text=T("自选追踪")+"  "+Desk.Watch.Count+"/"+Desk.WatchLimit;
+            _previous.interactable=browse&&_page>0;
+            _nextPage.interactable=browse&&_page+1<pages;
+            _empty.gameObject.SetActive(count==0);
+            if(_mode!=0)
             {
-                bool active = i<Desk.Report.Count;
-                Rows[i].SetActive(active);
-                if (!active) continue;
-                Desk.Pick p = Desk.Report[i];
-                Cells[i,0].text = (i+1).ToString("00") + "    " + p.Name;
-                Cells[i,1].text = "$" + p.Price.ToString("N2");
-                Cells[i,2].text = (p.Up ? T("看涨") : T("看跌")) + (p.Focus ? " *" : "");
-                Cells[i,2].color = p.Up ? Red : Green;
-                Cells[i,3].text = T(Drivers[p.Signal]);
-                Cells[i,4].text = Desk.ReportLevel < 2 ? "—" : T(Risks[p.Risk]);
-                Cells[i,4].color = Desk.ReportLevel < 2 || p.Risk==0 ? Gray : Red;
+                _empty.text=T(browse?"未找到公司":"搜索公司");
+                if(!m.multiplayer)_footer.text=T("自选从下期跟踪，不额外计入命中率。");
             }
+            for(int i=0;i<Rows.Length;i++)
+            {
+                int at=_page*10+i;
+                Rows[i].SetActive(at<count);
+                if(at>=count)continue;
+                int rank=browse?Matches[at]:-1;
+                int id=browse?Ranked[rank].ID:_mode==1?Desk.Watch[at]:Desk.Report[at].Id;
+                if (!browse)
+                    for(int j=0;j<Ranked.Count;j++) if(Ranked[j].ID==id){rank=j;break;}
+                RowIds[i]=id;
+                var p=Rating(id);
+                var live=rank<0?null:Ranked[rank];
+                bool watch=Desk.Watch.Contains(id);
+                int band=rank<0?(p==null?-1:p.Band):Desk.BandAt(rank,Ranked.Count);
+                long cap=live!=null?live.MarketCap:p==null?0:p.Cap;
+                Cells[i,0].text=live!=null ? Firm(live) : p!=null?p.Name:"#"+id;
+                Cells[i,1].text=band<0?"—":T(Sectors[band]);
+                Cells[i,2].text=cap>0?"$"+cap.ToString("N0"):"—";
+                Cells[i,3].text=p==null?"—":"$"+p.Price.ToString("N2");
+                Cells[i,4].text=p==null?"—":T(p.Up?"看涨":"看跌")+(p.Focus?" *":"");
+                Cells[i,4].color=p==null?Gray:p.Up?Red:Green;
+                Cells[i,5].text=p==null?"—":T(Drivers[p.Signal]);
+                Cells[i,6].text=p==null||Desk.ReportLevel<2?"—":T(Risks[p.Risk]);
+                Cells[i,6].color=p==null||Desk.ReportLevel<2||p.Risk==0?Gray:Red;
+                WatchLabels[i].text=watch?"−":"+";
+                WatchButtons[i].interactable=!m.multiplayer && Desk.Level>0 &&
+                    (watch || (live!=null && Desk.Watch.Count<Desk.WatchLimit));
+            }
+        }
+
+        private static Button Control(Transform parent,string name,string caption,int x,int y,int width,int height,
+                                      UnityEngine.Events.UnityAction action,out Text label)
+        {
+            var box=Box(parent,name,x,y,width,height,Blue);
+            var button=box.gameObject.AddComponent<Button>();
+            button.targetGraphic=box.GetComponent<Image>();
+            VanillaSkinKit.StyleButton(button);
+            label=Label(box,caption,4,0,width-8,height,15,Ink,true);
+            label.alignment=TextAnchor.MiddleCenter;
+            button.onClick.AddListener(action);
+            return button;
         }
 
         private static RectTransform Box(Transform p,string name,float x,float y,float w,float h,Color color)
@@ -264,16 +368,37 @@ namespace Mgt2SiliconEraWorld
             _buy = Label(action,"",6,0,298,44,17,Color.white,true);
             _buy.alignment = TextAnchor.MiddleCenter;
             _stats = Label(r,"",20,126,1000,30,16,Blue,true);
-            var bar = Box(r,"Columns",16,167,1008,35,Light);
-            string[] titles = {"关注公司","基准股价","下周方向","主要信号","风险提示"};
-            int[] x = {12,317,456,595,805,1008};
-            for (int k=0;k<5;k++) Label(bar,T(titles[k]),x[k],0,x[k+1]-x[k]-8,35,15,Ink,true);
-            for (int i=0;i<10;i++)
+            Text temp;
+            Control(r,"Weekly",T("本周研报"),16,158,132,34,delegate{Navigate(0,0);},out _weeklyText);
+            Control(r,"Watch","",153,158,180,34,delegate{Navigate(1,0);},out _watchCounter);
+            Control(r,"All",T("全部公司"),338,158,133,34,delegate{Navigate(2,0);},out _allText);
+            var field=Box(r,"Search",481,158,265,34,Color.white);
+            VanillaSkinKit.Surface(field.GetComponent<Image>(),"input");
+            _search=field.gameObject.AddComponent<InputField>();
+            _search.targetGraphic=field.GetComponent<Image>();
+            _search.textComponent=Label(field,"",9,0,247,34,16,Ink,false);
+            _search.textComponent.resizeTextForBestFit=false;
+            _search.textComponent.horizontalOverflow=HorizontalWrapMode.Wrap;
+            _search.placeholder=Label(field,T("搜索公司"),9,0,247,34,15,Gray,false);
+            _search.onValueChanged.AddListener(delegate(string query){Navigate(2,0);});
+            _previous=Control(r,"Prev","<",755,158,55,34,delegate{Navigate(2,_page-1);},out temp);
+            _pager=Label(r,"",816,158,146,34,15,Ink,true);
+            _pager.alignment=TextAnchor.MiddleCenter;
+            _nextPage=Control(r,"Next",">",969,158,55,34,delegate{Navigate(2,_page+1);},out temp);
+            var bar=Box(r,"Columns",16,198,1008,32,Light);
+            string[] titles={"关注公司","市值分层","总市值","基准股价","下周方向","主要信号","风险提示"};
+            int[] x={9,204,319,475,579,682,833,959};
+            for(int k=0;k<7;k++)Label(bar,T(titles[k]),x[k],0,x[k+1]-x[k]-4,32,14,Ink,true);
+            for(int i=0;i<10;i++)
             {
-                var line = Box(r,"Pick"+i,16,204+42*i,1008,41,i%2==0 ? Color.white : (Color)new Color32(244,248,251,255));
-                Rows[i] = line.gameObject;
-                for (int k=0;k<5;k++)
-                    Cells[i,k] = Label(line,"",x[k],0,x[k+1]-x[k]-8,41,16,k==3?Gray:Ink,k==0||k==2);
+                int row=i;
+                var line=Box(r,"Pick"+i,16,232+39*i,1008,38,i%2==0 ? Color.white : (Color)new Color32(244,248,251,255));
+                Rows[i]=line.gameObject;
+                for(int k=0;k<7;k++)
+                    Cells[i,k]=Label(line,"",x[k],0,x[k+1]-x[k]-4,38,15,k==5?Gray:Ink,k==0||k==4);
+                WatchButtons[i]=Control(line,"Track","+",960,3,42,32,delegate{
+                    if(Desk.ToggleWatch(SiliconEraWorldPlugin.GetMainCached(),RowIds[row]))Navigate(_mode,_page);
+                },out WatchLabels[i]);
             }
             _empty = Label(r,"",65,240,910,340,20,Gray,false);
             _empty.alignment = TextAnchor.MiddleCenter;

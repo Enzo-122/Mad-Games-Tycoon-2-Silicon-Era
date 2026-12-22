@@ -79,9 +79,11 @@ namespace Mgt2SiliconEraBalance
                         typeof(Func<long, long, double>), AccessTools.Method(slip, "Rate"));
                 }
 
-                Patch(patches, AccessTools.Method(ui, "DrawTradeInput"), null, null, "PatchInput");
-                Patch(patches, confirmMethod, null, null, "PatchConfirm");
+                Patch(patches, AccessTools.Method(ui, "DrawTradeInput"), "ShowSubsidiaryTradeForm", null, "PatchInput");
+                Patch(patches, confirmMethod, "ShowSubsidiaryTradeForm", null, "PatchConfirm");
                 Patch(patches, AccessTools.Method(ui, "DrawTradingWindow"), null, null, "PatchTradingWindow");
+                Patch(patches, AccessTools.Method(ui, "DrawEquityWindow"), null, null, "PatchSubsidiaryEquity");
+                Patch(patches, ExecuteCore, "BeforeSubsidiaryTrade", null, null);
                 Patch(patches, confirm, "BeforeSubmit", "AfterSubmit", null);
                 Patch(patches, AccessTools.Method(ui, "OpenTradingWindow"), null, "AfterOpen", null);
                 Patch(patches, AccessTools.Method(ui, "DrawWindow"), null, "DrawReceipt", null);
@@ -101,7 +103,7 @@ namespace Mgt2SiliconEraBalance
 
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 _installed = true;
-                SiliconEraBalancePlugin.Log.LogInfo("[StockRepair] Trade input, execution feedback and weekly limit matching installed.");
+                SiliconEraBalancePlugin.Log.LogInfo("[StockRepair] Trade input, execution feedback, weekly limit matching and subsidiary ownership installed.");
             }
             catch (Exception ex)
             {
@@ -338,6 +340,12 @@ namespace Mgt2SiliconEraBalance
                 _sourceLabelStyle = style;
                 _noticeStyle = new GUIStyle(style) { wordWrap = true, fontSize = Mathf.Min(style.fontSize, 16) };
             }
+            if (IsWhollyOwnedSubsidiary(StockMarketManager.Instance, company))
+            {
+                GUILayout.Label(SubsidiaryOwnershipText(), _noticeStyle);
+                GUILayout.Label(Translated(SubsidiaryPaused, "Share trading and pending orders are paused during full ownership."), _noticeStyle);
+                return;
+            }
             GUILayout.Label(GetStatus(company.ID), _noticeStyle, GUILayout.Height(36f));
         }
 
@@ -385,6 +393,7 @@ namespace Mgt2SiliconEraBalance
         {
             if (!clicked) return false;
             var company = Selected(ui);
+            if (IsWhollyOwnedSubsidiary(StockMarketManager.Instance, company)) return false;
             long amount;
             if (!long.TryParse((string)AmountText.GetValue(ui), out amount) || amount <= 0)
             {
@@ -528,6 +537,7 @@ namespace Mgt2SiliconEraBalance
 
         private static bool TryMatch(StockMarketManager manager, StockCompany company, bool buy, long amount, float nativePrice, LimitOrder order)
         {
+            if (IsWhollyOwnedSubsidiary(manager, company)) return false;
             float fill = _slippagePrice == null ? nativePrice : Fill(company, amount, buy);
             if (!ValidLimit(order.LimitPrice) || !(buy ? fill <= order.LimitPrice : fill >= order.LimitPrice))
             {

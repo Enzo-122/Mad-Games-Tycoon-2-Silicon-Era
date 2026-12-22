@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Mgt2SiliconEraWorld
@@ -78,7 +78,10 @@ namespace Mgt2SiliconEraWorld
     internal static partial class OptimizationEngine
     {
         internal const int MinStaggerWeeks = 6;
-        internal const int MaxStaggerWeeks = 28;
+        internal const int MaxStaggerWeeks = 40;
+        internal const int GoldStaggerStart = 12;
+        internal const int GoldStaggerEnd = 24;
+        internal const int StaggerSalesWeeks = 8;
         internal const double SevereRatio = 1.25d;
         private const int MaxCraftLevel = 5;
         internal static readonly OptimizationState State = new OptimizationState();

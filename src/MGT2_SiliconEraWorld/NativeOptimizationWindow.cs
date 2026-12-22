@@ -414,15 +414,15 @@ namespace Mgt2SiliconEraWorld
         private static void BuildPortsTab(mainScript mS)
         {
             List<OptimizationPortWindow> windows = OptimizationEngine.GetPortWindows(mS);
-            AddCard("错峰策略窗口 · 首发后间隔 6–28 周，再通过原版移植功能推出后续版本。", ColInfo, new Color32(24, 82, 160, 255), 58f);
+            AddCard("单一生态首发后第 6–40 周可错峰移植，第 12–24 周收益最高。", ColInfo, new Color32(24, 82, 160, 255), 58f);
             if (windows == null || windows.Count == 0) AddCard("暂无可追踪的首发项目。", ColCard, ColMuted, 48f);
             else
             {
                 for (int i = 0; i < windows.Count; i++)
                 {
                     OptimizationPortWindow w = windows[i];
-                    float forecast = OptimizationEngine.GetStaggerBonus(w.ElapsedWeeks);
-                    AddCard(F("{0} · 首发平台 {1} · 已过 {2} 周 ({3}/{4}/{5}) · 错峰窗口第 6–28 周 · 预计评分上限 +{6}%", w.GameName, PlatformName(w.SourceType), w.ElapsedWeeks, w.Year, w.Month, w.Week, (forecast * 100f).ToString("0.#")), ColCard, ColDark, 58f);
+                    AddCard(F("{0} · 首发生态 {1} · 已过 {2} 周", w.GameName, PlatformName(w.SourceType), w.ElapsedWeeks)
+                        + "\n" + PortMenuIntegration.Forecast(w.ElapsedWeeks), ColCard, ColDark, 62f);
                 }
             }
             List<OptimizationPortRecord> history = OptimizationEngine.GetPortHistory();

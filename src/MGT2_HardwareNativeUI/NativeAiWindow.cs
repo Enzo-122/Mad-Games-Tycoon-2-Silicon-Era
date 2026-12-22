@@ -246,6 +246,7 @@ namespace Mgt2HardwareNativeUI
             long cost = IndustryNativeApi.TrainingCost(_modelTier + 1);
             NativeThemeKit.CreateButton(tCard.transform, "启动 AI 模型训练 · 支付 $" + Math.Max(0L, cost).ToString("N0"), NativeThemeKit.ColBtnGreen, Color.white, delegate
             {
+                _modelName = inp.text;
                 if (IndustryNativeApi.StartTraining(string.IsNullOrWhiteSpace(_modelName) ? "新一代模型" : _modelName, _modelTier + 1)) Rebuild();
                 else _noticeText.text = "训练启动失败，请检查年份、现金或算力。";
             }, -1f, 34f, 14);

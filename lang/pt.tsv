@@ -2030,3 +2030,56 @@ IP 信任加成 +{0} 个百分点	Bônus de confiança da IP +{0} p.p.
 《{0}》发售未达众筹承诺	{0} não cumpre a promessa do financiamento coletivo
 支持者等到的是 {1}。下次再说能做成神作，我可要先看试玩了。	Apoiamos o projeto e recebemos {1}. Da próxima vez que prometerem uma obra-prima, quero testar uma demo antes.
 《{0}》失约，老玩家还愿意为下一作掏钱吗？	Depois da promessa não cumprida de {0}, os fãs ainda vão pagar pelo próximo jogo?
+巨头蓝筹	Grande empresa
+中盘成长	Médio porte
+小盘异动	Pequena em alta
+自选追踪	Favoritas
+本周研报	Relatório
+市值分层	Porte
+未找到公司	Nenhuma empresa encontrada
+自选从下期跟踪，不额外计入命中率。	O acompanhamento começa no próximo relatório e não altera a taxa de acerto.
+错峰移植隔了 {0} 周进入新平台生态，移植品质 +{1:0.#}%，新玩家带来 8 周销量热潮（+{2:0.#}%）。	Após {0} semanas, o jogo chega a outro ecossistema. Qualidade +{1:0.#}% e vendas +{2:0.#}% por 8 semanas.
+部分版本仍有体积或调校问题。	Algumas versões ainda têm problemas de tamanho ou otimização.
+单张成本 ${0:N0}  ·  发售价 <b>${1:N0}</b>  ·  单张毛利 ${2:N0}  ·  档内周需求 {3:N0} 张  ·  <b>研发启动费 ${4:N0}</b>	Custo unitário ${0:N0} · Preço de lançamento <b>${1:N0}</b> · Margem unitária ${2:N0} · Demanda semanal do segmento {3:N0} placas · <b>Custo inicial de P&D ${4:N0}</b>
+在硬件工程部启动显卡研发 · 支付 ${0}	Iniciar P&D de GPU no laboratório de hardware · Pagar ${0}
+硬件工程部 #{0} · 在岗 {1} 人 · 研发算力 {2:0.0} 点/周 · 旗舰 CPU 预计 {3} 周（4 名满技能技师：{4} 周）	Lab. de hardware #{0} · {1} em serviço · {2:0.0} pontos de P&D/sem. · CPU topo de linha: {3} sem. (4 técnicos no nível máximo: {4} sem.)
+已全资控股 100% · 全资子公司	100% detida · Subsidiária integral
+全资控股期间暂停股票交易和待成交订单。	A negociação de ações e as ordens pendentes ficam suspensas enquanto detiver a totalidade da empresa.
+请选择与首发生态不同、且同属一个生态的移植平台。	Escolha plataformas de portabilidade de um único ecossistema diferente do original.
+距错峰窗口还有 {0} 周。	A janela de portabilidade escalonada abre em {0} semanas.
+黄金错峰窗口 · 预计品质 +{0:0.#}% / 8 周销量 +{1:0.#}%	Janela ideal · Qualidade prevista +{0:0.#}% / vendas por 8 semanas +{1:0.#}%
+错峰窗口 · 预计品质 +{0:0.#}% / 8 周销量 +{1:0.#}%	Janela de portabilidade · Qualidade prevista +{0:0.#}% / vendas por 8 semanas +{1:0.#}%
+单一生态首发后第 6–40 周可错峰移植，第 12–24 周收益最高。	Leve o jogo para outro ecossistema de 6 a 40 semanas após o lançamento exclusivo. O bônus é maior entre as semanas 12 e 24.
+{0} · 首发生态 {1} · 已过 {2} 周	{0} · Ecossistema original {1} · há {2} semanas
+错峰移植掀起跨平台销量热潮	Portabilidade escalonada impulsiona as vendas
+移植版品质 +{0:0.#}%，首发热度 +{1}，接下来 8 周销量 +{2:0.#}%。	Qualidade da portabilidade +{0:0.#}%, expectativa de lançamento +{1}, vendas +{2:0.#}% nas próximas 8 semanas.
+进步	Melhoria
+持平	Estável
+滑坡	Queda
+前作《{0}》 · {1} 年发售 · 相隔 {2} 年 · 评分 {3}/100 · 累计销量 {4:N0} · 本作 {5:+0;-0;0} 分（{6}）	Jogo anterior {0} · Lançado em {1} · há {2} anos · Nota {3}/100 · {4:N0} cópias vendidas · Este título {5:+0;-0;0} pontos ({6})
+系列累计发售 {0} 部 · 历史最高 {1}/100 · 历史均分 {2:0.#}/100	Série · {0} jogos lançados · Maior nota {1}/100 · Média {2:0.#}/100
+时隔 {0} 年，经典 IP 重启回归。	A série clássica retorna após {0} anos.
+前作剧情梗概：{0}\n前作剧情标签：{1}	Sinopse do jogo anterior: {0}\nTemas do jogo anterior: {1}
+这次完成度比《{0}》更高，系列的招牌体验得到了打磨。	Mais refinado que {0}, o jogo aprimora os elementos marcantes da série.
+这一部的完成度没赶上《{0}》，熟悉系列的玩家会察觉落差。	Este jogo não tem o acabamento de {0}. Quem acompanha a série vai perceber a diferença.
+综合表现和《{0}》打平，熟悉系列的玩家仍有自己的取舍。	No geral, está no nível de {0}. Os veteranos decidirão conforme suas preferências.
+可以从这一部补课，现有剧情档案还看不出前后篇是否直接相连。	Dá para começar por aqui. As informações disponíveis ainda não esclarecem a ligação direta entre as duas histórias.
+前作的「{0}」与本作的「{1}」是对照剧情承接的线索。	“{0}” no jogo anterior e “{1}” neste dão pistas sobre a continuidade da história.
+可先回顾前作的「{0}」，再看这一部如何交代旧故事。	Revisite “{0}” no jogo anterior e veja como este título retoma a história.
+等了这么多年又见到这个系列，老粉有旧回忆，新人还得有跟得上的第一章。	Depois de tantos anos, fãs revivem suas lembranças. Quem chega agora precisa de um início fácil de acompanhar.
+久违的系列回到货架，老玩家急着重温设定，新玩家更在乎能否跟上。	A série volta às lojas após longa ausência. Veteranos querem revisitar o cenário e novatos querem saber se conseguirão acompanhar.
+追过前作的玩家有许多话题，新玩家更关心游戏能否把旧设定说清楚。	Quem jogou o título anterior tem muito para discutir. Novos jogadores esperam uma explicação clara sobre o cenário.
+等了 {0} 年，终于又看到这个系列发新作了。	Depois de {0} anos, saiu finalmente um jogo novo nesta série.
+《{0}》之后我就一直等下一部，这次总算玩到了。	Espero pelo próximo jogo desde {0}. Enfim consegui jogar.
+《{0}》我也玩过，这次整体完成度更合我意。	Também joguei {0}. O acabamento deste me agrada mais.
+通关后我还是更喜欢《{0}》，续篇有几次让我想回去重玩。	Depois de terminar, ainda prefiro {0}. Algumas partes me deram vontade de jogar o anterior de novo.
+玩完和《{0}》的感受差不多，各有值得回去玩的地方。	Gostei tanto quanto de {0}. Os dois têm partes que eu jogaria de novo.
+我没玩过《{0}》，希望开场能把之前的事交代清楚。	Não joguei {0}. Espero que o começo explique o que aconteceu antes.
+《{0}》的口碑我还记得，先看看到底有哪些地方改了。	Lembro da repercussão de {0}. Primeiro quero ver o que realmente mudou.
+阿诚（老玩家）	Cheng (fã de longa data)
+阿哲（新玩家）	Zhe (novato)
+小林（玩法玩家）	Lin (fã de jogabilidade)
+小舟（剧情玩家）	Zhou (fã de histórias)
+老K（观望玩家）	K (comprador cauteloso)
+重制《{0}》的难题是把体验打磨好，同时保留当年让人记住它的节奏。	O desafio de remasterizar {0} é refinar a experiência e preservar o ritmo que a tornou memorável.
+评价这部外传，要看熟悉《{0}》的玩家能否找到共同的世界观，新玩家能否独立读懂。	Este derivado precisa de um cenário familiar aos fãs de {0} e de uma história que novatos consigam acompanhar por conta própria.

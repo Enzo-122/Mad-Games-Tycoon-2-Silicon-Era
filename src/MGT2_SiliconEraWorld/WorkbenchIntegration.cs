@@ -134,18 +134,21 @@ namespace Mgt2SiliconEraWorld
             bool staggered = report.StaggerBonus > 0f;
             if (!report.Risk && !report.Good && !staggered) return;
 
-            string headline = report.Risk ? "硬盘杀手？玩家质疑首发优化" :
-                (staggered ? "迟到但真香的诚意移植版" : "优化神作：小体积也有好表现");
-            string body = report.Risk ? "玩家反映部分平台安装包臃肿或在首发时缺乏调校。" :
-                (staggered ? "原版先发后留出了移植打磨时间，目标平台迎来了更成熟的版本。" :
-                "经过平台深度调校，作品兼顾了安装体积和运行表现。");
+            string headline = staggered ? "错峰移植掀起跨平台销量热潮" :
+                (report.Risk ? "硬盘杀手？玩家质疑首发优化" : "优化神作：小体积也有好表现");
+            string body = staggered ? string.Format(CultureInfo.CurrentCulture,
+                Localize("移植版品质 +{0:0.#}%，首发热度 +{1}，接下来 8 周销量 +{2:0.#}%。"),
+                report.StaggerBonus * 100f, OptimizationEngine.GetStaggerHype(report.StaggerWeeks),
+                OptimizationEngine.GetStaggerSalesBonus(report.StaggerWeeks) * 100f) :
+                Localize(report.Risk ? "玩家反映部分平台安装包臃肿或在首发时缺乏调校。" :
+                    "经过平台深度调校，作品兼顾了安装体积和运行表现。");
             WorldState.AddPost(new CommunityPost {
                 Year = main.year, Week = main.week, Kind = PostKind.ProductionOptimization,
                 Author = Localize("玩家社区"), Title = Localize(headline) + " · " + game.GetNameSimple(),
-                Body = Localize(body), Sentiment = report.Risk ? -1 : 1, Upvotes = 12 + Math.Max(0, game.reviewTotal) / 3
+                Body = body, Sentiment = report.Risk && !staggered ? -1 : 1, Upvotes = 12 + Math.Max(0, game.reviewTotal) / 3
             });
             if (staggered)
-                WorldAlertHud.ShowToast(Localize("迟到但真香的诚意移植版"), game.GetNameSimple(), 3, 1);
+                PatentAndIpEngine.PostLeftNews(main, "<b>" + Localize(headline) + "</b> · " + game.GetNameSimple() + "\n" + body, 33);
         }
 
         internal static string BuildTechnicalBlock(mainScript main, gameScript game, bool chinese)
@@ -173,15 +176,22 @@ namespace Mgt2SiliconEraWorld
             if (main == null || game == null || main.multiplayer || main.mpLobbyOpen) return "";
             var report = OptimizationEngine.Evaluate(main, game);
             if (report == null || report.Platforms.Count == 0) return "";
-            return ReviewReaction(report, true);
+            return ReviewReaction(report, true, true);
         }
 
-        private static string ReviewReaction(OptimizationReport report, bool chinese)
+        private static string ReviewReaction(OptimizationReport report, bool chinese, bool localize = false)
         {
+            if (report.StaggerBonus > 0f)
+            {
+                string template = chinese ? "错峰移植隔了 {0} 周进入新平台生态，移植品质 +{1:0.#}%，新玩家带来 8 周销量热潮（+{2:0.#}%）。" :
+                        "The port reached a new platform ecosystem after {0} weeks, gaining {1:0.#}% quality and an eight-week sales surge (+{2:0.#}%).";
+                string reaction = string.Format(CultureInfo.InvariantCulture,localize ? Localize(template) : template,
+                    report.StaggerWeeks, report.StaggerBonus * 100f, OptimizationEngine.GetStaggerSalesBonus(report.StaggerWeeks) * 100f);
+                if (report.Risk) reaction += localize ? " " + Localize("部分版本仍有体积或调校问题。") : chinese ? "部分版本仍有体积或调校问题。" : " Some versions still have size or tuning issues.";
+                return reaction;
+            }
             if (report.Risk) return chinese ? "部分版本体积过大或缺乏调校，首发优化受到质疑。" :
                 "Some versions are oversized or insufficiently tuned, raising launch concerns.";
-            if (report.StaggerBonus > 0f) return chinese ? "错峰发售为移植版留出了打磨时间。" :
-                "The staggered launch gave the port time for extra polish.";
             if (report.Good) return chinese ? "深度调校带来了紧凑的安装包和扎实的优化表现。" :
                 "Deep platform tuning delivered a compact install and solid optimization.";
             return chinese ? "体积与调校处于平台的常规区间。" : "Install size and tuning are within normal bounds.";

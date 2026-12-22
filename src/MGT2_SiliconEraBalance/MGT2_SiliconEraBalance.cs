@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Mgt2SiliconEraBalance
 {
-    // Mad Games Tycoon 2 - Silicon Era v1.9.0 Gameplay, Hardware & Valuation Rebalance
+    // Mad Games Tycoon 2 - Silicon Era v1.9.1 Gameplay, Hardware & Valuation Rebalance
     // Provided by NexusMods: zjjans | GitHub: Enzo-122, hhx79
     //
     // 1. Console & Handheld Release Fix (Defense-in-Depth):
@@ -31,7 +31,7 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.9.0")]
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.9.1")]
     public sealed partial class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -155,7 +155,7 @@ namespace Mgt2SiliconEraBalance
                 Log.LogWarning("Could not install StockRepair: " + ex);
             }
 
-            Log.LogInfo("MGT2 Silicon Era Balance 1.9.0 active (applied " + patched + " patches: ConsoleFix="
+            Log.LogInfo("MGT2 Silicon Era Balance 1.9.1 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
                 + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value
                 + ", LaptopCooling=" + CfgEnableLaptopCooling.Value + ", LaptopTech=" + CfgEnableLaptopTechCalibration.Value

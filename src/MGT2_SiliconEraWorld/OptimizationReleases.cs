@@ -26,28 +26,22 @@ namespace Mgt2SiliconEraWorld
             State.Releases.Add(game.myID, report);
             State.PendingPorts.Remove(game.myID);
             State.Projects.Remove(game.myID);
-            if (report.StaggerBonus > 0f) game.AddHype(12f);
+            if (report.StaggerBonus > 0f) game.AddHype(GetStaggerHype(report.StaggerWeeks));
             return report;
         }
 
         private static void CalculateStagger(mainScript main, gameScript game, OptimizationReport report)
         {
-            if (!IsPlayerPort(main, game) || report.Platforms.Count != 1) return;
+            if (!IsPlayerPort(main, game) || report.Platforms.Count == 0) return;
             int target = report.Platforms[0].Type;
-            if (target != 0 && target != 2 && target != 3) return;
-            int id;
-            if (!State.PendingPorts.TryGetValue(game.myID, out id) || id != game.portID) id = game.portID;
-            if (game.script_portOriginal != null && game.script_portOriginal.myID == id)
-            {
-                ApplyStagger(report, SourceWindow(main, game.script_portOriginal, id), target);
-                return;
-            }
-            ApplyStagger(report, SourceWindow(main, FindGame(main, id), id), target);
+            foreach (OptimizationPlatformReport platform in report.Platforms)
+                if (platform.Type != target) return;
+            ApplyStagger(report, GetSourceWindow(main, game.portID, game.script_portOriginal), target);
         }
 
         private static void ApplyStagger(OptimizationReport report, OptimizationPortWindow source, int target)
         {
-            if (source == null || target == source.SourceType) return;
+            if (source == null || target < 0 || target > 4 || target == source.SourceType) return;
             report.OriginalGameId = source.GameId;
             report.SourceType = source.SourceType;
             report.TargetType = target;
@@ -55,14 +49,66 @@ namespace Mgt2SiliconEraWorld
             report.StaggerBonus = GetStaggerBonus(source.ElapsedWeeks);
         }
 
-        internal static float GetStaggerBonus(int elapsedWeeks)
+        internal static bool IsGoldenStagger(int weeks)
         {
-            if (elapsedWeeks < MinStaggerWeeks || elapsedWeeks > MaxStaggerWeeks) return 0f;
-            const int bestWeek = 16;
-            double window = elapsedWeeks <= bestWeek
-                ? (elapsedWeeks - MinStaggerWeeks) / (double)(bestWeek - MinStaggerWeeks)
-                : (MaxStaggerWeeks - elapsedWeeks) / (double)(MaxStaggerWeeks - bestWeek);
-            return (float)(.04d + .03d * window);
+            return weeks >= GoldStaggerStart && weeks <= GoldStaggerEnd;
+        }
+
+        private static float StaggerWindowStrength(int weeks)
+        {
+            if (weeks < GoldStaggerStart) return (weeks - MinStaggerWeeks) / (float)(GoldStaggerStart - MinStaggerWeeks);
+            if (weeks > GoldStaggerEnd) return (MaxStaggerWeeks - weeks) / (float)(MaxStaggerWeeks - GoldStaggerEnd);
+            return 1f;
+        }
+
+        internal static float GetStaggerBonus(int weeks)
+        {
+            return weeks < MinStaggerWeeks || weeks > MaxStaggerWeeks ? 0f : .10f + .06f * StaggerWindowStrength(weeks);
+        }
+
+        internal static int GetStaggerHype(int weeks)
+        {
+            return GetStaggerBonus(weeks) <= 0f ? 0 : 22 + (int)Math.Round(12f * StaggerWindowStrength(weeks));
+        }
+
+        internal static float GetStaggerSalesBonus(int weeks)
+        {
+            return GetStaggerBonus(weeks) <= 0f ? 0f : .18f + .14f * StaggerWindowStrength(weeks);
+        }
+
+        internal static float StaggerSaleFactor(gameScript game)
+        {
+            OptimizationReport report;
+            if (!State.Releases.TryGetValue(game.myID, out report) || report.StaggerBonus < .10f) return 1f;
+            var main = game.mS_;
+            int age = AbsoluteWeek(main.year, main.month, main.week) - AbsoluteWeek(report.Year, report.Month, report.Week);
+            return age > 0 && age <= StaggerSalesWeeks ? 1f + GetStaggerSalesBonus(report.StaggerWeeks) : 1f;
+        }
+
+        internal static OptimizationPortWindow GetSourceWindow(mainScript main, int id, gameScript original)
+        {
+            if (main == null || id < 0) return null;
+            return SourceWindow(main, original != null && original.myID == id ? original : FindGame(main, id), id);
+        }
+
+        internal static int GetTargetEcosystem(mainScript main, int[] ids)
+        {
+            if (ids == null || main.arrayPlatformsScripts == null) return -1;
+            int ecosystem = -1;
+            foreach (int id in ids)
+            {
+                if (id < 0) continue;
+                int type = -1;
+                foreach (platformScript platform in main.arrayPlatformsScripts)
+                    if (platform != null && platform.myID == id)
+                    {
+                        type = GetPlatformType(platform);
+                        break;
+                    }
+                if (type < 0 || (ecosystem >= 0 && type != ecosystem)) return -1;
+                ecosystem = type;
+            }
+            return ecosystem;
         }
 
         private static OptimizationPortWindow SourceWindow(mainScript main, gameScript original, int id)
@@ -87,7 +133,7 @@ namespace Mgt2SiliconEraWorld
             else
             {
                 if (!IsPlayerProject(main, original) || original.portID >= 0 || original.inDevelopment
-                    || !original.isOnMarket || original.date_year < 1976 || original.date_month < 1
+                    || original.reviewTotal <= 0 || original.date_year < 1976 || original.date_month < 1
                     || original.date_month > 12) return null;
                 List<platformScript> platforms = GetPlatforms(main, original);
                 count = platforms.Count;
@@ -105,14 +151,14 @@ namespace Mgt2SiliconEraWorld
                 week = byMarketWeeks - firstWeek + 1;
                 name = original.myName ?? "";
             }
-            if (type < 0 || (count != 1 && type != 1) || gap < 0) return null;
+            if (type < 0 || type > 4 || gap < 0) return null;
             return new OptimizationPortWindow {
                 GameId = id, GameName = name, SourceType = type, SourcePlatformCount = count,
                 ElapsedWeeks = gap, Year = year, Month = month, Week = week
             };
         }
 
-        private static gameScript FindGame(mainScript main, int id)
+        internal static gameScript FindGame(mainScript main, int id)
         {
             if (main.games_ == null || main.games_.arrayGamesScripts == null) return null;
             foreach (gameScript game in main.games_.arrayGamesScripts)

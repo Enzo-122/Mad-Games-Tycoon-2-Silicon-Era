@@ -307,7 +307,10 @@ namespace Mgt2HardwareSuite
             var preview = HardwareBusiness.CreateDesign(cat, _draftMarket[cat], _draftArch[cat], year, _draftTier[cat], curName);
             long resCost = HardwareBusiness.ResearchCost(preview);
             float resPts = HardwareBusiness.ResearchDevPoints(preview);
-            int estWeeks = Mathf.Max(3, Mathf.CeilToInt(resPts / 2.8f));
+            string roomReason;
+            int roomId = HardwareBusiness.FindAvailableHardwareRoom(main, state, out roomReason);
+            float work = HardwareBusiness.ComputeRoomWork(main, HardwareBusiness.FindRoomById(main, roomId), out roomReason);
+            int estWeeks = HardwareBusiness.EstimateResearchWeeks(resPts, work);
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(HardwareText.Get("产品型号："), _smallLabel, GUILayout.Width(72f));
@@ -320,12 +323,13 @@ namespace Mgt2HardwareSuite
                 HardwareText.Get("<b>预估指标：</b>性能 <color=#7CC4FF>{0:0.0}</color>（当代基准 {1:0.0}） · 功耗 <b>{2}W</b> · 能效 <b>{3:0.00}</b> · 单件成本 <b>{4}</b> · 建议售价 <b>{5}</b> · 研发费 <color=#FFD166>{6}</color>（约 {7} 周）"),
                 preview.performance, eraRef.Perf, preview.powerWatts, preview.efficiency,
                 main.GetMoney(preview.unitCost, true), main.GetMoney(preview.price, true),
-                main.GetMoney(resCost, true), estWeeks), _smallLabel);
+                main.GetMoney(resCost, true), estWeeks > 0 ? estWeeks.ToString() : "—"), _smallLabel);
 
             if (GUILayout.Button(HardwareText.Get("立项研发"), _tabActiveStyle, GUILayout.Width(108f), GUILayout.Height(28f)))
             {
                 string msg;
-                if (HardwareBusiness.StartResearch(main, state, preview, out msg))
+                var design = HardwareBusiness.CreateDesign(cat, _draftMarket[cat], _draftArch[cat], main.year, _draftTier[cat], _draftName[cat]);
+                if (HardwareBusiness.StartResearch(main, state, design, out msg))
                 {
                     _draftName[cat] = "";
                 }

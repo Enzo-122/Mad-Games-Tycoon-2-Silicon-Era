@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -12,8 +12,9 @@ namespace Mgt2SiliconEraOps
         private const int BuildDuration = 4;
         private const int LaunchDuration = 4;
         private const int OperationsAccount = 11;
-        private const int MaximumPublishers = 640;
-        private const long MaximumMau = 8000000;
+        // Serialization sanity checks. Gameplay uses the year and the current tier.
+        private const long SaveAudienceLimit = 10000000000L;
+        private const int SavePartnerLimit = 1000000;
 
         private static readonly Dictionary<int, int> ExclusiveLaunches = new Dictionary<int, int>();
         private static int _openingWeek = -1;
@@ -92,8 +93,8 @@ namespace Mgt2SiliconEraOps
         }
 
         internal static long UpgradeCost() { return Level == 1 ? 2500000L : Level == 2 ? 15000000L : 0L; }
-        internal static long SaleCost() { return 90000L * Math.Max(1, Level) + Mau / 6; }
-        internal static long GiftCost() { return 140000L * Math.Max(1, Level) + Mau / 4; }
+        internal static long SaleCost() { return 90000L * Math.Max(1, Level) + Reach(Mau) / 6; }
+        internal static long GiftCost() { return 140000L * Math.Max(1, Level) + Reach(Mau) / 4; }
 
         private static bool Ready(mainScript main, bool online, out string notice)
         {
@@ -244,7 +245,7 @@ namespace Mgt2SiliconEraOps
             if (!Spend(main, GiftCost(), out notice)) return false;
             _giftStart = PlatformBridge.Week(main);
             // Marketing spends acquire users immediately. Weekly operations independently handle retention.
-            Mau = Math.Min(Capacity(), Mau + 13000L * Level + Mau / 12);
+            Mau = Math.Min(Capacity(main.year, Level), Mau + 13000L * Level + Mau / 12);
             notice = "喜加一活动已开始，版权补贴带来一批新用户。";
             PlatformBridge.Pulse(main, "store.gift", Name, 12, -3);
             return true;
@@ -329,9 +330,25 @@ namespace Mgt2SiliconEraOps
             _launchRebate += pcUnits * Math.Min(10000L, game.verkaufspreis[3]) * 30 / 100;
         }
 
-        private static long Capacity()
+        // Large platforms reach progressively less active users. Only the marginal
+        // audience is discounted, so a bigger audience still yields more commission.
+        private static long Reach(long audience)
         {
-            return Level <= 1 ? 220000L : Level == 2 ? 1500000L : MaximumMau;
+            return (long)(audience / Math.Pow(1.0 + audience / 8000000.0, 0.40));
+        }
+
+        internal static long Capacity(int year, int level)
+        {
+            long global = year <= 2008 ? 25000000L :
+                year < 2010 ? 52500000L : year <= 2015 ? 80000000L :
+                year <= 2020 ? 80000000L + (year-2015L)*34000000L :
+                250000000L + (long)(450000000.0 * (1.0 - Math.Exp(-(year-2020L)/10.0)));
+            return level <= 1 ? global/100 : level == 2 ? global/8 : global;
+        }
+
+        private static int PartnerCapacity(int year, int level)
+        {
+            return level <= 1 ? 0 : (level == 2 ? 180 : 640) + (int)(Capacity(year,level)/20000L);
         }
 
         internal static void Tick(mainScript main, int week)
@@ -350,20 +367,21 @@ namespace Mgt2SiliconEraOps
             long launchUnits = _receiptWeek == week ? _launchUnits : 0;
             LastRebate = _receiptWeek == week ? _launchRebate : 0;
             bool sale = SaleActive(week);
-            long upkeep = 1400L * Level + Mau / 65 + Publishers * 38L;
+            long upkeep = 1400L * Level + Reach(Mau) / 33 + Publishers * 33L;
             long outreach = 0;
             if (sale) outreach += 6000L * Level + Mau / 18;
             int splitAppeal = Commission == 12 ? 150 : Commission == 20 ? 100 : 65;
-            long arrivals = 1250L * Level + Publishers * 37L + Mau / 90;
+            long globalDiscovery = Level == 3 ? (long)(Math.Sqrt((double)Mau) * Math.Min(90.0, Publishers/35.0)) : 0L;
+            long arrivals = 1250L * Level + Publishers * 55L + Mau / 86 + globalDiscovery;
             if (Level > 1) arrivals = arrivals * splitAppeal / 100;
             long newUsers = arrivals + outreach + Math.Min(18000L * Level, HardwareUnits / 850) +
                 Math.Min(85000L, launchUnits * 5);
-            long audience = Math.Min(Capacity(), Math.Max(0, Mau - Mau / 85 + newUsers));
+            long audience = Math.Min(Capacity(main.year, Level), Math.Max(0, Mau - Mau / 85 + newUsers));
             int recruits = 0;
             if (Level > 1)
             {
-                int partnerCap = Level == 2 ? 180 : MaximumPublishers;
-                recruits = Math.Min(partnerCap - Publishers, (1 + (int)(audience / 135000)) * splitAppeal / 100 +
+                int partnerCap = PartnerCapacity(main.year, Level);
+                recruits = Math.Min(Math.Max(0, partnerCap - Publishers), (1 + (int)(audience / 135000)) * splitAppeal / 100 +
                     (Commission == 30 ? (week % 2 == 0 ? 1 : 0) : Commission == 12 ? 2 : 1));
             }
 
@@ -403,8 +421,10 @@ namespace Mgt2SiliconEraOps
         private static long WeeklyCommission(long audience, int partners, bool sale)
         {
             // Each additional partner fills a smaller share of the catalogue gaps.
-            long turnover = audience * partners * 6L / (partners + 90);
-            if (sale) turnover = turnover * 7 / 4;
+            // Average weekly third-party spend is below one dollar per effective
+            // user. A new store needs partner supply to cover its fixed costs.
+            long turnover = Reach(audience) * partners * 68L / ((partners + 90L) * 100L);
+            if (sale) turnover = turnover * 5 / 4;
             return turnover * Commission / 100;
         }
 
@@ -448,8 +468,8 @@ namespace Mgt2SiliconEraOps
             long mau, earnings, rebate, costs, units;
             if (!int.TryParse(columns[2], out level) || level < 0 || level > 3 ||
                 !int.TryParse(columns[3], out commission) || (commission != 12 && commission != 20 && commission != 30) ||
-                !long.TryParse(columns[5], out mau) || mau < 0 || mau > MaximumMau ||
-                !int.TryParse(columns[6], out publishers) || publishers < 0 || publishers > MaximumPublishers ||
+                !long.TryParse(columns[5], out mau) || mau < 0 || mau > SaveAudienceLimit ||
+                !int.TryParse(columns[6], out publishers) || publishers < 0 || publishers > SavePartnerLimit ||
                 !int.TryParse(columns[7], out opening) || opening < 0 ||
                 !int.TryParse(columns[8], out last) || last < -1 ||
                 !int.TryParse(columns[9], out sale) || sale < -1 || sale > int.MaxValue - 16 ||
@@ -462,8 +482,8 @@ namespace Mgt2SiliconEraOps
             Level = level;
             Commission = commission;
             Exclusive = columns[4] == "1";
-            Mau = Math.Min(Capacity(), mau);
-            Publishers = level <= 1 ? 0 : Math.Min(level == 2 ? 180 : MaximumPublishers, publishers);
+            Mau = mau;
+            Publishers = level <= 1 ? 0 : publishers;
             _openingWeek = opening;
             _lastWeek = last;
             _saleStart = sale;

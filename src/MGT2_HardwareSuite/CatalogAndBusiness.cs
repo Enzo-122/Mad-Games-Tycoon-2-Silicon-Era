@@ -261,12 +261,21 @@ namespace Mgt2HardwareSuite
 
         public static float ComputeRoomWork(mainScript main, roomScript room, out string reason)
         {
+            int technicians;
+            return GetRoomResearchWork(main, room, out technicians, out reason);
+        }
+
+        internal const float FourExpertResearchWork = 5.6f;
+
+        internal static float GetRoomResearchWork(mainScript main, roomScript room, out int technicians, out string reason)
+        {
+            technicians = 0;
             reason = "";
             if (room == null) { reason = HardwareText.Get("硬件工程部不存在"); return 0f; }
             if (room.taskID != -1) { reason = HardwareText.Get("硬件工程部正在处理原版任务"); return 0f; }
             if (room.pause) { reason = HardwareText.Get("硬件工程部已暂停"); return 0f; }
 
-            float total = 0f;
+            float expertEquivalent = 0f;
             if (main != null && main.arrayCharactersScripts != null)
             {
                 var chars = main.arrayCharactersScripts;
@@ -277,11 +286,26 @@ namespace Mgt2HardwareSuite
                     if (ch.roomID != room.myID || ch.picked || ch.krank > 0) continue;
                     float tech = ch.s_technik;
                     if (float.IsNaN(tech) || float.IsInfinity(tech)) continue;
-                    total += 0.45f + 0.0095f * Mathf.Clamp(tech, 0f, 100f);
+                    technicians++;
+                    expertEquivalent += Mathf.Clamp01(tech / 100f);
                 }
             }
-            if (total <= 0f) reason = HardwareText.Get("硬件工程部无在岗员工");
-            return Mathf.Min(4.5f, total);
+            if (technicians == 0) reason = HardwareText.Get("硬件工程部无在岗员工");
+            return 0.45f * ScaleResearchTeam(technicians) + 0.95f * ScaleResearchTeam(expertEquivalent);
+        }
+
+        private static float ScaleResearchTeam(float staff)
+        {
+            if (staff <= 6f) return staff;
+            float extra = staff - 6f;
+            // The marginal gain starts at one and decreases smoothly after the first six.
+            return 6f + 0.55f * (1f - Mathf.Exp(-extra)) +
+                1.8f * (Mathf.Sqrt(1f + extra / 2f) - 1f);
+        }
+
+        internal static int EstimateResearchWeeks(float points, float weeklyWork)
+        {
+            return weeklyWork > 0f ? Mathf.Max(1, Mathf.CeilToInt((points - 0.01f) / weeklyWork)) : 0;
         }
 
         public static int FindAvailableHardwareRoom(mainScript main, HardwareSuiteState state, out string reason)
@@ -423,7 +447,6 @@ namespace Mgt2HardwareSuite
 
         public static float ResearchDevPoints(HardwareDesign d)
         {
-            // With 1 good hardware room (~2.5-4.0 work/week), T1 takes ~6w, T4 takes ~14w
             float catMul = d.category == PartCategory.Cpu ? 1.25f : 1.0f;
             return (14f + d.tier * 6f + (d.market == PartMarket.Enterprise ? 5f : 0f)) * catMul;
         }
@@ -505,7 +528,8 @@ namespace Mgt2HardwareSuite
 
             main.Pay(cost, 11);
             float pts = ResearchDevPoints(design);
-            int estWeeks = Mathf.Max(3, Mathf.CeilToInt(pts / 2.8f));
+            float weeklyWork = ComputeRoomWork(main, FindRoomById(main, roomId), out roomErr);
+            int estWeeks = EstimateResearchWeeks(pts, weeklyWork);
             var prod = new HardwareProduct
             {
                 id = Guid.NewGuid().ToString("N").Substring(0, 10),
@@ -673,9 +697,9 @@ namespace Mgt2HardwareSuite
                         p.pauseReason = err;
                         if (work > 0f)
                         {
-                            p.devPointsDone += work;
-                            float rem = Mathf.Max(0f, p.devPointsTotal - p.devPointsDone);
-                            p.researchWeeksLeft = rem <= 0.01f ? 0 : Mathf.Max(1, Mathf.CeilToInt(rem / Mathf.Max(0.8f, work)));
+                            p.devPointsDone = Mathf.Min(p.devPointsTotal, p.devPointsDone + work);
+                            float rem = p.devPointsTotal - p.devPointsDone;
+                            p.researchWeeksLeft = rem <= 0.01f ? 0 : EstimateResearchWeeks(rem, work);
                             if (p.researchWeeksLeft == 0)
                             {
                                 p.onMarket = true;

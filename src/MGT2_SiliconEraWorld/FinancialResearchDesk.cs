@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -19,6 +19,8 @@ namespace Mgt2SiliconEraWorld
             internal float Price;
             internal bool Up, Focus;
             internal double Strength;
+            internal int Band = -1, Rank;
+            internal long Cap;
         }
 
         internal static readonly List<Pick> Report = new List<Pick>(10);
@@ -67,6 +69,7 @@ namespace Mgt2SiliconEraWorld
         internal static void Reset()
         {
             Report.Clear();
+            Watch.Clear(); Tracking.Clear();
             Anchors.Clear();
             _anchorMonth = Level = Hits = Trials = FocusHits = FocusTrials = Skipped = LastHits = LastTrials = ReportLevel = 0;
             Published = Processed = -1;
@@ -130,7 +133,23 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
-        private static bool Eligible(StockCompany c)
+        internal const int WatchLimit = 5;
+        internal static readonly List<int> Watch = new List<int>(WatchLimit);
+        internal static readonly List<Pick> Tracking = new List<Pick>(WatchLimit);
+
+        internal static bool ToggleWatch(mainScript main,int id)
+        {
+            if (!main || main.multiplayer || Level <= 0) return false;
+            if (Watch.Remove(id)) return true;
+            if (Watch.Count >= WatchLimit) return false;
+            var manager = StockMarketManager.Instance;
+            if (manager == null || manager.Companies == null) return false;
+            foreach (var company in manager.Companies)
+                if (Eligible(company) && company.ID == id) { Watch.Add(id); return true; }
+            return false;
+        }
+
+        internal static bool Eligible(StockCompany c)
         {
             return c != null && !c.IsPlayer && c.IsListed && c.StockShares > 0 &&
                 c.CurrentPrice > 0 && !float.IsInfinity(c.CurrentPrice) && (c.Script == null || !c.Script.tf_geschlossen);
@@ -225,9 +244,75 @@ namespace Mgt2SiliconEraWorld
             return count < 2 ? 0 : (mean / count) / dispersion;
         }
 
+        internal static int ByCapital(StockCompany a, StockCompany b)
+        {
+            int order = b.MarketCap.CompareTo(a.MarketCap);
+            return order != 0 ? order : a.ID.CompareTo(b.ID);
+        }
+
+        internal static int BandAt(int rank,int count)
+        {
+            return rank < (3*count+9)/10 ? 0 : rank < (7*count+9)/10 ? 1 : 2;
+        }
+
+        // Missing candles are neutral. Sparse turnover is not a strong buy signal.
+        private static double Liquidity(StockCompany company)
+        {
+            var bars=company.Candles;
+            if (bars==null || bars.Count==0) return .5;
+            double traded=0;
+            int n=0;
+            for(int i=bars.Count-1;i>=0 && n<4;i--)
+            {
+                var candle=bars[i];
+                if (candle==null) continue;
+                traded+=Math.Max(0L,candle.volume);
+                n++;
+            }
+            if(n==0) return .5;
+            return Math.Min(1.0,Math.Sqrt(traded / n / Math.Max(1.0,company.StockShares*.003)));
+        }
+
+        private static void SelectIssue(List<Pick> candidates, List<Pick> issue, int size)
+        {
+            candidates.Sort(delegate(Pick a,Pick b) {
+                int cmp=b.Strength.CompareTo(a.Strength);
+                return cmp==0?a.Id.CompareTo(b.Id):cmp;
+            });
+            int[] quota = size==5 ? new[]{3,1,1} : size==8 ? new[]{4,3,1} : new[]{5,3,2};
+            // Cover market leaders even when the strongest signals within the upper
+            // 30% cluster just above its boundary. This does not alter their forecasts.
+            int leaders=(quota[0]+1)/2;
+            for(int pass=0;pass<2;pass++)
+            {
+                int eligible=pass==0 ? 10 : (candidates.Count+19)/20;
+                int target=pass==0?1:leaders;
+                foreach(var p in candidates)
+                {
+                    if(issue.Count>=target)break;
+                    if(p.Band!=0 || p.Rank>=eligible || issue.Contains(p))continue;
+                    issue.Add(p);quota[0]--;
+                }
+            }
+            // On smaller markets only the two larger bands may fill empty slots.
+            for (int band=0;band<3;band++)
+                foreach (Pick pick in candidates)
+                {
+                    if (quota[band]==0) break;
+                    if (pick.Band!=band || issue.Contains(pick)) continue;
+                    issue.Add(pick);
+                    quota[band]--;
+                }
+            foreach (Pick pick in candidates)
+            {
+                if (issue.Count==size) break;
+                if (pick.Band<2 && !issue.Contains(pick)) issue.Add(pick);
+            }
+        }
+
         private static void Publish(mainScript m, StockMarketManager market, int week, bool included)
         {
-            if (week <= Processed || m.multiplayer) return;
+            if (Level <= 0 || week <= Processed || m.multiplayer) return;
             var live = new Dictionary<int,StockCompany>();
             double index = 0, weight = 0;
             foreach (var c in market.Companies)
@@ -254,10 +339,18 @@ namespace Mgt2SiliconEraWorld
                 }
 
             var next = new List<Pick>(10);
+            var ranked = new List<StockCompany>(live.Values);
+            ranked.Sort(ByCapital);
+            int n = ranked.Count;
+            double median = Math.Max(1.0,(ranked[n/2].MarketCap + (double)ranked[(n-1)/2].MarketCap)*.5);
+            var candidates = new List<Pick>(n);
             if (included || bill <= m.money)
-            foreach (var pair in live)
+            for (int rank=0;rank<n;rank++)
             {
-                StockCompany c = pair.Value;
+                StockCompany c = ranked[rank];
+                double liquidity=Liquidity(c);
+                double depth=Math.Min(1.0, Math.Max(0.0,c.MarketCap/(median*.15)));
+                double sizeWeight=.9+.2*(n-rank)/(double)n;
                 double vol, launch;
                 double trend = Trend(c,out vol);
                 int publisher = c.Script == null ? c.ID : c.Script.myID;
@@ -297,6 +390,7 @@ namespace Mgt2SiliconEraWorld
                         sustainable = now*(1+carry);
                     }
                     coverage = Math.Log(1+Math.Min(1.0,150.0*sustainable/reference))/dispersion;
+                    coverage *= (.18 + .82*depth)*(.36+.64*liquidity);
                     double normalized = anchor + coverage + (.001-.5*dispersion*dispersion)/(.04*dispersion);
                     double evidence = ai ? .92 : .72;
                     signal = evidence*normalized + (1-evidence)*signal + .75*operating + .06*fairGap;
@@ -304,7 +398,7 @@ namespace Mgt2SiliconEraWorld
                 }
                 if (double.IsNaN(signal) || double.IsInfinity(signal)) continue;
                 double strength = Math.Abs(signal);
-                if (next.Count >= Counts[Level] && next[next.Count-1].Strength >= strength) continue;
+                double priority=strength * sizeWeight * (.80+.20*liquidity) * (.30+.70*depth);
                 int reason = distress ? 5 : Math.Abs(launch) >= .45 ? 2 : coverage > Math.Abs(anchor) || Math.Abs(operating) > Math.Abs(reversion) ? 1 :
                     Math.Abs(anchor) > 1 ? 7 : Math.Abs(fairGap) > Math.Abs(reversion) ? 3 :
                     Math.Abs(reversion) > 1 ? 6 : Math.Abs(trend) > .05 ? 0 : 4;
@@ -313,16 +407,16 @@ namespace Mgt2SiliconEraWorld
                 double noise = Level == 1 ? 2.20 : Level == 2 ? 1.01 : ai ? .42 : .74;
                 // Strong calls are tagged up front. All ten calls still count in the main rate.
                 bool focus = Level == 3 && strength >= (ai ? 13.5 : 12.0);
-                var pick = new Pick { Id = c.ID, Price = c.CurrentPrice, Signal = reason, Strength = strength,
+                var pick = new Pick { Id = c.ID, Price = c.CurrentPrice, Signal = reason, Strength = priority, Rank=rank, Band=BandAt(rank,n), Cap=c.MarketCap,
                     Focus = focus, Up = signal + Noise(c.ID,week)*noise*(1.7+.74*strength) >= 0,
                     Risk = distress ? 3 : ratio > 1.55 ? 2 : vol > .64 ? 1 : 0,
                     Name = c.Script != null && !string.IsNullOrEmpty(c.Script.name_EN) ? c.Script.name_EN : c.Name };
-                int position = 0;
-                while (position < next.Count && next[position].Strength >= strength) position++;
-                next.Insert(position,pick);
-                if (next.Count > Counts[Level]) next.RemoveAt(next.Count-1);
+                candidates.Add(pick);
             }
-
+            SelectIssue(candidates,next,Counts[Level]);
+            // Watch coverage is independent of both the quotas and the scoring denominator.
+            Tracking.Clear();
+            foreach (var pick in candidates) if (Watch.Contains(pick.Id)) Tracking.Add(pick);
             Processed = week;
             Score(live,week);
             Report.Clear();
@@ -345,15 +439,23 @@ namespace Mgt2SiliconEraWorld
              .Append('\t').Append(LastHits).Append('\t').Append(LastTrials).Append('\t').Append(ReportLevel)
              .Append('\t').Append(Ai?1:0).Append('\t').Append(Paused?1:0).Append('\t').Append(LastBill)
              .Append('\t').Append(FocusHits).Append('\t').Append(FocusTrials).AppendLine();
-            foreach (var p in Report)
-                b.Append("DESKP\t").Append(p.Id).Append('\t').Append(p.Price.ToString("R",Inv))
+            foreach (var id in Watch) b.Append("DESKW\t").Append(id).AppendLine();
+            WritePicks(b,Report,"DESKP\t");
+            WritePicks(b,Tracking,"DESKT\t");
+        }
+
+        private static void WritePicks(StringBuilder b,List<Pick> source,string tag)
+        {
+            foreach (var p in source)
+                b.Append(tag).Append(p.Id).Append('\t').Append(p.Price.ToString("R",Inv))
                  .Append('\t').Append(p.Up?1:0).Append('\t').Append(p.Signal).Append('\t').Append(p.Risk)
-                 .Append('\t').Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(p.Name ?? ""))).Append('\t').Append(p.Focus?1:0).AppendLine();
+                 .Append('\t').Append(Convert.ToBase64String(Encoding.UTF8.GetBytes(p.Name ?? ""))).Append('\t').Append(p.Focus?1:0)
+                 .Append('\t').Append(p.Band).Append('\t').Append(p.Cap).AppendLine();
         }
 
         internal static bool ReadStateRow(string[] c)
         {
-            if (c[0] != "DESK" && c[0] != "DESKP") return false;
+            if (c[0] != "DESK" && c[0] != "DESKP" && c[0] != "DESKW" && c[0] != "DESKT") return false;
             try
             {
                 if (c[0] == "DESK" && c.Length >= 13)
@@ -372,12 +474,22 @@ namespace Mgt2SiliconEraWorld
                         FocusHits = Math.Min(FocusTrials,Math.Max(0,int.Parse(c[13],Inv)));
                     }
                 }
-                else if (c[0] == "DESKP" && c.Length >= 7 && Report.Count < Counts[ReportLevel])
+                else if (c[0]=="DESKW" && c.Length>=2 && Watch.Count<WatchLimit)
+                {
+                    int id=int.Parse(c[1],Inv);
+                    if (!Watch.Contains(id)) Watch.Add(id);
+                }
+                else if (c.Length>=7 && ((c[0]=="DESKP" && Report.Count<Counts[ReportLevel]) ||
+                         (c[0]=="DESKT" && Tracking.Count<WatchLimit)))
                 {
                     var p = new Pick { Id=int.Parse(c[1],Inv), Price=float.Parse(c[2],Inv), Up=c[3]=="1",
                         Signal=int.Parse(c[4],Inv), Risk=int.Parse(c[5],Inv), Focus=c.Length>7 && c[7]=="1", Name=Encoding.UTF8.GetString(Convert.FromBase64String(c[6])) };
                     if (p.Price>0 && !float.IsInfinity(p.Price) && p.Signal>=0 && p.Signal<8 && p.Risk>=0 && p.Risk<4)
-                        Report.Add(p);
+                    {
+                        if (c.Length>=10) { p.Band=Math.Max(-1,Math.Min(2,int.Parse(c[8],Inv))); p.Cap=long.Parse(c[9],Inv); }
+                        if (c[0]=="DESKP") Report.Add(p);
+                        else if (Watch.Contains(p.Id)) Tracking.Add(p);
+                    }
                 }
             }
             catch (FormatException) { if (c[0]=="DESK") Reset(); }

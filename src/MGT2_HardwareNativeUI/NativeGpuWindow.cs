@@ -358,7 +358,8 @@ namespace Mgt2HardwareNativeUI
                 }
             }
 
-            GpuDesign draft = null;
+            Func<string, GpuDesign> createDesign;
+            GpuDesign draft;
             try
             {
                 string safeName = string.IsNullOrWhiteSpace(_cardName) ? "新一代显卡" : _cardName;
@@ -397,15 +398,17 @@ namespace Mgt2HardwareNativeUI
                             act ? Color.white : NativeThemeKit.ColTextDark, delegate { _vramIndex = idx; Rebuild(); }, -1f, 28f, 12);
                     }
 
-                    draft = GpuBusiness.CreateDesign(safeName, vendors[_vendorIndex], market, year, _tierIndex + 1, vrams[_vramIndex]);
+                    string vendor = vendors[_vendorIndex];
+                    int tier = _tierIndex + 1;
+                    int vram = vrams[_vramIndex];
+                    createDesign = name => GpuBusiness.CreateDesign(name, vendor, market, year, tier, vram);
                 }
                 else
                 {
-                    draft = GpuBusiness.CreateReferenceDesign(safeName, refs[_refIndex - offset].Id, year);
+                    string referenceId = refs[_refIndex - offset].Id;
+                    createDesign = name => GpuBusiness.CreateReferenceDesign(name, referenceId, year);
                 }
-                long customPrice;
-                if (!string.IsNullOrWhiteSpace(_priceStr) && long.TryParse(_priceStr.Trim(), out customPrice) && customPrice > 0)
-                    draft.price = customPrice;
+                draft = createDesign(safeName);
             }
             catch (Exception ex)
             {
@@ -413,9 +416,7 @@ namespace Mgt2HardwareNativeUI
                 return;
             }
 
-            long researchCost = GpuBusiness.ResearchCost(draft, bonus);
-            int demand = GpuBusiness.EstimateWeeklyDemand(draft, year, bonus);
-            long margin = draft.price - draft.unitCost;
+            long suggestedPrice = draft.price;
 
             var pCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
             var pv = UiPool.Add<VerticalLayoutGroup>(pCard);
@@ -426,23 +427,29 @@ namespace Mgt2HardwareNativeUI
             NativeThemeKit.CreateText(pCard.transform, string.Format(
                 "<b>{0} · {1}</b>  ·  性能 {2:0.#}  ·  带宽 {3:0}  ·  功耗 {4}W  ·  生态 {5:P0}",
                 draft.vendor, memText, draft.performance, draft.bandwidth, draft.powerWatts, draft.ecosystem), 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
-            NativeThemeKit.CreateText(pCard.transform, string.Format(
-                "单张成本 ${0:N0}  ·  发售价 <b>${1:N0}</b>  ·  单张毛利 ${2:N0}  ·  档内周需求 {3:N0} 张  ·  <b>研发启动费 ${4:N0}</b>",
-                draft.unitCost, draft.price, margin, demand, researchCost), 13, FontStyle.Normal, NativeThemeKit.ColInfoText);
-
-            var startBtn = NativeThemeKit.CreateButton(pCard.transform,
-                "在硬件工程部启动显卡研发 · 支付 $" + researchCost.ToString("N0", CultureInfo.InvariantCulture),
+            var previewText = NativeThemeKit.CreateText(pCard.transform, "", 13, FontStyle.Normal, NativeThemeKit.ColInfoText).GetComponent<Text>();
+            Func<GpuDesign> currentDesign = delegate
+            {
+                _cardName = nInp.text;
+                _priceStr = pInp.text;
+                var design = createDesign(string.IsNullOrWhiteSpace(_cardName) ? "新一代显卡" : _cardName);
+                long customPrice;
+                design.price = long.TryParse(_priceStr, out customPrice) && customPrice > 0 ? customPrice : suggestedPrice;
+                return design;
+            };
+            var startBtn = NativeThemeKit.CreateButton(pCard.transform, "",
                 readyRoom >= 0 ? NativeThemeKit.ColBtnGreen : NativeThemeKit.ColSubtleBg,
                 readyRoom >= 0 ? Color.white : NativeThemeKit.ColTextMuted,
                 delegate
                 {
+                    var design = currentDesign();
                     string res;
                     if (RunExecute(ind, delegate (ref long cash, out string err)
                     {
-                        return GpuBusiness.StartResearch(state.gpu, draft, year, ref cash, bonus, ms, _preferredRoomId, out err);
+                        return GpuBusiness.StartResearch(state.gpu, design, year, ref cash, bonus, ms, _preferredRoomId, out err);
                     }, "显卡研发已启动", out res))
                     {
-                        GpuShellAssets.Assign(draft.name, _selectedShellIndex);
+                        GpuShellAssets.Assign(design.name, _selectedShellIndex);
                         _notice = res;
                         _tab = 1;
                         Rebuild();
@@ -450,6 +457,22 @@ namespace Mgt2HardwareNativeUI
                     else { _notice = res; _noticeText.text = res; }
                 }, -1f, 38f, 15);
             startBtn.interactable = readyRoom >= 0;
+            var startLabel = startBtn.GetComponentInChildren<Text>();
+            Action updatePreview = delegate
+            {
+                var design = currentDesign();
+                long researchCost = GpuBusiness.ResearchCost(design, bonus);
+                UiPool.Label(previewText, string.Format(
+                    HardwareText.Get("单张成本 ${0:N0}  ·  发售价 <b>${1:N0}</b>  ·  单张毛利 ${2:N0}  ·  档内周需求 {3:N0} 张  ·  <b>研发启动费 ${4:N0}</b>"),
+                    design.unitCost, design.price, design.price - design.unitCost,
+                    GpuBusiness.EstimateWeeklyDemand(design, year, bonus), researchCost));
+                UiPool.Label(startLabel, string.Format(
+                    HardwareText.Get("在硬件工程部启动显卡研发 · 支付 ${0}"),
+                    researchCost.ToString("N0", CultureInfo.InvariantCulture)));
+            };
+            nInp.onEndEdit.AddListener(delegate { updatePreview(); });
+            pInp.onEndEdit.AddListener(delegate { updatePreview(); });
+            updatePreview();
         }
 
         private static void BuildProductsTab(IndustryPlugin ind, mainScript ms, IndustryState state, int year)

@@ -109,6 +109,7 @@ namespace Mgt2SiliconEraWorld
             string workbenchBlock = WorkbenchIntegration.BuildTechnicalBlock(mS, g, isZh);
 
             var sb = new StringBuilder(2400);
+            AppendSeriesPrompt(sb, BuildSeriesLineage(mS, g, year, month), g, year, month, isZh);
             var crossover = CrossoverEngine.Review(g.myID);
             if (crossover != null)
             {
@@ -265,7 +266,7 @@ namespace Mgt2SiliconEraWorld
             if (lows.Count > 0) sb.Append("明显短板：").AppendLine(string.Join("、", lows.ToArray()));
 
             // Studio historical track record & IP lineage
-            string track = BuildStudioTrackRecord(mS, g);
+            string track = BuildStudioTrackRecord(mS, g, year, month);
             if (!string.IsNullOrEmpty(track)) sb.AppendLine(track);
 
             return sb.ToString().TrimEnd();
@@ -278,26 +279,21 @@ namespace Mgt2SiliconEraWorld
             else if (dimScore <= total - 6 || dimScore <= 55) lows.Add(label);
         }
 
-        private static string BuildStudioTrackRecord(mainScript mS, gameScript current)
+        private static string BuildStudioTrackRecord(mainScript mS, gameScript current, int year, int month)
         {
             if (mS == null || mS.games_ == null || mS.games_.arrayGamesScripts == null) return "";
             var recent = new List<gameScript>();
-            var sameIp = new List<gameScript>();
-            int curRootIp = current.mainIP >= 0 ? current.mainIP : current.myID;
-
             var arr = mS.games_.arrayGamesScripts;
             for (int i = 0; i < arr.Length; i++)
             {
                 var g = arr[i];
-                if (g == null || g.myID == current.myID || g.inDevelopment || g.typ_contractGame || g.reviewTotal <= 0) continue;
+                if (!IsReleasedEntry(g, year, month) || g.myID == current.myID) continue;
                 if (g.developerID != mS.myID && g.ownerID != mS.myID) continue;
                 recent.Add(g);
-                int rIp = g.mainIP >= 0 ? g.mainIP : g.myID;
-                if (rIp == curRootIp) sameIp.Add(g);
             }
             if (recent.Count == 0) return "工作室履历：这是该工作室初出茅庐的新作，业界正拭目以待。";
 
-            recent.Sort(delegate(gameScript a, gameScript b) { return b.date_year.CompareTo(a.date_year); });
+            recent.Sort(delegate(gameScript a, gameScript b) { return CompareRelease(b, a); });
             int take = Math.Min(6, recent.Count);
             int sum = 0;
             for (int i = 0; i < take; i++) sum += recent[i].reviewTotal;
@@ -307,12 +303,6 @@ namespace Mgt2SiliconEraWorld
 
             var sb = new StringBuilder();
             sb.AppendFormat("工作室近期履历：近 {0} 作均分约 {1} 分，本作相比之下属于「{2}」。", take, avg, trend);
-            if (sameIp.Count > 0)
-            {
-                sameIp.Sort(delegate(gameScript a, gameScript b) { return b.date_year.CompareTo(a.date_year); });
-                var prev = sameIp[0];
-                sb.AppendFormat(" 同系列前作《{0}》（{1}年）评分为 {2}/100。", prev.GetNameSimple(), prev.date_year, prev.reviewTotal);
-            }
             return sb.ToString();
         }
 
@@ -341,6 +331,8 @@ namespace Mgt2SiliconEraWorld
 
             // Weave LIVE Silicon Era World Context + Custom Game Story into offline press & community commentary!
             string worldHook = BuildOfflineWorldHook(mS, g);
+            int month = g.date_month >= 1 && g.date_month <= 12 ? g.date_month : (mS == null ? 1 : mS.month);
+            var lineage = BuildSeriesLineage(mS, g, year, month);
             GameStoryRecord storyRec = null;
             WorldState.Stories.TryGetValue(g.myID, out storyRec);
             string storyTabloidNote = "";
@@ -380,17 +372,18 @@ namespace Mgt2SiliconEraWorld
                 : "整体技术管线表现稳健，符合当下主流硬件水准。";
 
             var sb = new StringBuilder();
+            if (lineage != null) sb.AppendLine(DescribeSeries(lineage, year, month, true, true));
             if (!string.IsNullOrEmpty(optimization)) sb.AppendLine(optimization);
             sb.AppendFormat("{0} {1}/100", tabloid, sTab).AppendLine();
             sb.AppendLine(score >= 82
-                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + storyTabloidNote + worldHook + optimizationNote + "但平心而论，核心体验确实把同行按在地上摩擦。")
-                : ("宣传调门起得太高，实际玩下来短板一览无余。" + storyTabloidNote + worldHook + optimizationNote + "花原价买单的玩家恐怕很难全部买账。"));
+                ? ("吹捧归吹捧，细节里还是能挑出几处保守设计。" + storyTabloidNote + SeriesPressLine(lineage, 0, g) + worldHook + optimizationNote + "但平心而论，核心体验确实把同行按在地上摩擦。")
+                : ("宣传调门起得太高，实际玩下来短板一览无余。" + storyTabloidNote + SeriesPressLine(lineage, 0, g) + worldHook + optimizationNote + "花原价买单的玩家恐怕很难全部买账。"));
 
             sb.AppendFormat("{0} {1}/100", mag, sMag).AppendLine();
             sb.AppendLine((score >= 85
                 ? ("《" + gName + "》在玩法完成度与整体节奏上树立了当下难得的新标杆。")
                 : (score >= 70 ? ("《" + gName + "》扎实完成了核心承诺，属于优缺点同样清晰的商业佳作。") : ("《" + gName + "》野心与打磨明显脱节，急需后续更新救场。")))
-                + storyMagNote + engNote + optimizationNote);
+                + storyMagNote + SeriesPressLine(lineage, 1, g) + engNote + optimizationNote);
 
             sb.AppendFormat("{0} {1}/100", forum, sFor).AppendLine();
             sb.AppendLine(!string.IsNullOrEmpty(storyForumNote)
@@ -399,18 +392,23 @@ namespace Mgt2SiliconEraWorld
                     ? "刚通关直接通宵上头！不管外面大厂怎么带节奏，好玩就是硬道理！"
                     : "本来冲着招牌第一时间冲了首发，结果玩了几小时一言难尽，建议观望打折。"));
 
+            if (lineage != null) sb.AppendLine(SeriesPressLine(lineage, 2, g));
             if (!string.IsNullOrEmpty(optimizationNote)) sb.AppendLine(optimizationNote);
             string mood = OpinionEngine.ReviewMood();
             if (!string.IsNullOrEmpty(mood)) sb.AppendLine(mood);
             sb.AppendLine("—— 玩家怎么说 ——");
             sb.AppendFormat("好评率 {0}%", posRate).AppendLine();
-            sb.AppendLine(score >= 82
-                ? "「连肝一宿根本停不下来，今年最佳提前预定！」 —— 阿诚（老玩家）"
-                : "「说不上彻底不能玩，但离宣传片里画的饼差了半条街。」 —— 老K（黑子）");
-            sb.AppendLine(score >= 75
-                ? "「本来只想随便试半小时，结果天亮了…」 —— 小舟（上班族）"
-                : "「这优化和节奏真服了，等官方修两轮补丁再说吧。」 —— 阿哲（路人玩家）");
-            if (!string.IsNullOrEmpty(optimizationNote)) sb.AppendLine("「" + optimizationNote + "」 —— 小林（技术玩家）");
+            if (lineage != null) AppendSeriesPlayers(sb, lineage, g);
+            else
+            {
+                sb.AppendLine(score >= 82
+                    ? "「连肝一宿根本停不下来，今年最佳提前预定！」 —— 阿诚（老玩家）"
+                    : "「说不上彻底不能玩，但离宣传片里画的饼差了半条街。」 —— 老K（黑子）");
+                sb.AppendLine(score >= 75
+                    ? "「本来只想随便试半小时，结果天亮了…」 —— 小舟（上班族）"
+                    : "「这优化和节奏真服了，等官方修两轮补丁再说吧。」 —— 阿哲（路人玩家）");
+                if (!string.IsNullOrEmpty(optimizationNote)) sb.AppendLine("「" + optimizationNote + "」 —— 小林（技术玩家）");
+            }
             sb.AppendFormat("综合评分：{0}/100", score);
 
             string trail = score >= 92 ? "当下同类型体验的标杆突破" : "无开创性";

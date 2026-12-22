@@ -58,6 +58,7 @@ namespace Mgt2HardwareSuite
         private static RectTransform _bodyParent;
         private static ScrollRect _scrollRect;
         private static Text _statusBannerText;
+        private static Text _researchBannerText;
         private static GameObject _noticeRow;
         private static Text _noticeText;
         private static Button[] _tabBtns;
@@ -357,6 +358,7 @@ namespace Mgt2HardwareSuite
             _bodyParent = null;
             _scrollRect = null;
             _statusBannerText = null;
+            _researchBannerText = null;
             _noticeRow = null;
             _noticeText = null;
             _tabBtns = null;
@@ -500,6 +502,9 @@ namespace Mgt2HardwareSuite
                 if (_statusBannerText != null) _statusBannerText.supportRichText = true;
             }
 
+            var researchBanner = CreateBanner(contentRoot, "", CInfoBg, CInfoText);
+            if (researchBanner != null) _researchBannerText = researchBanner.GetComponentInChildren<Text>();
+
             // Notice bar (hidden when empty)
             _noticeRow = MakeRow(contentRoot, 8f);
             var noticePanel = CreatePanel(_noticeRow.transform, CWarnBg, true);
@@ -568,6 +573,7 @@ namespace Mgt2HardwareSuite
 
 
             UpdateTabsAndBanners(plugin);
+            UpdateResearchBanner(plugin);
 
             using (UiPool.Begin(_bodyParent, _tabIndex, sameStructure))
             {
@@ -627,6 +633,39 @@ namespace Mgt2HardwareSuite
             }
         }
 
+        private static void UpdateResearchBanner(HardwareSuitePlugin plugin)
+        {
+            if (!_researchBannerText || !plugin.Main) return;
+            var main = plugin.Main;
+            string reason;
+            int roomId = HardwareBusiness.FindAvailableHardwareRoom(main, plugin.State, out reason);
+            if (roomId < 0 && main.arrayRoomScripts != null)
+            {
+                foreach (var room in main.arrayRoomScripts)
+                {
+                    if (!room || room.typ != 8) continue;
+                    if (roomId < 0) roomId = room.myID;
+                    if (!HardwareBusiness.IsRoomUsedBySuite(plugin.State, room.myID)) continue;
+                    roomId = room.myID;
+                    break;
+                }
+            }
+            int technicians;
+            float work = HardwareBusiness.GetRoomResearchWork(main, HardwareBusiness.FindRoomById(main, roomId), out technicians, out reason);
+            if (work <= 0f)
+            {
+                UiPool.Label(_researchBannerText, reason);
+                return;
+            }
+            var reference = HardwareBusiness.CreateDesign(PartCategory.Cpu, PartMarket.Enterprise, ArchStyle.HighPerf, main.year, 4, "");
+            float points = HardwareBusiness.ResearchDevPoints(reference);
+            int weeks = HardwareBusiness.EstimateResearchWeeks(points, work);
+            int benchmark = HardwareBusiness.EstimateResearchWeeks(points, HardwareBusiness.FourExpertResearchWork);
+            UiPool.Label(_researchBannerText, string.Format(
+                HardwareText.Get("硬件工程部 #{0} · 在岗 {1} 人 · 研发算力 {2:0.0} 点/周 · 旗舰 CPU 预计 {3} 周（4 名满技能技师：{4} 周）"),
+                roomId, technicians, work, weeks, benchmark));
+        }
+
         private static int CountFreeHardwareRooms(mainScript main, HardwareSuiteState state)
         {
             int count = 0;
@@ -635,9 +674,9 @@ namespace Mgt2HardwareSuite
             {
                 var r = main.arrayRoomScripts[i];
                 if (r == null || r.typ != 8) continue;
-                if (r.taskID != -1) continue;
-                if (HardwareBusiness.IsRoomUsedBySuite(state, r.myID)) continue;
-                count++;
+                if (HardwareBusiness.IsRoomUsedBySuite(state, r.myID) || HardwareBusiness.IsRoomReservedExternally(main, r.myID)) continue;
+                string reason;
+                if (HardwareBusiness.ComputeRoomWork(main, r, out reason) > 0f) count++;
             }
             return count;
         }
@@ -836,7 +875,10 @@ namespace Mgt2HardwareSuite
             var preview = HardwareBusiness.CreateDesign(cat, curMarket, curArch, year, curTier, curName);
             long resCost = HardwareBusiness.ResearchCost(preview);
             float resPts = HardwareBusiness.ResearchDevPoints(preview);
-            int estWeeks = Mathf.Max(3, Mathf.CeilToInt(resPts / 2.8f));
+            string roomReason;
+            int roomId = HardwareBusiness.FindAvailableHardwareRoom(main, state, out roomReason);
+            float work = HardwareBusiness.ComputeRoomWork(main, HardwareBusiness.FindRoomById(main, roomId), out roomReason);
+            int estWeeks = HardwareBusiness.EstimateResearchWeeks(resPts, work);
 
             // Row 3: Custom Name InputField (never calls Rebuild on value changed!)
             var row3 = MakeRow(designCard.transform, 8f);
@@ -861,13 +903,13 @@ namespace Mgt2HardwareSuite
                 HardwareText.Get("<b>预估性能：</b>{0:0.0}（当代基准 {1:0.0}）  ·  <b>功耗：</b>{2}W  ·  <b>能效：</b>{3:0.00}\n") +
                 HardwareText.Get("<b>单件成本：</b>{4}  ·  <b>建议售价：</b>{5}  ·  <b>预计研发周期：</b>约 {6} 周"),
                 preview.performance, eraRef.Perf, preview.powerWatts, preview.efficiency,
-                main.GetMoney(preview.unitCost, true), main.GetMoney(preview.price, true), estWeeks),
+                main.GetMoney(preview.unitCost, true), main.GetMoney(preview.price, true), estWeeks > 0 ? estWeeks.ToString() : "—"),
                 12, FontStyle.Normal, CTextDark, TextAnchor.MiddleLeft);
             SetFlexWidth(metricsGo, 1f);
 
             CreateButton(pRow.transform, HardwareText.Get("启动研发 · 支付 ").TrimEnd() + " " + main.GetMoney(resCost, true), CBtnGreen, Color.white, () =>
             {
-                var finalDesign = HardwareBusiness.CreateDesign(cat, _draftMarket[cat], _draftArch[cat], main.year, _draftTier[cat], _draftName[cat]);
+                var finalDesign = HardwareBusiness.CreateDesign(cat, _draftMarket[cat], _draftArch[cat], main.year, _draftTier[cat], nameInput ? nameInput.text : _draftName[cat]);
                 string msg;
                 if (HardwareBusiness.StartResearch(main, state, finalDesign, out msg))
                 {
@@ -918,7 +960,7 @@ namespace Mgt2HardwareSuite
                 }
                 CreateButton(headRow.transform, HardwareText.Get("保存改名"), CBtnGreen, Color.white, () =>
                 {
-                    string trimmed = (_renameBuffer ?? "").Trim();
+                    string trimmed = (inp ? inp.text : _renameBuffer ?? "").Trim();
                     if (!string.IsNullOrEmpty(trimmed))
                     {
                         p.design.name = trimmed;
@@ -940,8 +982,11 @@ namespace Mgt2HardwareSuite
                 if (p.researchWeeksLeft > 0)
                 {
                     float pct = p.devPointsTotal > 0f ? Mathf.Clamp01(p.devPointsDone / p.devPointsTotal) * 100f : 0f;
+                    string reason;
+                    float work = HardwareBusiness.ComputeRoomWork(main, HardwareBusiness.FindRoomById(main, p.roomId), out reason);
+                    int weeks = HardwareBusiness.EstimateResearchWeeks(p.devPointsTotal - p.devPointsDone, work);
                     statusText = string.Format(HardwareText.Get("<color=#B45309>[研发中 {0:0}% · 约剩 {1} 周{2}]</color>"),
-                        pct, p.researchWeeksLeft, string.IsNullOrEmpty(p.pauseReason) ? "" : (" · " + HardwareText.Get(p.pauseReason)));
+                        pct, weeks > 0 ? weeks.ToString() : "—", string.IsNullOrEmpty(reason) ? "" : (" · " + reason));
                 }
                 else if (p.discontinued)
                 {
