@@ -47,6 +47,8 @@ namespace Mgt2SiliconEraWorld
         {
             if (game == null || !game.isOnMarket || game.inDevelopment || !OpinionEngine.CanWrite(game.mS_)) return units;
             float factor = CrossoverEngine.SaleFactor(game) * FilmAdaptationEngine.SaleFactor(game) * OptimizationEngine.StaggerSaleFactor(game);
+            factor *= CommunityLifecycle.SaleFactor(game);
+            if (DeepEvents.ParentSales != null) factor *= DeepEvents.ParentSales(game);
             var campaigns = SiliconEraDockAndHubBridge.CampaignFactor;
             if (campaigns != null) factor *= campaigns(game);
             return units * factor;

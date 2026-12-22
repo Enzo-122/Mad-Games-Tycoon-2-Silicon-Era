@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -38,7 +38,7 @@ namespace Mgt2SiliconEraWorld
         {
             internal CommunityPost Player, Investor;
             internal string Language;
-            internal string[] Copy;
+            internal string[][] Copy;
         }
 
         private static readonly object _queueLock = new object();
@@ -373,6 +373,8 @@ namespace Mgt2SiliconEraWorld
 
             var sb = new StringBuilder();
             if (lineage != null) sb.AppendLine(DescribeSeries(lineage, year, month, true, true));
+            if (score >= 80 && AiEcosystemEngine.ArtisanCertified(g))
+                sb.AppendLine(OpinionEngine.CommunityText("媒体盛赞人工匠心认证作品的细节打磨。"));
             if (!string.IsNullOrEmpty(optimization)) sb.AppendLine(optimization);
             sb.AppendFormat("{0} {1}/100", tabloid, sTab).AppendLine();
             sb.AppendLine(score >= 82
@@ -611,10 +613,11 @@ namespace Mgt2SiliconEraWorld
                 "Keep the actual event and direction of the move. No invented results, losses, trades, tips, slurs, threats or profanity. " +
                 "Never invent a four-week figure or a streak if marked n/a. A bounce is not necessarily a full recovery.\n" +
                 RetailDirection(language) + "\n" +
-                (single ? "Return ONE plain-text investor post: investor headline, newline, investor body. No delimiter. " :
-                    "Write two distinct posts. The player talks about games and expectations, not shares. " +
-                    "Return plain text in this exact order: player headline, newline, player body, newline, |||, newline, investor headline, newline, investor body. ") +
-                "Each headline under 85 characters; each body 2-3 short sentences. No labels, handles, Markdown or preface.\n" +
+                (single ? "Return one investor thread. " :
+                    "Return a player thread (games and expectations, not shares), a line containing only |||, and an investor thread. ") +
+                "Each thread has EXACTLY six nonempty lines: headline; body; +|supportive reply; -|skeptical rebuttal; 0|context or evidence reply; -|contrary reply. " +
+                "Use the literal +|, -|, 0|, -| prefixes, respectively. Each reply responds to a particular claim or offers evidence, with a distinct persona. " +
+                "Headline under 85 characters. Body 2-3 short sentences. No other labels, handles, Markdown or preface.\n" +
                 "StockStreakWeeks=" + (investor.OpinionStockKnown ? streak.ToString("+0;-0;0", inv) : "n/a") +
                 " (positive up, negative down, zero flat); Pct4W=" + (investor.OpinionHas4W ? (investor.OpinionPct4W * 100d).ToString("+0.0;-0.0;0.0", inv) + "%" : "n/a") +
                 "; DrawdownPct=" + (investor.OpinionStockKnown ? (investor.OpinionDrawdown * 100d).ToString("0.0", inv) + "%" : "n/a") +
@@ -622,7 +625,7 @@ namespace Mgt2SiliconEraWorld
                 "\nEVENT: " + OpinionEngine.PostTitle(player ?? investor) +
                 (single ? "" : "\nPLAYER VIEW: " + OpinionEngine.PostBody(player)) +
                 "\nINVESTOR VIEW: " + OpinionEngine.PostBody(investor) + "\n" +
-                WorldContextBridge.BuildWorldContext(mS, 3, 4, 5, 3);
+                OpinionEngine.OpinionMarketContext(mS) + WorldContextBridge.BuildWorldContext(mS, 3, 4, 5, 3);
         }
 
         internal static bool QueueOpinion(mainScript mS, CommunityPost player, CommunityPost investor)
@@ -652,7 +655,7 @@ namespace Mgt2SiliconEraWorld
                 string prompt = BuildOpinionPrompt(mS, player, investor, language);
                 bool single = player == null;
                 int timeout = Math.Max(8, Math.Min(120, SiliconEraWorldPlugin.CfgLlmTimeoutSec.Value)) * 1000;
-                int tokens = Math.Min(560, SiliconEraWorldPlugin.CfgLlmMaxTokens.Value);
+                int tokens = Math.Min(1600, SiliconEraWorldPlugin.CfgLlmMaxTokens.Value);
                 float temp = SiliconEraWorldPlugin.CfgLlmTemperature.Value;
                 queued = ThreadPool.QueueUserWorkItem(delegate
                 {
@@ -660,7 +663,7 @@ namespace Mgt2SiliconEraWorld
                     {
                         if (Thread.VolatileRead(ref WorldState.SessionGeneration) != generation) return;
                         string content = CallChatCompletions(endpoint, model, key, prompt, temp, tokens, timeout);
-                        string[] copy = ParseOpinion(content, language, single);
+                        string[][] copy = ParseOpinion(content, language, single);
                         if (copy == null || Thread.VolatileRead(ref WorldState.SessionGeneration) != generation) return;
                         lock (_queueLock)
                             _pendingResults.Enqueue(new QueuedReviewResult {
@@ -698,51 +701,56 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
-        private static string[] ParseOpinion(string content, string language, bool single)
+        internal static string[][] ParseOpinion(string content, string language, bool single)
         {
-            if (string.IsNullOrWhiteSpace(content)) return null;
+            if (string.IsNullOrWhiteSpace(content) || content.Length > 12000) return null;
             string[] parts = content.Split(new[] { "|||" }, StringSplitOptions.None);
             if (parts.Length != (single ? 1 : 2)) return null;
-            var copy = new string[4];
+            var copy = new string[2][];
+            string[] prefixes = { "+|", "-|", "0|", "-|" };
             for (int i = 0; i < parts.Length; i++)
             {
-                string part = parts[i].Trim();
-                int split = part.IndexOf('\n');
-                if (split < 1) return null;
-                string title = part.Substring(0, split).Trim();
-                string body = string.Join(" ", part.Substring(split + 1).Split(new[] { '\r', '\n' },
-                    StringSplitOptions.RemoveEmptyEntries)).Trim();
-                if (title.Length > 140 || body.Length < 10 || body.Length > 1000 ||
-                    title.IndexOfAny(new[] { '<', '>' }) >= 0 || body.IndexOfAny(new[] { '<', '>' }) >= 0)
-                    return null;
-                if (language.StartsWith("en", StringComparison.OrdinalIgnoreCase) &&
-                    (OpinionEngine.HasHan(title) || OpinionEngine.HasHan(body))) return null;
-                int offset = single ? 2 : i * 2;
-                copy[offset] = title;
-                copy[offset + 1] = body;
+                string[] lines = parts[i].Trim().Replace("\r\n", "\n").Split('\n');
+                if (lines.Length != 6) return null;
+                var distinct = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int j = 0; j < lines.Length; j++)
+                {
+                    string line = lines[j].Trim();
+                    if (j >= 2)
+                    {
+                        if (!line.StartsWith(prefixes[j - 2], StringComparison.Ordinal)) return null;
+                        line = line.Substring(2).Trim();
+                    }
+                    if (line.Length < (j == 0 ? 2 : 8) || line.Length > (j == 0 ? 140 : j == 1 ? 1000 : 400) ||
+                        line.IndexOfAny(new[] { '<', '>', '|', '\r', '\t', '`' }) >= 0 || !distinct.Add(line) ||
+                        (language.StartsWith("en", StringComparison.OrdinalIgnoreCase) && OpinionEngine.HasHan(line))) return null;
+                    lines[j] = line;
+                }
+                copy[single ? 1 : i] = lines;
             }
-            return string.Equals(copy[0], copy[2], StringComparison.Ordinal) ||
-                string.Equals(copy[1], copy[3], StringComparison.Ordinal) ? null : copy;
+            return !single && (string.Equals(copy[0][0], copy[1][0], StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(copy[0][1], copy[1][1], StringComparison.OrdinalIgnoreCase)) ? null : copy;
         }
 
         private static void ApplyOpinion(OpinionResult result)
         {
             if (!OpinionEngine.CanWrite(SiliconEraWorldPlugin.GetMainCached()) ||
                 !SiliconEraWorldPlugin.CfgLlmEnabled.Value || !SiliconEraWorldPlugin.CfgLlmDynamicOpinion.Value ||
+                !string.Equals(result.Language, DetectActiveLang(), StringComparison.OrdinalIgnoreCase) ||
                 (result.Player != null && !WorldState.Feed.Contains(result.Player)) ||
                 !WorldState.Feed.Contains(result.Investor)) return;
-            if (result.Player != null)
-            {
-                result.Player.Title = result.Copy[0];
-                result.Player.Body = result.Copy[1];
-                result.Player.OpinionLanguage = result.Language;
-                result.Player.FromLlm = true;
-            }
-            result.Investor.Title = result.Copy[2];
-            result.Investor.Body = result.Copy[3];
-            result.Investor.OpinionLanguage = result.Language;
-            result.Investor.FromLlm = true;
+            if (result.Player != null) ApplyThread(result.Player, result.Copy[0], result.Language);
+            ApplyThread(result.Investor, result.Copy[1], result.Language);
             OpinionEngine.Touch();
+        }
+
+        private static void ApplyThread(CommunityPost post, string[] copy, string language)
+        {
+            post.Title = copy[0];
+            post.Body = copy[1];
+            post.OpinionLanguage = language;
+            post.FromLlm = true;
+            OpinionEngine.ApplyGeneratedReplies(post, copy);
         }
 
         internal static void TestConnectionAsync()

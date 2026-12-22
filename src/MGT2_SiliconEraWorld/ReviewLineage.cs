@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -12,15 +12,15 @@ namespace Mgt2SiliconEraWorld
         private static readonly FieldInfo PredecessorIdField = typeof(gameScript).GetField("vorgaengerID",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
-        private sealed class SeriesLineage
+        internal sealed class SeriesLineage
         {
-            internal gameScript Predecessor;
-            internal int Gap, ScoreDelta, Count, Best;
+            internal gameScript Predecessor, Latest;
+            internal int Gap, ScoreDelta, Count, Best, PriorBest, Root;
             internal double Average;
             internal GameStoryRecord PreviousStory, CurrentStory;
         }
 
-        private static bool IsSeriesEntry(gameScript game)
+        internal static bool IsSeriesEntry(gameScript game)
         {
             return game != null && game.portID < 0 && !game.typ_contractGame && !game.typ_bundle &&
                 !game.typ_bundleAddon && !game.typ_budget && !game.typ_goty && !game.typ_addon && !game.typ_mmoaddon;
@@ -39,7 +39,7 @@ namespace Mgt2SiliconEraWorld
             return id >= 0 && games.TryGetValue(id, out match) ? match : null;
         }
 
-        private static gameScript DirectPredecessor(gameScript game, Dictionary<int, gameScript> games)
+        internal static gameScript DirectPredecessor(gameScript game, Dictionary<int, gameScript> games)
         {
             if (game.script_vorgaenger != null && game.script_vorgaenger != game) return game.script_vorgaenger;
             var predecessor = PredecessorIdField == null ? null : FindEntry(games, (int)PredecessorIdField.GetValue(game));
@@ -47,7 +47,7 @@ namespace Mgt2SiliconEraWorld
             return game.typ_nachfolger || game.typ_remaster || game.typ_spinoff ? FindEntry(games, game.originalGameID) : null;
         }
 
-        private static int SeriesRoot(gameScript game, Dictionary<int, gameScript> games, HashSet<int> visited)
+        internal static int SeriesRoot(gameScript game, Dictionary<int, gameScript> games, HashSet<int> visited)
         {
             visited.Clear();
             while (game != null && visited.Add(game.myID))
@@ -75,9 +75,8 @@ namespace Mgt2SiliconEraWorld
             return order;
         }
 
-        private static SeriesLineage BuildSeriesLineage(mainScript main, gameScript current, int year, int month)
+        internal static Dictionary<int, gameScript> SeriesGames(mainScript main, gameScript current)
         {
-            if (main == null || !IsSeriesEntry(current)) return null;
             var games = new Dictionary<int, gameScript>();
             if (main.games_ != null && main.games_.arrayGamesScripts != null)
                 foreach (gameScript game in main.games_.arrayGamesScripts)
@@ -87,6 +86,14 @@ namespace Mgt2SiliconEraWorld
             if (direct != null && direct != current) games[direct.myID] = direct;
             if (current.script_mainIP != null && current.script_mainIP != current)
                 games[current.script_mainIP.myID] = current.script_mainIP;
+            return games;
+        }
+
+        internal static SeriesLineage BuildSeriesLineage(mainScript main, gameScript current, int year, int month)
+        {
+            if (main == null || !IsSeriesEntry(current)) return null;
+            var games = SeriesGames(main, current);
+            var direct = DirectPredecessor(current, games);
             var visited = new HashSet<int>();
             int root = SeriesRoot(current, games, visited);
             int directRoot = direct == null ? root : SeriesRoot(direct, games, visited);
@@ -104,6 +111,9 @@ namespace Mgt2SiliconEraWorld
                 sum += game.reviewTotal;
             }
             if (latest == null) return null;
+            result.Latest = latest;
+            result.Root = root;
+            result.PriorBest = result.Best;
             result.Predecessor = direct != null && direct.myID != current.myID && IsReleasedEntry(direct, year, month) ? direct : latest;
             result.Gap = year - latest.date_year - (month < latest.date_month ? 1 : 0);
             result.ScoreDelta = current.reviewTotal - result.Predecessor.reviewTotal;

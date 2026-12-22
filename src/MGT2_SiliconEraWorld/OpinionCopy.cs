@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -143,6 +143,7 @@ namespace Mgt2SiliconEraWorld
             result.Add("creator.viral", new Article { Title = "{0} 二创刷屏", EnglishTitle = "Fan clips of {0} take off", Perspectives = new[] { "主播还在通宵，玩家已经剪出了十种玩法。", "The stream is still going and fans have already clipped ten ways to play.", "{0} 的 {1} 霸屏了！谁昨晚劝我止盈的？出来聊聊！", "{0} is everywhere thanks to {1}! Who told me to take profits last night? Let’s talk." } });
             result.Add("creator.direct", new Article { Title = "工作室直面会 · {0}", EnglishTitle = "Studio Direct · {0}", Perspectives = new[] { "发布会看完了，下一步该把试玩版放出来了吧？", "Great reveal. Can we have a playable demo now?", "{0} 刚亮出 {1}。我明明来挑毛病，怎么又开始盼开盘了？", "{0} just showed {1}. I came to nitpick. Why am I counting down to the opening bell?" } });
             result.Add("creator.invest", new Article { Title = "创作者合作升至 {0} 级", EnglishTitle = "Creator partnership reaches level {0}", Perspectives = new[] { "希望小主播也有机会试到新作。", "Hope the smaller channels get early access too.", "{0} 把直播合作升到 {1} 级。会员分成快点到账，我先把计算器拿出来！", "{0} took streaming to level {1}. Bring on that membership money. I’ve got my calculator ready!" } });
+            AddCommunityArticles(result);
             return result;
         }
 

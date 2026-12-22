@@ -1,4 +1,4 @@
-﻿# Changelog / 更新说明 — Mad Games Tycoon 2 · Silicon Era (《疯狂游戏大亨 2 · 硅谷纪元》)
+# Changelog / 更新说明 — Mad Games Tycoon 2 · Silicon Era (《疯狂游戏大亨 2 · 硅谷纪元》)
 
 > **Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79** (由 NexusMods: zjjans、GitHub: Enzo-122、hhx79 提供)
 > Built upon [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
@@ -9,6 +9,92 @@
 
 ---
 
+
+## v2.0.2 · 大存档与业务附档热修 / Large saves and business data recovery
+
+解决 32 位游戏反复打开存档和读档列表时，由于整份读取大存档而导致的内存不足和正常槽位误显示为空的问题。现在每份主档只探测 16 字节文件头，槽位名称和版本信息按需限量读取与缓存。单个损坏槽不再中断其他槽位的刷新。
+
+单机覆盖保存先写临时文件，写完再替换原档。笔记本、显卡与 AI 附档优先按原哈希校验。遇到保存中断或单独还原主档时，系统会检查原件和备份，只恢复结构有效、含业务数据且最多领先主档四周的记录。恢复前保留原件，成功后请核对机型、显卡库存和模型，再手动保存到原槽。若附档时间较新，请先让游戏时间追上。无法安全恢复时，系统会阻止空数据覆盖该附档，请还原同一次备份。
+
+无需新开档。保留 v2.0.1 退出崩溃修复和 v2.0.0 全部玩法。联机不执行哈希自愈。升级前请完整备份存档与配置，退出游戏后将整合包解压到 Steam 游戏根目录。感谢 NexusMods: shiqian114 提供大存档内存诊断。
+
+Silicon Era v2.0.2 · Large saves and business data recovery
+
+The save and load menus no longer read entire saves just to identify occupied slots. A 16-byte check and a bounded metadata cache reduce memory use in the 32-bit game. One unreadable slot no longer stops the rest of the list from loading.
+
+Single-player overwrites now finish writing a temporary save before replacing the previous file. Laptop, GPU and AI data still use strict hash checks first. If a save was interrupted or restored on its own, the fallback checks the sidecar and its backup. It accepts valid business data at most four weeks ahead of the main save and preserves the original files. Check your models and inventory, then save manually to the same slot. If the data is ahead, wait for the game date to catch up. When recovery is unsafe, the affected sidecar is protected against an empty overwrite. Restore the matched backup set.
+
+Continue your existing save. All v2.0.0 features and the v2.0.1 shutdown fix are included. Hash recovery is disabled in multiplayer. Close the game and back up saves and custom settings before extracting to the Steam game folder. Thanks to NexusMods: shiqian114 for the large-save memory diagnosis.
+
+### 手动备份与还原 / Back up and restore a slot
+
+完全退出游戏。N 是文件名中的数字，按同一个 N、同一次保存成套备份。可直接复制下列两个目录到带日期的备份文件夹，保留子目录和文件名。
+Close the game. N is the number in the filename. Keep every file from the same slot and save generation together. Back up both locations, including their subfolders.
+
+- 在 %USERPROFILE%\AppData\LocalLow\Eggcode\Mad Games Tycoon 2\ 中，保留 savegameN.sav（主档 / main save）、laptopbiz_savegameN.json（笔记本 / laptops）、savegameN.industry.json（显卡、AI 和运营 / GPUs, AI and operations）。同时保留同槽的 .bak、.pre_recover.bak、股市和其他伴随文件。Keep all backups, stock data and other sidecars for that slot.
+- 游戏根目录 / Game folder → BepInEx\config\ 中，按实际存在的文件保留 SiliconEraWorld_Saves\slot_N.tsv、SiliconEraOps_Saves\slot_N.tsv、HardwareSuite_Saves\slot_N.json，以及其他 `*_Saves\slot_N.*` 和 .bak。Keep all matching slot files and backups under these folders.
+
+还原时先另存现有文件，再将同一批备份放回相同路径和槽号。请勿把不同公司的同号文件拼在一起。时间与结构匹配不能证明它们来自同一家公司。仅需严格校验时，在 BepInEx\config\mgt2.siliconerabalance.cfg 的 [SaveRecovery] 中设 EnableSidecarHashRecovery = false。恢复前原件后缀为 .pre_recover.bak。主附档和 .bak 对齐后也请保留这份原件。
+Before restoring, make a separate copy of the current files. Restore the matching set to the original paths and slot number. Do not mix companies. A compatible date and structure alone cannot prove ownership. For strict matching only, set EnableSidecarHashRecovery = false under [SaveRecovery] in BepInEx\config\mgt2.siliconerabalance.cfg. Keep the original .pre_recover.bak even after saving again.
+
+32 位游戏建议轮换两个以上槽位，保留足够空间写入新主档和备份，保存结束后再退出。列表检查不等于完整性检查。进入世界仍要载入全部模拟数据，特别大的存档仍受 32 位地址空间约束。
+Rotate at least two slots, leave room for the new save and backups, and wait for saving to finish before quitting. Listing a file does not verify its entire contents. Loading the full simulation still uses the game's 32-bit address space.
+
+## v2.0.1 · 退出游戏稳定性热修 / Exit crash hotfix
+
+硅谷纪元 v2.0.1 · 退出游戏稳定性热修
+
+修复部分玩家从主菜单退出或关闭游戏窗口时出现的 0xC0000005 崩溃。问题出在加载器对 32 位 Unity Mono 程序集字段位置的判断。现在会在首次使用时识别实际布局，保留游戏正常的保存与退出清理流程。
+
+完整保留 v2.0.0 的玩法、平衡、界面、快捷键与存档格式。无需新开档。玩法插件仍显示 2.0.0，修复位于 BepInEx/core/MonoMod.Utils.dll。
+
+升级前请完全退出游戏，备份存档、伴随文件和自定义配置。将完整包解压到 Steam 游戏根目录并允许覆盖。已经安装纯净 v2.0.0 的玩家也可仅覆盖上述 DLL。只复制 plugins 文件夹不会安装本次修复。请勿再用旧版加载器覆盖该文件。
+
+Silicon Era v2.0.1 · Exit crash hotfix
+
+Fixed a 0xC0000005 crash when quitting from the main menu or closing the game window. The loader now detects the assembly layout used by 32-bit Unity Mono on first use. Normal save and shutdown routines remain intact.
+
+All v2.0.0 gameplay, balance, UI, shortcuts and save formats are unchanged. You can continue your existing save. Gameplay plugins still report 2.0.0. The fix is in BepInEx/core/MonoMod.Utils.dll.
+
+Close the game and back up your saves, sidecar files and custom settings. Extract the complete pack into the Steam game folder and allow overwrites. If you already have the unmodified v2.0.0 pack, you can replace just the DLL above. Copying only the plugins folder will miss this fix. Reinstalling the old loader will undo it.
+
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+MonoMod compatibility backport · https://github.com/MonoMod/MonoMod/pull/330
+
+---
+
+## v2.0.0 · 深度重塑 / From independent studio to tech group
+
+硅谷纪元 v2.0.0 · 从独立工作室到科技集团
+
+1. 打开硅谷纪元快捷菜单或公司统计页的「福布斯财富榜」，切换企业和掌门人排名。每周比较现金与股权、根 IP、硬件与商城、全资子公司四类资产。首次进入前 20、前 10、前 5 或登顶时，可接受封面专访或专注研发。掌门人榜按时代与模拟持股估值，金额为游戏数据。
+2. Ctrl+Shift+F 管理上市公司股本。支持 1 拆 2、3、5、10 和 2、5、10 合 1。开市才能执行，冷却 24 周。拆股后股价至少 $1，合股后至少保留 10 万股。挂单不能换成整股时，先撤销相关委托。
+3. Ctrl+Shift+W 展开玩家论坛和股吧热评。高分新作在第 2–6 周可能被挖出彩蛋，可由官方回应。停售三年的经典作品可能收到重发请愿。承诺后须在 144 周内推出符合条件的作品，失约会损失好感，不回应不会受罚。
+4. 沉寂 8、12、18 年的系列分档回归。前作有口碑或 IP 声望，立项就能获得期待。新作至少 80 分且没有大幅退步，可获十周销量加成。低于 68 分或落后前作至少 15 分，会损失粉丝、声望和销量。
+5. 2015 年起，在 AI 窗口的「企业合同与伦理」接单。训练和既有业务优先消耗算力，只有余量能用于交付。缺交没有当周分成，还会损害客户关系。季度排名影响合同价格与技术资产估值。手作认证、透明分成和全栈 AI 各有成本与风险。
+6. Ctrl+Shift+S 可主动加入集团或接受收购。注资先结清战略股东，加入后获得渠道支持、紧急信用和招牌 IP 合作机会。母公司分走周净利的 25%–35%，并考核新作。赎身按当前估值的 1.5 倍与签约注资总额取高，再偿还已用信用。
+
+安装前退出游戏并备份存档和模组配置，将完整包解压到同版 Steam 游戏根目录。无需旧版整合包。新经营操作仅限单机，联机只读。个人大模型可选，离线也有跟帖。沿用 v1.9.1 伴随存档，回退前请恢复对应版本的存档备份。
+
+已知问题：返回主菜单后退出桌面仍可能触发 Mono 原生异常，请在退出前正常存档。
+
+Silicon Era v2.0.0 · From independent studio to tech group
+
+1. Open Forbes from the Silicon Era launcher or company statistics. Compare companies and executives each week. Cash and equity, original IP, technology and stores, and wholly owned subsidiaries are shown separately. Top 20, 10, 5 and first place unlock cover interviews. Executive wealth uses era-specific profiles and estimated stakes in the game.
+2. Manage listed capital with Ctrl+Shift+F. Split shares 2, 3, 5 or 10 ways, or consolidate 2, 5 or 10 shares into one. The market must be open. A 24-week cooldown applies. Keep the new price at $1 or higher after splits and at least 100,000 shares after consolidation. Cancel orders that would leave fractional lots.
+3. Expand replies in the community and investor forums with Ctrl+Shift+W. Fans may discover secrets in well-reviewed games during weeks 2–6. Respond to a petition for a classic off the market for three years and you have 144 weeks to release a qualifying follow-up. Silence carries no penalty.
+4. Dormant series can return after 8, 12 or 18 years. A strong legacy creates early hype. A score of 80 or better can boost sales for ten weeks. Scoring below 68 or losing at least 15 points against the previous entry costs fans, IP reputation and sales.
+5. From 2015, use Contracts & Ethics in the AI window. Enterprise orders consume spare capacity after existing work. Missed deliveries cost income and client trust. Quarterly rankings affect contract premiums and tech valuations. Choose handcrafted production, revenue sharing or full-stack AI.
+6. Use Ctrl+Shift+S to approach a parent or accept an offer. Existing investors are settled first. Gain distribution, emergency credit and flagship IP opportunities in exchange for 25–35% of weekly profits and board targets. Buying back independence costs the higher of 1.5 times current valuation or the original gross investment, plus credit drawn.
+
+Exit the game and back up saves and configuration before extracting this standalone mod pack into the matching Steam game folder. New management actions are single-player only. Multiplayer is read-only for these features. Forum replies work offline. Existing v1.9.1 sidecars load with defaults. Restore matching backups before downgrading.
+
+Known issue: exiting to the desktop after returning to the main menu can still trigger a native Mono crash. Save before quitting.
+
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+特别感谢 / Special thanks to NexusMods: shiqian114
+
+---
 
 ## v1.9.1 · 七项体验修复 / Seven gameplay fixes
 

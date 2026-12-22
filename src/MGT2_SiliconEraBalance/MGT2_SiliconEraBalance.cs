@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Mgt2SiliconEraBalance
 {
-    // Mad Games Tycoon 2 - Silicon Era v1.9.1 Gameplay, Hardware & Valuation Rebalance
+    // Mad Games Tycoon 2 - Silicon Era v2.0.2 Gameplay, Hardware & Valuation Rebalance
     // Provided by NexusMods: zjjans | GitHub: Enzo-122, hhx79
     //
     // 1. Console & Handheld Release Fix (Defense-in-Depth):
@@ -31,7 +31,7 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.9.1")]
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "2.0.2")]
     public sealed partial class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -121,7 +121,14 @@ namespace Mgt2SiliconEraBalance
                 "Strengthens GPU ecosystem PC game sales demand (up to +40%), in-house GPU driver quality bonus, and studio hardware/AI hype synergy.");
             CfgAutoStandardCurrencyForNonChinese = Config.Bind("Display", "AutoStandardCurrencyForNonChinese", true,
                 "Automatically ensures 4-digit Chinese currency grouping (100,0000) from MGT2.plugin.modification is disabled when playing in non-Chinese languages, restoring standard 3-digit (1,000,000) formatting.");
+            SidecarRecoveryGuard.Bind(Config);
+            SlotWriteGuard.Install(_harmony);
             BindIpValuation();
+        }
+
+        private void Update()
+        {
+            SidecarRecoveryGuard.ShowPendingNews();
         }
 
         private void Start()
@@ -129,6 +136,8 @@ namespace Mgt2SiliconEraBalance
             CacheVanillaReflection();
             CacheModReflection();
             InstallSessionGuards();
+            try { SidecarRecoveryGuard.Install(_harmony); }
+            catch (Exception ex) { Log.LogWarning("Could not install sidecar recovery: " + ex); }
 
             if (CfgAutoStandardCurrencyForNonChinese.Value)
                 EnsureStandardCurrencyIfNonChinese();
@@ -155,7 +164,7 @@ namespace Mgt2SiliconEraBalance
                 Log.LogWarning("Could not install StockRepair: " + ex);
             }
 
-            Log.LogInfo("MGT2 Silicon Era Balance 1.9.1 active (applied " + patched + " patches: ConsoleFix="
+            Log.LogInfo("MGT2 Silicon Era Balance 2.0.2 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
                 + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value
                 + ", LaptopCooling=" + CfgEnableLaptopCooling.Value + ", LaptopTech=" + CfgEnableLaptopTechCalibration.Value

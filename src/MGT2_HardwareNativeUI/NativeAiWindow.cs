@@ -22,7 +22,7 @@ namespace Mgt2HardwareNativeUI
         private static Text _noticeText;
         private static Button[] _tabBtns;
 
-        private static int _tab; // 0=Overview, 1=AI, 2=Acquisitions
+        private static int _tab; // 0=Overview, 1=AI, 2=Acquisitions, 3=Enterprise
         private static string _modelName = "新一代模型";
         private static int _modelTier;
         private static string _notice = "";
@@ -42,7 +42,7 @@ namespace Mgt2HardwareNativeUI
         internal static void Open(int initialTab)
         {
             if (!NativeThemeKit.EnsureReady()) return;
-            _tab = Math.Max(0, Math.Min(2, initialTab));
+            _tab = Math.Max(0, Math.Min(3, initialTab));
             _notice = "";
             EnsureShell();
             if (!_root.activeSelf)
@@ -87,9 +87,9 @@ namespace Mgt2HardwareNativeUI
             var tabRow = MakeRow(content, 6f);
             var tle = UiPool.Add<LayoutElement>(tabRow);
             tle.minHeight = 34f; tle.preferredHeight = 34f; tle.flexibleHeight = 0f;
-            _tabBtns = new Button[3];
-            string[] names = { "经营总览", "AI 模型与算力机房", "收购协同" };
-            for (int i = 0; i < 3; i++)
+            _tabBtns = new Button[4];
+            string[] names = { "经营总览", "AI 模型与算力机房", "收购协同", "企业合同与伦理" };
+            for (int i = 0; i < names.Length; i++)
             {
                 int idx = i;
                 _tabBtns[i] = NativeThemeKit.CreateButton(tabRow.transform, names[i], NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate { _tab = idx; _notice = ""; Rebuild(); }, -1f, 34f, 14);
@@ -123,7 +123,7 @@ namespace Mgt2HardwareNativeUI
         {
             if (!_root || !_bodyParent) return;
             var key = NativeHardwareKeys.Start(2);
-            key.Add(_tab); key.Add(_modelTier); key.Add(_notice);
+            key.Add(_tab); if ((_tab==3 || _tab==1) && Revision!=null) key.Add(Revision()); key.Add(_modelTier); key.Add(_notice);
             var cashMain=NativeThemeKit.Main;
             if (_hasUiKey && _lastUiKey == key.Value)
             {
@@ -167,7 +167,59 @@ namespace Mgt2HardwareNativeUI
             {
                 if (_tab == 0) BuildOverviewTab(snap);
                 else if (_tab == 1) BuildAiTab(snap);
-                else BuildAcquisitionsTab(snap);
+                else if (_tab==2) BuildAcquisitionsTab(snap);
+                else BuildEnterpriseTab();
+            }
+        }
+
+        private static readonly Type Enterprise=Type.GetType("Mgt2SiliconEraWorld.AiEcosystemEngine, MGT2_SiliconEraWorld",false);
+        private static readonly Func<int> Revision=Connect<Func<int>>("UiRevision");
+        private static readonly Func<string[]> Snapshot=Connect<Func<string[]>>("Dashboard");
+        private static readonly Func<int,string> Command=Connect<Func<int,string>>("Execute");
+        private static T Connect<T>(string method) where T:class
+        {
+            return Enterprise==null ? null : Delegate.CreateDelegate(typeof(T), Enterprise,method,false,false) as T;
+        }
+        private static void Choose(int id)
+        {
+            if(Command==null)return;
+            _notice=Command(id);Rebuild();
+        }
+        private static void BuildEnterpriseTab()
+        {
+            var data=Snapshot==null?null:Snapshot();
+            if(data==null || data.Length<5 || NativeThemeKit.Main.year<2015)
+            {
+                NativeThemeKit.CreateBanner(_bodyParent,"2015 年起开放企业 AI 合同。",NativeThemeKit.ColInfoBg,NativeThemeKit.ColInfoText);
+                return;
+            }
+            var panel=NativeThemeKit.CreatePanel(_bodyParent,NativeThemeKit.ColCardBg,true);
+            var group=UiPool.Add<VerticalLayoutGroup>(panel);
+            if(UiPool.NeedsLayout(panel))group.padding=new RectOffset(12,12,10,10);
+            group.spacing=9;group.childControlWidth=true;group.childControlHeight=true;group.childForceExpandHeight=false;
+            NativeThemeKit.CreateText(panel.transform,data[2],15,FontStyle.Bold,NativeThemeKit.ColTextDark);
+            NativeThemeKit.CreateText(panel.transform,data[3],14,FontStyle.Normal,NativeThemeKit.ColTextDark);
+            var bar=MakeRow(panel.transform,6f);
+            string[] names={"人工匠心认证","透明署名与分成","全栈 AI 工业化"};
+            for(int i=0;i<3;i++)
+            {
+                int index=i;bool active=data[0]==i.ToString();
+                var btn=NativeThemeKit.CreateButton(bar.transform,names[i],active?NativeThemeKit.ColBtnActive:NativeThemeKit.ColBtnNormal,
+                    active?Color.white:NativeThemeKit.ColTextDark,delegate{Choose(index);},-1,36,14);
+                btn.interactable=data[1]=="1";
+            }
+            NativeThemeKit.CreateText(panel.transform,data[4],14,FontStyle.Normal,NativeThemeKit.ColInfoText);
+            NativeThemeKit.CreateText(panel.transform,"签约前请留足算力和现金。缺交当周没有收入，客户关系下降。",13,FontStyle.Normal,NativeThemeKit.ColTextMuted);
+            if(data.Length==5)NativeThemeKit.CreateText(panel.transform,"模型上线后，订单每 6–10 周刷新。",14,FontStyle.Normal,NativeThemeKit.ColTextDark);
+            for(int i=5;i+1<data.Length;i+=2)
+            {
+                int id=int.Parse(data[i]);
+                var row=MakeRow(panel.transform,8f);
+                var label=NativeThemeKit.CreateText(row.transform,data[i+1],14,FontStyle.Bold,NativeThemeKit.ColTextDark);
+                UiPool.Add<LayoutElement>(label).flexibleWidth=1;
+                var btn=NativeThemeKit.CreateButton(row.transform,id<0?"履行中":"签约",NativeThemeKit.ColBtnGreen,Color.white,
+                    delegate{Choose(id);},108,40,14);
+                btn.interactable=id>=0 && data[1]=="1";
             }
         }
 

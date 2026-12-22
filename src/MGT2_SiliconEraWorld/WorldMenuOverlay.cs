@@ -16,6 +16,7 @@ namespace Mgt2SiliconEraWorld
             internal Canvas Canvas;
             internal RectTransform Button;
             internal Text Caption;
+            internal RankingEntryDrag Drag;
             internal string Name, Label;
             internal UnityAction Action;
         }
@@ -43,7 +44,7 @@ namespace Mgt2SiliconEraWorld
         private static int Row(string name)
         {
             if (name == "SE_NextGenResearch") return 2;
-            if (name == "SE_StoryChronicle") return 1;
+            if (name == "SE_StoryChronicle" || name == "SE_Forbes") return 1;
             if (name == "SE_Optimization" || name == "SE_DevOptimization") return 1;
             return 0;
         }
@@ -52,7 +53,7 @@ namespace Mgt2SiliconEraWorld
         {
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + .15f;
-            bool blocked = NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen;
+            bool blocked = NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || ForbesRankingWindow.IsOpen || FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen;
             for (int i = Entries.Count - 1; i >= 0; i--)
             {
                 Entry entry = Entries[i];
@@ -76,6 +77,7 @@ namespace Mgt2SiliconEraWorld
                     GameObject go = new GameObject(entry.Name, typeof(RectTransform), typeof(Image), typeof(Button));
                     entry.Button = (RectTransform)go.transform;
                     entry.Button.SetParent(canvas, false);
+                    if(entry.Name=="SE_Forbes") entry.Drag=go.AddComponent<RankingEntryDrag>();
                     entry.Button.anchorMin = entry.Button.anchorMax = canvas.pivot;
                     entry.Button.pivot = new Vector2(.5f, .5f);
                     Image image = go.GetComponent<Image>();
@@ -115,6 +117,7 @@ namespace Mgt2SiliconEraWorld
                 if (lo.x - bounds.xMin >= width + 8f) x = lo.x - 8f - width * .5f;
                 else if (bounds.xMax - hi.x >= width + 8f) x = hi.x + 8f + width * .5f;
                 else x = bounds.xMax - width * .5f - 8f;
+                if(entry.Drag && entry.Drag.Moved){x=entry.Button.localPosition.x;y=entry.Button.localPosition.y;}
                 entry.Button.sizeDelta = new Vector2(width, height);
                 entry.Button.localPosition = new Vector3(
                     Mathf.Clamp(x, bounds.xMin + width * .5f + 8f, bounds.xMax - width * .5f - 8f),
@@ -124,6 +127,26 @@ namespace Mgt2SiliconEraWorld
                     entry.Button.gameObject.SetActive(true);
                     entry.Button.SetAsLastSibling();
                 }
+            }
+        }
+    }
+
+    internal sealed class RankingEntryDrag : MonoBehaviour, UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler
+    {
+        internal bool Moved;
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData ev)
+        {
+            ev.eligibleForClick=false;Moved=true;
+        }
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData ev)
+        {
+            var panel=transform.parent as RectTransform;
+            if(!panel)return;
+            Vector2 mouse;
+            if(RectTransformUtility.ScreenPointToLocalPointInRectangle(panel,ev.position,ev.pressEventCamera,out mouse))
+            {
+                var bounds=panel.rect;
+                transform.localPosition=new Vector3(Mathf.Clamp(mouse.x,bounds.xMin+90,bounds.xMax-90),Mathf.Clamp(mouse.y,bounds.yMin+20,bounds.yMax-20),0);
             }
         }
     }

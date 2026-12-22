@@ -2083,3 +2083,241 @@ IP 信任加成 +{0} 个百分点	IP trust bonus +{0} pp
 老K（观望玩家）	K (cautious buyer)
 重制《{0}》的难题是把体验打磨好，同时保留当年让人记住它的节奏。	The challenge in remastering {0} is polishing the experience while retaining the pacing that made it memorable.
 评价这部外传，要看熟悉《{0}》的玩家能否找到共同的世界观，新玩家能否独立读懂。	This spin-off needs a recognizable setting for fans of {0} and a story newcomers can follow on its own.
+要约已结束	Offer closed
+并购要约	Takeover offer
+并入集团	Joined group
+重获独立	Independent again
+董事会施压	Board pressure
+研发补贴	R&D grant
+紧急授信	Emergency credit
+联合开发	Co-development
+先清偿战略股东，周净利上缴 35%。	Strategic investors are settled first. The parent takes 35% of weekly profit.
+连续考核失败，集团暂停宣发。	Repeated misses. The group has suspended marketing.
+接受并购	Accept takeover
+公开致歉	Issue apology
+拒绝要约	Decline offer
+专注研发	Focus on R&D
+暂不表态	Defer
+画师质疑训练来源	Artists challenge training sources
+玩家发起抵制，最近十二周有 90 分新作可凭品质回应。	Players are boycotting. A 90+ release in the last 12 weeks can win them back.
+版权和解	Settle rights claim
+让作品说话	Let the game speak
+承担抵制	Face the boycott
+当前仅可查看。	Read only.
+资金不足	Insufficient funds
+手作认证期间，美术与核心辅助暂停。	Handcrafted mode pauses AI art and core assistance.
+企业客户	Enterprise client
+角色对话内核	NPC dialogue
+多语本地化管线	Multilingual localization
+电竞反作弊识别	Esports anti-cheat
+请先完成模型训练。	Finish training a model first.
+路线调整后需执行满四周。	Keep each policy for at least four weeks.
+经营路线已切换。	Policy changed.
+订单已失效或有合同尚未完成。	Order expired or contract still active.
+模型、闲置算力或现金不足。	Check model tier, spare compute and cash.
+合同已签署，按周验收。	Signed. Deliveries are checked weekly.
+季度排名 {0}  ·  合同溢价 {1:P0}  ·  闲置算力 {2}  ·  距换单 {3} 周	Quarterly rank {0} · Premium {1:P0} · Idle compute {2} · Refresh in {3}w
+上周新增收入 $ {0:N0}  ·  支出 $ {1:N0}  ·  交付算力 {2}  ·  缺交 {3} 周	Extra income $ {0:N0} · Costs $ {1:N0} · Compute supplied {2} · Missed {3}w
+本周分成已付，版权风险已降低。	Royalties paid this week. Lower copyright risk.
+核心研发提速，算力增收，可能引发抵制。	Faster core development and higher income, with boycott risk.
+分成按收入的 2.5% 加 $2,000 收取，欠付时无保护。	Royalties cost 2.5% of sales plus $2,000. No protection if unpaid.
+{0} · {1}  |  T{2} · {3} 算力 · {4} 周  |  每周 $ {5:N0} − $ {6:N0}	{0} · {1}  |  T{2} · {3} compute · {4}w  |  Weekly $ {5:N0} − $ {6:N0}
+福布斯财富榜	Forbes Wealth Ranking
+企业合同与伦理	Contracts & ethics
+2015 年起开放企业 AI 合同。	Enterprise AI contracts open in 2015.
+人工匠心认证	Handcrafted
+透明署名与分成	Credit & royalties
+全栈 AI 工业化	Full-stack AI
+签约前请留足算力和现金。缺交当周没有收入，客户关系下降。	Reserve compute and cash. Missed deliveries earn nothing and hurt client relations.
+模型上线后，订单每 6–10 周刷新。	Orders refresh every 6–10 weeks after your model goes live.
+履行中	Active
+签约	Sign
+请选择经营路线。每次选择至少维持四周。	Choose a policy for at least four weeks.
+福布斯全球财富榜	Forbes Global Wealth Rankings
+全球游戏与科技帝国榜	Global Gaming & Tech Empires
+传奇掌门人富豪榜	Industry Leaders
+掌门人身价按持股估算	Executive wealth is estimated from equity
+榜单每游戏周更新	Updated every in-game week
+你的排名 #{0} · 净资产 {1}	Your rank #{0} · Net worth {1}
+当前位居榜首	Leading the rankings
+距上一名 {0}	Gap to next rank {0}
+现金与股权	Cash & equity
+IP 组合	IP portfolio
+硬件与商城	Hardware & storefront
+全资子公司	Wholly owned subsidiaries
+玩家公司	Player company
+玩家 CEO	Player CEO
+平台巨头	Platform giant
+游戏开发商	Game developer
+游戏发行商	Game publisher
+福布斯封面专访	Forbes cover interview
+{0} 跃升至全球财富榜第 {1} 名，编辑部向你发来封面专访邀请。	{0} reached No. {1} in the global wealth rankings. Forbes invites you to a cover interview.
+接受专访：在售作品热度与品牌好感提升	Accept: boost hype and brand goodwill
+谢绝专访：专注研发，提升团队稳定度	Decline: focus on development and team morale
+封面专访带来 +10 在售热度和 3,000 名新粉丝。	The cover interview brings +10 hype for current titles and 3,000 new fans.
+研发团队获得 +12 士气。	The development team gains +12 morale.
+玩家股本管理	Manage share capital
+1 拆 {0}	1 into {0}
+{0} 合 1	{0} into 1
+复权后股价 {0} · 总股本 {1} · 玩家持有 {2}	Adjusted price {0} · Shares outstanding {1} · You hold {2}
+剩余冷却 {0} 周	Cooldown: {0} weeks left
+确认调整股本	Confirm capital adjustment
+执行拆股或合股	Split or consolidate shares
+请选择有效的拆合股比例	Select a valid split ratio
+股市行情尚未就绪	Market data is loading
+公司上市后可管理股本	A listing is required to manage share capital
+合股后须保留至少 100,000 股	At least 100,000 shares must remain after consolidation
+拆股后股价不得低于 $1.00	Shares must trade at $1.00 or more after the split
+股本超出安全范围	Share capital exceeds supported limits
+休市中，开市后可执行	Market closed. Try again when it opens.
+拆合股冷却中	Waiting period in effect
+挂单数量或价格超出安全范围	Adjusted order size or price exceeds supported limits
+交易所未执行股本调整	The exchange did not adjust share capital
+股本调整已完成	Capital adjustment complete
+{0} 完成 {1} 股本调整	{0} completes a {1} capital adjustment
+挂单股数无法整除，请先撤销相关挂单	Open orders must divide into whole shares. Cancel the affected orders first.
+母公司与赎身	Parent & Buyout
+母公司持有期间不可邀请战略股东。	Strategic investment is unavailable under a parent company.
+{0} · 估值 {1} · 关系 {2:0} · 到账 {3}	{0} · Valuation {1} · Relations {2:0} · Net proceeds {3}
+{0} 的全资子公司	Wholly owned by {0}
+{0} 的溢价要约 · 剩余 {1} 周 · 到账 {2}	Premium offer from {0} · {1} weeks left · Net proceeds {2}
+《{0}》联动授权还有 {1} 周刷新。	{0} crossover license renews in {1} weeks.
+《{0}》已获《{1}》联动授权，首发额外热度 +12。	{0} has a {1} crossover license. Launch hype +12.
+《{0}》与《{1}》联合开发 · 首发额外热度 +12	{0} × {1} crossover · Launch hype +12
+本期无法申请母公司 IP 联动。	A parent IP crossover is currently unavailable.
+并购要约已失效。	The acquisition offer has expired.
+当前无法签署母公司协议。	The affiliation agreement cannot be signed right now.
+当前暂无符合条件的母公司。	No eligible parent companies are available.
+董事会考核 · {0} · 剩余 {1} 周 · 研发补贴 {2}	Board target · {0} · {1} weeks left · R&D grant {2}
+独立工作室	Independent studio
+发售一部评分至少 78% 的新作	Release a new title rated at least 78%
+该厂商不符合并购条件。	This company does not qualify for the acquisition.
+管理层收购	Management buyout
+接受并购要约	Accept offer
+近期已结束母公司协议，请等待冷却。	The previous affiliation ended recently. Wait before applying again.
+拒绝后本次要约失效。	Declining closes this offer.
+距离可再次提案还有 {0} 周。	You can propose another deal in {0} weeks.
+可提案的母公司	Eligible parent companies
+连续未达标，董事会已暂停宣发与渠道补贴。完成下次考核可恢复。	The board suspended launch marketing and distribution support after repeated misses. Meet the next target to restore both.
+母公司将从并购款中支付 {0} 结清现有战略股东，避免重复分红。	The parent will use {0} of the proceeds to buy out your strategic shareholders.
+母公司已停止运营支持。你仍可通过管理层收购结束协议。	The parent has stopped providing operational support. A management buyout can still end the agreement.
+确认操作	Confirm action
+申请 IP 联动	Request IP crossover
+剩余无息信用额度 {0} · 赎身时归还已借款 {1}	Interest-free credit available {0} · Repayment at buyout {1}
+首发同步登陆 {0}	Launch on {0} on day one
+提交并购提案	Propose acquisition
+无限资金模式无法签署母公司协议。	Affiliation agreements are unavailable with unlimited money enabled.
+向估值至少为你 1.8 倍且关系不低于 −10 的企业提案。资金紧张或游戏爆红时，巨头也可能发来溢价要约。	Approach companies worth at least 1.8× your studio with relations of −10 or better. Cash shortages or hit releases may attract premium offers.
+协议操作已完成。	Agreement updated.
+周净盈利分红 {0}% · 上周分红 {1} · 首发热度 +{2} · 六周渠道销量 +{3}%	Weekly profit share {0}% · Last payment {1} · Launch hype +{2} · Six-week sales +{3}%
+资金不足，无法完成管理层收购。	Insufficient cash for a management buyout.
+本轮考核已达标，下一轮将在 {0} 周后开始。	Board target met. The next cycle starts in {0} weeks.
+赎身估值按当前估值的 1.50 倍计算，最低为签约注资总额 {0}。	The buyout uses 1.50× current valuation, with a floor of {0} from the original acquisition.
+含信用借款的赎身对价 {0}	Total buyout price with credit repayment {0}
+《{0}》玩家挖出隐藏彩蛋	Players find an Easter egg in {0}
+有人在《{0}》里找到了平时很容易错过的线索。考据党正在对照旧作和隐藏结局。	Fans found an easy-to-miss clue in {0} and are comparing it with older games and hidden endings.
+万人请愿 · 希望《{0}》重返货架	Fan petition to bring back {0}
+已有 {1} 人签名，希望官方推出重制、续作或复刻版。	{1} fans signed for a remake, sequel or remaster.
+听劝厂商 · 《{0}》兑现重发承诺	{0} makes good on the fan petition
+从给《{1}》签名到真的玩上《{0}》，老玩家开始翻当年的攻略了。	Fans who signed for {1} are dusting off old guides now that {0} is out.
+《{0}》的请愿承诺到期了	The promise to bring back {0} expired
+上次说等三年。我把旧攻略又背了一遍，请问下次该等几个三年？	They said three years. I know the old guide by heart. How many more three-year waits?
+经典回归 · 《{0}》时隔 {1} 年重启	A classic returns: {0} after {1} years
+老粉开始补旧作，新玩家正在问从哪一部入坑。	Longtime fans revisit old titles while newcomers ask where to start.
+时代眼泪 · 《{0}》时隔 {1} 年重启	An era returns: {0} after {1} years
+世纪复苏 · 《{0}》时隔 {1} 年重启	A generation later, {0} returns after {1} years
+爷青回 · 《{0}》以 {1} 分回归	The comeback fans wanted: {0} scores {1}
+熟悉的玩法有了新设计，老玩家也愿意带新人一起玩。	New ideas refresh familiar mechanics. Returning fans are bringing newcomers along.
+毁童年争议 · 《{0}》仅获 {1} 分	Fans question the revival: {0} scores {1}
+老玩家回头安利前作，要求制作组说清楚重启版到底改了什么。	Fans recommend the older game and demand an explanation of what changed.
+{0} 宣布拆股 · {1}	{0} announces a stock split · {1}
+拆股降低了单股门槛。现在该看看小单能不能更容易成交。	A lower share price may help smaller orders fill.
+{0} 宣布合股 · {1}	{0} announces a reverse split · {1}
+报价变了，接下来还得看成交量和经营进展。	The quote changed. Watch volume and business results next.
+{0} 刷新福布斯名次 · {1}	{0} reaches a Forbes milestone · {1}
+账面身家上了一档，大家开始争论老 IP 和新业务谁贡献更大。	Wealth rose. Investors debate whether old IP or new ventures drove it.
+{0} 公布 AI 使用方针 · {1}	{0} announces its AI policy · {1}
+玩家在问下一作会有哪些内容采用 AI，以及制作组会怎样注明。	Players want to know how the next game will use and disclose AI.
+{0} 的 AI 用法引发争议 · {1}	{0} faces scrutiny over AI use · {1}
+玩家想看署名和训练素材的来源，股民在算可能增加的法务费用。	Players ask for credits and training sources. Investors weigh legal costs.
+{0} 推进企业 AI 合同 · {1}	{0} advances an enterprise AI contract · {1}
+算力订单有了，制作组还得保证游戏研发不会被挤占。	The compute order is in. The studio must protect its game development time.
+{0} 的并购要约引发讨论 · {1}	{0}'s acquisition offer sparks debate · {1}
+玩家想知道换了东家以后，手头的项目还会不会照常发售。	Fans wonder whether ongoing projects will stay on schedule under a new owner.
+工作室加入 {0} · {1}	The studio joins {0} · {1}
+发行渠道多了，玩家开始猜哪些游戏会先得到更多宣传。	With wider distribution, fans guess which games get the bigger campaigns first.
+工作室从 {0} 赎身独立 · {1}	The studio buys back its independence from {0} · {1}
+团队重新拿回排期决定权，股民开始算赎身之后还剩多少现金。	The team controls its schedule again. Investors count the cash left after the buyout.
+{0} 加强董事会考核 · {1}	{0} increases board pressure · {1}
+渠道支持可能收紧，玩家在关心项目会不会因此改期。	Distribution support could tighten. Fans ask whether projects will slip.
+{0} 公布董事会考核结果 · {1}	{0} reports its board performance review · {1}
+玩家在看考核会怎样影响下一次发售，股吧在等预算消息。	Players watch the next launch and investors wait for budget news.
+工作室获准调用 {0} 招牌 IP · {1}	The studio gains access to a flagship IP from {0} · {1}
+粉丝已经在列角色愿望清单，股吧还在等玩法细节。	Fans are making character wish lists. Investors want gameplay details.
+{0} 启用紧急信用额度 · {1}	{0} activates emergency credit · {1}
+现金压力暂缓，股民在等下一份可以覆盖日常开支的回款。	Cash pressure eases. Investors want receipts that cover operating costs.
+工作室与 {0} 终止母公司协议 · {1}	The studio ends its parent agreement with {0} · {1}
+大家在追问退出之后哪些发行项目和资金协议还能按原计划走。	People ask which distribution and funding deals will still proceed.
+《{0}》调整发售排期 · {1}	{0} adjusts its release schedule · {1}
+玩家愿意等打磨，股民开始算推迟回款要占用多少现金。	Players will wait for polish. Investors calculate the cash tied up by the delay.
+{0} 硬件持续缺货 · {1}	{0} hardware remains in short supply · {1}
+玩家想知道补货时间，股民在盯产量和留不住的订单。	Players want a restock date. Investors watch output and missed orders.
+价值派	Value investor
+短线客	Short-term trader
+套牢老股民	Underwater veteran
+财务党	Cash-flow watcher
+空头	Bear
+系列老粉	Longtime fan
+新玩家	New player
+考据党	Lore detective
+观望买家	Wait-and-see buyer
+彩蛋考据	Easter egg hunt
+重制请愿	Remake petition
+股吧博弈	Investor debate
+神作封神	Instant classic
+续作争议	Sequel debate
+社区讨论	Community discussion
+先把短线情绪放下，我只看这事能不能变成经常性收入。	Set the trading mood aside. Can this become recurring revenue?
+等季报出来就晚了。我先盯开盘的量，没放量就不追。	The report will be too late. I watch the open and only chase real volume.
+我从上次的高点拿到现在，别一涨就对我们说解套在即。	I still hold from the last peak. One rally isn't breaking even.
+看现金流和毛利一起走。只有营收涨，利润薄了也白搭。	Watch cash flow and gross margin together. Higher sales mean little if margins thin.
+你们把最好的一种结果都算进去了，我等一次预期落空。	The best case is priced in. I'm waiting for a disappointment.
+同一块饼切得更碎或更大，先算持股比例有没有变。	Slice the same pie differently. First check whether ownership percentages changed.
+看调整后的成交额与买卖价差，单看股数会误判。	Compare adjusted turnover and spreads. Share count alone can mislead.
+我只准备小仓试一次反弹，破前低就走。	I'll try a small bounce trade and exit if it breaks the previous low.
+低点反弹得再快，也得看看离前高还有多远。	A fast bounce still leaves room to the former high.
+前面几轮高点都有人接盘，这回我先把套住的仓位减一点。	Someone bought every previous peak. I'll trim the position that's trapped me.
+市值要靠未来利润兑现，把手里的 IP 和现金一起估一遍。	Future profits justify market cap. I'd value the IP and cash together.
+首周热度只能看开局，我更想知道第八周还卖多少。	Launch week is just the start. Show me unit sales in week eight.
+把宣发和退款算进去，再看本作有多少利可以兑现。	Subtract marketing and refunds before counting profit.
+渠道和注资是好事，先把要交出去的长期分成算清楚。	Distribution and cash are welcome. Calculate the long-term revenue share first.
+只看订单会高估利润，把算力、电费和交付排期都写进模型。	Orders can overstate profit. Model compute, power and delivery dates too.
+我翻出前作存档对了三遍，这个位置确实藏着线索。	I checked the old save three times. There really is a clue there.
+会不会只是复用素材？有人能录下完整触发过程吗？	Could be reused assets. Can someone record the whole trigger?
+先别贴结局。把触发条件和对照截图放一起，我们来复现。	No spoilers yet. Post the trigger conditions and comparison shots so we can replicate it.
+我还没买，看完这串讨论反倒想亲自找一次。	I haven't bought it, but now I want to hunt for it myself.
+我签了。原来的攻略还留着，真能再玩就值了。	I signed. I kept the old guide, and it'd be worth it just to play again.
+翻新画面可以，原来的操作和配乐可别一起改掉。	Update the graphics, sure. Keep the old controls and soundtrack.
+做复刻也行，先让新人有合法渠道买到这款。	I'd take a remaster. Give newcomers a legal way to buy it.
+希望先给可玩的版本，等过几次空头承诺了。	Show a playable build first. I've waited through enough empty promises.
+当年的攻略本还在抽屉里，我就想看招牌玩法留下了多少。	The old guide is still in my drawer. How much of the signature gameplay survives?
+我没玩过前作，希望开场能把旧设定交代清楚。	I skipped the earlier game. I hope the opening explains the old lore.
+先对照玩法和关卡，再决定这次回归值不值。	Compare the mechanics and levels first. Then judge the revival.
+续作要有新东西，反复翻出旧梗我可不会买单。	A sequel needs something new. Recycled jokes won't get my money.
+我会为了工作室之前的作品多给一次机会。	I'll give the studio one more chance for its past games.
+我先等实机演示，排期和预告都当不了试玩。	I’ll wait for gameplay. Dates and trailers are no substitute for a demo.
+把公告和旧消息放一起看，有实质变化再下结论。	Compare the announcement to older news before drawing conclusions.
+有人只看热度，我更关心几周后还剩什么值得玩。	Some care about buzz. I want to know what's still fun weeks later.
+工作室官方	Studio official
+签名收到了。我们承诺在 144 周内发售本系列的新作、重制或复刻。	We have your signatures. We promise a sequel, remake or remaster within 144 weeks.
+感谢大家考据。触发线索是制作组特意留给细心玩家的，欢迎分享你的发现。	Thanks for digging. We left that clue for sharp-eyed players. Share whatever you find!
+官方已发布彩蛋解析	Studio explanation published
+官方发布彩蛋解析	Publish the Easter egg explanation
+请愿已兑现	Petition fulfilled
+请愿承诺已过期	Petition promise expired
+请愿已承诺 · 剩余 {0} 周	Petition accepted · {0} weeks left
+回应请愿（承诺 144 周内发售）	Accept petition (release within 144 weeks)
+收起热评楼层	Hide replies
+展开热评楼层（{0}）	Show replies ({0})
+赞 {0:N0}	Likes {0:N0}
+媒体盛赞人工匠心认证作品的细节打磨。	The press praised the attention to detail in this hand-crafted game.

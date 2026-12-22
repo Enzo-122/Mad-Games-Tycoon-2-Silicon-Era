@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using MiyoStockMarket;
 using UnityEngine;
@@ -38,6 +38,14 @@ namespace Mgt2SiliconEraWorld
         private static int _mode,_page;
         private static bool _requested, _restore, _confirm, _pendingReturn;
         private static string _caption;
+        private static readonly int[] SplitOptions = { 2, 3, 5, 10, -2, -5, -10 };
+        private static readonly Button[] SplitButtons = new Button[SplitOptions.Length];
+        private static Text _splitPreview, _splitAction, _splitStatus;
+        private static Button _splitExecute;
+        private static int _splitFactor = 2;
+        private static bool _splitConfirm;
+        private static float _nextSplitRefresh;
+        private static string _splitResult;
         internal static bool IsOpen { get { return _root != null && _root.activeInHierarchy; } }
 
         internal static void Install(Harmony h)
@@ -82,6 +90,7 @@ namespace Mgt2SiliconEraWorld
                 _pendingReturn = false;
                 if (StockMarketUI.Instance != null) StockMarketUI.Instance.ToggleVisibility(true);
             }
+            if (IsOpen && Time.unscaledTime >= _nextSplitRefresh) RefreshSplit();
             if (!_requested) return;
             _requested = false;
             Open();
@@ -100,6 +109,7 @@ namespace Mgt2SiliconEraWorld
             }
             else if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(main)) return;
             if (_root == null) Build();
+            ForbesRankingWindow.Close();
             NativeWorldHubWindow.Close();
             NativeOptimizationWindow.Close();
             NextGenResearchWindow.Close();
@@ -109,6 +119,8 @@ namespace Mgt2SiliconEraWorld
             _root.SetActive(true);
             WorldWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             _confirm = false;
+            _splitConfirm = false; _splitResult = null;
+            RefreshSplit();
             Refresh("");
         }
 
@@ -133,6 +145,7 @@ namespace Mgt2SiliconEraWorld
         internal static void ResetUiState()
         {
             _mode=_page=0;
+            _splitFactor = 2; _splitConfirm = false; _splitResult = null;
             Ranked.Clear(); Matches.Clear();
             _weeklyText=_allText=null;
             _previous=_nextPage=null;
@@ -290,11 +303,11 @@ namespace Mgt2SiliconEraWorld
             }
         }
 
-        private static Button Control(Transform parent,string name,string caption,int x,int y,int width,int height,
+        internal static Button Control(Transform parent,string name,string caption,int x,int y,int width,int height,
                                       UnityEngine.Events.UnityAction action,out Text label)
         {
             var box=Box(parent,name,x,y,width,height,Blue);
-            var button=box.gameObject.AddComponent<Button>();
+            var button=UiPool.Add<Button>(box.gameObject);
             button.targetGraphic=box.GetComponent<Image>();
             VanillaSkinKit.StyleButton(button);
             label=Label(box,caption,4,0,width-8,height,15,Ink,true);
@@ -303,21 +316,21 @@ namespace Mgt2SiliconEraWorld
             return button;
         }
 
-        private static RectTransform Box(Transform p,string name,float x,float y,float w,float h,Color color)
+        internal static RectTransform Box(Transform p,string name,float x,float y,float w,float h,Color color)
         {
-            var rt = new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
+            var rt = UiPool.Get(name,typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
             rt.SetParent(p,false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0,1);
             rt.anchoredPosition = new Vector2(x,-y);
             rt.sizeDelta = new Vector2(w,h);
             Image image = rt.GetComponent<Image>();
             image.color = color;
-            VanillaSkinKit.Surface(image, name == "MGT2_SiliconEra_ResearchDesk" ? "window" : name == "Header" ? "header" : "card");
+            VanillaSkinKit.Surface(image, name.StartsWith("MGT2_SiliconEra_", System.StringComparison.Ordinal) ? "window" : name == "Header" ? "header" : "card");
             return rt;
         }
-        private static Text Label(Transform p,string value,float x,float y,float width,float height,int size,Color color,bool bold)
+        internal static Text Label(Transform p,string value,float x,float y,float width,float height,int size,Color color,bool bold)
         {
-            var t = new GameObject("Text",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
+            var t = UiPool.Get("Text",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
             var r = t.rectTransform;
             r.SetParent(p,false);
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(0,1);
@@ -337,10 +350,36 @@ namespace Mgt2SiliconEraWorld
             VanillaSkinKit.Fit(t);
             return t;
         }
+        private static void RefreshSplit()
+        {
+            _nextSplitRefresh = Time.unscaledTime + .4f;
+            if (_splitExecute == null) return;
+            var quote = SplitLedger.Preview(SiliconEraWorldPlugin.GetMainCached(), _splitFactor);
+            UiPool.Label(_splitPreview, quote.Shares <= 0 ? "—" : SplitLedger.F("复权后股价 {0} · 总股本 {1} · 玩家持有 {2}",
+                "$" + quote.Price.ToString("N2"), quote.Shares.ToString("N0"), quote.PlayerShares.ToString("N0")));
+            string cooldown = SplitLedger.F("剩余冷却 {0} 周", quote.Cooldown);
+            string adjustment = _splitResult ?? (quote.Status == null ? null : T(quote.Status));
+            UiPool.Label(_splitStatus, adjustment == null ? cooldown : adjustment + " · " + cooldown);
+            UiPool.Label(_splitAction, T(_splitConfirm ? "确认调整股本" : "执行拆股或合股"));
+            _splitExecute.interactable = quote.Status == null;
+            for (int i = 0; i < SplitOptions.Length; i++) SplitButtons[i].interactable = SplitOptions[i] != _splitFactor;
+        }
+
+        private static void ApplySplit()
+        {
+            if (!_splitConfirm) _splitConfirm = true;
+            else
+            {
+                _splitConfirm = false;
+                _splitResult = T(SplitLedger.Execute(SiliconEraWorldPlugin.GetMainCached(), _splitFactor));
+            }
+            RefreshSplit();
+        }
+
         private static void Build()
         {
             var overlay = SiliconEraDockAndHubBridge.GetOrCreateOverlayCanvas();
-            var r = Box(overlay,"MGT2_SiliconEra_ResearchDesk",0,0,1040,682,Surface);
+            var r = Box(overlay,"MGT2_SiliconEra_ResearchDesk",0,0,1040,798,Surface);
             _root = r.gameObject;
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f,.5f);
             r.anchoredPosition = Vector2.zero;
@@ -402,7 +441,21 @@ namespace Mgt2SiliconEraWorld
             }
             _empty = Label(r,"",65,240,910,340,20,Gray,false);
             _empty.alignment = TextAnchor.MiddleCenter;
-            _footer = Label(r,"",20,629,1000,47,15,Gray,false);
+            _footer = Label(r,"",20,625,1000,36,15,Gray,false);
+            var capital = Box(r, "Capital", 16, 666, 1008, 120, Light);
+            Label(capital, T("玩家股本管理"), 12, 1, 225, 36, 17, Ink, true);
+            for (int i = 0; i < SplitOptions.Length; i++)
+            {
+                int factor = SplitOptions[i];
+                string caption = factor > 0 ? SplitLedger.F("1 拆 {0}", factor) : SplitLedger.F("{0} 合 1", -factor);
+                SplitButtons[i] = Control(capital, "Ratio" + i, caption, 250 + i * 103, 4, 98, 32,
+                    delegate { _splitFactor = factor; _splitConfirm = false; _splitResult = null; RefreshSplit(); }, out temp);
+            }
+            _splitPreview = Label(capital, "", 12, 42, 970, 32, 16, Ink, true);
+            _splitStatus = Label(capital, "", 12, 78, 665, 33, 15, Gray, false);
+            _splitExecute = Control(capital, "ApplyCapitalAction", "", 686, 78, 312, 33, ApplySplit, out _splitAction);
         }
     }
 }
+
+

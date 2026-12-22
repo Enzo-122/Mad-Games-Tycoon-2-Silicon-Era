@@ -19,13 +19,14 @@ namespace Mgt2SiliconEraWorld
         };
         internal static void TickWeekly(mainScript mS)
         {
-            if (mS == null || !SiliconEraWorldPlugin.CfgEnableRandomEvents.Value) return;
+            if (mS == null) return;
+            bool randomEvents = SiliconEraWorldPlugin.CfgEnableRandomEvents.Value;
 
             // Tick pending event timers
             for (int i = 0; i < WorldState.Events.Count; i++)
             {
                 var ev = WorldState.Events[i];
-                if (ev.Resolved) continue;
+                if (ev.Resolved || (!randomEvents && ev.EventTypeId < ForbesRankingEngine.InterviewEvent)) continue;
                 ev.WeeksRemaining--;
                 if (ev.WeeksRemaining <= 0)
                 {
@@ -35,7 +36,7 @@ namespace Mgt2SiliconEraWorld
             }
 
             // Don't flood player with more than 2 unresolved dilemmas at once
-            if (WorldState.CountPendingEvents() >= 2) return;
+            if (!randomEvents || WorldState.CountPendingEvents() >= 2) return;
 
             WorldState.WeeksUntilNextEvent--;
             if (WorldState.WeeksUntilNextEvent > 0) return;
@@ -148,6 +149,9 @@ namespace Mgt2SiliconEraWorld
 
         internal static string ResolveDilemma(mainScript mS, IndustryEventDilemma ev, int choiceIdx)
         {
+            if (ev != null && ev.EventTypeId >= 2002) return DeepEvents.Resolve(mS, ev, choiceIdx);
+            if (ev != null && ev.EventTypeId == ForbesRankingEngine.InterviewEvent)
+                return ForbesInterview(mS, ev, choiceIdx);
             if (mS == null || ev == null || ev.Resolved) return "该事件已处理。";
             ev.Resolved = true;
             choiceIdx = Mathf.Clamp(choiceIdx, 0, 2);
@@ -363,6 +367,31 @@ namespace Mgt2SiliconEraWorld
             return summary;
         }
 
+        private static string ForbesInterview(mainScript main, IndustryEventDilemma ev, int option)
+        {
+            if (!OpinionEngine.CanWrite(main) || ev.Resolved || option < 0 || option > 1) return ev.ResolutionText;
+            ev.Resolved = true;
+            if (option == 0)
+            {
+                BoostPlayerGamesHype(main, 10f, false);
+                PatentAndIpEngine.SafeAddFans(main, 3000, -1);
+                ev.ResolutionText = SplitLedger.T("封面专访带来 +10 在售热度和 3,000 名新粉丝。");
+            }
+            else
+            {
+                if (main.arrayCharacters != null)
+                    foreach (GameObject obj in main.arrayCharacters)
+                    {
+                        if (!obj) continue;
+                        var employee = obj.GetComponent<characterScript>();
+                        if (employee != null) employee.AddMotivation(12f);
+                    }
+                ev.ResolutionText = SplitLedger.T("研发团队获得 +12 士气。");
+            }
+            PatentAndIpEngine.PostLeftNews(main, ev.ResolutionText, 34);
+            return ev.ResolutionText;
+        }
+
         private static void BoostPlayerGamesHype(mainScript mS, float delta, bool inDev)
         {
             if (mS == null || mS.games_ == null || mS.games_.arrayGamesScripts == null) return;
@@ -392,3 +421,5 @@ namespace Mgt2SiliconEraWorld
         }
     }
 }
+
+

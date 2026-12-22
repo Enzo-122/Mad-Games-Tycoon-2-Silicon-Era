@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -266,6 +266,7 @@ namespace Mgt2SiliconEraWorld
             post.Author = PostAuthor(post);
             post.Title = PostTitle(post);
             post.Body = PostBody(post);
+            PopulateReplies(post);
             return post;
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -96,7 +96,7 @@ namespace Mgt2SiliconEraWorld
         // before MenuPresentation.ShortcutDown(Escape) runs, vanilla Pause Menu won't pop up simultaneously!
         internal static void TrackUguiState()
         {
-            if (FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
+            if (ForbesRankingWindow.IsOpen || FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen)
             {
                 _lastUguiOpenFrame = Time.frameCount;
                 return;
@@ -155,7 +155,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static bool IsAnyModWindowOpen()
         {
-            if (FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen) return true;
+            if (ForbesRankingWindow.IsOpen || FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || NativeWorldHubWindow.IsOpen) return true;
             if (NativeOptimizationWindow.IsOpen) return true;
             if (SiliconEraDockAndHubBridge.IsQuickMenuOpen) return true;
 

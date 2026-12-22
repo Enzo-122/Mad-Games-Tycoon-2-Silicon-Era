@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.9.1")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.0.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -126,6 +126,8 @@ namespace Mgt2SiliconEraWorld
             patched += PatchPost(typeof(Menu_Dev_AddonMMOSelectGame).GetMethod("CheckGameData", bf), "Postfix_MmoHost", sbf);
             patched += PatchPost(typeof(Menu_Marketing_Main).GetMethod("Start", bf), "Postfix_MarketingStart", sbf);
             SalesLink.Install(_harmony);
+            DeepEvents.Install();
+            AiEcosystemEngine.Install(_harmony);
             PortMenuIntegration.Install(_harmony);
             patched += PatchPreAndFinalizer(typeof(gameScript).GetMethod("CalcReview", bf),
                 "Prefix_GameCalcReview", "Finalizer_GameCalcReview", sbf);
@@ -165,7 +167,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.9.1 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 2.0.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -195,6 +197,7 @@ namespace Mgt2SiliconEraWorld
                 NativeOptimizationWindow.ResetUiState();
                 NextGenResearchWindow.ResetUiState();
                 FinancialDeskWindow.ResetUiState();
+                ForbesRankingWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
                 PlatformEntries.Reset();
@@ -294,6 +297,7 @@ namespace Mgt2SiliconEraWorld
             WorldAlertHud.Tick();
             SiliconEraDockAndHubBridge.TickDock();
             FinancialDeskWindow.Tick();
+            ForbesRankingWindow.Tick();
 
             bool ctrlShift = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                           && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
@@ -319,6 +323,11 @@ namespace Mgt2SiliconEraWorld
                 if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
                 {
                     SiliconEraDockAndHubBridge.CloseQuickMenu();
+                    EscapeKeyGuard.MarkModConsumedEscape();
+                }
+                else if (ForbesRankingWindow.IsOpen)
+                {
+                    ForbesRankingWindow.Close();
                     EscapeKeyGuard.MarkModConsumedEscape();
                 }
                 else if (FinancialDeskWindow.IsOpen)
@@ -387,6 +396,11 @@ namespace Mgt2SiliconEraWorld
                 try { GameStoryEngine.TickWeekly(__instance); }
                 catch (Exception ex) { Log.LogWarning("GameStory TickWeekly: " + ex.Message); }
             }
+            if (OpinionEngine.CanWrite(__instance))
+            {
+                CommunityLifecycle.TickWeekly(__instance);
+                ForbesRankingEngine.TickWeekly(__instance);
+            }
             try { OpinionEngine.TickWeekly(__instance); }
             catch (Exception ex) { Log.LogWarning("Opinion weekly update: " + ex.Message); }
             try { NextGenResearch.TickWeekly(__instance); }
@@ -406,6 +420,7 @@ namespace Mgt2SiliconEraWorld
                 NativeOptimizationWindow.ResetUiState();
                 NextGenResearchWindow.ResetUiState();
                 FinancialDeskWindow.ResetUiState();
+                ForbesRankingWindow.ResetUiState();
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
                 PlatformEntries.Reset();
@@ -540,6 +555,7 @@ namespace Mgt2SiliconEraWorld
                 catch (Exception ex) { Log.LogWarning("GameStory OnGameReleased: " + ex.Message); }
             }
 
+            if (__state && __instance && OpinionEngine.CanWrite(__instance.mS_)) CommunityLifecycle.OnReleased(__instance);
             try { OpinionEngine.OnReleased(__instance); }
             catch (Exception ex) { Log.LogWarning("Opinion launch: " + ex.Message); }
             try { LivingWorldAndAiEngine.OnGameReleased(__instance); }
@@ -640,6 +656,7 @@ namespace Mgt2SiliconEraWorld
                 NativeOptimizationWindow.ResetUiState();
                 NextGenResearchWindow.ResetUiState();
                 FinancialDeskWindow.ResetUiState();
+                ForbesRankingWindow.ResetUiState();
                 loadedMain = UnityEngine.Object.FindObjectOfType<mainScript>();
                 if (loadedMain != null)
                 {
@@ -662,6 +679,8 @@ namespace Mgt2SiliconEraWorld
 
         private static void Postfix_PublisherListInit(Menu_Statistics_Publisher __instance)
         {
+            if (__instance != null)
+                WorldMenuOverlay.Bind(__instance.transform,"SE_Forbes","福布斯财富榜",ForbesRankingWindow.Open);
             if (__instance != null && CfgEnableLivingWorld.Value)
                 NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldRivals", "行业生态与宿敌", 2, new Vector2(-58f, -8f));
         }

@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2PerfFix
 {
-    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.9.1")]
+    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "2.0.2")]
     public sealed class PerfFixPlugin : BaseUnityPlugin
     {
         private static ManualLogSource _log;
@@ -64,6 +64,7 @@ namespace Mgt2PerfFix
             _harmony.Patch(AccessTools.Method(typeof(mainScript), "LoadPNG",new[]{typeof(string)}),
                 prefix:new HarmonyMethod(typeof(PerfFixPlugin),"CachedIcon"),
                 postfix:new HarmonyMethod(typeof(PerfFixPlugin),"RememberIcon"));
+            SaveMemoryGuard.Install(_harmony, _log, Config);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
@@ -105,7 +106,7 @@ namespace Mgt2PerfFix
             PatchModMethod("MiyoStockMarket.StockMarketManager", "SimulateAiTrading", "GuardStockAiLogFormatting",
                 new[] { typeof(bool) });
             QaRoomPerformance.Install(_harmony, _log);
-            _log.LogInfo("MGT2 Performance Fix 1.9.1 active (cached scene lookups in " + patched + " methods, "
+            _log.LogInfo("MGT2 Performance Fix 2.0.2 active (cached scene lookups in " + patched + " methods, "
                 + _stockAiLogSites + " guarded stock AI log sites, and " + _patchedDebugOverloads
                 + " filtered Debug.Log overloads).");
         }

@@ -1,4 +1,4 @@
-﻿# Mad Games Tycoon 2 · Silicon Era (疯狂游戏大亨 2 · 硅谷纪元)
+# Mad Games Tycoon 2 · Silicon Era (疯狂游戏大亨 2 · 硅谷纪元)
 
 > **Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79** (由 NexusMods: zjjans、GitHub: Enzo-122、hhx79 提供)
 > Built upon and integrated with [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
@@ -24,6 +24,58 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+### v2.0.2 · 大存档与业务附档热修 / Large saves and business data recovery
+
+解决 32 位游戏反复打开存档和读档列表时，由于整份读取大存档而导致的内存不足和正常槽位误显示为空的问题。现在每份主档只探测 16 字节文件头，槽位名称和版本信息按需限量读取与缓存。单个损坏槽不再中断其他槽位的刷新。
+
+单机覆盖保存先写临时文件，写完再替换原档。笔记本、显卡与 AI 附档优先按原哈希校验。遇到保存中断或单独还原主档时，系统会检查原件和备份，只恢复结构有效、含业务数据且最多领先主档四周的记录。恢复前保留原件，成功后请核对机型、显卡库存和模型，再手动保存到原槽。若附档时间较新，请先让游戏时间追上。无法安全恢复时，系统会阻止空数据覆盖该附档，请还原同一次备份。
+
+无需新开档。保留 v2.0.1 退出崩溃修复和 v2.0.0 全部玩法。联机不执行哈希自愈。升级前请完整备份存档与配置，退出游戏后将整合包解压到 Steam 游戏根目录。感谢 NexusMods: shiqian114 提供大存档内存诊断。
+
+Silicon Era v2.0.2 · Large saves and business data recovery
+
+The save and load menus no longer read entire saves just to identify occupied slots. A 16-byte check and a bounded metadata cache reduce memory use in the 32-bit game. One unreadable slot no longer stops the rest of the list from loading.
+
+Single-player overwrites now finish writing a temporary save before replacing the previous file. Laptop, GPU and AI data still use strict hash checks first. If a save was interrupted or restored on its own, the fallback checks the sidecar and its backup. It accepts valid business data at most four weeks ahead of the main save and preserves the original files. Check your models and inventory, then save manually to the same slot. If the data is ahead, wait for the game date to catch up. When recovery is unsafe, the affected sidecar is protected against an empty overwrite. Restore the matched backup set.
+
+Continue your existing save. All v2.0.0 features and the v2.0.1 shutdown fix are included. Hash recovery is disabled in multiplayer. Close the game and back up saves and custom settings before extracting to the Steam game folder. Thanks to NexusMods: shiqian114 for the large-save memory diagnosis.
+
+### 手动备份与还原 / Back up and restore a slot
+
+完全退出游戏。N 是文件名中的数字，按同一个 N、同一次保存成套备份。可直接复制下列两个目录到带日期的备份文件夹，保留子目录和文件名。
+Close the game. N is the number in the filename. Keep every file from the same slot and save generation together. Back up both locations, including their subfolders.
+
+- 在 %USERPROFILE%\AppData\LocalLow\Eggcode\Mad Games Tycoon 2\ 中，保留 savegameN.sav（主档 / main save）、laptopbiz_savegameN.json（笔记本 / laptops）、savegameN.industry.json（显卡、AI 和运营 / GPUs, AI and operations）。同时保留同槽的 .bak、.pre_recover.bak、股市和其他伴随文件。Keep all backups, stock data and other sidecars for that slot.
+- 游戏根目录 / Game folder → BepInEx\config\ 中，按实际存在的文件保留 SiliconEraWorld_Saves\slot_N.tsv、SiliconEraOps_Saves\slot_N.tsv、HardwareSuite_Saves\slot_N.json，以及其他 `*_Saves\slot_N.*` 和 .bak。Keep all matching slot files and backups under these folders.
+
+还原时先另存现有文件，再将同一批备份放回相同路径和槽号。请勿把不同公司的同号文件拼在一起。时间与结构匹配不能证明它们来自同一家公司。仅需严格校验时，在 BepInEx\config\mgt2.siliconerabalance.cfg 的 [SaveRecovery] 中设 EnableSidecarHashRecovery = false。恢复前原件后缀为 .pre_recover.bak。主附档和 .bak 对齐后也请保留这份原件。
+Before restoring, make a separate copy of the current files. Restore the matching set to the original paths and slot number. Do not mix companies. A compatible date and structure alone cannot prove ownership. For strict matching only, set EnableSidecarHashRecovery = false under [SaveRecovery] in BepInEx\config\mgt2.siliconerabalance.cfg. Keep the original .pre_recover.bak even after saving again.
+
+32 位游戏建议轮换两个以上槽位，保留足够空间写入新主档和备份，保存结束后再退出。列表检查不等于完整性检查。进入世界仍要载入全部模拟数据，特别大的存档仍受 32 位地址空间约束。
+Rotate at least two slots, leave room for the new save and backups, and wait for saving to finish before quitting. Listing a file does not verify its entire contents. Loading the full simulation still uses the game's 32-bit address space.
+
+### v2.0.1 · 退出游戏稳定性热修 / Exit crash hotfix
+
+修复 32 位 Unity Mono 退出时的访问冲突。请覆盖 `BepInEx/core/MonoMod.Utils.dll`，仅更新插件目录不会生效。保留 v2.0.0 全部玩法和存档。
+This release fixes an access violation during 32-bit Unity Mono shutdown. Update `BepInEx/core/MonoMod.Utils.dll` as well as the plugins folder. All v2.0.0 features and saves are retained.
+
+### v2.0.0 · 深度重塑 / Company strategy and community
+
+| 入口 / Entry | 经营选择 | What changes |
+| --- | --- | --- |
+| Ctrl+Shift+W | 福布斯企业与掌门人榜、封面专访、多楼层讨论 | Compare wealth, respond to interviews and join player discussions. |
+| Ctrl+Shift+F | 拆股或合股前核对持股、股价、挂单与冷却 | Preview splits and reverse splits before changing your listed capital. |
+| 玩家社区 / Community | 发现彩蛋、承诺重发经典作品，兑现或失约 | Follow Easter egg discoveries and decide whether to promise a new release within 144 weeks. |
+| 系列开发 / Series | 沉寂 8 年以上的系列既有回归红利，也有翻车风险 | Win back longtime fans or face a backlash after a long hiatus. |
+| AI → 企业合同与伦理 / Contracts & Ethics | 调配闲置算力，选择创作路线，参加季度评比 | Deliver enterprise contracts, choose an ethics policy and compete in benchmarks. |
+| Ctrl+Shift+S | 接受集团注资和考核，积累资金后赎身 | Trade independence for investment and distribution, then buy back your studio. |
+
+新增经营操作仅限单机。升级前请备份游戏存档及伴随文件。详见 [更新说明](CHANGELOG.md)。
+New management actions are single-player only. Back up saves and sidecars before upgrading. See the [release notes](CHANGELOG.md).
+
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+特别感谢 / Special thanks to NexusMods: shiqian114
 
 - **v1.9.1 · 七项体验修复 / Seven gameplay fixes**
   - 显卡改名与定价即时生效，硬件大团队研发提速，股市投研支持分层周报与五家自选，原版全资收购显示独立控股标识。数字商店容量随年代扩展，错峰移植支持同阵营多平台，评测会对照前作。感谢 NexusMods: shiqian114。

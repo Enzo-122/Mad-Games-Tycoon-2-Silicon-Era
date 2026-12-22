@@ -80,6 +80,15 @@ namespace Mgt2SiliconEraWorld
         InvestorForum = 7
     }
 
+    public sealed class CommunityReply
+    {
+        public string Author = "";
+        public string Role = "";
+        public string Body = "";
+        public int Sentiment;
+        public int Likes;
+    }
+
     public sealed class CommunityPost
     {
         public int Year;
@@ -91,6 +100,10 @@ namespace Mgt2SiliconEraWorld
         public int Sentiment; // -1 Negative/Backlash, 0 Neutral/Mixed, +1 Positive
         public int Upvotes;
         public bool FromLlm;
+        public readonly List<CommunityReply> Replies = new List<CommunityReply>();
+        public string TopicTag = "";
+        public int ActionGameId = -1;
+        public bool ActionTaken;
         internal string OpinionAction, OpinionSubject, OpinionDetail, OpinionLanguage;
         internal bool OpinionBrief, OpinionStockKnown;
         internal double OpinionStockChange;
@@ -262,6 +275,11 @@ namespace Mgt2SiliconEraWorld
             FinancialResearchDesk.Reset();
             PlayerSentiment = InvestorSentiment = 0;
             OpinionEngine.Reset();
+            CommunityLifecycle.Reset();
+            ForbesRankingEngine.Reset();
+            AiEcosystemEngine.Reset();
+            BusinessSignals.Reset();
+            SplitLedger.Reset();
             CrossoverEngine.Reset();
             NextId = 100;
             WeeksUntilNextEvent = 6;
@@ -397,6 +415,13 @@ namespace Mgt2SiliconEraWorld
                 var sb = new StringBuilder();
                 sb.AppendLine("VER\t9\t" + NextId + "\t" + WeeksUntilNextEvent);
                 OpinionEngine.WriteState(sb);
+                CommunityLifecycle.Write(sb);
+                var featureRows = new List<string>();
+                ForbesRankingEngine.Write(featureRows);
+                AiEcosystemEngine.Write(featureRows);
+                BusinessSignals.Write(featureRows);
+                SplitLedger.Write(featureRows);
+                foreach (string row in featureRows) sb.AppendLine(row);
                 CrossoverEngine.Write(sb);
                 FilmAdaptationEngine.Write(sb);
 
@@ -438,6 +463,7 @@ namespace Mgt2SiliconEraWorld
                       .Append(f.FromLlm ? 1 : 0);
                     OpinionEngine.WritePost(sb, f);
                     sb.AppendLine();
+                    OpinionEngine.WriteThread(sb, f);
                 }
 
                 for (int i = 0; i < Events.Count; i++)
@@ -550,7 +576,16 @@ namespace Mgt2SiliconEraWorld
                         if (OptimizationEngine.ReadStateRow(c)) continue;
                         if (NextGenResearch.ReadStateRow(c)) continue;
                         if (FinancialResearchDesk.ReadStateRow(c)) continue;
-                        if (OpinionEngine.ReadState(c)) continue;
+                        if (OpinionEngine.ReadState(c) || CommunityLifecycle.Read(c)) continue;
+                        if (c[0] == "V2FORBES") { ForbesRankingEngine.Read(c); continue; }
+                        if (c[0] == "V2SIGNAL") { BusinessSignals.Read(c); continue; }
+                        if (c[0] == "V2AI") { AiEcosystemEngine.Read(c); continue; }
+                        if (c[0] == "V2SPLIT") { SplitLedger.Read(c); continue; }
+                        if (c[0] == "V2THREAD")
+                        {
+                            if (Feed.Count != 0) OpinionEngine.ReadThread(Feed[Feed.Count - 1], c);
+                            continue;
+                        }
                         if (c[0] == "FILM") { FilmAdaptationEngine.Read(c); continue; }
                         if (c[0] == "XDL") { CrossoverEngine.Read(c); continue; }
                         if (c[0] == "VER" && c.Length >= 4)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -47,7 +47,7 @@ namespace Mgt2SiliconEraWorld
         private const float MenuGap = 6f;
         private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
         private static readonly Vector2 DockSize = new Vector2(106f, 30f);
-        private static readonly Vector2 MenuSize = new Vector2(360f, 638f);
+        private static readonly Vector2 MenuSize = new Vector2(360f, 679f);
         private static MethodInfo _openParts;
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
@@ -81,6 +81,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static void OnSceneLoaded()
         {
+            ForbesRankingWindow.ResetUiState();
             CloseNativeHubPanel();
             ControlCenterLayoutFix.Reset();
             HideAll();
@@ -340,6 +341,7 @@ namespace Mgt2SiliconEraWorld
                     delegate { CloseQuickMenu(); if (_openParts != null) _openParts.Invoke(null, null); });
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 11, NativeOptimizationWindow.TranslateForBridge("股市投研  [Ctrl+Shift+F]"), ColBtn, FinancialDeskWindow.Open);
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 12, NativeOptimizationWindow.TranslateForBridge("商城与直播 [Ctrl+Shift+D]"), ColBtnGreen, delegate { OpenPlatform(0); });
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 14, SplitLedger.T("福布斯全球财富榜"), ColBtn, ForbesRankingWindow.Open);
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 13, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
                 _scaleCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
 
@@ -688,6 +690,7 @@ namespace Mgt2SiliconEraWorld
             ControlCenterLayoutFix.EndBusiness();
 
             if (!world && !story && !funding && !optimization && !subsidiaries && !platform) return;
+
             CloseNativeHubPanel();
             if (world) NativeWorldHubWindow.OpenTab(0);
             else if (story) NativeWorldHubWindow.OpenTab(4);
@@ -791,3 +794,5 @@ namespace Mgt2SiliconEraWorld
         }
     }
 }
+
+

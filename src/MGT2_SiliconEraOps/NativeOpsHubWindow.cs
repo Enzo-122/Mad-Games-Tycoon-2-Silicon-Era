@@ -10,7 +10,7 @@ namespace Mgt2SiliconEraOps
 {
     // 100% Native Unity UGUI Executive Hub for Active Subsidiary Operations & Custom Crowdfunding.
     // Reuses vanilla MGT2 Canvas, fonts, sprites, and palette; zero per-frame FindObjectOfType scans.
-    internal static class NativeOpsHubWindow
+    internal static partial class NativeOpsHubWindow
     {
         private static GameObject _overlayCanvasGo;
         private static GameObject _root;
@@ -39,7 +39,7 @@ namespace Mgt2SiliconEraOps
         private static string _equitySearch = "";
         private static InputField _equityInput;
         private static long _confirmedPrice;
-        private static readonly string[] TabNames = { "子公司主动运营", "自定义众筹管理", "战略股东与入股" };
+        private static readonly string[] TabNames = { "子公司主动运营", "自定义众筹管理", "战略股东与入股", "母公司与赎身" };
         private static readonly string[] ModeNames = { "全权协同运营", "老游戏与 IP 维护", "专注自主立项", "仅被动分红", "抽调联合开发" };
         private static readonly int[] Shares = { 5, 10, 15 };
         private static MethodInfo _uiTranslateMethod;
@@ -203,7 +203,7 @@ namespace Mgt2SiliconEraOps
             PlatformBridge.Close();
             if (!EnsureThemeReady()) return;
             if (_root == null) BuildWindow();
-            _activeTab = Mathf.Clamp(tabIdx, 0, 2);
+            _activeTab = Mathf.Clamp(tabIdx, 0, TabNames.Length - 1);
             ResetConfirmation();
             ScrollToStart();
             _noticeText = "";
@@ -235,6 +235,8 @@ namespace Mgt2SiliconEraOps
             _equityConfirmId = _buybackConfirmId = -1;
             _confirmedPrice = -1L;
             _noticeText = "";
+            _parentAction = null;
+            _parentActionQuote = 0L;
         }
 
         private static void ScrollToStart()
@@ -274,6 +276,7 @@ namespace Mgt2SiliconEraOps
                 key = key * 31 + _buybackConfirmId;
                 key = key * 31 + (_equitySearch == null ? 0 : _equitySearch.GetHashCode());
                 key = key * 31 + OpsState.Shareholders.Count;
+                if (_activeTab == 3) key = key * 31 + ParentStructureKey();
                 return key;
             }
         }
@@ -294,6 +297,7 @@ namespace Mgt2SiliconEraOps
                 key = key * 31 + OpsState.Campaigns.Count;
                 key = key * 31 + OpsState.ActivityLog.Count;
                 if (OpsState.ActivityLog.Count > 0) key = key * 31 + OpsState.ActivityLog[0].GetHashCode();
+                if (_activeTab == 3) key = key * 31 + ParentDisplayKey(main);
                 if (_activeTab == 0) key = key * 31 + CoDevSupportEngine.GetDisplayKey(main);
                 else if (_activeTab == 1)
                 {
@@ -353,16 +357,15 @@ namespace Mgt2SiliconEraOps
             // Tab bar
             var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
             string[] tabTitles = TabNames;
-            _tabBtns = new Button[3];
-            _tabImgs = new Image[3];
-            _tabLbls = new Text[3];
-            float w = 270f;
-            for (int i = 0; i < 3; i++)
+            _tabBtns = new Button[tabTitles.Length];
+            _tabImgs = new Image[tabTitles.Length];
+            _tabLbls = new Text[tabTitles.Length];
+            for (int i = 0; i < tabTitles.Length; i++)
             {
                 int idx = i;
                 var b = CreateButton(tabBar.transform, tabTitles[i], ColBtn, ColDark, 14,
-                    new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                    new Vector2(12f + i * (w + 10f), -16f), new Vector2(12f + i * (w + 10f) + w, 16f),
+                    new Vector2((float)i / tabTitles.Length, 0.5f), new Vector2((float)(i + 1) / tabTitles.Length, 0.5f),
+                    new Vector2(8f, -16f), new Vector2(-8f, 16f),
                     delegate { _activeTab = idx; ResetConfirmation(); ScrollToStart(); RefreshUi(); });
                 _tabBtns[i] = b;
                 _tabImgs[i] = b.GetComponent<Image>();
@@ -421,7 +424,7 @@ namespace Mgt2SiliconEraOps
             if (_root == null || _contentArea == null) return;
             _hubTitle.text = T("硅谷纪元 · 企业运营中心");
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < TabNames.Length; i++)
             {
                 bool sel = (i == _activeTab);
                 _tabImgs[i].color = sel ? ColBtnActive : ColBtn;
@@ -441,7 +444,8 @@ namespace Mgt2SiliconEraOps
 
                 if (_activeTab == 0) BuildSubsidiaryTab(mS);
                 else if (_activeTab == 1) BuildCrowdfundingTab(mS);
-                else BuildEquityTab(mS);
+                else if (_activeTab == 2) BuildEquityTab(mS);
+                else BuildParentTab(mS);
 
                 _statusBanner.text = string.IsNullOrEmpty(_noticeText)
                     ? "快捷键：Ctrl+Shift+S 子公司主动运营 · Ctrl+Shift+C 自定义众筹 · Esc 关闭窗口"
@@ -560,6 +564,11 @@ namespace Mgt2SiliconEraOps
 
         private static void BuildEquityTab(mainScript mS)
         {
+            if (ParentAffiliationEngine.IsAffiliated(mS))
+            {
+                AddInfoCard(T("母公司持有期间不可邀请战略股东。"), ColWarnBg, ColWarnText);
+                return;
+            }
             bool listed = StrategicEquityEngine.IsPlayerListed(mS);
             bool editable = SiliconEraOpsPlugin.CanMutate(mS);
             int total = StrategicEquityEngine.GetTotalPercent();

@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2Localization
 {
-    [BepInPlugin("mgt2.localization", "MGT2 Silicon Era Localization", "1.9.1")]
+    [BepInPlugin("mgt2.localization", "MGT2 Silicon Era Localization", "2.0.0")]
     public sealed class LocalizationPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -36,7 +36,7 @@ namespace Mgt2Localization
             LocalizationEngine.OnLanguageChanged += NativeLanguageWindow.RefreshContent;
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Localization 1.9.1 loaded (11 languages ready; Ctrl+Shift+L or Options button to switch).");
+            Log.LogInfo("MGT2 Localization 2.0.0 loaded (11 languages ready; Ctrl+Shift+L or Options button to switch).");
         }
 
         private void OnConfigLanguageChanged(object sender, EventArgs args)

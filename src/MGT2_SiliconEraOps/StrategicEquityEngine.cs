@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -126,6 +126,7 @@ namespace Mgt2SiliconEraOps
         internal static string TryInvite(mainScript main, publisherScript company, int percent)
         {
             if (!SiliconEraOpsPlugin.CanMutate(main)) return "联机模式只读";
+            if (ParentAffiliationEngine.IsAffiliated(main)) return "母公司持有期间不可邀请战略股东。";
             if (!IsPlayerListed(main)) return "请先让玩家公司上市";
             if (!IsIndependentSpecialist(main, company) || GetPublisher(main, company.myID) != company ||
                 company.GetRelation() <= -50f || OpsState.Shareholders.ContainsKey(company.myID))
@@ -287,7 +288,7 @@ namespace Mgt2SiliconEraOps
             return (decimal)main.money - main.kredit - OpsState.StrategicCapital;
         }
 
-        private static decimal OperatingProfit(long[] finances)
+        internal static decimal OperatingProfit(long[] finances)
         {
             if (finances == null) return 0m;
             decimal total = 0m;

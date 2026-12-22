@@ -6,8 +6,8 @@ using HarmonyLib;
 using MiyoStockMarket;
 using UnityEngine.SceneManagement;
 
-[assembly: AssemblyVersion("1.9.1.0")]
-[assembly: AssemblyFileVersion("1.9.1.0")]
+[assembly: AssemblyVersion("2.0.2.0")]
+[assembly: AssemblyFileVersion("2.0.2.0")]
 
 namespace Mgt2SiliconEraBalance
 {
@@ -99,8 +99,10 @@ namespace Mgt2SiliconEraBalance
             _marketCapById.Clear();
         }
 
+
         private static void ResetSessionCaches()
         {
+            SidecarRecoveryGuard.ResetSession();
             InvalidateQuotes();
             ResetIpValuationCache();
             _marketOwner=null;

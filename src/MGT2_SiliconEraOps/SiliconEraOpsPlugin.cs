@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.9.1")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "2.0.0")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -60,6 +60,7 @@ namespace Mgt2SiliconEraOps
             int patched = 0;
 
             patched += PatchPost(typeof(mainScript).GetMethod("WochenUpdates", bf), "Postfix_WochenUpdates", sbf);
+            patched += PatchHooks(typeof(mainScript).GetMethod("UpdateBankWarning", bf), "Prefix_UpdateBankWarning", null, null, sbf);
             patched += PatchPost(typeof(mainScript).GetMethod("MonatlicheUpdates", bf), "Postfix_MonatlicheUpdates", sbf);
             patched += PatchPost(typeof(mainScript).GetMethod("InitNewGame", bf), "Postfix_InitNewGame", sbf);
             patched += PatchHooks(typeof(gameScript).GetMethod("SetOnMarket", bf),
@@ -82,7 +83,7 @@ namespace Mgt2SiliconEraOps
                 "Prefix_StoreSales", "Postfix_StoreSales", null, sbf);
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Ops 1.3.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Ops " + Info.Metadata.Version + " active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+S = Subsidiary Ops, Ctrl+Shift+C = Crowdfunding; IsolatedOverlayCanvas + SafeAddFans).");
         }
 
@@ -218,6 +219,14 @@ namespace Mgt2SiliconEraOps
             catch (Exception ex) { Log.LogWarning("SubsidiaryOps TickWeekly: " + ex.Message); }
             try { CrowdfundingEngine.TickWeekly(__instance); }
             catch (Exception ex) { Log.LogWarning("Crowdfunding TickWeekly: " + ex.Message); }
+            try { ParentAffiliationEngine.TickWeekly(__instance); }
+            catch (Exception ex) { Log.LogWarning("Parent affiliation weekly settlement: " + ex.Message); }
+        }
+
+        private static void Prefix_UpdateBankWarning(mainScript __instance)
+        {
+            try { ParentAffiliationEngine.DrawCredit(__instance); }
+            catch (Exception ex) { Log.LogWarning("Parent emergency credit: " + ex.Message); }
         }
 
         private static void Postfix_MonatlicheUpdates(mainScript __instance)
@@ -309,6 +318,8 @@ namespace Mgt2SiliconEraOps
             }
             try { StrategicEquityEngine.ApplyLaunch(__instance); }
             catch (Exception ex) { Log.LogWarning("Strategic equity launch: " + ex.Message); }
+            try { ParentAffiliationEngine.OnRelease(__instance); }
+            catch (Exception ex) { Log.LogWarning("Parent affiliation launch: " + ex.Message); }
         }
 
         private struct SaleRecord

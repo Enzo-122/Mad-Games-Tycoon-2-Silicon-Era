@@ -229,6 +229,7 @@ namespace Mgt2SiliconEraWorld
             _bound = false;
             ResetFilmUi();
             _communityFilter = 0;
+            _expandedThread = null;
             _selectedIpGameId = -1;
             _host = _guest = -1; _theme = 0;
             _selectedPartnerId = -1;
@@ -242,6 +243,7 @@ namespace Mgt2SiliconEraWorld
 
         // Only rebuild visible cards when their data changes. UI actions refresh immediately.
         private static long _displayKey, _structureKey;
+        private static CommunityPost _expandedThread;
         private static bool _bound;
         private static long ReadStructureKey()
         {
@@ -252,6 +254,7 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + (_focusedPage ? 1 : 0);
                 key = key * 31 + _contextReviewGameId;
                 key = key * 31 + _communityFilter;
+                if (_activeTab == 0) key = key * 31 + (_expandedThread == null ? 0 : _expandedThread.GetHashCode());
                 key = key * 31 + _expandedReviewId;
                 key = key * 31 + _selectedIpGameId;
                 key = key * 31 + _storySelectedGameId;
@@ -478,19 +481,19 @@ namespace Mgt2SiliconEraWorld
         {
             int player = WorldState.PlayerSentiment;
             int investor = WorldState.InvestorSentiment;
-            var card = CreateLayoutCard(ColInfoBg, 100f);
+            var card = CreateLayoutCard(ColInfoBg, 132f);
             CreateText(card.transform, NativeOptimizationWindow.TranslateForBridge("全网舆论与股吧晴雨表") + "   ·   " + NativeOptimizationWindow.TranslateForBridge("玩家口碑") + " " + (player >= 0 ? "+" : "") + player + "   ·   " + NativeOptimizationWindow.TranslateForBridge("股民信心") + " " + (investor >= 0 ? "+" : "") + investor,
                 14, FontStyle.Bold, ColInfoText, TextAnchor.MiddleLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -36f), new Vector2(-12f, -6f));
             string effect = player >= 35 ? NativeOptimizationWindow.TranslateForBridge("正向口碑提升新作热度并带来周涨粉") : (player <= -35 ? NativeOptimizationWindow.TranslateForBridge("负面口碑压低新作热度并提高评测挑剔度") : NativeOptimizationWindow.TranslateForBridge("当前口碑影响较轻"));
             effect += "   ·   " + NativeOptimizationWindow.TranslateForBridge("股民信心影响评测语气，不改变股价");
-            CreateText(card.transform, effect, 12, FontStyle.Normal, ColDark, TextAnchor.MiddleLeft, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 38f), new Vector2(-12f, 62f));
+            CreateText(card.transform, effect, 12, FontStyle.Normal, ColDark, TextAnchor.MiddleLeft, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 70f), new Vector2(-12f, 94f));
             string[] labels = new string[] { "全部", "媒体与玩家", "股吧热议" };
             for (int i = 0; i < labels.Length; i++)
             {
                 int filter = i;
                 CreateButton(card.transform, NativeOptimizationWindow.TranslateForBridge(labels[i]),
                     _communityFilter == i ? ColBtnActive : ColBtn, _communityFilter == i ? Color.white : ColDark, 12,
-                    Vector2.zero, Vector2.zero, new Vector2(12f + i * 148f, 6f), new Vector2(152f + i * 148f, 34f),
+                    Vector2.zero, Vector2.zero, new Vector2(12f + i * 148f, 38f), new Vector2(152f + i * 148f, 66f),
                     delegate { _communityFilter = filter; _noticeText = ""; RefreshUi(); });
             }
             var brief = CreateButton(card.transform, NativeOptimizationWindow.TranslateForBridge("生成当前局势舆论速报"),
@@ -503,6 +506,8 @@ namespace Mgt2SiliconEraWorld
                     RefreshUi();
                 });
             brief.interactable = OpinionEngine.CanWrite(mS);
+            CreateButton(card.transform, OpinionEngine.CommunityText("福布斯财富榜"), ColBtn, ColDark, 12,
+                Vector2.zero, Vector2.zero, new Vector2(12f, 6f), new Vector2(192f, 34f), ForbesRankingWindow.Open);
         }
 
         private static void BuildPressControls(mainScript mS)
@@ -654,15 +659,56 @@ namespace Mgt2SiliconEraWorld
                     post.Year, post.Week, OpinionEngine.PostAuthor(post), post.FromLlm ? " [LLM]" : "", post.Upvotes);
                 CreateText(card.transform, meta, 11, FontStyle.Bold, ColMuted, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), Vector2.one, new Vector2(12f, -24f), new Vector2(-12f, -4f));
-                string heading = (forum ? "[" + NativeOptimizationWindow.TranslateForBridge("股吧") + "] " : "") + OpinionEngine.PostTitle(post);
+                OpinionEngine.PopulateReplies(post);
+                string tag = OpinionEngine.CommunityText(post.TopicTag);
+                string heading = (string.IsNullOrEmpty(tag) ? "" : "[" + tag + "] ") + OpinionEngine.PostTitle(post);
                 float bottom = FlowText(card.transform, heading, 14, FontStyle.Bold, titleColor, 24f);
                 bottom = FlowText(card.transform, OpinionEngine.PostBody(post), 13, FontStyle.Normal, ColDark, bottom + 2f);
+                if (post.Replies.Count != 0)
+                    bottom = BuildThreadDetails(card.transform, post, bottom + 5f, SiliconEraWorldPlugin.GetMainCached());
                 var le = card.GetComponent<LayoutElement>();
                 le.minHeight = le.preferredHeight = Mathf.Max(82f, bottom + 7f);
             }
             if (shown == 0 && skip == 0)
                 AddInfoCard(_communityFilter == 2 ? NativeOptimizationWindow.TranslateForBridge("暂无股吧热帖，可在上方生成速报。") :
                     "社区暂时风平浪静。当你或行业大厂发售新作、注册专利、签约联动或爆发行业事件时，媒体锐评与玩家讨论帖将实时刷新于此！", ColCard, ColMuted, 56f);
+        }
+
+        private static float BuildThreadDetails(Transform parent, CommunityPost post, float top, mainScript main)
+        {
+            var replies = OpinionEngine.VisibleReplies(post);
+            bool expanded = _expandedThread == post;
+            string toggle = OpinionEngine.CommunityText(expanded ? "收起热评楼层" : "展开热评楼层（{0}）");
+            CreateButton(parent, string.Format(toggle, replies.Count), ColBtn, ColDark, 12,
+                new Vector2(0f, 1f), new Vector2(.34f, 1f), new Vector2(12f, -top - 26f), new Vector2(-4f, -top),
+                delegate { _expandedThread = expanded ? null : post; RefreshUi(); });
+            bool allowed;
+            string action = CommunityLifecycle.ActionLabel(main, post, out allowed);
+            if (action != null)
+            {
+                var button = CreateButton(parent, OpinionEngine.CommunityText(action), ColBtnGreen, Color.white, 12,
+                    new Vector2(.34f, 1f), new Vector2(1f, 1f), new Vector2(4f, -top - 26f), new Vector2(-12f, -top),
+                    delegate
+                    {
+                        if (CommunityLifecycle.Respond(main, post)) _expandedThread = post;
+                        RefreshUi();
+                    });
+                button.interactable = allowed;
+            }
+            top += 30f;
+            if (!expanded) return top;
+            for (int i = 0; i < replies.Count; i++)
+            {
+                CommunityReply r = replies[i];
+                Color color = r.Sentiment > 0 ? ColGoodText : r.Sentiment < 0 ? ColBadText : ColDark;
+                string identity = "#" + (i + 1) + "  " + r.Author + "  ·  " +
+                    OpinionEngine.CommunityText(r.Role) + "  ·  " + string.Format(OpinionEngine.CommunityText("赞 {0:N0}"), r.Likes);
+                top = FlowText(parent, identity, 12, FontStyle.Bold, color, top + 3f);
+                string body = post.FromLlm && post.OpinionLanguage == AiReviewEngine.DetectActiveLang() && r.Role != "工作室官方"
+                    ? r.Body : OpinionEngine.CommunityText(r.Body);
+                top = FlowText(parent, body, 12, FontStyle.Normal, ColDark, top);
+            }
+            return top;
         }
 
         private static float FlowText(Transform parent, string value, int size, FontStyle style, Color color, float top)
@@ -940,7 +986,7 @@ namespace Mgt2SiliconEraWorld
                 var ev = WorldState.Events[i];
                 if (!ev.Resolved)
                 {
-                    var card = CreateLayoutCard(ColWarnBg, 186f);
+                    var card = CreateLayoutCard(ColWarnBg, string.IsNullOrEmpty(ev.ChoiceCText) ? 148f : 186f);
                     CreateText(card.transform, "【待决策 · 剩余 " + ev.WeeksRemaining + " 周】" + ev.Title,
                         15, FontStyle.Bold, ColWarnText, TextAnchor.UpperLeft,
                         new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -30f), new Vector2(-12f, -6f));
@@ -954,7 +1000,7 @@ namespace Mgt2SiliconEraWorld
                     CreateButton(card.transform, "方案 B：" + ev.ChoiceBText, ColBtnGreen, Color.white, 12,
                         new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -142f), new Vector2(-12f, -110f),
                         delegate { _noticeText = IndustryEventsEngine.ResolveDilemma(mS, capEv, 1); RefreshUi(); });
-                    CreateButton(card.transform, "方案 C：" + ev.ChoiceCText, ColSubtle, ColDark, 12,
+                    if (!string.IsNullOrEmpty(ev.ChoiceCText)) CreateButton(card.transform, "方案 C：" + ev.ChoiceCText, ColSubtle, ColDark, 12,
                         new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -180f), new Vector2(-12f, -148f),
                         delegate { _noticeText = IndustryEventsEngine.ResolveDilemma(mS, capEv, 2); RefreshUi(); });
                 }
