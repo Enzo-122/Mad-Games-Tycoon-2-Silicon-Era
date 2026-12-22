@@ -1,8 +1,9 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using MiyoStockMarket;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using SiliconEra.UI;
 using Desk = Mgt2SiliconEraWorld.FinancialResearchDesk;
 
 namespace Mgt2SiliconEraWorld
@@ -40,6 +41,7 @@ namespace Mgt2SiliconEraWorld
         private static void ChangeLanguage()
         {
             _caption = null;
+            _valueKey=long.MinValue;
             if (_root != null)
             {
                 bool opened = IsOpen;
@@ -56,7 +58,10 @@ namespace Mgt2SiliconEraWorld
             if (!__instance.IsVisible || __instance.showTradingWindow || __instance.showEquityWindow
                 || __instance.showEventWindow || ___windowRect.width < 1100f) return;
             if (_caption == null) _caption = T("股市投研");
-            if (GUI.Button(new Rect(338,14,138,36),_caption)) _requested = true;
+            // Leave the right-hand trading-calendar strip clear on compact F8 windows.
+            float width = Mathf.Clamp(___windowRect.width - 1090f, 100f, 138f);
+            float x = Mathf.Clamp(___windowRect.width - 805f - width, 222f, 338f);
+            if (GUI.Button(new Rect(x,14,Mathf.Min(width, ___windowRect.width - 790f - x),36),_caption)) _requested = true;
         }
 
         internal static void Tick()
@@ -90,6 +95,7 @@ namespace Mgt2SiliconEraWorld
             SiliconEraDockAndHubBridge.CloseQuickMenu();
             _root.transform.SetAsLastSibling();
             _root.SetActive(true);
+            WorldWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             _confirm = false;
             Refresh("");
         }
@@ -115,6 +121,7 @@ namespace Mgt2SiliconEraWorld
         {
             _requested = _restore = _confirm = _pendingReturn = false;
             _caption = null;
+            _valueKey=long.MinValue;
             Close();
             if (_root != null) Object.Destroy(_root);
             _root = null;
@@ -131,12 +138,14 @@ namespace Mgt2SiliconEraWorld
             if (!_confirm)
             {
                 _confirm = true;
+                _valueKey=long.MinValue;
                 _buy.text = T("确认投入") + "  $" + Desk.Cost(m.year,Desk.Level+1,false,false).ToString("N0");
                 return;
             }
             Refresh(Desk.Upgrade(m));
         }
 
+        private static long _valueKey=long.MinValue;
         internal static void Refresh(string status)
         {
             if (!IsOpen) return;
@@ -145,6 +154,10 @@ namespace Mgt2SiliconEraWorld
             _confirm = false;
             int lvl = Desk.Level;
             bool compute = Desk.HasCompute();
+            long key=unchecked((((((UiPool.LanguageKey*31L+m.year)*31+lvl)*31+Desk.Published)*31+Desk.Processed)*31+Desk.LastBill)*31+Desk.Hits);
+            key=unchecked((key*31+(compute?1:0)+(m.multiplayer?2:0)+(Desk.Paused?4:0))*31+(status??"").GetHashCode());
+            if (_valueKey==key)return;
+            _valueKey=key;
             int next = Mathf.Min(3,lvl+1);
             _team.text = "Lv." + lvl + "    " + T(Teams[lvl]) + (compute && lvl==3 ? "    /    " + T("自有算力加持") : "");
             _price.text = T("每周维护") + "   $" + Desk.Cost(m.year,lvl,true,compute).ToString("N0") +
@@ -193,7 +206,9 @@ namespace Mgt2SiliconEraWorld
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0,1);
             rt.anchoredPosition = new Vector2(x,-y);
             rt.sizeDelta = new Vector2(w,h);
-            rt.GetComponent<Image>().color = color;
+            Image image = rt.GetComponent<Image>();
+            image.color = color;
+            VanillaSkinKit.Surface(image, name == "MGT2_SiliconEra_ResearchDesk" ? "window" : name == "Header" ? "header" : "card");
             return rt;
         }
         private static Text Label(Transform p,string value,float x,float y,float width,float height,int size,Color color,bool bold)
@@ -214,6 +229,8 @@ namespace Mgt2SiliconEraWorld
             t.raycastTarget = false;
             t.supportRichText = false;
             t.text = value;
+            t.font = VanillaSkinKit.FontOr(t.font);
+            VanillaSkinKit.Fit(t);
             return t;
         }
         private static void Build()
@@ -227,17 +244,22 @@ namespace Mgt2SiliconEraWorld
             edge.effectColor = new Color32(38,63,84,190);
             edge.effectDistance = new Vector2(2,-2);
             var head = Box(r,"Header",0,0,1040,54,Blue);
-            Label(head,T("股市投研分析部门"),21,0,495,54,22,Color.white,true);
+            head.gameObject.AddComponent<WorldWindowDragHandle>().Initialize(r);
+            VanillaSkinKit.Title(Label(head,T("股市投研分析部门"),21,0,495,54,22,Color.white,true), "money");
             _issue = Label(head,"",522,0,452,54,16,Color.white,true);
             _issue.alignment = TextAnchor.MiddleRight;
             var close = Box(head,"Close",990,8,38,38,Gray);
-            close.gameObject.AddComponent<Button>().onClick.AddListener(Close);
-            Label(close,"×",0,0,38,38,26,Color.white,true).alignment = TextAnchor.MiddleCenter;
+            Button closeButton = close.gameObject.AddComponent<Button>();
+            closeButton.targetGraphic = close.GetComponent<Image>();
+            VanillaSkinKit.StyleButton(closeButton, "close");
+            closeButton.onClick.AddListener(Close);
+            Label(close,"",0,0,38,38,26,Color.white,true).alignment = TextAnchor.MiddleCenter;
             _team = Label(r,"",20,63,640,33,19,Ink,true);
             _price = Label(r,"",20,96,670,27,15,Gray,false);
             var action = Box(r,"Upgrade",710,71,310,44,Green);
             _upgrade = action.gameObject.AddComponent<Button>();
             _upgrade.targetGraphic = action.GetComponent<Image>();
+            VanillaSkinKit.StyleButton(_upgrade);
             _upgrade.onClick.AddListener(Buy);
             _buy = Label(action,"",6,0,298,44,17,Color.white,true);
             _buy.alignment = TextAnchor.MiddleCenter;

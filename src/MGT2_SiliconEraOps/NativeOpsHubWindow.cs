@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using SiliconEra.UI;
 
 namespace Mgt2SiliconEraOps
 {
@@ -143,32 +144,13 @@ namespace Mgt2SiliconEraOps
                     _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             }
             if (_roundedSprite == null)
-                _roundedSprite = CreateRoundedSprite(16, 4);
+                _roundedSprite = VanillaSkinKit.Get("button");
 
+            _font = VanillaSkinKit.FontOr(_font);
             return _canvasRoot != null && _font != null;
         }
 
-        private static Sprite CreateRoundedSprite(int size, int r)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            tex.wrapMode = TextureWrapMode.Clamp;
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    int dx = x < r ? r - x : (x >= size - r ? x - (size - 1 - r) : 0);
-                    int dy = y < r ? r - y : (y >= size - r ? y - (size - 1 - r) : 0);
-                    byte a = (dx * dx + dy * dy <= r * r) ? (byte)255 : (byte)0;
-                    pixels[y * size + x] = new Color32(255, 255, 255, a);
-                }
-            }
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
-        }
-
-        private static Transform FindPopupWindowFrame(Transform parentMenu)
+        internal static Transform FindPopupWindowFrame(Transform parentMenu)
         {
             if (parentMenu == null) return null;
             var wm = parentMenu.Find("WindowMain");
@@ -203,55 +185,7 @@ namespace Mgt2SiliconEraOps
 
         internal static void InjectEntryButton(Transform parentMenu, string btnName, string label, int tabIdx, Vector2 anchoredPos)
         {
-            if (parentMenu == null || !EnsureThemeReady()) return;
-            Transform target = FindPopupWindowFrame(parentMenu);
-            if (target == null) return;
-
-            var existing = target.Find(btnName);
-            if (existing != null)
-            {
-                existing.SetAsLastSibling();
-                return;
-            }
-
-            var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(target, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = new Vector2(156f, 28f);
-
-            var img = go.GetComponent<Image>();
-            img.sprite = _roundedSprite;
-            img.type = Image.Type.Sliced;
-            img.color = ColHeader;
-
-            var ol = go.AddComponent<Outline>();
-            ol.effectColor = new Color32(16, 38, 66, 220);
-            ol.effectDistance = new Vector2(1.2f, -1.2f);
-
-            var btn = go.GetComponent<Button>();
-            btn.targetGraphic = img;
-            int captured = tabIdx;
-            btn.onClick.AddListener(delegate { OpenTab(captured); });
-
-            var tGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            tGo.transform.SetParent(go.transform, false);
-            var trt = tGo.GetComponent<RectTransform>();
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(6f, 2f);
-            trt.offsetMax = new Vector2(-6f, -2f);
-            var txt = tGo.GetComponent<Text>();
-            txt.font = _font;
-            txt.fontSize = 13;
-            txt.fontStyle = FontStyle.Bold;
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.color = Color.white;
-            txt.text = label;
-            go.transform.SetAsLastSibling();
+            OpsMenuOverlay.Bind(parentMenu, btnName, label, delegate { OpenTab(tabIdx); });
         }
 
         internal static void ToggleTab(int tabIdx)
@@ -274,9 +208,18 @@ namespace Mgt2SiliconEraOps
             ScrollToStart();
             _noticeText = "";
             _root.SetActive(true);
+            OpsWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             _root.transform.SetAsLastSibling();
-            RefreshUi();
+            RefreshIfChanged();
             _nextRefresh = Time.unscaledTime + 1.0f;
+        }
+
+        internal static void ResetSceneUi()
+        {
+            Close();
+            if(_root)UnityEngine.Object.Destroy(_root);
+            _root=null;_contentArea=null;_statusBanner=null;_hubTitle=null;
+            _tabBtns=null;_tabImgs=null;_tabLbls=null;_bound=false;
         }
 
         internal static void Close()
@@ -316,7 +259,28 @@ namespace Mgt2SiliconEraOps
         }
 
         // Only rebuild visible cards when their data changes. UI actions refresh immediately.
-        private static long _displayKey;
+        private static long _displayKey, _structureKey;
+        private static bool _bound;
+        private static long ReadStructureKey()
+        {
+            unchecked
+            {
+                long key = UiPool.LanguageKey * 31L + _activeTab;
+                key = key * 31 + UiPool.GamesKey(SiliconEraOpsPlugin.GetMainCached());
+                key = key * 31 + _equityPage;
+                key = key * 31 + _equityPercent;
+                key = key * 31 + _selectedGameId;
+                key = key * 31 + _equityConfirmId;
+                key = key * 31 + _buybackConfirmId;
+                key = key * 31 + (_equitySearch == null ? 0 : _equitySearch.GetHashCode());
+                key = key * 31 + OpsState.Shareholders.Count;
+                return key;
+            }
+        }
+        private static void RefreshIfChanged()
+        {
+            if (!_bound || _structureKey!=ReadStructureKey() || _displayKey!=ReadDisplayKey()) RefreshUi();
+        }
         private static long ReadDisplayKey()
         {
             mainScript main = SiliconEraOpsPlugin.GetMainCached();
@@ -324,13 +288,18 @@ namespace Mgt2SiliconEraOps
             unchecked
             {
                 long key = (main.year * 13L + main.month) * 6L + main.week;
-                key = key * 31 + main.money;
+                key = key * 31 + (_noticeText ?? "").GetHashCode();
                 key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
                 key = key * 31 + OpsState.Policies.Count;
                 key = key * 31 + OpsState.Campaigns.Count;
                 key = key * 31 + OpsState.ActivityLog.Count;
                 if (OpsState.ActivityLog.Count > 0) key = key * 31 + OpsState.ActivityLog[0].GetHashCode();
                 if (_activeTab == 0) key = key * 31 + CoDevSupportEngine.GetDisplayKey(main);
+                else if (_activeTab == 1)
+                {
+                    var game = CrowdfundingEngine.FindGameById(main, _selectedGameId);
+                    if (game != null) key = key * 31 + game.hype.GetHashCode();
+                }
                 return key;
             }
         }
@@ -338,16 +307,18 @@ namespace Mgt2SiliconEraOps
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
+            OpsWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             if (Time.unscaledTime >= _nextRefresh)
             {
                 _nextRefresh = Time.unscaledTime + 1.0f;
                 if (_activeTab == 2 && _equityInput != null && _equityInput.isFocused) return;
-                if (_displayKey != ReadDisplayKey()) RefreshUi();
+                RefreshIfChanged();
             }
         }
 
         private static void BuildWindow()
         {
+            _bound = false;
             _root = new GameObject("MGT2_SiliconEraOpsHub", typeof(RectTransform), typeof(Image));
             _root.transform.SetParent(_canvasRoot, false);
             var rt = _root.GetComponent<RectTransform>();
@@ -361,6 +332,7 @@ namespace Mgt2SiliconEraOps
             bg.sprite = _roundedSprite;
             bg.type = Image.Type.Sliced;
             bg.color = ColBg;
+            VanillaSkinKit.Surface(bg, "window");
 
             var outline = _root.AddComponent<Outline>();
             outline.effectColor = new Color32(45, 62, 82, 220);
@@ -374,6 +346,9 @@ namespace Mgt2SiliconEraOps
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-78f, -14f), new Vector2(-12f, 14f),
                 delegate { Close(); });
+
+            VanillaSkinKit.Title(_hubTitle, "world");
+            hdr.AddComponent<OpsWindowDragHandle>().Initialize(rt);
 
             // Tab bar
             var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
@@ -455,23 +430,26 @@ namespace Mgt2SiliconEraOps
             }
 
             // Clear old rows
-            for (int i = _contentArea.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(_contentArea.GetChild(i).gameObject);
-
-            var mS = SiliconEraOpsPlugin.GetMainCached();
-            if (mS == null)
+            using (UiPool.Begin(_contentArea, _activeTab, _bound && _structureKey==ReadStructureKey()))
             {
-                AddInfoCard("游戏尚未进入存档，请先开始或读取存档。", ColWarnBg, ColWarnText);
-                return;
+                var mS = SiliconEraOpsPlugin.GetMainCached();
+                if (mS == null)
+                {
+                    AddInfoCard("游戏尚未进入存档，请先开始或读取存档。", ColWarnBg, ColWarnText);
+                    return;
+                }
+
+                if (_activeTab == 0) BuildSubsidiaryTab(mS);
+                else if (_activeTab == 1) BuildCrowdfundingTab(mS);
+                else BuildEquityTab(mS);
+
+                _statusBanner.text = string.IsNullOrEmpty(_noticeText)
+                    ? "快捷键：Ctrl+Shift+S 子公司主动运营 · Ctrl+Shift+C 自定义众筹 · Esc 关闭窗口"
+                    : _noticeText;
             }
-
-            if (_activeTab == 0) BuildSubsidiaryTab(mS);
-            else if (_activeTab == 1) BuildCrowdfundingTab(mS);
-            else BuildEquityTab(mS);
-
-            _statusBanner.text = string.IsNullOrEmpty(_noticeText)
-                ? "快捷键：Ctrl+Shift+S 子公司主动运营 · Ctrl+Shift+C 自定义众筹 · Esc 关闭窗口"
-                : _noticeText;
+            _structureKey=ReadStructureKey();
+            _displayKey=ReadDisplayKey();
+            _bound=true;
         }
 
         // =====================================================================
@@ -757,15 +735,16 @@ namespace Mgt2SiliconEraOps
 
         private static void CreateSearchInput(Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, string value, UnityAction<string> onSubmit)
         {
-            var go = new GameObject("CompanySearch", typeof(RectTransform), typeof(Image), typeof(InputField));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("CompanySearch", typeof(RectTransform), typeof(Image), typeof(InputField));
+            UiPool.Place(go,parent);
             RectTransform rt = go.GetComponent<RectTransform>();
             rt.anchorMin = anchorMin; rt.anchorMax = anchorMax; rt.offsetMin = offsetMin; rt.offsetMax = offsetMax;
             Image image = go.GetComponent<Image>(); image.sprite = _roundedSprite; image.type = Image.Type.Sliced; image.color = Color.white;
-            var textGo = new GameObject("InputText", typeof(RectTransform), typeof(Text)); textGo.transform.SetParent(go.transform, false);
+            VanillaSkinKit.Surface(image, "input");
+            var textGo = UiPool.Get("InputText", typeof(RectTransform), typeof(Text)); textGo.transform.SetParent(go.transform, false);
             RectTransform textRt = textGo.GetComponent<RectTransform>(); textRt.anchorMin = Vector2.zero; textRt.anchorMax = Vector2.one; textRt.offsetMin = new Vector2(8f, 2f); textRt.offsetMax = new Vector2(-8f, -2f);
             Text inputText = textGo.GetComponent<Text>(); inputText.font = _font; inputText.fontSize = 13; inputText.color = ColDark; inputText.alignment = TextAnchor.MiddleLeft; inputText.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var placeholderGo = new GameObject("Placeholder", typeof(RectTransform), typeof(Text)); placeholderGo.transform.SetParent(go.transform, false);
+            var placeholderGo = UiPool.Get("Placeholder", typeof(RectTransform), typeof(Text)); placeholderGo.transform.SetParent(go.transform, false);
             RectTransform phRt = placeholderGo.GetComponent<RectTransform>(); phRt.anchorMin = Vector2.zero; phRt.anchorMax = Vector2.one; phRt.offsetMin = new Vector2(8f, 2f); phRt.offsetMax = new Vector2(-8f, -2f);
             Text placeholder = placeholderGo.GetComponent<Text>(); placeholder.font = _font; placeholder.fontSize = 13; placeholder.color = ColMuted; placeholder.fontStyle = FontStyle.Italic; placeholder.alignment = TextAnchor.MiddleLeft; placeholder.text = T("搜索公司");
             InputField field = go.GetComponent<InputField>(); _equityInput = field; field.textComponent = inputText; field.placeholder = placeholder; field.lineType = InputField.LineType.SingleLine; field.text = value ?? "";
@@ -777,7 +756,7 @@ namespace Mgt2SiliconEraOps
         // =====================================================================
         private static void BuildCrowdfundingTab(mainScript mS)
         {
-            AddInfoCard("自定义众筹与反噬机制：为开发中游戏自由设定筹款目标。目标越高收益越大，但过度画饼会触发舆论反噬（掉粉、IP 受损），且发售评分低于承诺线将引发支持者口碑崩盘！", ColCard, ColDark);
+            AddInfoCard(T("自定义众筹与反噬机制：为开发中游戏自由设定筹款目标。目标越高收益越大，但过度画饼会触发舆论反噬（掉粉、IP 受损），且发售评分低于承诺线将引发支持者口碑崩盘！"), ColCard, ColDark);
 
             var eligible = CrowdfundingEngine.GetEligibleGames(mS);
             gameScript selected = null;
@@ -793,105 +772,119 @@ namespace Mgt2SiliconEraOps
 
             if (selected != null)
             {
-                // Game selector row
-                var selCard = CreateLayoutCard(ColCard, 66f);
-                CreateText(selCard.transform, "选择开发中作品（每款限发起一次）：", 13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
+                int rows = (eligible.Count + 3) / 4;
+                var selCard = CreateLayoutCard(ColCard, 30f + rows * 36f);
+                CreateText(selCard.transform, T("选择开发中作品（每款限发起一次）："), 13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -26f), new Vector2(-12f, -6f));
 
-                int maxShow = Math.Min(eligible.Count, 4);
-                float gw = 190f;
-                for (int i = 0; i < maxShow; i++)
+                for (int i = 0; i < eligible.Count; i++)
                 {
-                    var g = eligible[i];
-                    bool isSel = g.myID == selected.myID;
-                    CreateButton(selCard.transform, g.GetNameSimple(),
-                        isSel ? ColBtnActive : ColBtn, isSel ? Color.white : ColDark, 12,
-                        new Vector2(0f, 0f), new Vector2(0f, 0f),
-                        new Vector2(12f + i * (gw + 8f), 8f), new Vector2(12f + i * (gw + 8f) + gw, 36f),
-                        delegate { _selectedGameId = g.myID; _goalMultiplier = 1.0f; RefreshUi(); });
+                    var game = eligible[i];
+                    bool isSelected = game.myID == selected.myID;
+                    int column = i % 4;
+                    float top = -32f - (i / 4) * 36f;
+                    CreateButton(selCard.transform, game.GetNameSimple(),
+                        isSelected ? ColBtnActive : ColBtn, isSelected ? Color.white : ColDark, 12,
+                        new Vector2(column * 0.25f, 1f), new Vector2((column + 1) * 0.25f, 1f),
+                        new Vector2(12f, top - 28f), new Vector2(-8f, top),
+                        delegate { _selectedGameId = game.myID; _goalMultiplier = 1f; RefreshUi(); });
                 }
 
-                // Goal customizer & live risk preview
-                long safeGoal = CrowdfundingEngine.ComputeSafeGoal(mS, selected);
-                long customGoal = Math.Max(20000L, (long)(Math.Round((safeGoal * (double)_goalMultiplier) / 10000.0) * 10000.0));
-                var risk = CrowdfundingEngine.EvaluateRisk(mS, selected, customGoal);
+                var profile = CrowdfundingEngine.GetIpProfile(mS, selected);
+                float maxMultiplier = profile.MaxGoalMultiplier;
+                _goalMultiplier = Mathf.Clamp(_goalMultiplier, 0.4f, maxMultiplier);
+                long safe = CrowdfundingEngine.ComputeSafeGoalWithProfile(mS, selected, profile);
+                long target = (long)Math.Round(safe * (double)_goalMultiplier);
+                var risk = CrowdfundingEngine.PreviewRisk(selected, safe, target, profile.IpClout);
+                var baselineRisk = CrowdfundingEngine.PreviewRisk(selected, safe, target, 0f);
 
-                var cfgCard = CreateLayoutCard(ColCard, 178f);
-                CreateText(cfgCard.transform, "自定义筹款目标：" + mS.GetMoney(risk.TargetGoal, true)
-                    + "   （信任安全基准：" + mS.GetMoney(risk.SafeGoal, true) + " · 倍率 " + risk.GoalRatio.ToString("0.00") + "x）",
-                    15, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
-                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -34f), new Vector2(-12f, -8f));
+                var cfgCard = CreateLayoutCard(ColCard, 248f);
+                string badge = T(profile.IpTierLabel);
+                int stars = Mathf.Clamp(Mathf.CeilToInt(profile.IpPoints / 200f), 0, 5);
+                if (profile.IsExistingIp && stars > 0)
+                    badge += " · " + new string('★', stars);
+                CreateText(cfgCard.transform, badge, 17, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -36f), new Vector2(-12f, -6f));
 
-                // Preset goal tier buttons
-                float[] presets = new float[] { 0.6f, 1.0f, 1.6f, 2.5f, 4.0f };
-                string[] presetNames = new string[] { "0.6x 稳健", "1.0x 基准", "1.6x 激进", "2.5x 贪婪", "4.0x 豪赌" };
-                for (int p = 0; p < presets.Length; p++)
+                string review = profile.PastTitleCount == 0 ? "—" : profile.AvgPastReview.ToString("0.#") + "%";
+                string history = string.Format(T("系列营收 {0} · 历史均分 {1}"), Money(mS, profile.FranchiseRevenue), review);
+                string trust = string.Format(T("IP 信任加成 +{0} 个百分点"), risk.SuccessChancePct - baselineRisk.SuccessChancePct);
+                CreateText(cfgCard.transform, history + "   ·   " + trust, 13, FontStyle.Normal, ColMuted, TextAnchor.MiddleLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -62f), new Vector2(-12f, -38f));
+
+                string goals = string.Format(T("安全基准 {0} · 目标 {1} · 倍率 {2:0.00}x / 最高 {3:0.0}x"),
+                    Money(mS, risk.SafeGoal), Money(mS, risk.TargetGoal), risk.GoalRatio, maxMultiplier);
+                CreateText(cfgCard.transform, goals, 15, FontStyle.Bold, ColDark, TextAnchor.MiddleLeft,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -90f), new Vector2(-12f, -64f));
+
+                float[] presets = { 0.6f, 1.0f, 1.6f, 2.5f, Mathf.Min(4f, maxMultiplier), maxMultiplier };
+                int presetCount = maxMultiplier > 4f ? presets.Length : presets.Length - 1;
+                for (int p = 0; p < presetCount; p++)
                 {
-                    float pv = presets[p];
-                    bool active = Math.Abs(_goalMultiplier - pv) < 0.05f;
-                    CreateButton(cfgCard.transform, presetNames[p],
+                    float preset = presets[p];
+                    bool active = Math.Abs(_goalMultiplier - preset) < 0.05f;
+                    CreateButton(cfgCard.transform, preset.ToString("0.0") + "x",
                         active ? ColBtnActive : ColBtn, active ? Color.white : ColDark, 12,
                         new Vector2(0f, 1f), new Vector2(0f, 1f),
-                        new Vector2(12f + p * 114f, -72f), new Vector2(12f + p * 114f + 106f, -42f),
-                        delegate { _goalMultiplier = pv; RefreshUi(); });
+                        new Vector2(12f + p * 86f, -126f), new Vector2(90f + p * 86f, -96f),
+                        delegate { _goalMultiplier = preset; RefreshUi(); });
                 }
 
-                // Fine adjust -10% / +10%
-                CreateButton(cfgCard.transform, "-10%", ColSubtle, ColDark, 12,
-                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(590f, -72f), new Vector2(655f, -42f),
-                    delegate { _goalMultiplier = Mathf.Clamp(_goalMultiplier - 0.1f, 0.4f, 5.0f); RefreshUi(); });
-                CreateButton(cfgCard.transform, "+10%", ColSubtle, ColDark, 12,
-                    new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(663f, -72f), new Vector2(728f, -42f),
-                    delegate { _goalMultiplier = Mathf.Clamp(_goalMultiplier + 0.1f, 0.4f, 5.0f); RefreshUi(); });
+                var decrease = CreateButton(cfgCard.transform, "−0.1x", ColSubtle, ColDark, 12,
+                    new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-150f, -126f), new Vector2(-85f, -96f),
+                    delegate { _goalMultiplier = Mathf.Max(0.4f, _goalMultiplier - 0.1f); RefreshUi(); });
+                decrease.interactable = _goalMultiplier > 0.4001f;
+                var increase = CreateButton(cfgCard.transform, "+0.1x", ColSubtle, ColDark, 12,
+                    new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-77f, -126f), new Vector2(-12f, -96f),
+                    delegate { _goalMultiplier = Mathf.Min(maxMultiplier, _goalMultiplier + 0.1f); RefreshUi(); });
+                increase.interactable = _goalMultiplier < maxMultiplier - 0.0001f;
 
-                // Live risk bar
                 Color rBg = risk.GoalRatio <= 1.15f ? ColGoodBg : (risk.GoalRatio <= 1.85f ? ColWarnBg : ColBadBg);
                 Color rTxt = risk.GoalRatio <= 1.15f ? ColGoodText : (risk.GoalRatio <= 1.85f ? ColWarnText : ColBadText);
                 var rBox = CreateBox(cfgCard.transform, "RiskBox", rBg,
-                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -126f), new Vector2(-12f, -80f));
-                string riskText = string.Format(
-                    "风险评估：【{0}】   ·   筹款成功率：{1}%   ·   过度画饼即时反噬风险：{2}%   ·   发售达标评分线：≥{3}%",
-                    risk.RiskLabel, risk.SuccessChancePct, risk.ImmediateBacklashRiskPct, risk.RequiredReviewBar);
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -191f), new Vector2(-12f, -136f));
+                string riskText = string.Format(T("风险评估：【{0}】   ·   筹款成功率：{1}%   ·   过度画饼即时反噬风险：{2}%   ·   发售达标评分线：≥{3}%"),
+                    T(risk.RiskLabel), risk.SuccessChancePct, risk.ImmediateBacklashRiskPct, risk.RequiredReviewBar);
                 CreateText(rBox.transform, riskText, 13, FontStyle.Bold, rTxt, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, new Vector2(10f, 0f), new Vector2(-10f, 0f));
 
-                // Launch campaign button
-                var capturedGame = selected;
-                long capturedTarget = risk.TargetGoal;
-                CreateText(cfgCard.transform, "筹备与平台宣传费（4%）：" + mS.GetMoney(risk.CampaignSetupCost, true) + "   ·   周期：4 周",
-                    12, FontStyle.Normal, ColMuted, TextAnchor.MiddleLeft,
-                    new Vector2(0f, 0f), new Vector2(0.65f, 0f), new Vector2(12f, 10f), new Vector2(0f, 40f));
+                bool canStart = SiliconEraOpsPlugin.CanMutate(mS) && SiliconEraOpsPlugin.CfgEnableCrowdfunding.Value;
+                string terms = mS.multiplayer || mS.mpLobbyOpen ? T("联机模式为只读。")
+                    : T("筹备与平台宣传费（4%）：") + Money(mS, risk.CampaignSetupCost) + "   ·   " + T("周期：4 周");
+                CreateText(cfgCard.transform, terms, 12, FontStyle.Normal, ColMuted, TextAnchor.MiddleLeft,
+                    new Vector2(0f, 0f), new Vector2(0.65f, 0f), new Vector2(12f, 10f), new Vector2(0f, 42f));
 
                 Color launchCol = risk.GoalRatio > 2.2f ? ColBtnDanger : (risk.GoalRatio > 1.4f ? ColBtnWarn : ColBtnGreen);
-                CreateButton(cfgCard.transform, "启动自定义众筹", launchCol, Color.white, 14,
+                var launch = CreateButton(cfgCard.transform, T("启动自定义众筹"), launchCol, Color.white, 14,
                     new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-210f, 10f), new Vector2(-12f, 42f),
                     delegate
                     {
-                        string msg;
-                        CrowdfundingEngine.StartCampaign(mS, capturedGame, capturedTarget, out msg);
-                        _noticeText = msg;
+                        string message;
+                        CrowdfundingEngine.StartCampaign(mS, selected, risk.TargetGoal, out message);
+                        _noticeText = message;
                         RefreshUi();
                     });
+                launch.interactable = canStart;
             }
             else
             {
-                AddInfoCard("当前没有可发起新众筹的开发项目（请在开发部门立项新游戏后再开启众筹）。", ColWarnBg, ColWarnText);
+                AddInfoCard(T("当前没有可发起新众筹的开发项目（请在开发部门立项新游戏后再开启众筹）。"), ColWarnBg, ColWarnText);
             }
 
             // Active & Past Campaigns list
             if (OpsState.Campaigns.Count > 0)
             {
-                AddSectionTitle("众筹项目与发售口碑追踪");
+                AddSectionTitle(T("众筹项目与发售口碑追踪"));
                 foreach (var kv in OpsState.Campaigns)
                 {
                     var c = kv.Value;
                     Color cardCol = !c.Finished ? ColCard : (c.OverpromiseBacklashTriggered || c.OutcomeSummary.Contains("翻车") ? ColBadBg : ColGoodBg);
                     var card = CreateLayoutCard(cardCol, 64f);
-                    string line1 = string.Format("《{0}》   目标：{1}   已筹：{2}   （达标评分线 ≥{3}%）",
+                    string line1 = string.Format(T("《{0}》   目标：{1}   已筹：{2}   （达标评分线 ≥{3}%）"),
                         c.GameName, mS.GetMoney(c.TargetGoal, true), mS.GetMoney(c.RaisedAmount, true), c.RequiredReview);
                     string line2 = !c.Finished
-                        ? ("状态：众筹进行中，剩余 " + c.WeeksLeft + " 周")
-                        : ("结果：" + c.OutcomeSummary);
+                        ? string.Format(T("状态：众筹进行中，剩余 {0:d} 周"), c.WeeksLeft)
+                        : string.Format(T("结果：{0}"), c.OutcomeSummary);
                     CreateText(card.transform, line1, 13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
                         new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -30f), new Vector2(-12f, -6f));
                     CreateText(card.transform, line2, 12, FontStyle.Normal, ColMuted, TextAnchor.LowerLeft,
@@ -962,8 +955,8 @@ namespace Mgt2SiliconEraOps
         // =====================================================================
         private static GameObject CreateBox(Transform parent, string name, Color col, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get(name, typeof(RectTransform), typeof(Image));
+            UiPool.Place(go,parent);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = aMin;
             rt.anchorMax = aMax;
@@ -973,17 +966,19 @@ namespace Mgt2SiliconEraOps
             img.sprite = _roundedSprite;
             img.type = Image.Type.Sliced;
             img.color = col;
+            VanillaSkinKit.Surface(img, name == "Header" ? "header" : "card");
             return go;
         }
 
         private static GameObject CreateLayoutCard(Color col, float height)
         {
-            var go = new GameObject("Card", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            go.transform.SetParent(_contentArea, false);
+            var go = UiPool.Get("Card", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            UiPool.Place(go,_contentArea);
             var img = go.GetComponent<Image>();
             img.sprite = _roundedSprite;
             img.type = Image.Type.Sliced;
             img.color = col;
+            VanillaSkinKit.Surface(img, "card");
             var le = go.GetComponent<LayoutElement>();
             le.preferredHeight = height;
             le.minHeight = height;
@@ -1007,8 +1002,8 @@ namespace Mgt2SiliconEraOps
         private static Text CreateText(Transform parent, string text, int size, FontStyle style, Color col, TextAnchor align,
             Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
         {
-            var go = new GameObject("Txt", typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Txt", typeof(RectTransform), typeof(Text));
+            UiPool.Place(go,parent);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = aMin;
             rt.anchorMax = aMax;
@@ -1022,15 +1017,18 @@ namespace Mgt2SiliconEraOps
             t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.text = text;
+            UiPool.Label(t, text);
+            t.font = VanillaSkinKit.FontOr(_font);
+            t.raycastTarget = false;
+            VanillaSkinKit.Fit(t);
             return t;
         }
 
         private static Button CreateButton(Transform parent, string label, Color bg, Color fg, int size,
             Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, UnityAction onClick)
         {
-            var go = new GameObject("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
+            UiPool.Place(go,parent);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = aMin;
             rt.anchorMax = aMax;
@@ -1042,8 +1040,9 @@ namespace Mgt2SiliconEraOps
             img.color = bg;
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
+            VanillaSkinKit.StyleButton(btn, label == "关闭" ? "close" : label == "◀" ? "left" : label == "▶" ? "right" : "button");
             if (onClick != null) btn.onClick.AddListener(onClick);
-            Text caption = CreateText(go.transform, label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
+            Text caption = CreateText(go.transform, label == "关闭" || label == "◀" || label == "▶" ? "" : label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-4f, -2f));
             caption.resizeTextForBestFit = true;
             caption.resizeTextMinSize = 10;

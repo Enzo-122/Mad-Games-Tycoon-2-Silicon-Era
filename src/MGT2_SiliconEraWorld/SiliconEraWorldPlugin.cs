@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx;
@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.8.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "1.9.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -164,7 +164,7 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("MGT2 Silicon Era Living World 1.8.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 1.9.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -197,6 +197,7 @@ namespace Mgt2SiliconEraWorld
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
                 PlatformEntries.Reset();
+                IpMenuEntries.Reset();
                 EscapeKeyGuard.OnSceneLoaded();
             }
             catch { }
@@ -286,7 +287,9 @@ namespace Mgt2SiliconEraWorld
             LivingWorldAndAiEngine.DrainLlmQueue();
             WorkbenchIntegration.TickWarning();
             TechDragReadout.Tick();
+            WorldMenuOverlay.Tick();
             PlatformEntries.Tick();
+            IpMenuEntries.Tick();
             WorldAlertHud.Tick();
             SiliconEraDockAndHubBridge.TickDock();
             FinancialDeskWindow.Tick();
@@ -405,6 +408,7 @@ namespace Mgt2SiliconEraWorld
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
                 PlatformEntries.Reset();
+                IpMenuEntries.Reset();
             }
             catch (Exception ex)
             {
@@ -647,6 +651,7 @@ namespace Mgt2SiliconEraWorld
                 WorkbenchIntegration.HideWarning();
                 TechDragReadout.Reset();
                 PlatformEntries.Reset();
+                IpMenuEntries.Reset();
             }
             catch (Exception ex)
             {
@@ -663,13 +668,13 @@ namespace Mgt2SiliconEraWorld
         private static void Postfix_ShowIpInit(Menu_Stats_ShowMyIPs __instance)
         {
             if (__instance != null && CfgEnablePatentsAndIp.Value)
-                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldPatents", "专利与 IP 联动", 1, new Vector2(-58f, -8f));
+                IpMenuEntries.Bind(__instance, 0);
         }
 
         private static void Postfix_IpHandelInit(Menu_IpHandelMain __instance)
         {
             if (__instance != null && CfgEnablePatentsAndIp.Value)
-                NativeWorldHubWindow.InjectEntryButton(__instance.transform, "MGT2_Btn_WorldPatentsTrade", "专利与 IP 联动", 1, new Vector2(-58f, -8f));
+                IpMenuEntries.Bind(__instance, 1);
         }
     }
 }

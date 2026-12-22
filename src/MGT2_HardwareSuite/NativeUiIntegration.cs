@@ -1,3 +1,4 @@
+using SiliconEra.UI;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -527,7 +528,7 @@ namespace Mgt2HardwareSuite
         {
             // Menu_Dev_KonsoleMain lives below CanvasInGameMenu. Keep this entry
             // in a scene-owned canvas positioned next to the native window.
-            _engineeringEntryCanvas = new GameObject("HardwareSuiteEngineeringOverlay", typeof(RectTransform),
+            _engineeringEntryCanvas = new GameObject("HardwareSuiteEngineering_OverlayCanvas", typeof(RectTransform),
                 typeof(Canvas), typeof(GraphicRaycaster));
             var canvas = _engineeringEntryCanvas.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -550,6 +551,7 @@ namespace Mgt2HardwareSuite
             var entryButton = entry.GetComponent<Button>();
             entryButton.targetGraphic = image;
             if (template != null) entryButton.colors = template.colors;
+            VanillaSkinKit.StyleButton(entryButton);
             entryButton.onClick.AddListener(() =>
             {
                 var plugin = HardwareSuitePlugin.Instance;
@@ -575,6 +577,7 @@ namespace Mgt2HardwareSuite
             _engineeringEntryLabel.resizeTextForBestFit = true;
             _engineeringEntryLabel.alignment = TextAnchor.MiddleCenter;
             _engineeringEntryLabel.raycastTarget = false;
+            VanillaSkinKit.Fit(_engineeringEntryLabel);
         }
 
         internal static void TickEngineeringEntry()

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Mgt2SiliconEraBalance
 {
-    // Mad Games Tycoon 2 - Silicon Era v1.0.2 Gameplay, Hardware & Valuation Rebalance
+    // Mad Games Tycoon 2 - Silicon Era v1.9.0 Gameplay, Hardware & Valuation Rebalance
     // Provided by NexusMods: zjjans | GitHub: Enzo-122, hhx79
     //
     // 1. Console & Handheld Release Fix (Defense-in-Depth):
@@ -31,8 +31,8 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.1.0")]
-    public sealed class SiliconEraBalancePlugin : BaseUnityPlugin
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "1.9.0")]
+    public sealed partial class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
         private Harmony _harmony;
@@ -54,14 +54,6 @@ namespace Mgt2SiliconEraBalance
         private static FieldInfo _fiRevHf;
         private static FieldInfo _fiRevPlat;
         private static FieldInfo _fiRevMs;
-
-        // Cached reflection: MiyoStockMarket
-        private static Type _tStockMgr;
-        private static MemberInfo _miStockInst;
-        private static FieldInfo _fiStockCompanies;
-        private static FieldInfo _fiScId;
-        private static FieldInfo _fiScIsPlayer;
-        private static PropertyInfo _piScMarketCap;
 
         // Cached reflection: MGT2_HistoricalMarket
         private static Type _tHistPlugin;
@@ -129,17 +121,21 @@ namespace Mgt2SiliconEraBalance
                 "Strengthens GPU ecosystem PC game sales demand (up to +40%), in-house GPU driver quality bonus, and studio hardware/AI hype synergy.");
             CfgAutoStandardCurrencyForNonChinese = Config.Bind("Display", "AutoStandardCurrencyForNonChinese", true,
                 "Automatically ensures 4-digit Chinese currency grouping (100,0000) from MGT2.plugin.modification is disabled when playing in non-Chinese languages, restoring standard 3-digit (1,000,000) formatting.");
+            BindIpValuation();
         }
 
         private void Start()
         {
             CacheVanillaReflection();
             CacheModReflection();
+            InstallSessionGuards();
 
             if (CfgAutoStandardCurrencyForNonChinese.Value)
                 EnsureStandardCurrencyIfNonChinese();
 
             int patched = 0;
+            patched += PatchIpValuation();
+            patched += InstallDevelopmentSmoothing();
             if (CfgEnableConsoleFix.Value)
                 patched += PatchConsoleSafety();
             if (CfgEnableRealisticValuations.Value)
@@ -159,7 +155,7 @@ namespace Mgt2SiliconEraBalance
                 Log.LogWarning("Could not install StockRepair: " + ex);
             }
 
-            Log.LogInfo("MGT2 Silicon Era Balance 1.1.0 active (applied " + patched + " patches: ConsoleFix="
+            Log.LogInfo("MGT2 Silicon Era Balance 1.9.0 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
                 + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value
                 + ", LaptopCooling=" + CfgEnableLaptopCooling.Value + ", LaptopTech=" + CfgEnableLaptopTechCalibration.Value
@@ -228,20 +224,6 @@ namespace Mgt2SiliconEraBalance
         {
             const BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             const BindingFlags sbf = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-
-            _tStockMgr = FindType("MiyoStockMarket.StockMarketManager");
-            if (_tStockMgr != null)
-            {
-                _miStockInst = (MemberInfo)_tStockMgr.GetProperty("Instance", sbf) ?? _tStockMgr.GetField("Instance", sbf);
-                _fiStockCompanies = _tStockMgr.GetField("Companies", bf);
-            }
-            var tSc = FindType("MiyoStockMarket.StockCompany");
-            if (tSc != null)
-            {
-                _fiScId = tSc.GetField("ID", bf);
-                _fiScIsPlayer = tSc.GetField("IsPlayer", bf);
-                _piScMarketCap = tSc.GetProperty("MarketCap", bf);
-            }
 
             _tHistPlugin = FindType("Mgt2HistoricalMarket.HistoricalMarketPlugin");
             if (_tHistPlugin != null)
@@ -615,31 +597,30 @@ namespace Mgt2SiliconEraBalance
         private static void RefreshMarketCapCacheIfNeeded(mainScript mS)
         {
             if (mS == null) return;
-            int stamp = mS.year * 10000 + mS.month * 100 + mS.week;
-            if (stamp == _cachedMarketStamp && _marketCapById.Count > 0) return;
-
-            if (_tStockMgr == null || _miStockInst == null || _fiStockCompanies == null || _fiScId == null || _piScMarketCap == null)
-                return;
-
-            object mgr = null;
-            if (_miStockInst is PropertyInfo) mgr = ((PropertyInfo)_miStockInst).GetValue(null, null);
-            else if (_miStockInst is FieldInfo) mgr = ((FieldInfo)_miStockInst).GetValue(null);
-            if (mgr == null) return;
-
-            var list = _fiStockCompanies.GetValue(mgr) as IList;
-            if (list == null || list.Count == 0) return;
-
-            _marketCapById.Clear();
-            for (int i = 0; i < list.Count; i++)
+            var manager = MiyoStockMarket.StockMarketManager.Instance;
+            if (!ReferenceEquals(_marketOwner, mS) || !ReferenceEquals(_marketSource, manager))
             {
-                var sc = list[i];
-                if (sc == null) continue;
-                if (_fiScIsPlayer != null && (bool)_fiScIsPlayer.GetValue(sc)) continue;
-                int id = (int)_fiScId.GetValue(sc);
-                long mc = (long)_piScMarketCap.GetValue(sc, null);
-                if (mc > 0)
-                    _marketCapById[id] = mc;
+                InvalidateQuotes();
+                _marketOwner = mS;
+                _marketSource = manager;
             }
+            if (manager==null || !manager.IsInitialized || manager.Companies == null || manager.Companies.Count == 0 ||
+                !ReferenceEquals(_stockOwner.GetValue(manager), mS))
+            {
+                InvalidateQuotes();
+                return;
+            }
+            int stamp = mS.year * 10000 + mS.month * 100 + mS.week;
+            if (stamp == _cachedMarketStamp && manager.Companies.Count == _marketCount) return;
+            _marketCapById.Clear();
+            foreach (var company in manager.Companies)
+            {
+                if (company == null || company.IsPlayer || company.StockShares <= 0 ||
+                    !(company.CurrentPrice > 0) || float.IsInfinity(company.CurrentPrice)) continue;
+                long cap = company.MarketCap;
+                if (cap > 0) _marketCapById[company.ID] = cap;
+            }
+            _marketCount = manager.Companies.Count;
             _cachedMarketStamp = stamp;
         }
 
@@ -868,10 +849,11 @@ namespace Mgt2SiliconEraBalance
         // AI Automated QA Bugfixing Speed: stacks cleanly on top of 1.08x to reach 1.30x .. 1.78x
         private static void Prefix_TaskBugfixingWork(taskBugfixing __instance, ref float f)
         {
-            if (f <= 0f || __instance == null || __instance.gS_ == null) return;
+            if (f <= 0f || !__instance) return;
+            var game = __instance.gS_;
+            if (!game || !game.mS_ || game.developerID != game.mS_.myID) return;
             RefreshEcosystemSnapshot();
             if (!_aiQaOn || _aiMaxTier <= 0) return;
-            if (__instance.gS_.mS_ == null || __instance.gS_.developerID != __instance.gS_.mS_.myID) return;
             float targetMult = 1.30f + Mathf.Clamp(_aiPower, 0f, 1.55f) * 0.31f; // 1.30x .. 1.78x
             f *= (targetMult / 1.08f);
         }

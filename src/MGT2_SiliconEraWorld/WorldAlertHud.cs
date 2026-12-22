@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using SiliconEra.UI;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -208,6 +209,7 @@ namespace Mgt2SiliconEraWorld
                 _toastBg.sprite = sprite;
                 _toastBg.type = Image.Type.Sliced;
                 _toastBg.color = ColWarnBg;
+                VanillaSkinKit.Surface(_toastBg, "header");
 
                 var ol = _toastRoot.AddComponent<Outline>();
                 ol.effectColor = new Color32(18, 24, 34, 220);
@@ -215,6 +217,7 @@ namespace Mgt2SiliconEraWorld
 
                 var btn = _toastRoot.GetComponent<Button>();
                 btn.targetGraphic = _toastBg;
+                VanillaSkinKit.StyleButton(btn, "button");
                 btn.onClick.AddListener(delegate
                 {
                     int tab = _toastTargetTab;
@@ -253,9 +256,10 @@ namespace Mgt2SiliconEraWorld
                 cimg.color = new Color32(0, 0, 0, 90);
                 var cbtn = closeGo.GetComponent<Button>();
                 cbtn.targetGraphic = cimg;
+                VanillaSkinKit.StyleButton(cbtn, "close");
                 cbtn.onClick.AddListener(delegate { HideToast(); });
                 MakeText(closeGo.transform, font, 12, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
-                    Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).text = "X";
+                    Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).text = "";
 
                 _toastRoot.SetActive(false);
             }
@@ -282,6 +286,7 @@ namespace Mgt2SiliconEraWorld
 
                 var pbtn = _pillRoot.GetComponent<Button>();
                 pbtn.targetGraphic = _pillBg;
+                VanillaSkinKit.StyleButton(pbtn);
                 pbtn.onClick.AddListener(delegate
                 {
                     NativeWorldHubWindow.OpenTab(_pillTargetTab);
@@ -312,6 +317,9 @@ namespace Mgt2SiliconEraWorld
             t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.font = VanillaSkinKit.FontOr(font);
+            t.raycastTarget = false;
+            VanillaSkinKit.Fit(t);
             return t;
         }
     }

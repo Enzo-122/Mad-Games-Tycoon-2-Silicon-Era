@@ -1928,3 +1928,105 @@ Silicon Era  /  数字平台与创作者生态	Silicon Era / Plataformas digital
 首发独占已开启	Exclusividad de lanzamiento activada
 首发独占已关闭	Exclusividad de lanzamiento desactivada
 营收与增长	Ingresos y crecimiento
+硬件套件·339	El laboratorio no está listo. Construye una sala de Desarrollo de consolas (Investigación → Varios) y asigna al menos un técnico libre.
+硬件套件·340	Montaje detenido
+硬件套件·341	Montaje en pausa durante la liquidación
+硬件套件·342	Línea de montaje activa
+硬件套件·343	GPU vinculada {0} · {1:N0} en stock
+硬件套件·344	La falta de GPU impidió montar {0:N0} portátiles la semana pasada.
+硬件套件·345	No quedan GPU vinculadas. Repón las existencias para reanudar el montaje.
+硬件套件·346	La reposición automática está activada. Comprueba la capacidad compartida y el efectivo.
+硬件套件·347	La GPU no se repone automáticamente. Fabrica un lote o activa la reposición.
+硬件套件·348	Abrir producción de GPU
+硬件工程部 · 核心配件研发与制造中心	Ingeniería de hardware · I+D y fabricación
+硬件部 · 笔记本电脑研发与经营	I+D y negocio de portátiles
+≥75 分在售生效（销量+粉丝+赛季留存最高+2.0%） · 65–74 分无加成 · <65 分或下架将产生亏损	En venta ≥75: ventas, fans y hasta +2 pts de retención · 65–74: sin bono · Menos de 65 o retirado: pérdidas
+选择每周投入；提高投入下周生效，降低投入立即生效。	Ajusta el gasto semanal. Las subidas rigen desde la próxima semana y las bajadas al instante.
+目录 {0} 部（在售 {1} 部） · 目录加成 {2} · 预计每周 ${3} · 首发分成 +40% / 前4周分流 35%	Catálogo {0} · En venta {1} · Bono {2} · Aprox. {3} USD/sem. · Día 1 +40% / desvío del 35% durante 4 sem.
+最近作品加入/移出目录 (T)	Añadir/quitar último juego (T)
+{0} 年 · 现金 ${1} · 自有算力 {2}（{3}） · {4}	{0} · Efectivo ${1} · Cómputo propio {2} ({3}) · {4}
+{0} 年 · 现金 ${1} · 赛季累计净额 {2} · 首发计划 {3} 份	{0} · Efectivo ${1} · Neto temporadas {2} · Planes lanzamiento {3}
+AI 算力消耗 {0} · 外部租用 {1}（租金倍率 {2}x） · 显卡 {3} 款 · AI 模型 {4} 个 · 协同子公司 {5} 家	Consumo cómputo IA {0} · Alquiler nube {1} (Mult. alquiler {2}x) · GPU {3} · Modelos IA {4} · Filiales sin. {5}
+
+# v1.9.0
+动画剧集	Serie animada
+流媒体真人剧	Serie de acción real en streaming
+院线大电影	Película de estreno en cines
+中小成本	Presupuesto moderado
+主流大制作	Gran producción
+顶级大片	Presupuesto de superproducción
+忠于原著	Adaptación fiel
+现代重塑	Reinterpretación moderna
+放手魔改	Reinterpretación radical
+IP 影视动画改编工坊	Taller de adaptaciones de IP
+改编媒介	Formato de adaptación
+制片投入	Presupuesto de producción
+改编路线	Enfoque de adaptación
+实时制片数值预览	Previsión de producción
+剧本打磨	Desarrollo del guion
+作画与配音	Animación y doblaje
+拍摄	Rodaje
+后期宣发	Posproducción y promoción
+分账已结束	Reparto de ingresos finalizado
+正式上映 · 分账 {0}/12 周	Estrenada · reparto {0}/12 semanas
+{0} · 剩余 {1} 周	{0} · quedan {1} semanas
+恢复原作标签	Restaurar etiquetas originales
+确认制片立项	Aprobar producción
+制片合作已立项。	Coproducción aprobada.
+影视深度影评	Críticas de adaptaciones
+影视制片与上映档案	Archivo de producción y estrenos
+实时 AI 深度影评	Críticas de cine con IA en directo
+离线深度影评	Críticas de cine sin conexión
+银幕观察	Mirada a la Pantalla
+娱乐周报	Semanal de Entretenimiento
+改编评论室	Crítica de Adaptaciones
+原作老玩家	Jugador veterano
+首映场观众	Asistente al estreno
+剧情档案员	Archivista de la historia
+新入坑影迷	Nuevo espectador
+制片观察员	Observador de la producción
+原作暂无剧情编年史，可以直接设计五槽剧本。	No hay crónica original. Elige las cinco etiquetas del guion.
+原作剧情基准 · 《{0}》\n{1}	Historia original de referencia · {0}\n{1}
+忠实度 {0}/100 · 题材协同 {1}/100 · 话题度 {2}/100 · 翻车风险 {3}/100	Fidelidad {0}/100 · Sinergia {1}/100 · Interés {2}/100 · Riesgo {3}/100
+联合出品 · 制片 {0} 周 · 出资 {1} · 上映后分账 12 周	Coproducción · {0} semanas · Aporte {1} · 12 semanas de reparto
+资金不足，无法支付制片出资。	Fondos insuficientes para el aporte de producción.
+该 IP 已有影视项目处于制片或分账期。	Esta IP ya tiene una adaptación en producción o reparto.
+已有 8 部作品在制片或分账，请等待项目结束。	Hay ocho proyectos activos. Espera a que termine uno.
+影视方案无效。	Plan de producción no válido.
+请选择已经解锁的剧情标签。	Elige etiquetas narrativas desbloqueadas.
+请在影视改编工坊选择制片方案。	Elige un plan en el taller de adaptaciones.
+《{0}》影视改编正式上映	Se estrena la adaptación de {0}
+原作调性冲突或制片难度偏高，口碑可能两极分化。	El cambio de tono o las exigencias de producción podrían dividir al público.
+剧本保留了原作重点，原作粉丝更容易接受。	El guion conserva el núcleo de la obra original, algo que agradecerán sus fans.
+新设定有破圈空间，原作粉丝会关注改写幅度。	El nuevo planteamiento puede atraer a más público. Los fans del original estarán atentos a los cambios.
+《{0}》 · {1} · {2}\n剧本标签：{3}\n忠实度 {4}/100 · 制片出资 {5}	{0} · {1} · {2}\nEtiquetas del guion: {3}\nFidelidad {4}/100 · Aporte {5}
+媒体 {0}/100 · 观众 {1}/100 · 累计分账 {2}\nIP 声望 {3:+0;-0;0} · 粉丝 {4:+0;-0;0} · 原作销量 {5:+0;-0;0}%（剩余 {6} 周）	Crítica {0}/100 · Público {1}/100 · Ingresos acumulados {2}\nPrestigio {3:+0;-0;0} · Fans {4:+0;-0;0} · Ventas originales {5:+0;-0;0}% ({6} semanas restantes)
+这次保留了原作的核心设定。	La adaptación conserva la premisa original.
+这次对原作的核心设定做了明显改写。	La adaptación cambia considerablemente la premisa original.
+我会推荐给没玩过原作的朋友。	Se la recomendaría a amigos que no han jugado al original.
+有亮点，节奏还有打磨空间。	Tiene buenos momentos, aunque el ritmo puede mejorar.
+热闹过后，我还是更愿意回去玩原作。	Cuando pase el entusiasmo, prefiero volver al juego original.
+{0} 年的这部{1}拿到媒体 {2}/100。{3}	La obra ({1}, {0}) obtuvo {2}/100 de la crítica. {3}
+本作的话题度为 {0}/100，观众打分 {1}/100。{2}	La repercusión fue de {0}/100 y el público le dio {1}/100. {2}
+采用{0}路线，剧本协同 {1}/100。最值得讨论的调整落在「{2}」。	Enfoque: {0}. Sinergia del guion: {1}/100. El cambio más interesante está en «{2}».
+玩过《{0}》后再看这部改编，最在意角色和世界观。{1}	Tras jugar a {0}, me fijé sobre todo en los personajes y en el mundo. {1}
+刚看完！我最关注「{0}」这条线。{1}	¡La acabo de ver! Me atrapó la trama de «{0}». {1}
+我给这版改编的忠实度记了 {0}/100。{1}	Anoté una fidelidad de {0}/100 para esta adaptación. {1}
+原作没有可查的剧情编年史。	No hay una crónica original que consultar.
+我还特地对照了原作剧情档案。	También volví a consultar el archivo de la historia original.
+先看{0}才知道《{1}》。{2}	Descubrí {1} gracias a esta adaptación ({0}). {2}
+{0}的投入，立项时就有 {1}/100 的争议风险。现在我更关心口碑能撑过多少周。	Con este presupuesto ({0}), el riesgo inicial era de {1}/100. Ahora quiero ver cuánto dura la acogida.
+影视制片功能已在配置中关闭。	La producción audiovisual está desactivada en la configuración.
+联机模式为只读。	Solo lectura en multijugador.
+全新原创 IP	IP original nueva
+成长型 IP	IP emergente
+热门招牌 IP	IP emblemática
+顶级旗舰 IP	IP insignia
+殿堂级传奇 IP	IP legendaria
+系列营收 {0} · 历史均分 {1}	Ingresos de la saga {0} · Nota media {1}
+IP 信任加成 +{0} 个百分点	Bonificación de confianza de la IP +{0} pp
+安全基准 {0} · 目标 {1} · 倍率 {2:0.00}x / 最高 {3:0.0}x	Meta prudente {0} · Objetivo {1} · Multiplicador {2:0.00}x / máx. {3:0.0}x
+当前无法启动众筹。	La financiación colectiva no está disponible en este momento.
+《{0}》发售未达众筹承诺	{0} no cumple su promesa de financiación colectiva
+支持者等到的是 {1}。下次再说能做成神作，我可要先看试玩了。	Apoyamos el proyecto y nos dieron {1}. La próxima vez que prometan una obra maestra, quiero probar antes una demo.
+《{0}》失约，老玩家还愿意为下一作掏钱吗？	Tras el incumplimiento de {0}, ¿seguirán pagando los fans por la próxima entrega?

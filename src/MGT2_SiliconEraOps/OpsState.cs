@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -42,6 +42,13 @@ namespace Mgt2SiliconEraOps
         public int WeeksLeft = 4;
         public int RequiredReview;
         public float GoalRatio;
+        public float IpClout;
+        public string IpTierLabel = "";
+        public int InitialSuccessChancePct;
+        public bool IsExistingIp;
+        public float InitialHype;
+        public float CumulativeHypeChange;
+        public float FundingRoll = -1f;
         public bool Finished;
         public bool Funded;
         public bool OverpromiseBacklashTriggered;
@@ -115,10 +122,16 @@ namespace Mgt2SiliconEraOps
             return s.Replace("\\", "\\\\").Replace("\t", " ").Replace("\r", " ").Replace("\n", " ");
         }
 
+        private static void BoundHistory()
+        {
+            if (ActivityLog.Count > MaxLogEntries) ActivityLog.RemoveRange(MaxLogEntries, ActivityLog.Count - MaxLogEntries);
+        }
+
         internal static void SaveSlot(int slot)
         {
             try
             {
+                BoundHistory();
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
                 sb.AppendLine("VER\t3");
@@ -157,7 +170,14 @@ namespace Mgt2SiliconEraOps
                       .Append(c.Funded ? 1 : 0).Append('\t')
                       .Append(c.OverpromiseBacklashTriggered ? 1 : 0).Append('\t')
                       .Append(c.LaunchEvaluated ? 1 : 0).Append('\t')
-                      .Append(Esc(c.OutcomeSummary)).AppendLine();
+                      .Append(Esc(c.OutcomeSummary)).Append('	')
+                      .Append(c.IpClout.ToString("R", CultureInfo.InvariantCulture)).Append('	')
+                      .Append(Esc(c.IpTierLabel)).Append('	')
+                      .Append(c.InitialSuccessChancePct).Append('	')
+                      .Append(c.IsExistingIp ? 1 : 0).Append('	')
+                      .Append(c.InitialHype.ToString("R", CultureInfo.InvariantCulture)).Append('	')
+                      .Append(c.CumulativeHypeChange.ToString("R", CultureInfo.InvariantCulture)).Append('	')
+                      .Append(c.FundingRoll.ToString("R", CultureInfo.InvariantCulture)).AppendLine();
                 }
                 for (int i = 0; i < ActivityLog.Count; i++)
                 {
@@ -179,17 +199,7 @@ namespace Mgt2SiliconEraOps
                     sb.Append("EQUITYHISTORY\t").Append(publisherId).AppendLine();
 
                 string path = GetSaveFilePath(slot);
-                string pending = path + ".tmp";
-                try
-                {
-                    File.WriteAllText(pending, sb.ToString(), new UTF8Encoding(false));
-                    if (File.Exists(path)) File.Replace(pending, path, null);
-                    else File.Move(pending, path);
-                }
-                finally
-                {
-                    if (File.Exists(pending)) File.Delete(pending);
-                }
+                SiliconEra.UI.AtomicFile.WriteRows(path, sb);
             }
             catch (Exception ex)
             {
@@ -205,78 +215,96 @@ namespace Mgt2SiliconEraOps
             try
             {
                 string path = GetSaveFilePath(slot);
-                if (!File.Exists(path)) return;
-                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
-                for (int i = 0; i < lines.Length; i++)
+                if (!SiliconEra.UI.AtomicFile.TryRead(path, delegate(Stream file)
                 {
-                    string line = lines[i];
-                    if (string.IsNullOrEmpty(line)) continue;
-                    string[] cols = line.Split('\t');
-                    if (cols.Length < 2) continue;
+                    Reset();
+                    CurrentSlot = slot;
+                    string[] lines = SiliconEra.UI.AtomicFile.ReadRows(file, 3, 2);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        string line = lines[i];
+                        if (string.IsNullOrEmpty(line)) continue;
+                        string[] cols = line.Split('\t');
+                        if (cols.Length < 2) continue;
 
-                    if (cols[0] == "STORE" || cols[0] == "STORELAUNCH") DigitalStorefront.Read(cols);
-                    else if (cols[0] == "CREATOR" || cols[0] == "CREATORDEAL") CreatorEcosystem.Read(cols);
-                    else if (cols[0] == "SUB" && cols.Length >= 9)
-                    {
-                        var p = new SubsidiaryPolicy();
-                        int.TryParse(cols[1], out p.PublisherId);
-                        int m;
-                        if (int.TryParse(cols[2], out m) && Enum.IsDefined(typeof(SubsidiaryMode), m)) p.Mode = (SubsidiaryMode)m;
-                        int.TryParse(cols[3], out p.PatchCooldown);
-                        int.TryParse(cols[4], out p.IpCooldown);
-                        int.TryParse(cols[5], out p.PatchesShipped);
-                        int.TryParse(cols[6], out p.BugsFixedTotal);
-                        int.TryParse(cols[7], out p.IpPointsGained);
-                        int.TryParse(cols[8], out p.ProjectsGreenlit);
-                        int paidWeek;
-                        if (cols.Length > 9 && int.TryParse(cols[9], out paidWeek)) p.CoDevPaidWeek = paidWeek;
-                        int releaseWeek;
-                        if (cols.Length > 10 && int.TryParse(cols[10], out releaseWeek)) p.CoDevReleaseWeek = releaseWeek;
-                        Policies[p.PublisherId] = p;
+                        if (cols[0] == "STORE" || cols[0] == "STORELAUNCH") DigitalStorefront.Read(cols);
+                        else if (cols[0] == "CREATOR" || cols[0] == "CREATORDEAL") CreatorEcosystem.Read(cols);
+                        else if (cols[0] == "SUB" && cols.Length >= 9)
+                        {
+                            var p = new SubsidiaryPolicy();
+                            int.TryParse(cols[1], out p.PublisherId);
+                            int m;
+                            if (int.TryParse(cols[2], out m) && Enum.IsDefined(typeof(SubsidiaryMode), m)) p.Mode = (SubsidiaryMode)m;
+                            int.TryParse(cols[3], out p.PatchCooldown);
+                            int.TryParse(cols[4], out p.IpCooldown);
+                            int.TryParse(cols[5], out p.PatchesShipped);
+                            int.TryParse(cols[6], out p.BugsFixedTotal);
+                            int.TryParse(cols[7], out p.IpPointsGained);
+                            int.TryParse(cols[8], out p.ProjectsGreenlit);
+                            int paidWeek;
+                            if (cols.Length > 9 && int.TryParse(cols[9], out paidWeek)) p.CoDevPaidWeek = paidWeek;
+                            int releaseWeek;
+                            if (cols.Length > 10 && int.TryParse(cols[10], out releaseWeek)) p.CoDevReleaseWeek = releaseWeek;
+                            Policies[p.PublisherId] = p;
+                        }
+                        else if (cols[0] == "CF" && cols.Length >= 16)
+                        {
+                            var c = new CrowdfundingCampaign();
+                            int.TryParse(cols[1], out c.GameId);
+                            c.GameName = cols[2];
+                            int.TryParse(cols[3], out c.GenreId);
+                            long.TryParse(cols[4], out c.SafeGoal);
+                            long.TryParse(cols[5], out c.TargetGoal);
+                            long.TryParse(cols[6], out c.RaisedAmount);
+                            int.TryParse(cols[7], out c.WeeksTotal);
+                            int.TryParse(cols[8], out c.WeeksLeft);
+                            int.TryParse(cols[9], out c.RequiredReview);
+                            float.TryParse(cols[10], NumberStyles.Float, CultureInfo.InvariantCulture, out c.GoalRatio);
+                            c.Finished = cols[11] == "1";
+                            c.Funded = cols[12] == "1";
+                            c.OverpromiseBacklashTriggered = cols[13] == "1";
+                            c.LaunchEvaluated = cols[14] == "1";
+                            c.OutcomeSummary = cols[15];
+                            if (cols.Length >= 23)
+                            {
+                                float.TryParse(cols[16], NumberStyles.Float, CultureInfo.InvariantCulture, out c.IpClout);
+                                c.IpTierLabel = cols[17];
+                                int.TryParse(cols[18], out c.InitialSuccessChancePct);
+                                c.IsExistingIp = cols[19] == "1";
+                                float.TryParse(cols[20], NumberStyles.Float, CultureInfo.InvariantCulture, out c.InitialHype);
+                                float.TryParse(cols[21], NumberStyles.Float, CultureInfo.InvariantCulture, out c.CumulativeHypeChange);
+                                float roll;
+                                if (float.TryParse(cols[22], NumberStyles.Float, CultureInfo.InvariantCulture, out roll)
+                                    && roll >= 0f && roll <= 1f) c.FundingRoll = roll;
+                            }
+                            Campaigns[c.GameId] = c;
+                        }
+                        else if (cols[0] == "LOG" && cols.Length >= 2)
+                        {
+                            ActivityLog.Add(cols[1]);
+                        }
+                        else if (cols[0] == "CAPITAL")
+                        {
+                            decimal.TryParse(cols[1], NumberStyles.Number, CultureInfo.InvariantCulture, out StrategicCapital);
+                        }
+                        else if (cols[0] == "EQUITY" && cols.Length >= 7)
+                        {
+                            ReadShareholder(cols);
+                        }
+                        else if (cols[0] == "EQUITYLAUNCH")
+                        {
+                            int gameId;
+                            if (int.TryParse(cols[1], out gameId) && gameId >= 0) StrategicLaunches.Add(gameId);
+                        }
+                        else if (cols[0] == "EQUITYHISTORY")
+                        {
+                            int publisherId;
+                            if (int.TryParse(cols[1], out publisherId) && publisherId >= 0) FormerOrCurrentInvestors.Add(publisherId);
+                        }
                     }
-                    else if (cols[0] == "CF" && cols.Length >= 16)
-                    {
-                        var c = new CrowdfundingCampaign();
-                        int.TryParse(cols[1], out c.GameId);
-                        c.GameName = cols[2];
-                        int.TryParse(cols[3], out c.GenreId);
-                        long.TryParse(cols[4], out c.SafeGoal);
-                        long.TryParse(cols[5], out c.TargetGoal);
-                        long.TryParse(cols[6], out c.RaisedAmount);
-                        int.TryParse(cols[7], out c.WeeksTotal);
-                        int.TryParse(cols[8], out c.WeeksLeft);
-                        int.TryParse(cols[9], out c.RequiredReview);
-                        float.TryParse(cols[10], NumberStyles.Float, CultureInfo.InvariantCulture, out c.GoalRatio);
-                        c.Finished = cols[11] == "1";
-                        c.Funded = cols[12] == "1";
-                        c.OverpromiseBacklashTriggered = cols[13] == "1";
-                        c.LaunchEvaluated = cols[14] == "1";
-                        c.OutcomeSummary = cols[15];
-                        Campaigns[c.GameId] = c;
-                    }
-                    else if (cols[0] == "LOG" && cols.Length >= 2)
-                    {
-                        ActivityLog.Add(cols[1]);
-                    }
-                    else if (cols[0] == "CAPITAL")
-                    {
-                        decimal.TryParse(cols[1], NumberStyles.Number, CultureInfo.InvariantCulture, out StrategicCapital);
-                    }
-                    else if (cols[0] == "EQUITY" && cols.Length >= 7)
-                    {
-                        ReadShareholder(cols);
-                    }
-                    else if (cols[0] == "EQUITYLAUNCH")
-                    {
-                        int gameId;
-                        if (int.TryParse(cols[1], out gameId) && gameId >= 0) StrategicLaunches.Add(gameId);
-                    }
-                    else if (cols[0] == "EQUITYHISTORY")
-                    {
-                        int publisherId;
-                        if (int.TryParse(cols[1], out publisherId) && publisherId >= 0) FormerOrCurrentInvestors.Add(publisherId);
-                    }
-                }
+                    BoundHistory();
+                }, delegate(string message) { if (SiliconEraOpsPlugin.Log != null) SiliconEraOpsPlugin.Log.LogWarning(message); }))
+                { Reset(); CurrentSlot = slot; }
             }
             catch (Exception ex)
             {

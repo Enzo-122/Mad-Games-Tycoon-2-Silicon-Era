@@ -1,3 +1,4 @@
+﻿using SiliconEra.UI;
 using System;
 using System.Globalization;
 using Mgt2Industry;
@@ -10,6 +11,11 @@ namespace Mgt2HardwareNativeUI
     internal static class NativeOperationsWindow
     {
         private static GameObject _root;
+        private static Func<long,string> _cashLabel;
+        private static long _shownCash;
+        private static ulong _lastUiKey;
+        private static ulong _lastStructure;
+        private static bool _hasUiKey;
         private static RectTransform _bodyParent;
         private static Text _bannerText;
         private static Text _noticeText;
@@ -21,6 +27,14 @@ namespace Mgt2HardwareNativeUI
         private static int _selSeasonGame = -1, _seasonInv, _seasonPrice = 1, _seasonDur;
         private static string _notice = "";
         private static float _nextRefresh;
+
+        internal static void ResetUi()
+        {
+            _cashLabel=null; _root = null; _bodyParent = null; _hasUiKey = false;
+            _bannerText = null;
+            _noticeText = null;
+            _tabBtns = null;
+        }
 
         internal static bool IsOpen { get { return _root != null && _root.activeSelf; } }
 
@@ -58,14 +72,15 @@ namespace Mgt2HardwareNativeUI
         private static void EnsureShell()
         {
             if (_root) return;
+            _hasUiKey = false;
             RectTransform content;
             _root = NativeThemeKit.CreateWindowShell("NativeOperationsWindow", "发行与运营中心 · 发售策划 / 在线赛季 / 工作室协作", 980f, 720f, Close, out content);
 
-            var vlg = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            var vlg = UiPool.Add<VerticalLayoutGroup>(content.gameObject);
             vlg.spacing = 8f; vlg.childControlWidth = true; vlg.childControlHeight = true; vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
 
             var tabRow = MakeRow(content, 6f);
-            var tle = tabRow.AddComponent<LayoutElement>();
+            var tle = UiPool.Add<LayoutElement>(tabRow);
             tle.minHeight = 34f; tle.preferredHeight = 34f; tle.flexibleHeight = 0f;
             _tabBtns = new Button[3];
             string[] names = { "发售策划", "在线赛季运营", "工作室自动协作" };
@@ -82,16 +97,16 @@ namespace Mgt2HardwareNativeUI
 
             ScrollRect sr;
             _bodyParent = NativeThemeKit.CreateScrollView(content, out sr);
-            var sle = sr.gameObject.AddComponent<LayoutElement>();
+            var sle = UiPool.Add<LayoutElement>(sr.gameObject);
             sle.minHeight = 240f; sle.flexibleHeight = 1f;
 
             var foot = NativeThemeKit.CreatePanel(content, NativeThemeKit.ColCardBg, true);
-            var fle = foot.AddComponent<LayoutElement>();
+            var fle = UiPool.Add<LayoutElement>(foot);
             fle.minHeight = 30f; fle.preferredHeight = 30f; fle.flexibleHeight = 0f;
-            var fhlg = foot.AddComponent<HorizontalLayoutGroup>();
-            fhlg.padding = new RectOffset(10, 10, 4, 4); fhlg.childControlWidth = true; fhlg.childControlHeight = true; fhlg.childForceExpandWidth = false;
+            var fhlg = UiPool.Add<HorizontalLayoutGroup>(foot);
+            if (UiPool.NeedsLayout(fhlg.gameObject)) fhlg.padding = new RectOffset(10, 10, 4, 4); fhlg.childControlWidth = true; fhlg.childControlHeight = true; fhlg.childForceExpandWidth = false;
             var nGo = NativeThemeKit.CreateText(foot.transform, "就绪 · 所有运营指令自动同步并随存档保存。", 12, FontStyle.Normal, NativeThemeKit.ColInfoText, TextAnchor.MiddleLeft);
-            nGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiPool.Add<LayoutElement>(nGo).flexibleWidth = 1f;
             _noticeText = nGo.GetComponent<Text>();
             NativeThemeKit.CreateText(foot.transform, "Esc 关闭", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted, TextAnchor.MiddleRight);
 
@@ -101,6 +116,25 @@ namespace Mgt2HardwareNativeUI
         private static void Rebuild()
         {
             if (!_root || !_bodyParent) return;
+            var key = NativeHardwareKeys.Start(3);
+            key.Add(_tab); key.Add(_launchSub); key.Add(_selLaunchGame); key.Add(_selChannel); key.Add(_selTier);
+            key.Add(_selSeasonGame); key.Add(_seasonInv); key.Add(_seasonPrice); key.Add(_seasonDur); key.Add(_notice);
+            var cashMain=NativeThemeKit.Main;
+            if (_hasUiKey && _lastUiKey == key.Value)
+            {
+                if(cashMain && cashMain.money!=_shownCash)
+                {
+                    _shownCash=cashMain.money;
+                    if(_cashLabel!=null)UiPool.Label(_bannerText,_cashLabel(cashMain.money));
+                }
+                return;
+            }
+            _shownCash=cashMain?cashMain.money:0L;
+            var structure = NativeHardwareKeys.Structure(3);
+            structure.Add(_tab); structure.Add(_launchSub); structure.Add(_selLaunchGame); structure.Add(_selSeasonGame);
+            bool sameStructure = _hasUiKey && _lastStructure == structure.Value;
+            _lastStructure = structure.Value;
+            _lastUiKey = key.Value; _hasUiKey = true;
             for (int i = 0; i < _tabBtns.Length; i++)
             {
                 bool act = (_tab == i);
@@ -110,17 +144,18 @@ namespace Mgt2HardwareNativeUI
 
             var snap = IndustryNativeApi.Snapshot();
             if (snap == null) { _bannerText.text = "请先进入已载入的游戏存档。"; return; }
-            _bannerText.text = string.Format("{0} 年 · 现金 ${1:N0} · 赛季累计净额 {2} · 首发计划 {3} 份",
-                snap.year, snap.cash, Signed(snap.seasons.totalRevenue - snap.seasons.totalCost), snap.launch.plans.Count);
+            _cashLabel=delegate(long funds){return string.Format("{0} 年 · 现金 ${1:N0} · 赛季累计净额 {2} · 首发计划 {3} 份",
+                snap.year, funds, Signed(snap.seasons.totalRevenue - snap.seasons.totalCost), snap.launch.plans.Count);};
+            UiPool.Label(_bannerText,_cashLabel(snap.cash));
             if (!string.IsNullOrEmpty(_notice)) _noticeText.text = _notice;
             else if (!string.IsNullOrEmpty(snap.notice)) _noticeText.text = snap.notice;
 
-            for (int i = _bodyParent.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(_bodyParent.GetChild(i).gameObject);
-
-            if (_tab == 0) BuildLaunchTab(snap);
-            else if (_tab == 1) BuildSeasonTab(snap);
-            else BuildStudioTab(snap);
+            using (UiPool.Begin(_bodyParent, _tab * 10 + _launchSub, sameStructure))
+            {
+                if (_tab == 0) BuildLaunchTab(snap);
+                else if (_tab == 1) BuildSeasonTab(snap);
+                else BuildStudioTab(snap);
+            }
         }
 
         private static void BuildLaunchTab(IndustrySnapshot s)
@@ -144,8 +179,8 @@ namespace Mgt2HardwareNativeUI
                 _selLaunchGame = cur.gameId;
 
                 var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-                var v = card.AddComponent<VerticalLayoutGroup>();
-                v.padding = new RectOffset(10, 10, 8, 8); v.spacing = 6f;
+                var v = UiPool.Add<VerticalLayoutGroup>(card);
+                if (UiPool.NeedsLayout(v.gameObject)) v.padding = new RectOffset(10, 10, 8, 8); v.spacing = 6f;
                 v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true;
 
                 var gRow = MakeRow(card.transform, 5f);
@@ -202,8 +237,8 @@ namespace Mgt2HardwareNativeUI
                 {
                     var plan = s.launch.plans[i];
                     var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-                    var v = card.AddComponent<VerticalLayoutGroup>();
-                    v.padding = new RectOffset(10, 10, 8, 8); v.spacing = 5f;
+                    var v = UiPool.Add<VerticalLayoutGroup>(card);
+                    if (UiPool.NeedsLayout(v.gameObject)) v.padding = new RectOffset(10, 10, 8, 8); v.spacing = 5f;
                     v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true;
 
                     long spend = 0;
@@ -255,8 +290,8 @@ namespace Mgt2HardwareNativeUI
             }
 
             var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var v = card.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(10, 10, 8, 8); v.spacing = 6f;
+            var v = UiPool.Add<VerticalLayoutGroup>(card);
+            if (UiPool.NeedsLayout(v.gameObject)) v.padding = new RectOffset(10, 10, 8, 8); v.spacing = 6f;
             v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true;
 
             NativeThemeKit.CreateText(card.transform, string.Format("<b>{0}</b> · 可触达玩家 {1:N0} · 媒体评分 {2}", cur.name, cur.reach, cur.review), 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
@@ -335,8 +370,8 @@ namespace Mgt2HardwareNativeUI
             {
                 var r = subRooms[i];
                 var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-                var hr = card.AddComponent<HorizontalLayoutGroup>();
-                hr.padding = new RectOffset(10, 10, 8, 8); hr.spacing = 8f; hr.childAlignment = TextAnchor.MiddleLeft;
+                var hr = UiPool.Add<HorizontalLayoutGroup>(card);
+                if (UiPool.NeedsLayout(hr.gameObject)) hr.padding = new RectOffset(10, 10, 8, 8); hr.spacing = 8f; hr.childAlignment = TextAnchor.MiddleLeft;
                 hr.childControlWidth = true; hr.childControlHeight = true; hr.childForceExpandWidth = false;
 
                 bool on = r.assignment != null && r.assignment.enabled;
@@ -348,7 +383,7 @@ namespace Mgt2HardwareNativeUI
 
                 var t = NativeThemeKit.CreateText(card.transform, string.Format("<b>{0}</b>（{1} · #{2}） · 目标：{3} · {4}",
                     r.name, r.kind, r.id, devName, on ? "<color=#0F6E3C>自动协作中</color>" : "未启用"), 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
-                t.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                UiPool.Add<LayoutElement>(t).flexibleWidth = 1f;
 
                 if (devRooms.Count > 1)
                 {
@@ -376,8 +411,8 @@ namespace Mgt2HardwareNativeUI
 
         private static GameObject MakeRow(Transform parent, float spacing)
         {
-            var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(go, parent);
             var h = go.GetComponent<HorizontalLayoutGroup>();
             h.spacing = spacing; h.childAlignment = TextAnchor.MiddleLeft;
             h.childControlWidth = true; h.childControlHeight = true; h.childForceExpandWidth = false; h.childForceExpandHeight = false;

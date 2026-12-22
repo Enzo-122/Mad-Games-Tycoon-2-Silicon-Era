@@ -98,7 +98,17 @@ namespace Mgt2SiliconEraWorld
             result.Add("ip.cross", new Article { Title = "《{0}》与 {1} 签下跨厂联动", EnglishTitle = "{0} signs a crossover deal with {1}", Perspectives = perspectives["cross"] });
             result.Add("ip.reject", new Article { Title = "{1} 拒绝与《{0}》联动", EnglishTitle = "{1} turns down a crossover with {0}", Perspectives = perspectives["reject"] });
             result.Add("ip.adapt.hit", new Article { Title = "《{0}》影视改编迎来好评", EnglishTitle = "The screen adaptation of {0} gets a warm reception", Perspectives = perspectives["adapt"] });
+            result.Add("crowdfunding.release.miss", new Article {
+                Title = "《{0}》发售未达众筹承诺", EnglishTitle = "{0} falls short of its crowdfunding promise",
+                Perspectives = new[] {
+                    "支持者等到的是 {1}。下次再说能做成神作，我可要先看试玩了。",
+                    "We backed this and got {1}. Next time they promise a masterpiece, I want a demo first.",
+                    "《{0}》失约，老玩家还愿意为下一作掏钱吗？",
+                    "After {0} missed its target, will fans still pay for the next game?"
+                }
+            });
             result.Add("ip.adapt.miss", new Article { Title = "《{0}》影视改编引发原作粉丝不满", EnglishTitle = "Fans of {0} push back against the screen adaptation", Perspectives = perspectives["adapt"] });
+            result.Add("ip.adapt.release", new Article { Title = "《{0}》影视改编正式上映", EnglishTitle = "The screen adaptation of {0} premieres", Perspectives = perspectives["adapt"] });
             result.Add("ip.brand", new Article { Title = "《{0}》签约推出联名硬件", EnglishTitle = "{0} signs a hardware branding deal", Perspectives = perspectives["brand"] });
             result.Add("award.lobby", new Article { Title = "《{0}》的年度评奖公关引来议论", EnglishTitle = "Awards lobbying for {0} draws attention", Perspectives = perspectives["award"] });
             result.Add("award.scandal", new Article { Title = "《{0}》评奖贿赂曝光", EnglishTitle = "Awards bribery exposed for {0}", Perspectives = perspectives["award"] });

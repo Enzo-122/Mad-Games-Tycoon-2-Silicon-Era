@@ -165,6 +165,7 @@ namespace Mgt2HardwareSuite
         public int lastTickWeek = -1;
         public Dictionary<int, CategoryState> categories = new Dictionary<int, CategoryState>();
         public Dictionary<int, LaptopPartLinks> laptopLinks = new Dictionary<int, LaptopPartLinks>();
+        public List<string> gpuAutoRestock = new List<string>();
         public Dictionary<string, int> gpuNativeHardwareIds = new Dictionary<string, int>();
 
         public static readonly PartCategory[] AllCategories = new[]
@@ -217,6 +218,7 @@ namespace Mgt2HardwareSuite
 
         public void EnsureInitialized()
         {
+            if (gpuAutoRestock == null) gpuAutoRestock = new List<string>();
             if (categories == null) categories = new Dictionary<int, CategoryState>();
             if (laptopLinks == null) laptopLinks = new Dictionary<int, LaptopPartLinks>();
             if (gpuNativeHardwareIds == null) gpuNativeHardwareIds = new Dictionary<string, int>();
@@ -227,7 +229,7 @@ namespace Mgt2HardwareSuite
         }
     }
 
-    internal static class HardwareText
+    public static class HardwareText
     {
         private sealed class Label
         {
@@ -351,14 +353,14 @@ namespace Mgt2HardwareSuite
             { "主流级 (T2)", new Label("硬件套件·106", "Mainstream (T2)") },
             { "高端级 (T3)", new Label("硬件套件·107", "High-End (T3)") },
             { "旗舰级 (T4)", new Label("硬件套件·108", "Flagship (T4)") },
-            { "硬件工程部不存在", new Label("硬件套件·109", "Hardware engineering room missing") },
+            { "硬件工程部不存在", new Label("硬件套件·109", "Console Development room missing. Build one under Research → Miscellaneous.") },
             { "硬件工程部正在处理原版任务", new Label("硬件套件·110", "Hardware engineering room is busy") },
             { "硬件工程部已暂停", new Label("硬件套件·111", "Hardware engineering room is paused") },
-            { "硬件工程部无在岗员工", new Label("硬件套件·112", "Hardware engineering room has no staff") },
+            { "硬件工程部无在岗员工", new Label("硬件套件·112", "Assign at least 1 idle Technician to the Console Development room.") },
             { "未找到房间列表", new Label("硬件套件·113", "Room list unavailable") },
-            { "没有空闲的硬件工程部", new Label("硬件套件·114", "No free hardware engineering room") },
+            { "没有空闲的硬件工程部", new Label("硬件套件·114", "No idle Console Development room. Wait for the current task or build one under Research → Miscellaneous.") },
             { "所有硬件工程部均有研发任务（可多建一间硬件工程部并行研发）", new Label("硬件套件·115", "All hardware engineering rooms are busy. Build another to run parallel projects.") },
-            { "请先建造一间「硬件工程部」并安排技术人员", new Label("硬件套件·116", "Build a hardware engineering room and assign technicians.") },
+            { "请先建造一间「硬件工程部」并安排技术人员", new Label("硬件套件·116", "Hardware Lab (Console Development room) not ready. Build a Console Development room (Research → Miscellaneous) and assign at least 1 idle Technician.") },
             { "游戏未就绪", new Label("硬件套件·117", "Game is loading") },
             { "该品类产品槽位已满（最多 ", new Label("硬件套件·118", "This category is full (maximum ") },
             { " 款，请先归档停产旧产品）", new Label("硬件套件·119", " models). Archive an older discontinued product.") },
@@ -581,12 +583,22 @@ namespace Mgt2HardwareSuite
             { "启用硬件全家桶研发业务（CPU/内存/硬盘/屏幕/电池）", new Label("硬件套件·336", "Enable the Hardware Suite business (CPU, RAM, storage, display, battery).") },
             { "打开/关闭硬件全家桶研发窗口的快捷键（默认 F11，避开二手市场 F10）", new Label("硬件套件·337", "Hotkey to toggle Hardware Suite (default F11).") },
             { "在屏幕右上侧显示旧版悬浮快捷按钮（默认关闭，改用原生菜单入口）", new Label("硬件套件·338", "Show an optional floating shortcut alongside the native menu entry.") },
+            { "硬件工程部未就绪，请建造硬件工程部并安排至少 1 名空闲技术人员。", new Label("硬件套件·339", "Hardware Lab (Console Development room) not ready. Build a Console Development room (Research → Miscellaneous) and assign at least 1 idle Technician.") },
+            { "组装已停止", new Label("硬件套件·340", "Assembly stopped") },
+            { "清仓期间暂停组装", new Label("硬件套件·341", "Assembly paused during clearance") },
+            { "组装产线已启用", new Label("硬件套件·342", "Assembly line active") },
+            { "联动显卡 {0} · 库存 {1:N0} 张", new Label("硬件套件·343", "Linked GPU {0} · {1:N0} in stock") },
+            { "上周因显卡缺货少组装 {0:N0} 台。", new Label("硬件套件·344", "GPU shortage prevented assembly of {0:N0} laptops last week.") },
+            { "联动显卡暂无库存，组装需要补货。", new Label("硬件套件·345", "The linked GPU is out of stock. Replenish it to resume assembly.") },
+            { "自动补货已开启，请检查共享产能和资金。", new Label("硬件套件·346", "Auto-restock is on. Check shared capacity and available cash.") },
+            { "联动显卡未自动补货，请手动生产或开启自动补货。", new Label("硬件套件·347", "The linked GPU has no active auto-restock. Produce a batch or enable auto-restock.") },
+            { "前往显卡产线", new Label("硬件套件·348", "Open GPU production") },
         };
 
         private static Func<string, string> _translate;
         private static FieldInfo _activeLanguage;
 
-        internal static string Get(string source)
+        public static string Get(string source)
         {
             Label label;
             if (string.IsNullOrEmpty(source) || !Labels.TryGetValue(source, out label)) return source;

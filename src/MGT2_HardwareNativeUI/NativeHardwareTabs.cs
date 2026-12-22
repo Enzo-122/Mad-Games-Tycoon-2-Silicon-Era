@@ -1,3 +1,4 @@
+using SiliconEra.UI;
 using System;
 using System.Globalization;
 using Mgt2Industry;
@@ -16,62 +17,68 @@ namespace Mgt2HardwareNativeUI
         private static GameObject _cardsScroll;
         private static bool _collapsed;
         private static float _nextRefresh;
-        private static string _lastSignature = "";
+        private static ulong _lastSignature;
+        private static bool _hasSignature;
+        private static bool _hasCards;
+        private static ulong _lastStructure;
+
+        internal static void ResetUi()
+        {
+            _dockRoot = null; _cardsParent = null; _headerText = null; _toggleText = null;
+            _cardsScroll = null; _hasSignature = false; _hasCards = false; _nextRefresh = 0f;
+        }
 
         internal static void Tick()
         {
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + 0.5f;
-
             var ind = IndustryPlugin.Instance;
             if (!ind || !NativeThemeKit.EnsureReady() || !NativeThemeKit.Main || !NativeThemeKit.Main.officeLoaded
                 || HardwareNativeUiPlugin.AnyModalOpen)
             {
-                if (_dockRoot) _dockRoot.SetActive(false);
+                if (_dockRoot && _dockRoot.activeSelf) _dockRoot.SetActive(false);
                 return;
             }
 
+            ulong key = NativeHardwareKeys.Start(6).Value;
+            if (_hasSignature && _lastSignature == key)
+            {
+                if (_hasCards && _dockRoot && !_dockRoot.activeSelf) _dockRoot.SetActive(true);
+                return;
+            }
             var items = HardwareCatalog.ReadLocal();
             int activeCount = 0;
-            string sig = "";
             for (int i = 0; i < items.Length; i++)
             {
                 var it = items[i];
                 if (it == null) continue;
                 bool dev = it.DevPointsTotal > 0f && it.DevPointsDone < it.DevPointsTotal;
                 var h = it.WeeklySalesHistory;
-                int lw = (h != null && h.Length > 0) ? h[h.Length - 1] : 0;
-                if (!dev && it.UnitsSold <= 0 && lw <= 0 && it.PlatformId <= 0) continue;
-                activeCount++;
-                int gc = (it.Category == "laptop" && it.PlatformId > 0) ? LaptopPlatforms.GetGames(it.PlatformId).Length : 0;
-                sig += it.Name + "|" + it.Category + "|" + it.RoomId + "|" + Mathf.RoundToInt(it.DevPointsDone * 10f)
-                    + "|" + (it.PauseReason ?? "") + "|" + it.UnitsSold + "|" + lw + "|" + gc + ";";
+                int lw = h != null && h.Length > 0 ? h[h.Length - 1] : 0;
+                if (dev || it.UnitsSold > 0 || lw > 0 || it.PlatformId > 0) activeCount++;
             }
-
+            ulong structure = NativeHardwareKeys.Structure(6).Value;
+            bool sameStructure = _hasSignature && _lastStructure == structure;
+            _lastStructure = structure; _hasCards = activeCount > 0;
+            _lastSignature = key; _hasSignature = true;
             if (activeCount == 0)
             {
-                if (_dockRoot) _dockRoot.SetActive(false);
-                _lastSignature = "";
+                if (_dockRoot && _dockRoot.activeSelf) _dockRoot.SetActive(false);
                 return;
             }
-
             EnsureDock();
-            _dockRoot.SetActive(true);
-            _headerText.text = "自研硬件 · " + activeCount + " 款";
-            _toggleText.text = _collapsed ? "展开" : "收起";
-            _cardsScroll.SetActive(!_collapsed);
-
-            if (sig == _lastSignature) return;
-            _lastSignature = sig;
-            RebuildCards(items);
+            if (_hasCards && _dockRoot && !_dockRoot.activeSelf) _dockRoot.SetActive(true);
+            UiPool.Label(_headerText, "自研硬件 · " + activeCount + " 款");
+            UiPool.Label(_toggleText, _collapsed ? "展开" : "收起");
+            if (_cardsScroll.activeSelf == _collapsed) _cardsScroll.SetActive(!_collapsed);
+            RebuildCards(items, sameStructure);
         }
-
         private static void EnsureDock()
         {
             if (_dockRoot) return;
 
             _dockRoot = new GameObject("NativeHardwareSalesDock", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-            _dockRoot.transform.SetParent(NativeThemeKit.UiCanvasRoot, false);
+            UiPool.Place(_dockRoot, NativeThemeKit.UiCanvasRoot);
             var rt = _dockRoot.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(1f, 1f);
@@ -91,16 +98,16 @@ namespace Mgt2HardwareNativeUI
 
             // Vanilla blue header bar
             var hdr = NativeThemeKit.CreatePanel(_dockRoot.transform, NativeThemeKit.ColHeaderBlue, true);
-            hdr.AddComponent<LayoutElement>().preferredHeight = 28f;
-            var hlg = hdr.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(8, 6, 3, 3);
+            UiPool.Add<LayoutElement>(hdr).preferredHeight = 28f;
+            var hlg = UiPool.Add<HorizontalLayoutGroup>(hdr);
+            if (UiPool.NeedsLayout(hlg.gameObject)) hlg.padding = new RectOffset(8, 6, 3, 3);
             hlg.spacing = 4f;
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
 
             var titleGo = NativeThemeKit.CreateText(hdr.transform, "自研硬件", 13, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
-            titleGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiPool.Add<LayoutElement>(titleGo).flexibleWidth = 1f;
             _headerText = titleGo.GetComponent<Text>();
 
             var togBtn = NativeThemeKit.CreateButton(hdr.transform, "收起", new Color32(24, 86, 146, 255), Color.white, delegate
@@ -113,7 +120,7 @@ namespace Mgt2HardwareNativeUI
 
             // Cards container
             _cardsScroll = new GameObject("CardsContainer", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-            _cardsScroll.transform.SetParent(_dockRoot.transform, false);
+            UiPool.Place(_cardsScroll, _dockRoot.transform);
             var cvlg = _cardsScroll.GetComponent<VerticalLayoutGroup>();
             cvlg.spacing = 5f;
             cvlg.childControlWidth = true;
@@ -124,22 +131,22 @@ namespace Mgt2HardwareNativeUI
             _cardsParent = _cardsScroll.GetComponent<RectTransform>();
         }
 
-        private static void RebuildCards(HardwareProductInfo[] items)
+        private static void RebuildCards(HardwareProductInfo[] items, bool sameStructure)
         {
-            for (int i = _cardsParent.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(_cardsParent.GetChild(i).gameObject);
-
-            int shown = 0;
-            for (int i = 0; i < items.Length && shown < 5; i++)
+            using (UiPool.Begin(_cardsParent, 0, sameStructure))
             {
-                var it = items[i];
-                if (it == null) continue;
-                bool dev = it.DevPointsTotal > 0f && it.DevPointsDone < it.DevPointsTotal;
-                var h = it.WeeklySalesHistory;
-                int lw = (h != null && h.Length > 0) ? h[h.Length - 1] : 0;
-                if (!dev && it.UnitsSold <= 0 && lw <= 0 && it.PlatformId <= 0) continue;
-                shown++;
-                BuildCard(it, dev, lw);
+                int shown = 0;
+                for (int i = 0; i < items.Length && shown < 5; i++)
+                {
+                    var it = items[i];
+                    if (it == null) continue;
+                    bool dev = it.DevPointsTotal > 0f && it.DevPointsDone < it.DevPointsTotal;
+                    var h = it.WeeklySalesHistory;
+                    int lw = (h != null && h.Length > 0) ? h[h.Length - 1] : 0;
+                    if (!dev && it.UnitsSold <= 0 && lw <= 0 && it.PlatformId <= 0) continue;
+                    shown++;
+                    BuildCard(it, dev, lw);
+                }
             }
         }
 
@@ -149,17 +156,18 @@ namespace Mgt2HardwareNativeUI
             bool isCompute = it.Category == "compute";
 
             var card = NativeThemeKit.CreatePanel(_cardsParent, NativeThemeKit.ColCardBg, true);
-            var btn = card.AddComponent<Button>();
+            var btn = UiPool.Add<Button>(card);
             btn.targetGraphic = card.GetComponent<Image>();
+            VanillaSkinKit.StyleButton(btn);
+            card.GetComponent<Image>().color = NativeThemeKit.ColCardBg;
             btn.onClick.AddListener(delegate
             {
-                NativeThemeKit.PlayClick();
                 if (isLaptop) HardwareNativeUiPlugin.OpenLaptopProducts();
                 else HardwareNativeUiPlugin.OpenGpuProducts();
             });
 
-            var vlg = card.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(8, 8, 6, 6);
+            var vlg = UiPool.Add<VerticalLayoutGroup>(card);
+            if (UiPool.NeedsLayout(vlg.gameObject)) vlg.padding = new RectOffset(8, 8, 6, 6);
             vlg.spacing = 4f;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -167,8 +175,8 @@ namespace Mgt2HardwareNativeUI
             vlg.childForceExpandHeight = false;
 
             // Top row: category badge + name
-            var top = new GameObject("Top", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            top.transform.SetParent(card.transform, false);
+            var top = UiPool.Get("Top", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(top, card.transform);
             var thlg = top.GetComponent<HorizontalLayoutGroup>();
             thlg.spacing = 5f;
             thlg.childAlignment = TextAnchor.MiddleLeft;
@@ -179,9 +187,9 @@ namespace Mgt2HardwareNativeUI
             Sprite cardIcon = isLaptop ? LaptopShellAssets.GetSpriteForLaptop(it.PlatformId, it.Name) : GpuShellAssets.GetSpriteForGpu(it.Name, isCompute);
             if (cardIcon != null)
             {
-                var ic = new GameObject("HwIcon", typeof(RectTransform), typeof(Image));
-                ic.transform.SetParent(top.transform, false);
-                var ile = ic.AddComponent<LayoutElement>();
+                var ic = UiPool.Get("HwIcon", typeof(RectTransform), typeof(Image));
+                UiPool.Place(ic, top.transform);
+                var ile = UiPool.Add<LayoutElement>(ic);
                 ile.minWidth = 26f; ile.preferredWidth = 26f; ile.minHeight = 26f; ile.preferredHeight = 26f;
                 var iImg = ic.GetComponent<Image>();
                 iImg.sprite = cardIcon; iImg.preserveAspect = true;
@@ -193,24 +201,24 @@ namespace Mgt2HardwareNativeUI
                 : (isLaptop ? "笔记本·PC" : (isCompute ? "算力显卡" : "游戏显卡"));
 
             var badge = NativeThemeKit.CreatePanel(top.transform, pBg, false);
-            var bl = badge.AddComponent<HorizontalLayoutGroup>();
-            bl.padding = new RectOffset(5, 5, 1, 1);
+            var bl = UiPool.Add<HorizontalLayoutGroup>(badge);
+            if (UiPool.NeedsLayout(bl.gameObject)) bl.padding = new RectOffset(5, 5, 1, 1);
             NativeThemeKit.CreateText(badge.transform, tag, 10, FontStyle.Bold, pFg, TextAnchor.MiddleCenter);
 
             var nm = NativeThemeKit.CreateText(top.transform, it.Name ?? "硬件", 12, FontStyle.Bold, NativeThemeKit.ColTextDark, TextAnchor.MiddleLeft);
-            nm.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiPool.Add<LayoutElement>(nm).flexibleWidth = 1f;
 
             if (dev)
             {
                 float ratio = it.DevPointsTotal > 0.001f ? Mathf.Clamp01(it.DevPointsDone / it.DevPointsTotal) : 0f;
                 NativeThemeKit.CreateProgressBar(card.transform, ratio, NativeThemeKit.ColHeaderBlue, 9f);
 
-                var row = new GameObject("Info", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-                row.transform.SetParent(card.transform, false);
+                var row = UiPool.Get("Info", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                UiPool.Place(row, card.transform);
                 var rh = row.GetComponent<HorizontalLayoutGroup>();
                 rh.childControlWidth = true; rh.childControlHeight = true; rh.childForceExpandWidth = false;
                 var r1 = NativeThemeKit.CreateText(row.transform, "硬件室 #" + it.RoomId, 11, FontStyle.Normal, NativeThemeKit.ColTextMuted, TextAnchor.MiddleLeft);
-                r1.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                UiPool.Add<LayoutElement>(r1).flexibleWidth = 1f;
                 NativeThemeKit.CreateText(row.transform, Mathf.RoundToInt(ratio * 100f) + "% (" + it.DevPointsDone.ToString("0.#") + "/" + it.DevPointsTotal.ToString("0.#") + ")",
                     11, FontStyle.Bold, NativeThemeKit.ColTextDark, TextAnchor.MiddleRight);
 
@@ -221,12 +229,12 @@ namespace Mgt2HardwareNativeUI
             {
                 NativeThemeKit.CreateMiniBarChart(card.transform, it.WeeklySalesHistory, new Color32(96, 165, 250, 240), NativeThemeKit.ColHeaderBlue, 26f);
 
-                var row = new GameObject("Sales", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-                row.transform.SetParent(card.transform, false);
+                var row = UiPool.Get("Sales", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+                UiPool.Place(row, card.transform);
                 var rh = row.GetComponent<HorizontalLayoutGroup>();
                 rh.childControlWidth = true; rh.childControlHeight = true; rh.childForceExpandWidth = false;
                 var s1 = NativeThemeKit.CreateText(row.transform, "本周 +" + Compact(lastWeek), 11, FontStyle.Bold, NativeThemeKit.ColTextDark, TextAnchor.MiddleLeft);
-                s1.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                UiPool.Add<LayoutElement>(s1).flexibleWidth = 1f;
                 NativeThemeKit.CreateText(row.transform, "累计 " + Compact(it.UnitsSold), 11, FontStyle.Normal, NativeThemeKit.ColTextMuted, TextAnchor.MiddleRight);
 
                 if (isLaptop && it.PlatformId > 0)

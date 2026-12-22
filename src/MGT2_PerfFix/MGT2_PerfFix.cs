@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2PerfFix
 {
-    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.2.0")]
+    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "1.9.0")]
     public sealed class PerfFixPlugin : BaseUnityPlugin
     {
         private static ManualLogSource _log;
@@ -61,7 +61,35 @@ namespace Mgt2PerfFix
                 "Suppress recurring stock AI trade and platform share messages sent to Unity Debug.Log. Warnings, errors and startup messages remain enabled.");
             _patchedDebugOverloads = PatchDebugLog(new[] { typeof(object) });
             _patchedDebugOverloads += PatchDebugLog(new[] { typeof(object), typeof(UnityEngine.Object) });
+            _harmony.Patch(AccessTools.Method(typeof(mainScript), "LoadPNG",new[]{typeof(string)}),
+                prefix:new HarmonyMethod(typeof(PerfFixPlugin),"CachedIcon"),
+                postfix:new HarmonyMethod(typeof(PerfFixPlugin),"RememberIcon"));
             SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        // LoadPNG allocates both a runtime Sprite and Texture2D on every menu load.
+        // Only static icon directories share assets. Never reuse save or player artwork.
+        private static readonly Dictionary<string,Sprite> InstalledIcons =
+            new Dictionary<string,Sprite>(StringComparer.OrdinalIgnoreCase);
+        private static bool CachedIcon(string __0,ref Sprite __result,out string __state)
+        {
+            __state=null;
+            if (string.IsNullOrEmpty(__0)) return true;
+            string file=__0.Replace((char)92,'/');
+            if (file.IndexOf("/CompanyLogos/",StringComparison.OrdinalIgnoreCase)<0 &&
+                file.IndexOf("/Icons_Genres/",StringComparison.OrdinalIgnoreCase)<0 &&
+                file.IndexOf("/Icons_GameplayFeatures/",StringComparison.OrdinalIgnoreCase)<0) return true;
+            Sprite sprite;
+            if(InstalledIcons.TryGetValue(file,out sprite) && sprite && sprite.texture)
+            {
+                __result=sprite; return false;
+            }
+            if(InstalledIcons.Count<4096 || InstalledIcons.ContainsKey(file)) __state=file;
+            return true;
+        }
+        private static void RememberIcon(string __state,Sprite __result)
+        {
+            if(__state!=null && __result && __result.texture) InstalledIcons[__state]=__result;
         }
 
         private void Start()
@@ -76,7 +104,8 @@ namespace Mgt2PerfFix
             if (PatchModMethod("MiyoStockMarket.StockMarketUI", "OnGUI", "ReplaceSceneLookups", Type.EmptyTypes)) patched++;
             PatchModMethod("MiyoStockMarket.StockMarketManager", "SimulateAiTrading", "GuardStockAiLogFormatting",
                 new[] { typeof(bool) });
-            _log.LogInfo("MGT2 Performance Fix 1.2.0 active (cached scene lookups in " + patched + " methods, "
+            QaRoomPerformance.Install(_harmony, _log);
+            _log.LogInfo("MGT2 Performance Fix 1.9.0 active (cached scene lookups in " + patched + " methods, "
                 + _stockAiLogSites + " guarded stock AI log sites, and " + _patchedDebugOverloads
                 + " filtered Debug.Log overloads).");
         }

@@ -1,4 +1,6 @@
 using System;
+using System.Reflection;
+using SiliconEra.UI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -42,7 +44,76 @@ namespace Mgt2HardwareNativeUI
         internal static readonly Color ColInfoBg = new Color32(218, 236, 254, 255);
         internal static readonly Color ColInfoText = new Color32(26, 86, 168, 255);
 
-        private static Sprite _whiteRounded;
+        private static GameObject _overlay;
+
+
+        internal static void ResetUi()
+        {
+            CloseModal();
+            if (_overlay) { _overlay.SetActive(false); UnityEngine.Object.Destroy(_overlay); }
+            _overlay = null; UiCanvasRoot = null; Main = null; GuiMain = null; Sfx = null;
+            NativeFont = null; WindowBgSprite = null; HeaderBgSprite = null; ButtonSprite = null;
+            CloseBtnSprite = null; ChipIconSprite = null; PcIconSprite = null;
+        }
+
+        private static Transform ResolveOverlay()
+        {
+            if (_overlay == null)
+            {
+                _overlay = new GameObject("MGT2_Hardware_OverlayCanvas", typeof(RectTransform), typeof(Canvas),
+                    typeof(CanvasScaler), typeof(GraphicRaycaster));
+                var canvas = _overlay.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 1850;
+                var scaler = _overlay.GetComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = 0.5f;
+                ApplyUiScale();
+            }
+            return _overlay.transform;
+        }
+
+        internal static void ApplyUiScale()
+        {
+            if (!_overlay) return;
+            float scale = Mgt2HardwareSuite.HardwareUiScale.Read();
+            float aspect = Mathf.Sqrt(Mathf.Max(0.001f, (Screen.height > 0 ? Screen.width / (float)Screen.height : 16f / 9f) * 9f / 16f));
+            float fit = Mathf.Min(1920f * aspect / 1100f, 1080f / (780f * aspect));
+            float effective = Mathf.Min(Mathf.Clamp(scale, 0.90f, 1.40f), fit);
+            _overlay.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1920f / effective, 1080f / effective);
+        }
+
+        private static float _lastScale;
+        private static int _lastWidth, _lastHeight;
+        private static float _nextScaleCheck;
+        private static MethodInfo _markEscape;
+
+        internal static void RefreshScaleIfChanged()
+        {
+            if (!_overlay || Time.unscaledTime < _nextScaleCheck) return;
+            _nextScaleCheck = Time.unscaledTime + 0.5f;
+            float scale = Mgt2HardwareSuite.HardwareUiScale.Read();
+            if (_lastWidth == Screen.width && _lastHeight == Screen.height && Mathf.Approximately(_lastScale, scale)) return;
+            _lastWidth = Screen.width;
+            _lastHeight = Screen.height;
+            _lastScale = scale;
+            ApplyUiScale();
+        }
+
+        internal static void MarkEscape()
+        {
+            try
+            {
+                if (_markEscape == null)
+                {
+                    var type = Type.GetType("Mgt2SiliconEraWorld.EscapeKeyGuard, MGT2_SiliconEraWorld");
+                    if (type != null) _markEscape = type.GetMethod("MarkModConsumedEscape", BindingFlags.Public | BindingFlags.Static);
+                }
+                if (_markEscape != null) _markEscape.Invoke(null, null);
+            }
+            catch { }
+        }
 
         internal static bool EnsureReady()
         {
@@ -53,26 +124,7 @@ namespace Mgt2HardwareNativeUI
             if (!Sfx) Sfx = UnityEngine.Object.FindObjectOfType<sfxScript>();
             if (!GuiMain) return false;
 
-            if (!UiCanvasRoot)
-            {
-                if (GuiMain.uiObjects != null)
-                {
-                    for (int i = 0; i < GuiMain.uiObjects.Length; i++)
-                    {
-                        var go = GuiMain.uiObjects[i];
-                        if (go != null && go.transform.parent != null && go.transform.parent.GetComponentInParent<Canvas>() != null)
-                        {
-                            UiCanvasRoot = go.transform.parent;
-                            break;
-                        }
-                    }
-                }
-                if (!UiCanvasRoot)
-                {
-                    var canvas = UnityEngine.Object.FindObjectOfType<Canvas>();
-                    if (canvas) UiCanvasRoot = canvas.transform;
-                }
-            }
+            if (!UiCanvasRoot) UiCanvasRoot = ResolveOverlay();
 
             if (!NativeFont || !ButtonSprite)
             {
@@ -90,8 +142,7 @@ namespace Mgt2HardwareNativeUI
 
             if (!NativeFont)
                 NativeFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            if (!_whiteRounded)
-                _whiteRounded = CreateRoundedSprite(16, 4);
+            NativeFont = VanillaSkinKit.FontOr(NativeFont);
 
             return UiCanvasRoot != null;
         }
@@ -152,7 +203,7 @@ namespace Mgt2HardwareNativeUI
 
         internal static void PlayClick()
         {
-            try { if (Sfx) Sfx.PlaySound(3, true); } catch { }
+            VanillaSkinKit.Click();
         }
 
         private static bool _modalOwned;
@@ -163,7 +214,6 @@ namespace Mgt2HardwareNativeUI
             {
                 try { if (GuiMain) { GuiMain.OpenMenu(true); _modalOwned = true; } } catch { }
             }
-            PlayClick();
         }
 
         internal static void CloseModal()
@@ -173,34 +223,13 @@ namespace Mgt2HardwareNativeUI
                 _modalOwned = false;
                 try { if (GuiMain) GuiMain.CloseMenu(); } catch { }
             }
-            PlayClick();
-        }
-
-        private static Sprite CreateRoundedSprite(int size, int radius)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    int dx = x < radius ? radius - x : (x >= size - radius ? x - (size - radius - 1) : 0);
-                    int dy = y < radius ? radius - y : (y >= size - radius ? y - (size - radius - 1) : 0);
-                    bool inside = (dx * dx + dy * dy) <= radius * radius;
-                    pixels[y * size + x] = inside ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
-                }
-            }
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            tex.hideFlags = HideFlags.HideAndDontSave;
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
         }
 
         internal static GameObject CreateWindowShell(string objName, string title, float width, float height, UnityAction onClose, out RectTransform contentRoot)
         {
             // Fullscreen subtle dim blocker (blocks 3D world clicks just like vanilla modals)
             var root = new GameObject(objName, typeof(RectTransform), typeof(Image));
-            root.transform.SetParent(UiCanvasRoot, false);
+            UiPool.Place(root, UiCanvasRoot);
             var rootRt = root.GetComponent<RectTransform>();
             rootRt.anchorMin = Vector2.zero;
             rootRt.anchorMax = Vector2.one;
@@ -211,22 +240,24 @@ namespace Mgt2HardwareNativeUI
 
             // Outer metallic border frame
             var frame = new GameObject("WindowFrame", typeof(RectTransform), typeof(Image), typeof(Outline));
-            frame.transform.SetParent(root.transform, false);
+            UiPool.Place(frame, root.transform);
             var frameRt = frame.GetComponent<RectTransform>();
             frameRt.anchorMin = frameRt.anchorMax = new Vector2(0.5f, 0.5f);
             frameRt.pivot = new Vector2(0.5f, 0.5f);
             frameRt.sizeDelta = new Vector2(width, height);
             var frameImg = frame.GetComponent<Image>();
-            frameImg.sprite = WindowBgSprite ? WindowBgSprite : _whiteRounded;
+            frameImg.sprite = VanillaSkinKit.Get("window");
             frameImg.type = Image.Type.Sliced;
-            frameImg.color = WindowBgSprite ? Color.white : ColWindowBg;
+            frameImg.color = ColWindowBg;
+            VanillaSkinKit.Surface(frameImg, "window");
+            HardwareWindowDrag.FitAndClamp(frameRt);
             var outline = frame.GetComponent<Outline>();
             outline.effectColor = new Color32(60, 74, 92, 180);
             outline.effectDistance = new Vector2(2f, -2f);
 
             // Authentic MGT2 Blue Header Bar
             var hdr = new GameObject("Header", typeof(RectTransform), typeof(Image));
-            hdr.transform.SetParent(frame.transform, false);
+            UiPool.Place(hdr, frame.transform);
             var hdrRt = hdr.GetComponent<RectTransform>();
             hdrRt.anchorMin = new Vector2(0f, 1f);
             hdrRt.anchorMax = new Vector2(1f, 1f);
@@ -234,58 +265,42 @@ namespace Mgt2HardwareNativeUI
             hdrRt.offsetMin = new Vector2(6f, -54f);
             hdrRt.offsetMax = new Vector2(-6f, -6f);
             var hdrImg = hdr.GetComponent<Image>();
-            hdrImg.sprite = _whiteRounded;
+            hdrImg.sprite = VanillaSkinKit.Get("card");
             hdrImg.type = Image.Type.Sliced;
             hdrImg.color = ColHeaderBlue;
+            VanillaSkinKit.Surface(hdrImg, "header");
+            UiPool.Add<HardwareWindowDrag>(hdr).Initialize(frameRt);
 
-            // Left hardware icon
-            if (ChipIconSprite)
-            {
-                var ic = new GameObject("Icon", typeof(RectTransform), typeof(Image));
-                ic.transform.SetParent(hdr.transform, false);
-                var icRt = ic.GetComponent<RectTransform>();
-                icRt.anchorMin = icRt.anchorMax = new Vector2(0f, 0.5f);
-                icRt.pivot = new Vector2(0f, 0.5f);
-                icRt.anchoredPosition = new Vector2(12f, 0f);
-                icRt.sizeDelta = new Vector2(34f, 34f);
-                var icImg = ic.GetComponent<Image>();
-                icImg.sprite = ChipIconSprite;
-                icImg.preserveAspect = true;
-            }
-
-            // Header Title
+            // Header title and native icon
             var titleGo = CreateText(hdr.transform, title, 20, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft);
             var tRt = titleGo.GetComponent<RectTransform>();
-            tRt.anchorMin = new Vector2(0f, 0f);
-            tRt.anchorMax = new Vector2(1f, 1f);
-            tRt.offsetMin = new Vector2(ChipIconSprite ? 56f : 18f, 0f);
+            Stretch(tRt, 18f, 0f);
             tRt.offsetMax = new Vector2(-56f, 0f);
-            var sh = titleGo.AddComponent<Shadow>();
-            sh.effectColor = new Color32(0, 0, 0, 120);
-            sh.effectDistance = new Vector2(1f, -1f);
+            string icon = objName.IndexOf("Operations", StringComparison.OrdinalIgnoreCase) >= 0 ? "marketing"
+                : objName.IndexOf("Esports", StringComparison.OrdinalIgnoreCase) >= 0 ? "trophy"
+                : objName.IndexOf("DayOne", StringComparison.OrdinalIgnoreCase) >= 0 ? "marketing"
+                : objName.IndexOf("Ai", StringComparison.OrdinalIgnoreCase) >= 0 ? "research" : "hardware";
+            VanillaSkinKit.Title(titleGo.GetComponent<Text>(), icon);
 
             // Native Circular Close Button
             var closeGo = new GameObject("BtnClose", typeof(RectTransform), typeof(Image), typeof(Button));
-            closeGo.transform.SetParent(hdr.transform, false);
+            UiPool.Place(closeGo, hdr.transform);
             var cRt = closeGo.GetComponent<RectTransform>();
             cRt.anchorMin = cRt.anchorMax = new Vector2(1f, 0.5f);
             cRt.pivot = new Vector2(1f, 0.5f);
             cRt.anchoredPosition = new Vector2(-10f, 0f);
             cRt.sizeDelta = new Vector2(34f, 34f);
             var cImg = closeGo.GetComponent<Image>();
-            cImg.sprite = CloseBtnSprite ? CloseBtnSprite : _whiteRounded;
-            cImg.color = CloseBtnSprite ? Color.white : ColBtnDanger;
-            if (!CloseBtnSprite)
-            {
-                var xTxt = CreateText(closeGo.transform, "×", 20, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter);
-                Stretch(xTxt.GetComponent<RectTransform>());
-            }
+            cImg.sprite = VanillaSkinKit.Get("close");
+            cImg.color = Color.white;
             var cBtn = closeGo.GetComponent<Button>();
+            cBtn.targetGraphic = cImg;
+            VanillaSkinKit.StyleButton(cBtn, "close");
             cBtn.onClick.AddListener(onClose);
 
             // Inner Content Area
             var content = new GameObject("Content", typeof(RectTransform));
-            content.transform.SetParent(frame.transform, false);
+            UiPool.Place(content, frame.transform);
             contentRoot = content.GetComponent<RectTransform>();
             contentRoot.anchorMin = Vector2.zero;
             contentRoot.anchorMax = Vector2.one;
@@ -305,33 +320,36 @@ namespace Mgt2HardwareNativeUI
 
         internal static GameObject CreateText(Transform parent, string text, int fontSize, FontStyle style, Color color, TextAnchor align = TextAnchor.MiddleLeft)
         {
-            var go = new GameObject("Text", typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Text", typeof(RectTransform), typeof(Text));
+            UiPool.Place(go, parent);
             var t = go.GetComponent<Text>();
             t.font = NativeFont;
-            t.text = text;
+            UiPool.Label(t, text);
             t.fontSize = fontSize;
             t.fontStyle = style;
             t.color = color;
             t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
+            VanillaSkinKit.Fit(t);
             t.supportRichText = true;
+            t.raycastTarget = false;
             return go;
         }
 
         internal static GameObject CreatePanel(Transform parent, Color bgColor, bool addOutline = true)
         {
-            var go = new GameObject("Panel", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Panel", typeof(RectTransform), typeof(Image));
+            UiPool.Place(go, parent);
             var img = go.GetComponent<Image>();
-            img.sprite = _whiteRounded;
+            img.sprite = VanillaSkinKit.Get("card");
             img.type = Image.Type.Sliced;
             img.color = bgColor;
+            VanillaSkinKit.Surface(img, "card");
             if (addOutline)
             {
-                var o = go.AddComponent<Outline>();
-                o.effectColor = ColBorder;
+                var o = UiPool.Add<Outline>(go);
+                o.effectColor = new Color32(137, 163, 189, 36);
                 o.effectDistance = new Vector2(1f, -1f);
             }
             return go;
@@ -339,31 +357,29 @@ namespace Mgt2HardwareNativeUI
 
         internal static Button CreateButton(Transform parent, string label, Color bgColor, Color textColor, UnityAction onClick, float width = -1f, float height = 32f, int fontSize = 14)
         {
-            var go = new GameObject("Btn_" + label, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var le = go.AddComponent<LayoutElement>();
+            var go = UiPool.Get("Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            UiPool.Place(go, parent);
+            var le = UiPool.Add<LayoutElement>(go);
             le.minHeight = height;
             le.preferredHeight = height;
             if (width > 0f) { le.minWidth = width; le.preferredWidth = width; }
             else le.flexibleWidth = 1f;
 
             var img = go.GetComponent<Image>();
-            img.sprite = ButtonSprite ? ButtonSprite : _whiteRounded;
+            img.sprite = VanillaSkinKit.Get("button");
             img.type = Image.Type.Sliced;
             img.color = bgColor;
 
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
-            var cb = btn.colors;
-            cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(0.95f, 0.97f, 1f, 1f);
-            cb.pressedColor = new Color(0.85f, 0.89f, 0.94f, 1f);
-            cb.disabledColor = new Color(0.78f, 0.80f, 0.83f, 0.7f);
-            btn.colors = cb;
-            btn.onClick.AddListener(delegate { PlayClick(); if (onClick != null) onClick(); });
+            bool arrow = label == "◀" || label == "▶";
+            VanillaSkinKit.StyleButton(btn, arrow ? (label == "◀" ? "left" : "right") : "button");
+            btn.onClick.AddListener(delegate { if (onClick != null) onClick(); });
 
-            var txt = CreateText(go.transform, label, fontSize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
-            Stretch(txt.GetComponent<RectTransform>(), 6f, 2f);
+            var txt = CreateText(go.transform, arrow ? "" : label, fontSize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
+            Stretch(txt.GetComponent<RectTransform>(), 3f, 0f);
+            txt.GetComponent<Text>().raycastTarget = false;
+            VanillaSkinKit.Fit(txt.GetComponent<Text>(), height < 30f ? 9 : 10);
             return btn;
         }
 
@@ -371,7 +387,7 @@ namespace Mgt2HardwareNativeUI
         {
             var go = CreatePanel(parent, Color.white, true);
             go.name = "Input";
-            var le = go.AddComponent<LayoutElement>();
+            var le = UiPool.Add<LayoutElement>(go);
             le.minHeight = height; le.preferredHeight = height;
             if (width > 0f) { le.minWidth = width; le.preferredWidth = width; }
             else le.flexibleWidth = 1f;
@@ -381,7 +397,8 @@ namespace Mgt2HardwareNativeUI
             var phGo = CreateText(go.transform, placeholder, 13, FontStyle.Italic, ColTextMuted, TextAnchor.MiddleLeft);
             Stretch(phGo.GetComponent<RectTransform>(), 8f, 2f);
 
-            var inp = go.AddComponent<InputField>();
+            VanillaSkinKit.Surface(go.GetComponent<Image>(), "input");
+            var inp = UiPool.Add<InputField>(go);
             inp.textComponent = textGo.GetComponent<Text>();
             inp.placeholder = phGo.GetComponent<Text>();
             inp.text = initial ?? "";
@@ -390,19 +407,19 @@ namespace Mgt2HardwareNativeUI
 
         internal static RectTransform CreateScrollView(Transform parent, out ScrollRect scrollRect)
         {
-            var go = new GameObject("ScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("ScrollView", typeof(RectTransform), typeof(Image), typeof(ScrollRect));
+            UiPool.Place(go, parent);
             var bg = go.GetComponent<Image>();
             bg.color = new Color(0f, 0f, 0f, 0f);
 
-            var vp = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
-            vp.transform.SetParent(go.transform, false);
+            var vp = UiPool.Get("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
+            UiPool.Place(vp, go.transform);
             Stretch(vp.GetComponent<RectTransform>());
             vp.GetComponent<Image>().color = Color.white;
             vp.GetComponent<Mask>().showMaskGraphic = false;
 
-            var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-            content.transform.SetParent(vp.transform, false);
+            var content = UiPool.Get("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            UiPool.Place(content, vp.transform);
             var crt = content.GetComponent<RectTransform>();
             crt.anchorMin = new Vector2(0f, 1f);
             crt.anchorMax = new Vector2(1f, 1f);
@@ -412,7 +429,7 @@ namespace Mgt2HardwareNativeUI
 
             var vlg = content.GetComponent<VerticalLayoutGroup>();
             vlg.spacing = 8f;
-            vlg.padding = new RectOffset(4, 4, 4, 8);
+            if (UiPool.NeedsLayout(vlg.gameObject)) vlg.padding = new RectOffset(4, 4, 4, 8);
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true;
@@ -435,49 +452,50 @@ namespace Mgt2HardwareNativeUI
         internal static GameObject CreateBanner(Transform parent, string text, Color bg, Color fg)
         {
             var p = CreatePanel(parent, bg, false);
-            var ble = p.AddComponent<LayoutElement>();
+            var ble = UiPool.Add<LayoutElement>(p);
             ble.minHeight = 32f; ble.preferredHeight = 32f; ble.flexibleHeight = 0f;
-            var hlg = p.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(10, 10, 5, 5);
+            var hlg = UiPool.Add<HorizontalLayoutGroup>(p);
+            if (UiPool.NeedsLayout(hlg.gameObject)) hlg.padding = new RectOffset(10, 10, 5, 5);
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
             hlg.childForceExpandWidth = true;
             var t = CreateText(p.transform, text, 13, FontStyle.Bold, fg, TextAnchor.MiddleLeft);
-            t.AddComponent<LayoutElement>().minHeight = 20f;
+            UiPool.Add<LayoutElement>(t).minHeight = 20f;
             return p;
         }
 
         internal static void CreateProgressBar(Transform parent, float ratio, Color fillCol, float height = 10f)
         {
             var track = CreatePanel(parent, ColSubtleBg, false);
-            var le = track.AddComponent<LayoutElement>();
+            var le = UiPool.Add<LayoutElement>(track);
             le.minHeight = height; le.preferredHeight = height; le.flexibleWidth = 1f;
 
-            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-            fill.transform.SetParent(track.transform, false);
+            var fill = UiPool.Get("Fill", typeof(RectTransform), typeof(Image));
+            UiPool.Place(fill, track.transform);
             var frt = fill.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero;
             frt.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
             frt.offsetMin = Vector2.zero;
             frt.offsetMax = Vector2.zero;
             var img = fill.GetComponent<Image>();
-            img.sprite = _whiteRounded;
+            img.sprite = VanillaSkinKit.Get("card");
             img.type = Image.Type.Sliced;
             img.color = fillCol;
+            VanillaSkinKit.Surface(img, "progress");
         }
 
         internal static void CreateMiniBarChart(Transform parent, int[] values, Color barCol, Color lastCol, float height = 28f)
         {
             var box = CreatePanel(parent, ColSubtleBg, false);
-            var le = box.AddComponent<LayoutElement>();
+            var le = UiPool.Add<LayoutElement>(box);
             le.minHeight = height; le.preferredHeight = height; le.flexibleWidth = 1f;
             if (values == null || values.Length == 0) return;
 
             int maxV = 1;
             for (int i = 0; i < values.Length; i++) if (values[i] > maxV) maxV = values[i];
 
-            var row = new GameObject("Bars", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            row.transform.SetParent(box.transform, false);
+            var row = UiPool.Get("Bars", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(row, box.transform);
             Stretch(row.GetComponent<RectTransform>(), 4f, 3f);
             var hlg = row.GetComponent<HorizontalLayoutGroup>();
             hlg.spacing = 2f;
@@ -490,8 +508,8 @@ namespace Mgt2HardwareNativeUI
             float maxH = height - 6f;
             for (int i = 0; i < values.Length; i++)
             {
-                var bar = new GameObject("B" + i, typeof(RectTransform), typeof(Image));
-                bar.transform.SetParent(row.transform, false);
+                var bar = UiPool.Get("B" + i, typeof(RectTransform), typeof(Image));
+                UiPool.Place(bar, row.transform);
                 var brt = bar.GetComponent<RectTransform>();
                 float bh = Mathf.Max(3f, maxH * ((float)values[i] / maxV));
                 brt.sizeDelta = new Vector2(0f, bh);

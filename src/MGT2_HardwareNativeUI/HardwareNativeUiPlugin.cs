@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Reflection;
+using SiliconEra.UI;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -9,10 +10,11 @@ using MGT2Esports;
 using MGT2Subscription;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 namespace Mgt2HardwareNativeUI
 {
-    [BepInPlugin("mgt2.hardware.nativeui", "MGT2 Hardware Native UI", "1.2.0")]
+    [BepInPlugin("mgt2.hardware.nativeui", "MGT2 Hardware Native UI", "1.9.0")]
     [BepInDependency("mgt2.laptopbiz", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("mgt2.industrybusiness", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("mgt2.subscription", BepInDependency.DependencyFlags.SoftDependency)]
@@ -26,6 +28,7 @@ namespace Mgt2HardwareNativeUI
         private void Awake()
         {
             Instance = this;
+            SceneManager.sceneLoaded += OnSceneLoaded;
             Log = Logger;
 
             LaptopPlugin.OnOpenNativeLaptopUi = HandleOpenLaptop;
@@ -44,8 +47,24 @@ namespace Mgt2HardwareNativeUI
             Logger.LogInfo("MGT2 Hardware Native UI 已加载：全模组 100% 原生 UGUI（笔记本/显卡/AI/运营/订阅首发/电竞赞助 + 12 款硬件外壳）已接管");
         }
 
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Single) ResetHardwareUi();
+        }
+
+        private static void ResetHardwareUi()
+        {
+            CloseAllModals();
+            NativeLaptopWindow.ResetUi(); NativeGpuWindow.ResetUi(); NativeAiWindow.ResetUi();
+            NativeOperationsWindow.ResetUi(); NativeDayOneWindow.ResetUi(); NativeEsportsWindow.ResetUi();
+            NativeHardwareTabs.ResetUi(); NativeThemeKit.ResetUi();
+            GpuShellAssets.ResetUi(); LaptopShellAssets.ResetUi();
+        }
+
         private void OnDestroy()
         {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            ResetHardwareUi();
             if (LaptopPlugin.OnOpenNativeLaptopUi == HandleOpenLaptop) LaptopPlugin.OnOpenNativeLaptopUi = null;
             if (IndustryPlugin.OnOpenNativeGpuUi == HandleOpenGpu) IndustryPlugin.OnOpenNativeGpuUi = null;
             if (IndustryPlugin.OnOpenNativeAiUi == HandleOpenAi) IndustryPlugin.OnOpenNativeAiUi = null;
@@ -76,13 +95,17 @@ namespace Mgt2HardwareNativeUI
 
         private void Update()
         {
+            NativeThemeKit.RefreshScaleIfChanged();
             if (Input.GetKeyDown(KeyCode.Escape) && AnyModalOpen)
             {
+                NativeThemeKit.MarkEscape();
+                NativeThemeKit.PlayClick();
                 CloseAllModals();
                 return;
             }
             if ((Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && Input.GetKeyDown(KeyCode.Y))
             {
+                NativeThemeKit.PlayClick();
                 HandleOpenDayOne();
                 return;
             }
@@ -91,6 +114,8 @@ namespace Mgt2HardwareNativeUI
             NativeGpuWindow.Tick();
             NativeAiWindow.Tick();
             NativeOperationsWindow.Tick();
+            NativeDayOneWindow.Tick();
+            NativeEsportsWindow.Tick();
         }
 
         private static void HandleOpenLaptop(int roomId)
@@ -172,11 +197,13 @@ namespace Mgt2HardwareNativeUI
 
                 // Swap cloned console icon on GPU button to the chip/hardware icon if available
                 var gpuBtn = FindChildByName(__instance.transform, "LaptopBiz_GpuEntryButton");
+                StyleEntry(gpuBtn);
                 if (gpuBtn != null && NativeThemeKit.ChipIconSprite != null)
                 {
                     ReplaceLeftIcon(gpuBtn, NativeThemeKit.ChipIconSprite);
                 }
                 var lapBtn = FindChildByName(__instance.transform, "LaptopBiz_EntryButton");
+                StyleEntry(lapBtn);
                 if (lapBtn != null && NativeThemeKit.PcIconSprite != null)
                 {
                     ReplaceLeftIcon(lapBtn, NativeThemeKit.PcIconSprite);
@@ -187,6 +214,11 @@ namespace Mgt2HardwareNativeUI
                 if (HardwareNativeUiPlugin.Log != null)
                     HardwareNativeUiPlugin.Log.LogWarning("优化硬件部菜单失败: " + ex.Message);
             }
+        }
+
+        private static void StyleEntry(Transform entry)
+        {
+            if (entry != null) VanillaSkinKit.StyleButton(entry.GetComponent<Button>());
         }
 
         private static Transform FindChildByName(Transform root, string name)

@@ -1,4 +1,4 @@
-# Changelog / 更新说明 — Mad Games Tycoon 2 · Silicon Era (《疯狂游戏大亨 2 · 硅谷纪元》)
+﻿# Changelog / 更新说明 — Mad Games Tycoon 2 · Silicon Era (《疯狂游戏大亨 2 · 硅谷纪元》)
 
 > **Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79** (由 NexusMods: zjjans、GitHub: Enzo-122、hhx79 提供)
 > Built upon [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
@@ -9,6 +9,98 @@
 
 ---
 
+
+## v1.9.0 · 影视改编工坊、IP 营收估值、众筹 2.0、4A 开发与内存优化 / Film Adaptation Workshop, IP Valuation, Crowdfunding 2.0, 4A Balance and Memory Improvements
+
+4A 开发与 Bug 密度平滑
+单机自研 4A 游戏计入平台复杂度后，每项开发工作量超过 160 点的部分平滑递减，额外工作量至少保留 35%。从 16 项玩法特性起，新增可见和隐藏 Bug 逐步减少，到 64 项时最多减少 45%。不追溯清除已有 Bug。
+
+IP 营收估值与众筹 2.0
+IP 报价按系列已发售作品的营收、周边利润、声望、口碑与活跃度动态计算，打破原版 1.3 亿/2 亿上限，并以原版报价托底。订阅与内购收入只计算一次。大额买入按 64 位金额扣款，避免超过 21.47 亿时反向到账。联机付款消息仍受原版 32 位字段限制。F1 的 IpValuation 分组可关闭新估值，或在 0.25 至 3 倍之间调整营收权重。股市公司估值规则保持原样。
+
+全新原创 IP 与成熟/旗舰/殿堂级 IP 续作现在拥有差异化的众筹安全基准与成功率。查看系列历史、IP 等级与信任加成，再决定要承诺多少。五档最高目标依次为基准的 3、3.5、4、5 和 6 倍。四周内宣传热度会影响最终结果。启动费为目标的 4%（最低 1 万），成功后扣除 8% 平台与履约费。高额募资提高发售评分要求，失约会按比例加重掉粉、IP 声望损失与公众舆论反噬。
+
+IP 影视动画改编工坊 2.0
+在 Ctrl+Shift+W 的专利与 IP 页面，选择声望至少 80 的自有 IP。沿用游戏剧情或重新组合五项标签，选择预算与改编路线。动画剧集、流媒体真人剧、院线电影分别需要 16、20、24 周。立项支付联合出品费用，上映后分账 12 周。口碑会影响粉丝和 IP 声望，原作销量联动持续 8 周。
+
+在社区或影视档案查看三家媒体与五位观众的评论。默认可离线使用，已配置个人模型服务的玩家也可启用生成式影评。
+
+存档加固与界面内存优化
+世界、运营与硬件套件的伴随存档增加原子写入与上一代备份，降低 32 位环境写盘损坏风险。压缩冗余历史记录，复用窗口和列表节点，减少反复打开界面造成的内存波动。升级前建议备份原版存档和 BepInEx/config。请将完整包解压到游戏根目录，联机双方使用相同版本。
+
+Silicon Era v1.9.0 · Film Adaptation Workshop, IP Valuation, Crowdfunding 2.0, 4A Balance and Memory Improvements
+
+4A development and bug density smoothing
+For in-house 4A games in single player, individual tasks above 160 points after platform complexity scale more gently. Each extra point still costs at least 35% of its original weight. From 16 to 64 gameplay features, new visible and hidden bugs fall by up to 45%. Existing bugs stay in place.
+
+Revenue-backed IP valuation and Crowdfunding 2.0
+IP prices now reflect released franchise revenue, merchandise profits, reputation, reviews and recent activity with no artificial $130M/$200M ceiling, while keeping the original valuation as a floor. Subscription and in-app revenue count once. Purchases use 64-bit amounts to prevent credits on trades above 2.147 billion. Multiplayer payment messages still use the original 32-bit limit. In F1, use IpValuation to turn off revenue pricing or adjust its weight from 0.25 to 3. Stock market company valuations are unchanged.
+
+New original IPs and established flagship franchises now have distinct crowdfunding baselines and success odds. Check a franchise’s track record, tier and trust bonus before making a promise. The five tiers allow targets up to 3×, 3.5×, 4×, 5× and 6× the safe goal. Hype during the four weeks can change the outcome. Launch costs 4% of the target (minimum 10,000). Successful campaigns pay 8% for platform and fulfillment costs. A bigger promise raises the review target. Missing it costs fans, IP reputation and public goodwill.
+
+IP Film & Animation Adaptation Workshop 2.0
+Open the patents and IP tab with Ctrl+Shift+W and select an IP you own with at least 80 reputation. Keep the original story or remix its five tags, then choose a budget and adaptation approach. Animated series take 16 weeks, live-action streaming series 20, and theatrical films 24. Pay a production contribution up front and collect revenue shares for 12 weeks after release. Reception affects fans and IP reputation. The original games feel the impact for eight weeks.
+
+Read three critics and five viewer reactions in the community or film archive. Offline reviews work out of the box. Players who configure their own model service can opt into generated reviews.
+
+Save resilience and UI memory improvements
+World, Operations and Hardware Suite now use atomic sidecar writes and keep the previous generation for recovery. Bounded history and reusable window elements reduce memory churn. Back up your game saves and BepInEx/config before upgrading. Extract the complete pack into the game folder and use the same version on both multiplayer clients.
+
+致谢 / Thanks
+NexusMods: shiqian114 — 4A 开发平衡、IP 估值与众筹反馈、影视改编方案、存档加固与界面内存排查 / 4A balance, IP valuation and crowdfunding feedback, film adaptation design, save resilience and UI memory analysis
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+
+## v1.8.2 · 原版画风与 UI 素材统一 / Native UI Art and Controls
+
+### 中文
+
+- 硅谷纪元、公司运营、硬件和语言窗口现在共用游戏的窗框、按钮、输入框与卡片素材。蓝色标题栏搭配原版功能图标，按钮在悬停、按下和禁用时显示不同状态。
+- 统一快捷菜单、投研、次世代研究、IP 授权和发行平台入口的外观。笔记本、显卡、AI、订阅、电竞和发行运营也采用相同的交互反馈。
+- 调整长标题与按钮文字的排版，保留原有快捷键和语言选项。更新后请将完整包解压到游戏根目录，保留 BepInEx/plugins/MGT2_UIKit 下的素材和 MGT2_VanillaSkin.dll。
+- 感谢 NexusMods: wk4funny 建议复用游戏原有美术素材，让模组窗口与原版界面更协调。
+
+### English
+
+- Silicon Era, company operations, hardware and language windows now share the game's frames, buttons, input fields and cards. Blue title bars feature game icons, and buttons give visual feedback on hover, press and when disabled.
+- The quick launcher, investment research, next-generation research, IP licensing and distribution shortcuts now follow the same style. Laptop, GPU, AI, subscription, esports and launch management screens use matching controls.
+- Long headings and button labels have updated layouts. Existing keyboard shortcuts and languages remain available. Extract the complete pack to the game folder, including BepInEx/plugins/MGT2_UIKit and MGT2_VanillaSkin.dll.
+- Thanks to NexusMods: wk4funny for suggesting that we reuse the game's artwork to make mod windows feel at home in the game.
+
+---
+
+## v1.8.1 (2026-12-21) — Hardware, QA rooms, IP licensing and market stability / 硬件、质量保证部、IP 授权与股市稳定性
+
+### 中文
+
+- 全套自研配件的笔记本保留最低 1 美元现金装配费，避免成本降为零后周结算中断。
+- 在售自研显卡可以逐款开启自动补货。开关跟随存档，默认关闭，手动生产仍可用。补货优先满足笔记本装配，受库存、共享产能和现金储备限制。联机只读。
+- 笔记本卡片会显示装配状态、关联显卡库存和缺料原因，并提供显卡生产入口。
+- 减少多间质量保证部同时工作时的重复翻译、房间查找和悬浮窗刷新。支持切换语言后恢复原文。
+- 打开 Ctrl+Shift+W 的专利与 IP 页面，可翻页选择第 5 个及之后的旗舰 IP。授权按钮随窗口缩放，拖动标题栏即可避开遮挡。
+- 新开局、读档与切换场景时清理市值缓存。额外保护历史行情写入路径，避免拆股后的单股报价与游戏股本混用。已有持股和历史 K 线不会被重算。
+- 2020 单机新局保留小公司 3,750 万至 6,250 万美元的难度区间。基础估值不足 100 万美元的适用公司，按规模降低区间内的额外加价。
+- 英文硬件提示明确指出所需的 Console Development 房间、研究入口和技师要求。
+
+请先备份存档、伴随数据与个人配置，退出游戏后将完整包解压至游戏根目录。联机双方请保持相同版本。部分环境仍可能在退出桌面时出现旧版也有的 Unity 崩溃报告，请先手动保存。
+
+感谢 NexusMods: shiqian114 提供详细的问题报告，感谢 NexusMods: TBlaster 提出英文硬件引导建议。
+
+### English
+
+- Laptops built entirely from in-house parts retain a minimum $1 cash assembly cost to prevent a division by zero during weekly production.
+- Enable automatic restocking per active GPU model. It defaults to off, is saved with your game and leaves manual production available. Laptop assembly gets priority within shared capacity and cash limits. The switch is read-only in multiplayer.
+- Laptop cards now show assembly status, linked GPU stock, shortage reasons and a shortcut to production.
+- Reduced repeated translation, room lookups and status window updates when several QA teams work at once.
+- Press Ctrl+Shift+W and open the patents and IP page to browse beyond the first four IPs. Licensing buttons resize with the window. Drag the title bar to move it.
+- New games, loads and scene changes clear stale valuations. A compatibility guard prevents split-adjusted prices from being applied directly to in-game share counts. Existing holdings and historical candles are preserved.
+- New 2020 single-player campaigns keep the $37.5–62.5 million small-company range. Eligible companies valued below $1 million receive a smaller premium above the floor.
+- Hardware Lab guidance now identifies the Console Development room, the research path and the Technician requirement.
+
+Back up saves, companion files and personal settings before installing. Close the game and extract the complete pack into the game folder. All multiplayer participants should use the same version. Some systems may still report a Unity crash on exit, as in earlier builds. Save manually before quitting.
+
+Thanks to NexusMods: shiqian114 for the detailed reports and NexusMods: TBlaster for the Hardware Lab feedback.
+
+---
 
 ## v1.8.0 (2026-12-18) — Two-Way In-House & Subsidiary Crossover DLCs, Original Digital Storefront & Livestreaming Creator Ecosystem
 

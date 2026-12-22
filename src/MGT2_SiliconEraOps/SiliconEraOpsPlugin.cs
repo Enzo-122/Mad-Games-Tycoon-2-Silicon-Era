@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.3.0")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "1.9.0")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -99,7 +99,7 @@ namespace Mgt2SiliconEraOps
                 _nextMainLookup = 0f;
                 if (mode == LoadSceneMode.Single) OpsState.Reset();
                 NativePlatformAndStreamWindow.Cleanup();
-                NativeOpsHubWindow.Close();
+                NativeOpsHubWindow.ResetSceneUi();
             }
             catch { }
         }
@@ -152,6 +152,7 @@ namespace Mgt2SiliconEraOps
 
         private void Update()
         {
+            OpsMenuOverlay.Tick();
             bool ctrlShift = (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
                           && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
             if (ctrlShift && Input.GetKeyDown(KeyCode.D))
@@ -286,7 +287,7 @@ namespace Mgt2SiliconEraOps
                 _cachedMain = __instance;
                 OpsState.Reset();
                 NativePlatformAndStreamWindow.Cleanup();
-                NativeOpsHubWindow.Close();
+                NativeOpsHubWindow.ResetSceneUi();
             }
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_InitNewGame: " + ex.Message); }
         }
@@ -345,7 +346,7 @@ namespace Mgt2SiliconEraOps
                 if (CanMutate(___mS_)) OpsState.LoadSlot(i);
                 else OpsState.Reset();
                 NativePlatformAndStreamWindow.Cleanup();
-                NativeOpsHubWindow.Close();
+                NativeOpsHubWindow.ResetSceneUi();
             }
             catch (Exception ex) { if (Log != null) Log.LogWarning("Postfix_Load: " + ex.Message); }
         }

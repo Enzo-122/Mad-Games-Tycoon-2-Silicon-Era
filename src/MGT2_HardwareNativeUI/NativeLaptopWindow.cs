@@ -1,4 +1,6 @@
+using SiliconEra.UI;
 using System;
+using Mgt2HardwareSuite;
 using System.Collections.Generic;
 using System.Globalization;
 using LaptopBiz;
@@ -14,6 +16,9 @@ namespace Mgt2HardwareNativeUI
         private static readonly string[] CatNames = { "处理器 CPU", "显卡 GPU", "内存 RAM", "存储 SSD/HDD", "屏幕 Display", "电池 Battery", "机身 Chassis" };
 
         private static GameObject _root;
+        private static ulong _lastUiKey;
+        private static ulong _lastStructure;
+        private static bool _hasUiKey;
         private static RectTransform _bodyParent;
         private static Text _statusBanner;
         private static Image _statusBannerBg;
@@ -29,6 +34,15 @@ namespace Mgt2HardwareNativeUI
         private static string _selectedGpuName = "";
         private static string _notice = "";
         private static float _nextAutoRefresh;
+
+        internal static void ResetUi()
+        {
+            _root = null; _bodyParent = null; _hasUiKey = false;
+            _noticeText = null;
+            _tabBtns = null;
+            _statusBanner = null;
+            _statusBannerBg = null;
+        }
 
         internal static bool IsOpen { get { return _root != null && _root.activeSelf; } }
 
@@ -63,16 +77,18 @@ namespace Mgt2HardwareNativeUI
             if (!IsOpen) return;
             if (Time.unscaledTime < _nextAutoRefresh) return;
             _nextAutoRefresh = Time.unscaledTime + 1.0f;
-            if (_tab == 1) Rebuild();
+            if (NativeHardwareKeys.InputFocused()) return;
+            Rebuild();
         }
 
         private static void EnsureShell()
         {
             if (_root) return;
+            _hasUiKey = false;
             RectTransform content;
             _root = NativeThemeKit.CreateWindowShell("NativeLaptopWindow", "硬件部 · 笔记本电脑研发与经营", 980f, 720f, Close, out content);
 
-            var vlg = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            var vlg = UiPool.Add<VerticalLayoutGroup>(content.gameObject);
             vlg.spacing = 8f;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -80,9 +96,9 @@ namespace Mgt2HardwareNativeUI
             vlg.childForceExpandHeight = false;
 
             // Top Tab Bar
-            var tabRow = new GameObject("Tabs", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            tabRow.transform.SetParent(content, false);
-            var tle = tabRow.AddComponent<LayoutElement>();
+            var tabRow = UiPool.Get("Tabs", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(tabRow, content);
+            var tle = UiPool.Add<LayoutElement>(tabRow);
             tle.minHeight = 34f; tle.preferredHeight = 34f; tle.flexibleHeight = 0f;
             var thlg = tabRow.GetComponent<HorizontalLayoutGroup>();
             thlg.spacing = 6f;
@@ -109,18 +125,18 @@ namespace Mgt2HardwareNativeUI
             // Main Scrollable Body
             ScrollRect sr;
             _bodyParent = NativeThemeKit.CreateScrollView(content, out sr);
-            var sle = sr.gameObject.AddComponent<LayoutElement>();
+            var sle = UiPool.Add<LayoutElement>(sr.gameObject);
             sle.minHeight = 240f; sle.flexibleHeight = 1f;
 
             // Footer Notice Bar
             var foot = NativeThemeKit.CreatePanel(content, NativeThemeKit.ColCardBg, true);
-            var fle = foot.AddComponent<LayoutElement>();
+            var fle = UiPool.Add<LayoutElement>(foot);
             fle.minHeight = 30f; fle.preferredHeight = 30f; fle.flexibleHeight = 0f;
-            var fhlg = foot.AddComponent<HorizontalLayoutGroup>();
-            fhlg.padding = new RectOffset(10, 10, 4, 4);
+            var fhlg = UiPool.Add<HorizontalLayoutGroup>(foot);
+            if (UiPool.NeedsLayout(fhlg.gameObject)) fhlg.padding = new RectOffset(10, 10, 4, 4);
             fhlg.childControlWidth = true; fhlg.childControlHeight = true; fhlg.childForceExpandWidth = false;
             var nGo = NativeThemeKit.CreateText(foot.transform, "就绪 · 笔记本发售后自动注册为自研 PC 游戏平台。", 12, FontStyle.Normal, NativeThemeKit.ColInfoText, TextAnchor.MiddleLeft);
-            nGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiPool.Add<LayoutElement>(nGo).flexibleWidth = 1f;
             _noticeText = nGo.GetComponent<Text>();
             NativeThemeKit.CreateText(foot.transform, "Esc 关闭", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted, TextAnchor.MiddleRight);
 
@@ -146,6 +162,16 @@ namespace Mgt2HardwareNativeUI
         private static void Rebuild()
         {
             if (!_root || !_bodyParent) return;
+            var key = NativeHardwareKeys.Start(1);
+            key.Add(_tab); key.Add(_preferredRoomId); key.Add(_selectedShellIndex); key.Add(_selectedGpuName);
+            for (int i = 0; i < _draftParts.Length; i++) key.Add(_draftParts[i]);
+            key.Add(_notice);
+            if (_hasUiKey && _lastUiKey == key.Value) return;
+            var structure = NativeHardwareKeys.Structure(1);
+            structure.Add(_tab); structure.Add(_selectedShellIndex); structure.Add(_selectedGpuName);
+            bool sameStructure = _hasUiKey && _lastStructure == structure.Value;
+            _lastStructure = structure.Value;
+            _lastUiKey = key.Value; _hasUiKey = true;
             EnsureDraftValid();
 
             // Update tab button styles
@@ -175,7 +201,9 @@ namespace Mgt2HardwareNativeUI
             {
                 _statusBannerBg.color = NativeThemeKit.ColWarnBg;
                 _statusBanner.color = NativeThemeKit.ColWarnText;
-                _statusBanner.text = "硬件工程部未就绪 · " + (string.IsNullOrEmpty(st.roomReason) ? "需要 1 间空闲且有在岗员工的硬件工程部" : st.roomReason);
+                _statusBanner.text = HardwareText.Get("硬件工程部未就绪，请建造硬件工程部并安排至少 1 名空闲技术人员。");
+                if (_statusBanner.text.StartsWith("硬件工程部", StringComparison.Ordinal) && !string.IsNullOrEmpty(st.roomReason))
+                    _statusBanner.text += " · " + st.roomReason;
             }
             else
             {
@@ -188,25 +216,25 @@ namespace Mgt2HardwareNativeUI
             if (!string.IsNullOrEmpty(_notice))
                 _noticeText.text = _notice;
 
-            for (int i = _bodyParent.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(_bodyParent.GetChild(i).gameObject);
-
-            if (_tab == 0) BuildDesignTab(st);
-            else if (_tab == 1) BuildProductsTab(st);
-            else BuildResearchTab(st);
+            using (UiPool.Begin(_bodyParent, _tab, sameStructure))
+            {
+                if (_tab == 0) BuildDesignTab(st);
+                else if (_tab == 1) BuildProductsTab(st);
+                else BuildResearchTab(st);
+            }
         }
 
         private static void BuildDesignTab(LaptopStatus st)
         {
             // Name + Presets row
             var topCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var tvlg = topCard.AddComponent<VerticalLayoutGroup>();
-            tvlg.padding = new RectOffset(10, 10, 8, 8); tvlg.spacing = 6f;
+            var tvlg = UiPool.Add<VerticalLayoutGroup>(topCard);
+            if (UiPool.NeedsLayout(tvlg.gameObject)) tvlg.padding = new RectOffset(10, 10, 8, 8); tvlg.spacing = 6f;
             tvlg.childControlWidth = true; tvlg.childControlHeight = true; tvlg.childForceExpandWidth = true;
 
             var nameRow = MakeRow(topCard.transform, 8f);
             var lbl = NativeThemeKit.CreateText(nameRow.transform, "机型名称", 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
-            lbl.AddComponent<LayoutElement>().preferredWidth = 76f;
+            UiPool.Add<LayoutElement>(lbl).preferredWidth = 76f;
             var inp = NativeThemeKit.CreateInputField(nameRow.transform, _draftName, "输入笔记本型号名...", 280f, 30f);
             inp.onValueChanged.AddListener(delegate (string v) { _draftName = v; });
 
@@ -222,18 +250,18 @@ namespace Mgt2HardwareNativeUI
             // Branded Laptop Shell Appearance Selector (6 real studio-grade isometric shells!)
             var shellRow = MakeRow(topCard.transform, 6f);
             var shIconBox = NativeThemeKit.CreatePanel(shellRow.transform, Color.white, true);
-            var shLe = shIconBox.AddComponent<LayoutElement>();
+            var shLe = UiPool.Add<LayoutElement>(shIconBox);
             shLe.minWidth = 54f; shLe.preferredWidth = 54f; shLe.minHeight = 54f; shLe.preferredHeight = 54f;
-            var shImgGo = new GameObject("ShellPreview", typeof(RectTransform), typeof(Image));
-            shImgGo.transform.SetParent(shIconBox.transform, false);
+            var shImgGo = UiPool.Get("ShellPreview", typeof(RectTransform), typeof(Image));
+            UiPool.Place(shImgGo, shIconBox.transform);
             NativeThemeKit.Stretch(shImgGo.GetComponent<RectTransform>(), 3f, 3f);
             var shImg = shImgGo.GetComponent<Image>();
             shImg.sprite = LaptopShellAssets.GetSpriteByIndex(_selectedShellIndex);
             shImg.preserveAspect = true;
 
-            var shCol = new GameObject("ShellBtns", typeof(RectTransform), typeof(VerticalLayoutGroup));
-            shCol.transform.SetParent(shellRow.transform, false);
-            shCol.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            var shCol = UiPool.Get("ShellBtns", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            UiPool.Place(shCol, shellRow.transform);
+            UiPool.Add<LayoutElement>(shCol).flexibleWidth = 1f;
             var shVlg = shCol.GetComponent<VerticalLayoutGroup>();
             shVlg.spacing = 4f; shVlg.childControlWidth = true; shVlg.childControlHeight = true; shVlg.childForceExpandWidth = true;
             var sr1 = MakeRow(shCol.transform, 4f);
@@ -253,7 +281,7 @@ namespace Mgt2HardwareNativeUI
             var gpuNames = LaptopApi.GetAvailableGpuNames();
             var gpuRow = MakeRow(topCard.transform, 6f);
             var glbl = NativeThemeKit.CreateText(gpuRow.transform, "显卡供应链", 13, FontStyle.Bold, NativeThemeKit.ColInfoText);
-            glbl.AddComponent<LayoutElement>().preferredWidth = 86f;
+            UiPool.Add<LayoutElement>(glbl).preferredWidth = 86f;
             NativeThemeKit.CreateButton(gpuRow.transform, string.IsNullOrEmpty(_selectedGpuName) ? "● 外采通用显卡" : "外采通用显卡",
                 string.IsNullOrEmpty(_selectedGpuName) ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
                 string.IsNullOrEmpty(_selectedGpuName) ? Color.white : NativeThemeKit.ColTextDark,
@@ -272,8 +300,8 @@ namespace Mgt2HardwareNativeUI
 
             // 7 Hardware Component Selectors
             var partsCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var pvlg = partsCard.AddComponent<VerticalLayoutGroup>();
-            pvlg.padding = new RectOffset(10, 10, 8, 8); pvlg.spacing = 4f;
+            var pvlg = UiPool.Add<VerticalLayoutGroup>(partsCard);
+            if (UiPool.NeedsLayout(pvlg.gameObject)) pvlg.padding = new RectOffset(10, 10, 8, 8); pvlg.spacing = 4f;
             pvlg.childControlWidth = true; pvlg.childControlHeight = true; pvlg.childForceExpandWidth = true;
 
             for (int c = 0; c < 7; c++)
@@ -283,9 +311,9 @@ namespace Mgt2HardwareNativeUI
                 {
                     var r = MakeRow(partsCard.transform, 8f);
                     var cl = NativeThemeKit.CreateText(r.transform, CatNames[cat], 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
-                    cl.AddComponent<LayoutElement>().preferredWidth = 104f;
+                    UiPool.Add<LayoutElement>(cl).preferredWidth = 104f;
                     var sl = NativeThemeKit.CreateText(r.transform, "自研独显联动：" + _selectedGpuName + "（组装免外采显卡费）", 13, FontStyle.Bold, NativeThemeKit.ColGoodText);
-                    sl.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                    UiPool.Add<LayoutElement>(sl).flexibleWidth = 1f;
                     continue;
                 }
                 var avail = LaptopApi.GetAvailableParts(cat);
@@ -296,24 +324,24 @@ namespace Mgt2HardwareNativeUI
 
                 var row = MakeRow(partsCard.transform, 6f);
                 var cLbl = NativeThemeKit.CreateText(row.transform, CatNames[cat], 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
-                cLbl.AddComponent<LayoutElement>().preferredWidth = 104f;
+                UiPool.Add<LayoutElement>(cLbl).preferredWidth = 104f;
 
                 int prevIdx = pos > 0 ? avail[pos - 1].index : cur.index;
                 int nextIdx = pos + 1 < avail.Length ? avail[pos + 1].index : cur.index;
                 NativeThemeKit.CreateButton(row.transform, "◀", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate { _draftParts[cat] = prevIdx; Rebuild(); }, 34f, 26f, 12);
                 var info = NativeThemeKit.CreateText(row.transform, string.Format("{0}  ({1}年 · ${2})", cur.name, cur.year, cur.cost), 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
-                info.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                UiPool.Add<LayoutElement>(info).flexibleWidth = 1f;
                 NativeThemeKit.CreateButton(row.transform, "▶", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate { _draftParts[cat] = nextIdx; Rebuild(); }, 34f, 26f, 12);
                 var perf = NativeThemeKit.CreateText(row.transform, "性能 " + cur.performance.ToString("0"), 12, FontStyle.Bold, NativeThemeKit.ColInfoText, TextAnchor.MiddleRight);
-                perf.AddComponent<LayoutElement>().preferredWidth = 72f;
+                UiPool.Add<LayoutElement>(perf).preferredWidth = 72f;
             }
 
             // Preview & Launch CTA Card
             LaptopPreview prev;
             string reason;
             var prevCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var drv = prevCard.AddComponent<VerticalLayoutGroup>();
-            drv.padding = new RectOffset(10, 10, 8, 8); drv.spacing = 6f;
+            var drv = UiPool.Add<VerticalLayoutGroup>(prevCard);
+            if (UiPool.NeedsLayout(drv.gameObject)) drv.padding = new RectOffset(10, 10, 8, 8); drv.spacing = 6f;
             drv.childControlWidth = true; drv.childControlHeight = true; drv.childForceExpandWidth = true;
 
             if (LaptopApi.Preview(_draftName, _draftParts, _selectedGpuName, out prev, out reason) && prev != null)
@@ -369,8 +397,8 @@ namespace Mgt2HardwareNativeUI
                 var item = prods[i];
                 int id = item.id;
                 var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-                var vlg = card.AddComponent<VerticalLayoutGroup>();
-                vlg.padding = new RectOffset(10, 10, 8, 8); vlg.spacing = 5f;
+                var vlg = UiPool.Add<VerticalLayoutGroup>(card);
+                if (UiPool.NeedsLayout(vlg.gameObject)) vlg.padding = new RectOffset(10, 10, 8, 8); vlg.spacing = 5f;
                 vlg.childControlWidth = true; vlg.childControlHeight = true; vlg.childForceExpandWidth = true;
 
                 if (item.developmentPending || item.developmentCancelled)
@@ -378,7 +406,7 @@ namespace Mgt2HardwareNativeUI
                     float ratio = item.devPointsTotal > 0.001f ? Mathf.Clamp01(item.devPointsDone / item.devPointsTotal) : 0f;
                     var hr = MakeRow(card.transform, 8f);
                     var nt = NativeThemeKit.CreateText(hr.transform, "<b>" + item.name + "</b>", 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
-                    nt.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                    UiPool.Add<LayoutElement>(nt).flexibleWidth = 1f;
                     NativeThemeKit.CreateText(hr.transform, item.developmentCancelled ? "已取消" : ("硬件室 #" + item.roomId + " · " + Mathf.RoundToInt(ratio * 100f) + "%"),
                         13, FontStyle.Bold, item.developmentCancelled ? NativeThemeKit.ColWarnText : NativeThemeKit.ColInfoText);
 
@@ -404,16 +432,16 @@ namespace Mgt2HardwareNativeUI
                 var prodSprite = LaptopShellAssets.GetSpriteForLaptop(item.platformId, item.name);
                 if (prodSprite != null)
                 {
-                    var icGo = new GameObject("ShellIcon", typeof(RectTransform), typeof(Image));
-                    icGo.transform.SetParent(hRow.transform, false);
-                    var ile = icGo.AddComponent<LayoutElement>();
+                    var icGo = UiPool.Get("ShellIcon", typeof(RectTransform), typeof(Image));
+                    UiPool.Place(icGo, hRow.transform);
+                    var ile = UiPool.Add<LayoutElement>(icGo);
                     ile.minWidth = 36f; ile.preferredWidth = 36f; ile.minHeight = 36f; ile.preferredHeight = 36f;
                     var iImg = icGo.GetComponent<Image>();
                     iImg.sprite = prodSprite; iImg.preserveAspect = true;
                 }
                 string statusTag = item.onMarket ? "<color=#0F6E3C>[在售]</color>" : (item.discontinued ? "<color=#64748B>[已停产]</color>" : "<color=#B45309>[已下架/组装中]</color>");
                 var titleT = NativeThemeKit.CreateText(hRow.transform, "<b>" + item.name + "</b>  " + statusTag, 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
-                titleT.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                UiPool.Add<LayoutElement>(titleT).flexibleWidth = 1f;
                 NativeThemeKit.CreateText(hRow.transform, string.Format("性能 {0:0.0} · 续航 {1:0.0}h · {2:0.00}kg", item.performance, item.batteryHours, item.weight),
                     12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
 
@@ -441,6 +469,8 @@ namespace Mgt2HardwareNativeUI
                     item.price, item.stock, item.lastWeekSales, item.unitsSold, item.revenue, item.totalProfit),
                     12, FontStyle.Normal, NativeThemeKit.ColTextDark);
 
+                DrawAssemblyStatus(card.transform, item);
+
                 // Action Buttons Row
                 var btnRow = MakeRow(card.transform, 5f);
                 NativeThemeKit.CreateButton(btnRow.transform, "降价 5%", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
@@ -467,11 +497,36 @@ namespace Mgt2HardwareNativeUI
             }
         }
 
+        private static void DrawAssemblyStatus(Transform parent, LaptopProductInfo item)
+        {
+            string status = item.discontinued ? "组装已停止" : item.clearanceMode ? "清仓期间暂停组装" : "组装产线已启用";
+            NativeThemeKit.CreateText(parent, HardwareText.Get(status), 12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+            if (string.IsNullOrEmpty(item.linkedGpuName)) return;
+
+            int year = NativeThemeKit.Main.year;
+            int stock = IndustryPlugin.LaptopGpuStock(item.linkedGpuName, year);
+            int shortage = LaptopBridge.GetLastGpuShortage(item.id);
+            bool replenishes = GpuRestock.IsLinkedGpuRestocking(item.linkedGpuName, year);
+            string inventory = string.Format(HardwareText.Get("联动显卡 {0} · 库存 {1:N0} 张"), item.linkedGpuName, stock);
+            NativeThemeKit.CreateText(parent, inventory, 12, FontStyle.Normal, NativeThemeKit.ColTextDark);
+            if (item.discontinued || item.clearanceMode || (shortage <= 0 && stock > 0)) return;
+
+            string shortageText = shortage > 0
+                ? string.Format(HardwareText.Get("上周因显卡缺货少组装 {0:N0} 台。"), shortage)
+                : HardwareText.Get("联动显卡暂无库存，组装需要补货。");
+            string next = HardwareText.Get(replenishes
+                ? "自动补货已开启，请检查共享产能和资金。"
+                : "联动显卡未自动补货，请手动生产或开启自动补货。");
+            NativeThemeKit.CreateBanner(parent, shortageText + " " + next, NativeThemeKit.ColWarnBg, NativeThemeKit.ColWarnText);
+            NativeThemeKit.CreateButton(parent, HardwareText.Get("前往显卡产线"), NativeThemeKit.ColBtnNormal,
+                NativeThemeKit.ColTextDark, delegate { Close(); NativeGpuWindow.Open(-1, 1); }, 170f, 26f, 12);
+        }
+
         private static void BuildResearchTab(LaptopStatus st)
         {
             var capCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var cv = capCard.AddComponent<VerticalLayoutGroup>();
-            cv.padding = new RectOffset(12, 12, 10, 10); cv.spacing = 6f;
+            var cv = UiPool.Add<VerticalLayoutGroup>(capCard);
+            if (UiPool.NeedsLayout(cv.gameObject)) cv.padding = new RectOffset(12, 12, 10, 10); cv.spacing = 6f;
             cv.childControlWidth = true; cv.childControlHeight = true; cv.childForceExpandWidth = true;
             NativeThemeKit.CreateText(capCard.transform, "<b>共享组装产线</b>", 15, FontStyle.Bold, NativeThemeKit.ColTextDark);
             NativeThemeKit.CreateText(capCard.transform, string.Format("当前产线等级 Lv.{0} · 每周最大组装产能 {1:N0} 台", st.capacityLevel, st.capacity), 13, FontStyle.Normal, NativeThemeKit.ColTextMuted);
@@ -486,8 +541,8 @@ namespace Mgt2HardwareNativeUI
             }
 
             var resCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var rv = resCard.AddComponent<VerticalLayoutGroup>();
-            rv.padding = new RectOffset(12, 12, 10, 10); rv.spacing = 6f;
+            var rv = UiPool.Add<VerticalLayoutGroup>(resCard);
+            if (UiPool.NeedsLayout(rv.gameObject)) rv.padding = new RectOffset(12, 12, 10, 10); rv.spacing = 6f;
             rv.childControlWidth = true; rv.childControlHeight = true; rv.childForceExpandWidth = true;
             NativeThemeKit.CreateText(resCard.transform, "<b>新一代笔记本零件技术研发</b>", 15, FontStyle.Bold, NativeThemeKit.ColTextDark);
             NativeThemeKit.CreateText(resCard.transform, string.Format("当前已解锁零件档位 Tier {0} · 研究室状态：{1}",
@@ -532,8 +587,8 @@ namespace Mgt2HardwareNativeUI
 
         private static GameObject MakeRow(Transform parent, float spacing)
         {
-            var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(go, parent);
             var h = go.GetComponent<HorizontalLayoutGroup>();
             h.spacing = spacing;
             h.childAlignment = TextAnchor.MiddleLeft;

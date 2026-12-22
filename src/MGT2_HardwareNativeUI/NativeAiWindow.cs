@@ -1,3 +1,4 @@
+﻿using SiliconEra.UI;
 using System;
 using System.Globalization;
 using Mgt2Industry;
@@ -10,6 +11,11 @@ namespace Mgt2HardwareNativeUI
     internal static class NativeAiWindow
     {
         private static GameObject _root;
+        private static Func<long,string> _cashLabel;
+        private static long _shownCash;
+        private static ulong _lastUiKey;
+        private static ulong _lastStructure;
+        private static bool _hasUiKey;
         private static RectTransform _bodyParent;
         private static Text _bannerText;
         private static Image _bannerBg;
@@ -21,6 +27,15 @@ namespace Mgt2HardwareNativeUI
         private static int _modelTier;
         private static string _notice = "";
         private static float _nextRefresh;
+
+        internal static void ResetUi()
+        {
+            _cashLabel=null; _root = null; _bodyParent = null; _hasUiKey = false;
+            _bannerText = null;
+            _bannerBg = null;
+            _noticeText = null;
+            _tabBtns = null;
+        }
 
         internal static bool IsOpen { get { return _root != null && _root.activeSelf; } }
 
@@ -56,20 +71,21 @@ namespace Mgt2HardwareNativeUI
             var es = UnityEngine.EventSystems.EventSystem.current;
             if (es != null && es.currentSelectedGameObject != null && es.currentSelectedGameObject.GetComponent<InputField>() != null)
                 return;
-            if (_tab == 0) Rebuild();
+            Rebuild();
         }
 
         private static void EnsureShell()
         {
             if (_root) return;
+            _hasUiKey = false;
             RectTransform content;
             _root = NativeThemeKit.CreateWindowShell("NativeAiWindow", "科技产业 · AI 算力与经营总览", 980f, 720f, Close, out content);
 
-            var vlg = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            var vlg = UiPool.Add<VerticalLayoutGroup>(content.gameObject);
             vlg.spacing = 8f; vlg.childControlWidth = true; vlg.childControlHeight = true; vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
 
             var tabRow = MakeRow(content, 6f);
-            var tle = tabRow.AddComponent<LayoutElement>();
+            var tle = UiPool.Add<LayoutElement>(tabRow);
             tle.minHeight = 34f; tle.preferredHeight = 34f; tle.flexibleHeight = 0f;
             _tabBtns = new Button[3];
             string[] names = { "经营总览", "AI 模型与算力机房", "收购协同" };
@@ -87,16 +103,16 @@ namespace Mgt2HardwareNativeUI
 
             ScrollRect sr;
             _bodyParent = NativeThemeKit.CreateScrollView(content, out sr);
-            var sle = sr.gameObject.AddComponent<LayoutElement>();
+            var sle = UiPool.Add<LayoutElement>(sr.gameObject);
             sle.minHeight = 240f; sle.flexibleHeight = 1f;
 
             var foot = NativeThemeKit.CreatePanel(content, NativeThemeKit.ColCardBg, true);
-            var fle = foot.AddComponent<LayoutElement>();
+            var fle = UiPool.Add<LayoutElement>(foot);
             fle.minHeight = 30f; fle.preferredHeight = 30f; fle.flexibleHeight = 0f;
-            var fhlg = foot.AddComponent<HorizontalLayoutGroup>();
-            fhlg.padding = new RectOffset(10, 10, 4, 4); fhlg.childControlWidth = true; fhlg.childControlHeight = true; fhlg.childForceExpandWidth = false;
+            var fhlg = UiPool.Add<HorizontalLayoutGroup>(foot);
+            if (UiPool.NeedsLayout(fhlg.gameObject)) fhlg.padding = new RectOffset(10, 10, 4, 4); fhlg.childControlWidth = true; fhlg.childControlHeight = true; fhlg.childForceExpandWidth = false;
             var nGo = NativeThemeKit.CreateText(foot.transform, "就绪 · 产业数据随游戏存档自动保存。", 12, FontStyle.Normal, NativeThemeKit.ColInfoText, TextAnchor.MiddleLeft);
-            nGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiPool.Add<LayoutElement>(nGo).flexibleWidth = 1f;
             _noticeText = nGo.GetComponent<Text>();
             NativeThemeKit.CreateText(foot.transform, "Esc 关闭", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted, TextAnchor.MiddleRight);
 
@@ -106,6 +122,24 @@ namespace Mgt2HardwareNativeUI
         private static void Rebuild()
         {
             if (!_root || !_bodyParent) return;
+            var key = NativeHardwareKeys.Start(2);
+            key.Add(_tab); key.Add(_modelTier); key.Add(_notice);
+            var cashMain=NativeThemeKit.Main;
+            if (_hasUiKey && _lastUiKey == key.Value)
+            {
+                if(cashMain && cashMain.money!=_shownCash)
+                {
+                    _shownCash=cashMain.money;
+                    if(_cashLabel!=null)UiPool.Label(_bannerText,_cashLabel(cashMain.money));
+                }
+                return;
+            }
+            _shownCash=cashMain?cashMain.money:0L;
+            var structure = NativeHardwareKeys.Structure(2);
+            structure.Add(_tab);
+            bool sameStructure = _hasUiKey && _lastStructure == structure.Value;
+            _lastStructure = structure.Value;
+            _lastUiKey = key.Value; _hasUiKey = true;
             for (int i = 0; i < _tabBtns.Length; i++)
             {
                 bool act = (_tab == i);
@@ -123,17 +157,18 @@ namespace Mgt2HardwareNativeUI
 
             string cyc = string.IsNullOrEmpty(snap.cycleDescription) ? "行业周期 · 市场平稳" : snap.cycleDescription;
             _bannerBg.color = NativeThemeKit.ColInfoBg; _bannerText.color = NativeThemeKit.ColInfoText;
-            _bannerText.text = string.Format("{0} 年 · 现金 ${1:N0} · 自有算力 {2:0.#}（{3}） · {4}",
-                snap.year, snap.cash, snap.fleetCompute, snap.fleetOnline ? "在线" : "休眠", cyc);
+            _cashLabel=delegate(long funds){return string.Format("{0} 年 · 现金 ${1:N0} · 自有算力 {2:0.#}（{3}） · {4}",
+                snap.year, funds, snap.fleetCompute, snap.fleetOnline ? "在线" : "休眠", cyc);};
+            UiPool.Label(_bannerText,_cashLabel(snap.cash));
             if (!string.IsNullOrEmpty(_notice)) _noticeText.text = _notice;
             else if (!string.IsNullOrEmpty(snap.notice)) _noticeText.text = snap.notice;
 
-            for (int i = _bodyParent.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(_bodyParent.GetChild(i).gameObject);
-
-            if (_tab == 0) BuildOverviewTab(snap);
-            else if (_tab == 1) BuildAiTab(snap);
-            else BuildAcquisitionsTab(snap);
+            using (UiPool.Begin(_bodyParent, _tab, sameStructure))
+            {
+                if (_tab == 0) BuildOverviewTab(snap);
+                else if (_tab == 1) BuildAiTab(snap);
+                else BuildAcquisitionsTab(snap);
+            }
         }
 
         private static void BuildOverviewTab(IndustrySnapshot s)
@@ -141,8 +176,8 @@ namespace Mgt2HardwareNativeUI
             long gpuNet = s.gpu.lastWeekRevenue - s.gpu.lastWeekCost;
             long aiNet = s.ai.lastWeekRevenue - s.ai.lastWeekCost;
             var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var v = card.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(12, 12, 10, 10); v.spacing = 6f;
+            var v = UiPool.Add<VerticalLayoutGroup>(card);
+            if (UiPool.NeedsLayout(v.gameObject)) v.padding = new RectOffset(12, 12, 10, 10); v.spacing = 6f;
             v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true;
 
             NativeThemeKit.CreateText(card.transform, "<b>本周核心财务与产业链闭环</b>", 15, FontStyle.Bold, NativeThemeKit.ColTextDark);
@@ -162,13 +197,13 @@ namespace Mgt2HardwareNativeUI
         {
             // Fleet & Dev Assist Card
             var fCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var fv = fCard.AddComponent<VerticalLayoutGroup>();
-            fv.padding = new RectOffset(10, 10, 8, 8); fv.spacing = 6f;
+            var fv = UiPool.Add<VerticalLayoutGroup>(fCard);
+            if (UiPool.NeedsLayout(fv.gameObject)) fv.padding = new RectOffset(10, 10, 8, 8); fv.spacing = 6f;
             fv.childControlWidth = true; fv.childControlHeight = true; fv.childForceExpandWidth = true;
 
             var fRow = MakeRow(fCard.transform, 8f);
             var ft = NativeThemeKit.CreateText(fRow.transform, string.Format("<b>自有算力机房</b> · {0:0.#} 单位（{1}）", s.fleetCompute, s.fleetOnline ? "在线运行中" : "已休眠"), 14, FontStyle.Bold, NativeThemeKit.ColTextDark);
-            ft.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiPool.Add<LayoutElement>(ft).flexibleWidth = 1f;
             NativeThemeKit.CreateButton(fRow.transform, s.fleetOnline ? "切换为休眠" : "启动机房上线", s.fleetOnline ? NativeThemeKit.ColBtnNormal : NativeThemeKit.ColBtnGreen,
                 s.fleetOnline ? NativeThemeKit.ColTextDark : Color.white, delegate { IndustryNativeApi.SetFleetOnline(!s.fleetOnline); Rebuild(); }, 130f, 28f, 12);
 
@@ -192,13 +227,13 @@ namespace Mgt2HardwareNativeUI
 
             // Start Training Card
             var tCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var tv = tCard.AddComponent<VerticalLayoutGroup>();
-            tv.padding = new RectOffset(10, 10, 8, 8); tv.spacing = 6f;
+            var tv = UiPool.Add<VerticalLayoutGroup>(tCard);
+            if (UiPool.NeedsLayout(tv.gameObject)) tv.padding = new RectOffset(10, 10, 8, 8); tv.spacing = 6f;
             tv.childControlWidth = true; tv.childControlHeight = true; tv.childForceExpandWidth = true;
 
             var nRow = MakeRow(tCard.transform, 6f);
             var nl = NativeThemeKit.CreateText(nRow.transform, "模型名称", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
-            nl.AddComponent<LayoutElement>().preferredWidth = 68f;
+            UiPool.Add<LayoutElement>(nl).preferredWidth = 68f;
             var inp = NativeThemeKit.CreateInputField(nRow.transform, _modelName, "输入 AI 模型名称...", 240f, 28f);
             inp.onValueChanged.AddListener(delegate (string v) { _modelName = v; });
             string[] tiers = { "轻量模型", "通用大模型", "旗舰前沿模型" };
@@ -221,8 +256,8 @@ namespace Mgt2HardwareNativeUI
                 var m = s.ai.models[i];
                 int idx = i;
                 var mc = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-                var mv = mc.AddComponent<VerticalLayoutGroup>();
-                mv.padding = new RectOffset(10, 10, 8, 8); mv.spacing = 5f;
+                var mv = UiPool.Add<VerticalLayoutGroup>(mc);
+                if (UiPool.NeedsLayout(mv.gameObject)) mv.padding = new RectOffset(10, 10, 8, 8); mv.spacing = 5f;
                 mv.childControlWidth = true; mv.childControlHeight = true; mv.childForceExpandWidth = true;
 
                 NativeThemeKit.CreateText(mc.transform, string.Format("<b>{0}</b> · Tier {1} · {2} · 累计收入 ${3:N0}",
@@ -244,8 +279,8 @@ namespace Mgt2HardwareNativeUI
         private static void BuildAcquisitionsTab(IndustrySnapshot s)
         {
             var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
-            var v = card.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(12, 12, 10, 10); v.spacing = 6f;
+            var v = UiPool.Add<VerticalLayoutGroup>(card);
+            if (UiPool.NeedsLayout(v.gameObject)) v.padding = new RectOffset(12, 12, 10, 10); v.spacing = 6f;
             v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true;
 
             NativeThemeKit.CreateText(card.transform, string.Format("<b>已收购科技子公司协同（{0} 家）</b>", s.acquisitions.Length), 15, FontStyle.Bold, NativeThemeKit.ColTextDark);
@@ -261,8 +296,8 @@ namespace Mgt2HardwareNativeUI
 
         private static GameObject MakeRow(Transform parent, float spacing)
         {
-            var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(go, parent);
             var h = go.GetComponent<HorizontalLayoutGroup>();
             h.spacing = spacing; h.childAlignment = TextAnchor.MiddleLeft;
             h.childControlWidth = true; h.childControlHeight = true; h.childForceExpandWidth = false; h.childForceExpandHeight = false;

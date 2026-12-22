@@ -1,4 +1,5 @@
-using System;
+﻿using SiliconEra.UI;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
@@ -50,6 +51,10 @@ namespace Mgt2HardwareSuite
 
         // Window UI state
         private static GameObject _root;
+        private static long _shownCash;
+        private static ulong _lastUiKey;
+        private static ulong _lastStructure;
+        private static bool _hasUiKey;
         private static RectTransform _bodyParent;
         private static ScrollRect _scrollRect;
         private static Text _statusBannerText;
@@ -201,7 +206,6 @@ namespace Mgt2HardwareSuite
             if (plugin == null || !plugin.IsGameReady || _modalOwner != null) return;
             _modalOwner = plugin.Main.guiMain_;
             _modalOwner.OpenMenu(true);
-            PlayClick();
         }
 
         private static void CloseModal()
@@ -209,7 +213,6 @@ namespace Mgt2HardwareSuite
             var owner = _modalOwner;
             _modalOwner = null;
             if (owner != null) owner.CloseMenu();
-            PlayClick();
         }
 
         private static GameObject CreatePanel(Transform parent, Color col, bool border)
@@ -230,17 +233,12 @@ namespace Mgt2HardwareSuite
 
         private static Button CreateButton(Transform parent, string text, Color bg, Color fg, UnityAction onClick, float width, float height, int fontSize)
         {
-            UnityAction wrapped = () =>
-            {
-                PlayClick();
-                if (onClick != null) onClick();
-            };
-            var button = (Button)_mCreateButton.Invoke(null, new object[] { parent, text, bg, fg, wrapped, width, height, fontSize });
+            var button = (Button)_mCreateButton.Invoke(null, new object[] { parent, text, bg, fg, onClick, width, height, fontSize });
             var label = button != null ? button.GetComponentInChildren<Text>(true) : null;
             if (label != null)
             {
                 label.resizeTextForBestFit = true;
-                label.resizeTextMinSize = Mathf.Max(9, fontSize - 2);
+                label.resizeTextMinSize = Mathf.Clamp(fontSize - 2, 9, 10);
                 label.resizeTextMaxSize = fontSize;
             }
             return button;
@@ -272,8 +270,8 @@ namespace Mgt2HardwareSuite
 
         private static GameObject MakeRow(Transform parent, float spacing)
         {
-            var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            UiPool.Place(go, parent);
             var hlg = go.GetComponent<HorizontalLayoutGroup>();
             hlg.spacing = spacing;
             hlg.childAlignment = TextAnchor.MiddleLeft;
@@ -287,8 +285,8 @@ namespace Mgt2HardwareSuite
         private static GameObject MakeCard(Transform parent, Color bg, bool border, int padX, int padY, float spacing)
         {
             var card = CreatePanel(parent, bg, border);
-            var vlg = card.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(padX, padX, padY, padY);
+            var vlg = UiPool.Add<VerticalLayoutGroup>(card);
+            if (UiPool.NeedsLayout(vlg.gameObject)) vlg.padding = new RectOffset(padX, padX, padY, padY);
             vlg.spacing = spacing;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -300,7 +298,7 @@ namespace Mgt2HardwareSuite
         private static void SetFixedWidth(GameObject go, float w)
         {
             if (go == null) return;
-            var le = go.GetComponent<LayoutElement>() ?? go.AddComponent<LayoutElement>();
+            var le = go.GetComponent<LayoutElement>() ?? UiPool.Add<LayoutElement>(go);
             le.minWidth = w;
             le.preferredWidth = w;
             le.flexibleWidth = 0f;
@@ -309,7 +307,7 @@ namespace Mgt2HardwareSuite
         private static void SetFlexWidth(GameObject go, float flex)
         {
             if (go == null) return;
-            var le = go.GetComponent<LayoutElement>() ?? go.AddComponent<LayoutElement>();
+            var le = go.GetComponent<LayoutElement>() ?? UiPool.Add<LayoutElement>(go);
             le.flexibleWidth = flex;
         }
 
@@ -353,7 +351,9 @@ namespace Mgt2HardwareSuite
                 UnityEngine.Object.Destroy(_overlay);
             }
             _overlay = null;
+            _lastWidth = _lastHeight = 0;
             _root = null;
+            _hasUiKey = false;
             _bodyParent = null;
             _scrollRect = null;
             _statusBannerText = null;
@@ -372,10 +372,12 @@ namespace Mgt2HardwareSuite
         public static void Tick()
         {
             if (!IsOpen) return;
+            RefreshUiScale();
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 HardwareSuitePlugin.MarkEscape();
+                PlayClick();
                 Close();
                 return;
             }
@@ -397,18 +399,34 @@ namespace Mgt2HardwareSuite
 
         private static bool AnyInputFocused()
         {
-            if (_root == null) return false;
-            var inputs = _root.GetComponentsInChildren<InputField>(false);
-            for (int i = 0; i < inputs.Length; i++)
-            {
-                if (inputs[i] != null && inputs[i].isFocused) return true;
-            }
-            return false;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            var selected = events == null ? null : events.currentSelectedGameObject;
+            var input = selected == null ? null : selected.GetComponent<InputField>();
+            return input != null && input.isFocused;
+        }
+
+
+        private static float _lastScale;
+        private static int _lastWidth, _lastHeight;
+
+        private static void RefreshUiScale()
+        {
+            if (_overlay == null) return;
+            float scale = HardwareUiScale.Read();
+            if (_lastWidth == Screen.width && _lastHeight == Screen.height && Mathf.Approximately(_lastScale, scale)) return;
+            _lastWidth = Screen.width;
+            _lastHeight = Screen.height;
+            _lastScale = scale;
+            float aspect = Mathf.Sqrt(Mathf.Max(0.001f, (Screen.height > 0 ? Screen.width / (float)Screen.height : 16f / 9f) * 9f / 16f));
+            float fit = Mathf.Min(1920f * aspect / 1160f, 1080f / (800f * aspect));
+            float effective = Mathf.Min(Mathf.Clamp(scale, 0.90f, 1.40f), fit);
+            _overlay.GetComponent<CanvasScaler>().referenceResolution = new Vector2(1920f / effective, 1080f / effective);
         }
 
         private static void EnsureShell()
         {
             if (_root != null) return;
+            _hasUiKey = false;
 
             object[] args = new object[]
             {
@@ -426,8 +444,9 @@ namespace Mgt2HardwareSuite
             canvas.sortingOrder = 1860;
             var scaler = _overlay.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1200f, 820f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            RefreshUiScale();
             var previousParent = _themeCanvas.GetValue(null);
             try
             {
@@ -446,7 +465,7 @@ namespace Mgt2HardwareSuite
             }
 
             _root.SetActive(false);
-            var rootVlg = contentRoot.gameObject.AddComponent<VerticalLayoutGroup>();
+            var rootVlg = UiPool.Add<VerticalLayoutGroup>(contentRoot.gameObject);
             rootVlg.spacing = 8f;
             rootVlg.childControlWidth = true;
             rootVlg.childControlHeight = true;
@@ -455,7 +474,7 @@ namespace Mgt2HardwareSuite
 
             // Tab bar
             var tabRow = MakeRow(contentRoot, 6f);
-            var tabLe = tabRow.AddComponent<LayoutElement>();
+            var tabLe = UiPool.Add<LayoutElement>(tabRow);
             tabLe.minHeight = 34f;
             tabLe.preferredHeight = 34f;
             tabLe.flexibleHeight = 0f;
@@ -485,8 +504,8 @@ namespace Mgt2HardwareSuite
             _noticeRow = MakeRow(contentRoot, 8f);
             var noticePanel = CreatePanel(_noticeRow.transform, CWarnBg, true);
             SetFlexWidth(noticePanel, 1f);
-            var npHlg = noticePanel.AddComponent<HorizontalLayoutGroup>();
-            npHlg.padding = new RectOffset(10, 10, 5, 5);
+            var npHlg = UiPool.Add<HorizontalLayoutGroup>(noticePanel);
+            if (UiPool.NeedsLayout(npHlg.gameObject)) npHlg.padding = new RectOffset(10, 10, 5, 5);
             npHlg.spacing = 8f;
             npHlg.childControlWidth = true;
             npHlg.childControlHeight = true;
@@ -509,7 +528,7 @@ namespace Mgt2HardwareSuite
             _scrollRect = svArgs[1] as ScrollRect;
             if (_scrollRect != null)
             {
-                var svLe = _scrollRect.gameObject.GetComponent<LayoutElement>() ?? _scrollRect.gameObject.AddComponent<LayoutElement>();
+                var svLe = _scrollRect.gameObject.GetComponent<LayoutElement>() ?? UiPool.Add<LayoutElement>(_scrollRect.gameObject);
                 svLe.flexibleHeight = 1f;
                 svLe.minHeight = 200f;
             }
@@ -520,35 +539,53 @@ namespace Mgt2HardwareSuite
             if (_root == null || _bodyParent == null) return;
             var plugin = HardwareSuitePlugin.Instance;
             if (plugin == null || !plugin.IsGameReady || plugin.State == null) return;
+            var key = HardwareUiKey.Start(plugin.Main, _tabIndex);
+            key.Add(HardwareSuiteUiKeys.Get(plugin.Main, plugin.State, _tabIndex, plugin.StatusMessage, _renamingProductId));
+            foreach (var cat in HardwareSuiteState.AllCategories)
+            {
+                key.Add((int)_draftMarket[cat]); key.Add((int)_draftArch[cat]); key.Add(_draftTier[cat]);
+            }
+            var cashMain=plugin.Main;
+            if (_hasUiKey && _lastUiKey == key.Value)
+            {
+                if(cashMain && cashMain.money!=_shownCash)
+                {
+                    _shownCash=cashMain.money;
+                    UpdateTabsAndBanners(plugin);
+                }
+                return;
+            }
+            _shownCash=cashMain?cashMain.money:0L;
+            var structure = HardwareSuiteUiKeys.Structure(plugin.Main, plugin.State, _tabIndex, _renamingProductId);
+            for (int i = 0; i < HardwareSuiteState.AllCategories.Length; i++)
+            {
+                var cat = HardwareSuiteState.AllCategories[i];
+                unchecked { structure = (structure ^ (uint)_draftMarket[cat]) * 1099511628211UL; structure = (structure ^ (uint)_draftArch[cat]) * 1099511628211UL; structure = (structure ^ (uint)_draftTier[cat]) * 1099511628211UL; }
+            }
+            bool sameStructure = _hasUiKey && _lastStructure == structure;
+            _lastStructure = structure;
+            _lastUiKey = key.Value; _hasUiKey = true;
 
-            float savedScroll = (_scrollRect != null && !resetScroll) ? _scrollRect.verticalNormalizedPosition : 1f;
 
             UpdateTabsAndBanners(plugin);
 
-            // Clear old body cards
-            for (int i = _bodyParent.childCount - 1; i >= 0; i--)
+            using (UiPool.Begin(_bodyParent, _tabIndex, sameStructure))
             {
-                UnityEngine.Object.Destroy(_bodyParent.GetChild(i).gameObject);
-            }
+                if (_tabIndex == 0)
+                {
+                    BuildOverviewTab(plugin.Main, plugin.State);
+                }
+                else if (_tabIndex >= 1 && _tabIndex <= 5)
+                {
+                    BuildCategoryTab(plugin, plugin.Main, plugin.State, HardwareSuiteState.AllCategories[_tabIndex - 1]);
+                }
+                else
+                {
+                    BuildLaptopLinkTab(plugin, plugin.Main, plugin.State);
+                }
 
-            if (_tabIndex == 0)
-            {
-                BuildOverviewTab(plugin.Main, plugin.State);
-            }
-            else if (_tabIndex >= 1 && _tabIndex <= 5)
-            {
-                BuildCategoryTab(plugin, plugin.Main, plugin.State, HardwareSuiteState.AllCategories[_tabIndex - 1]);
-            }
-            else
-            {
-                BuildLaptopLinkTab(plugin, plugin.Main, plugin.State);
-            }
 
-            Canvas.ForceUpdateCanvases();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(_bodyParent);
-            if (_scrollRect != null)
-            {
-                _scrollRect.verticalNormalizedPosition = resetScroll ? 1f : Mathf.Clamp01(savedScroll);
+                if (_scrollRect != null && resetScroll) _scrollRect.verticalNormalizedPosition = 1f;
             }
         }
 
@@ -577,9 +614,9 @@ namespace Mgt2HardwareSuite
                 var main = plugin.Main;
                 int freeRooms = CountFreeHardwareRooms(main, plugin.State);
                 float ecoPct = HardwareBusiness.TotalPcGameEcosystemBonus(plugin.State) * 100f;
-                _statusBannerText.text = string.Format(
+                UiPool.Label(_statusBannerText,string.Format(
                     HardwareText.Get("<b>{0}年 {1}月 第{2}周</b>   ·   公司资金 <b>{3}</b>   ·   空闲硬件工程部 <b>{4}</b> 间   ·   PC/笔记本游戏生态需求加成 <b>+{5:0.0}%</b>"),
-                    main.year, main.month, main.week, main.GetMoney(main.money, true), freeRooms, ecoPct);
+                    main.year, main.month, main.week, main.GetMoney(main.money, true), freeRooms, ecoPct));
             }
 
             if (_noticeRow != null && _noticeText != null)
@@ -650,8 +687,8 @@ namespace Mgt2HardwareSuite
                 long profit = st.totalRevenue - st.totalCost;
 
                 var rowBg = CreatePanel(tableCard.transform, i % 2 == 0 ? CSubtleBg : CCardBg, false);
-                var hlg = rowBg.AddComponent<HorizontalLayoutGroup>();
-                hlg.padding = new RectOffset(6, 6, 4, 4);
+                var hlg = UiPool.Add<HorizontalLayoutGroup>(rowBg);
+                if (UiPool.NeedsLayout(hlg.gameObject)) hlg.padding = new RectOffset(6, 6, 4, 4);
                 hlg.spacing = 8f;
                 hlg.childAlignment = TextAnchor.MiddleLeft;
                 hlg.childControlWidth = true;
@@ -768,8 +805,8 @@ namespace Mgt2HardwareSuite
                 curMarket == PartMarket.Enterprise ? Color.white : CTextDark,
                 () => { _draftMarket[cat] = PartMarket.Enterprise; Rebuild(false); }, 138f, 28f, 12);
 
-            var spacer = new GameObject("Sp", typeof(RectTransform), typeof(LayoutElement));
-            spacer.transform.SetParent(row1.transform, false);
+            var spacer = UiPool.Get("Sp", typeof(RectTransform), typeof(LayoutElement));
+            UiPool.Place(spacer, row1.transform);
             spacer.GetComponent<LayoutElement>().preferredWidth = 14f;
 
             AddFixedCell(row1.transform, HardwareText.Get("<b>规格档位</b>"), 68f, CTextDark);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -177,7 +177,7 @@ namespace Mgt2SiliconEraWorld
         }
 
         // Recheck the selection on submit too: ownership may change while the panel is open.
-        private static bool CanLicense(mainScript mS, gameScript g)
+        internal static bool CanLicense(mainScript mS, gameScript g)
         {
             return mS != null && IsRootIpGame(g) && !g.inDevelopment && !g.typ_contractGame
                 && g.ownerID == mS.myID && g.ipPunkte >= 80f;
@@ -193,7 +193,7 @@ namespace Mgt2SiliconEraWorld
                 var g = arr[i];
                 if (CanLicense(mS, g)) list.Add(g);
             }
-            list.Sort(delegate(gameScript a, gameScript b) { return b.ipPunkte.CompareTo(a.ipPunkte); });
+            list.Sort(delegate(gameScript a, gameScript b) { int score = b.ipPunkte.CompareTo(a.ipPunkte); return score != 0 ? score : a.myID.CompareTo(b.myID); });
             return list;
         }
 
@@ -211,7 +211,10 @@ namespace Mgt2SiliconEraWorld
         internal static bool StartIpDeal(mainScript mS, gameScript ipGame, IpDealType dealType, RivalProfile partner, out string message)
         {
             message = "";
+            if (!OpinionEngine.CanWrite(mS)) { message = "联机模式为只读。"; return false; }
             if (!CanLicense(mS, ipGame)) { message = "请选择一个具备声望的自有 IP（IP 声望 ≥ 80）。"; return false; }
+
+            if (dealType == IpDealType.AnimeFilmAdaptation) { message = "请在影视改编工坊选择制片方案。"; return false; }
 
             // Check no duplicate active deal on same IP + same type
             for (int i = 0; i < WorldState.IpDeals.Count; i++)
@@ -291,52 +294,6 @@ namespace Mgt2SiliconEraWorld
                 message = DealNotice("跨厂联动签约成功：{0}（首付 {1}）", partner.Name, mS.GetMoney(upfront, true));
                 return true;
             }
-            else if (dealType == IpDealType.AnimeFilmAdaptation)
-            {
-                long upfront = (long)(Math.Round((420000.0 * era * ipFactor) / 10000.0) * 10000.0);
-                long weekly = (long)(Math.Round((120000.0 * era * ipFactor) / 5000.0) * 5000.0);
-                mS.Earn(upfront, 11);
-
-                bool smashHit = UnityEngine.Random.Range(0, 100) < 72;
-                float ipDelta = smashHit ? 35f : -12f;
-                ipGame.ipPunkte = Mathf.Clamp(ipGame.ipPunkte + ipDelta, 0f, 1000f);
-                int fanDelta = smashHit ? Mathf.Clamp(Mathf.RoundToInt(2500f * ipFactor), 1800, 16000) : -600;
-                SafeAddFans(mS, fanDelta, ipGame.maingenre);
-
-                var deal = new IpDealRecord
-                {
-                    Id = WorldState.AllocId(),
-                    IpGameId = ipGame.myID,
-                    IpName = ipName,
-                    PartnerId = -1,
-                    PartnerName = "国际影视流媒体集团",
-                    DealType = dealType,
-                    WeeksLeft = 20,
-                    WeeklyRoyalty = smashHit ? weekly : (weekly / 2L),
-                    TotalEarned = upfront
-                };
-                WorldState.IpDeals.Insert(0, deal);
-
-                WorldState.AddPost(new CommunityPost
-                {
-                    Year = mS.year,
-                    Week = mS.week,
-                    Kind = PostKind.PressReview,
-                    Author = "全球娱乐周刊",
-                    Title = smashHit ? "《" + ipName + "》影视改编大爆破圈！" : "《" + ipName + "》影视改编口碑遇冷",
-                    Body = smashHit
-                        ? ("授权改编剧集席卷热榜！版权首付 " + mS.GetMoney(upfront, true) + "，带动原作 IP 声望 +35，粉丝 +" + fanDelta.ToString("N0") + "。")
-                        : ("虽然拿下 " + mS.GetMoney(upfront, true) + " 授权金，但魔改剧情遭到核心粉丝吐槽（IP 声望 -12）。"),
-                    Sentiment = smashHit ? 1 : -1,
-                    Upvotes = UnityEngine.Random.Range(2200, 11000)
-                });
-                OpinionEngine.Pulse(mS, smashHit ? "ip.adapt.hit" : "ip.adapt.miss", ipName, "",
-                    smashHit ? 11 : -9, smashHit ? 14 : -4);
-                message = DealNotice(smashHit
-                    ? "影视动画授权大爆！首付 {0}，IP +35"
-                    : "影视改编签约首付 {0}（改编口碑不及预期，IP -12）", mS.GetMoney(upfront, true));
-                return true;
-            }
             else
             {
                 // Hardware & Global Merch Co-Brand
@@ -390,6 +347,8 @@ namespace Mgt2SiliconEraWorld
             }
             if (totalPatRoyalty > 0L)
                 mS.Earn(totalPatRoyalty, 11);
+
+            FilmAdaptationEngine.TickWeekly(mS);
 
             // 2. IP Licensing & Crossover weekly royalties
             long totalDealPay = 0L;

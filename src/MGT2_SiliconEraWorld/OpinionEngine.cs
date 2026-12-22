@@ -196,6 +196,17 @@ namespace Mgt2SiliconEraWorld
             return true;
         }
 
+        internal static void FilmRelease(mainScript main, FilmAdaptation film, int outcome)
+        {
+            string scores = film.MediaScore + " / " + film.AudienceScore;
+            if (outcome >= 78)
+                Pulse(main, "ip.adapt.hit", film.IpName, scores, 9, 12);
+            else if (outcome >= 61)
+                Pulse(main, "ip.adapt.release", film.IpName, scores, 2, 2);
+            else
+                Pulse(main, "ip.adapt.miss", film.IpName, scores, -8, -9);
+        }
+
         internal static void Pulse(mainScript m, string action, string subject, string detail, int playerDelta, int investorDelta)
         {
             ApplyPulse(m, action, subject, detail, playerDelta, investorDelta,

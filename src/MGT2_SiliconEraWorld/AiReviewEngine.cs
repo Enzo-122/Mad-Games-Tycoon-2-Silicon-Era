@@ -22,7 +22,7 @@ namespace Mgt2SiliconEraWorld
     //     - Generates 3 diverging era-authentic media outlets + 5 vivid player quotes + optional Trailblazer verdict (|||).
     //     - Enables TLS 1.2 for Mono/.NET 4.x HTTPS compatibility (DeepSeek, OpenAI, etc.).
     //     - Runs strictly on background ThreadPool -> ZERO Unity FPS impact!
-    public static class AiReviewEngine
+    public static partial class AiReviewEngine
     {
         private struct QueuedReviewResult
         {
@@ -31,6 +31,7 @@ namespace Mgt2SiliconEraWorld
             public CommunityPost Post;
             public string Status;
             public OpinionResult Opinion;
+            public FilmReviewResult Film;
         }
 
         private sealed class OpinionResult
@@ -64,6 +65,7 @@ namespace Mgt2SiliconEraWorld
                 {
                     var item = _pendingResults.Dequeue();
                     if (item.SessionGen != curGen) continue;
+                    if (item.Film != null) ApplyFilmReview(item.Film);
                     if (item.Opinion != null) ApplyOpinion(item.Opinion);
                     if (item.Dossier != null)
                     {

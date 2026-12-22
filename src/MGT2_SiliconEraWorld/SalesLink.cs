@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -46,7 +46,7 @@ namespace Mgt2SiliconEraWorld
         internal static float Scale(float units, gameScript game)
         {
             if (game == null || !game.isOnMarket || game.inDevelopment || !OpinionEngine.CanWrite(game.mS_)) return units;
-            float factor = CrossoverEngine.SaleFactor(game);
+            float factor = CrossoverEngine.SaleFactor(game) * FilmAdaptationEngine.SaleFactor(game);
             var campaigns = SiliconEraDockAndHubBridge.CampaignFactor;
             if (campaigns != null) factor *= campaigns(game);
             return units * factor;

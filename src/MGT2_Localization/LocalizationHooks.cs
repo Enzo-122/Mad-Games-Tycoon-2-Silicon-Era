@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using HarmonyLib;
 using TMPro;
@@ -16,7 +17,7 @@ namespace Mgt2Localization
             // a serialized or pooled component is enabled.
             PatchSafe(harmony, typeof(Text).GetProperty("text").GetSetMethod(), "Prefix_UiTextSet");
             PatchSafe(harmony, typeof(TMP_Text).GetProperty("text").GetSetMethod(), "Prefix_TmpTextSet");
-            PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetText", new[] { typeof(string), typeof(bool) }), "Prefix_TmpTextSet");
+            PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetText", new[] { typeof(string), typeof(bool) }), "Prefix_TmpSetText");
             PatchSafe(harmony, typeof(TMP_Text).GetMethod("SetText", new[]
             {
                 typeof(string), typeof(float), typeof(float), typeof(float), typeof(float),
@@ -153,41 +154,93 @@ namespace Mgt2Localization
             }
         }
 
-        internal static bool ShouldSkipUiText(Component component, string value)
+        private sealed class TextOwnership
         {
-            var text = component as Text;
-            if (text != null)
-            {
-                var input = text.GetComponentInParent<InputField>();
-                if (input != null && input.textComponent == text) return true;
-                if (text.GetComponentInParent<Dropdown>() != null) return true;
-            }
-            else
-            {
-                var tmp = component as TMP_Text;
-                var input = component.GetComponentInParent<TMP_InputField>();
-                if (input != null && input.textComponent == tmp) return true;
-                if (component.GetComponentInParent<TMP_Dropdown>() != null) return true;
-            }
-
-            // The game's own language system owns setText labels. A cloned
-            // mod label using a dictionary entry is the one exception.
-            var vanillaText = component.GetComponent<setText>();
-            return vanillaText != null && vanillaText.enabled && !LocalizationEngine.HasExactModMatch(value);
+            internal Transform Parent;
+            internal int CheckedFrame;
+            internal InputField Input;
+            internal TMP_InputField TmpInput;
+            internal bool Dropdown;
+            internal setText VanillaText;
         }
 
-        private static void Prefix_UiTextSet(Text __instance, ref string __0)
+        private static readonly ConditionalWeakTable<Component, TextOwnership> TextOwners =
+            new ConditionalWeakTable<Component, TextOwnership>();
+
+        internal static bool ShouldSkipUiText(Component component, string value)
         {
-            if (!LocalizationEngine.SuppressUiHook)
-                __0 = LocalizationEngine.TranslateUiAssignment(__instance, __0);
+            TextOwnership owner;
+            int frame = Time.frameCount;
+            Transform parent = component.transform.parent;
+            if (!TextOwners.TryGetValue(component, out owner))
+            {
+                owner = new TextOwnership();
+                owner.CheckedFrame = frame - 30;
+                TextOwners.Add(component, owner);
+            }
+            // Check direct reparenting immediately and periodically revalidate
+            // changes to ancestors and components on an already active object.
+            if (owner.Parent != parent || frame - owner.CheckedFrame >= 30)
+            {
+                owner.Parent = parent;
+                owner.CheckedFrame = frame;
+                if (component is Text)
+                {
+                    owner.Input = component.GetComponentInParent<InputField>();
+                    owner.Dropdown = component.GetComponentInParent<Dropdown>() != null;
+                }
+                else
+                {
+                    owner.TmpInput = component.GetComponentInParent<TMP_InputField>();
+                    owner.Dropdown = component.GetComponentInParent<TMP_Dropdown>() != null;
+                }
+                owner.VanillaText = component.GetComponent<setText>();
+            }
+            if (owner.Dropdown ||
+                (owner.Input != null && owner.Input.textComponent == component) ||
+                (owner.TmpInput != null && owner.TmpInput.textComponent == component))
+                return true;
+
+            // setText.enabled and the dictionary exception can both change.
+            return owner.VanillaText != null && owner.VanillaText.enabled &&
+                !LocalizationEngine.HasExactModMatch(value);
+        }
+
+        private static bool Prefix_UiTextSet(Text __instance, ref string __0)
+        {
+            if (LocalizationEngine.SuppressUiHook) return true;
+            if (LocalizationEngine.ActiveLang == "zh-CN")
+            {
+                __0 = LocalizationEngine.RewriteCredit(__0);
+                // Mirror the native Text setter's no-op for identical values.
+                // The credit rewrite must run before the equality test.
+                return !string.Equals(__instance.text, __0, StringComparison.Ordinal);
+            }
+            __0 = LocalizationEngine.TranslateUiAssignment(__instance, __0);
+            return true;
         }
 
         private static void Prefix_TmpTextSet(TMP_Text __instance, ref string __0)
         {
-            if (!LocalizationEngine.SuppressUiHook)
-                __0 = LocalizationEngine.TranslateUiAssignment(__instance, __0);
+            if (LocalizationEngine.SuppressUiHook) return;
+            __0 = LocalizationEngine.ActiveLang == "zh-CN"
+                ? LocalizationEngine.RewriteCredit(__0)
+                : LocalizationEngine.TranslateUiAssignment(__instance, __0);
         }
 
+        private static bool Prefix_TmpSetText(TMP_Text __instance, ref string __0,
+            bool ___m_IsTextBackingStringDirty, bool ___m_havePropertiesChanged, int ___m_inputSource)
+        {
+            if (LocalizationEngine.SuppressUiHook) return true;
+            Prefix_TmpTextSet(__instance, ref __0);
+            // The two-argument SetText overload rebuilds the backing arrays even
+            // for an identical string. Keep that rebuild when TMP has changes
+            // pending or the existing string came from a different input path.
+            const int TextStringInput = 3;
+            return ___m_IsTextBackingStringDirty || ___m_havePropertiesChanged ||
+                ___m_inputSource != TextStringInput || __0 == null ||
+                !string.Equals(__instance.text, __0, StringComparison.Ordinal);
+        }
         private static void Postfix_TmpFormattedText(TMP_Text __instance, string __0)
         {
             // TMP has already applied its numeric formats. Read the rendered value
@@ -223,6 +276,7 @@ namespace Mgt2Localization
 
         private static void Postfix_TextEnabled(Component __instance)
         {
+            TextOwners.Remove(__instance);
             if (!LocalizationEngine.SuppressUiHook)
                 LocalizationEngine.ReapplyUiText(__instance);
         }

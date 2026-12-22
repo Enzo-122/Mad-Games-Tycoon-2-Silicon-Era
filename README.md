@@ -1,4 +1,4 @@
-# Mad Games Tycoon 2 · Silicon Era (疯狂游戏大亨 2 · 硅谷纪元)
+﻿# Mad Games Tycoon 2 · Silicon Era (疯狂游戏大亨 2 · 硅谷纪元)
 
 > **Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79** (由 NexusMods: zjjans、GitHub: Enzo-122、hhx79 提供)
 > Built upon and integrated with [yellowottomany](https://bbs.3dmgame.com/thread-6307858-1-1.html) and **MiyoMod**
@@ -15,7 +15,7 @@
 
 ### ⬇️ Download / 下载整合包
 
-- 👉 **GitHub Releases**: **[Download Latest Release (v1.8.0 · Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
+- 👉 **GitHub Releases**: **[Download Latest Release (Mod-Only Complete Pack)](https://github.com/Enzo-122/Mad-Games-Tycoon-2-Silicon-Era/releases/latest)**
 - 👉 **Nexus Mods**: **[Silicon Era at Mad Games Tycoon 2 Nexus](https://www.nexusmods.com/madgamestycoon2/mods/48)**
 
 > Requires the Steam base game *Mad Games Tycoon 2* (verified Steam Build: `20855306`).
@@ -24,6 +24,26 @@
 ---
 
 ## ✨ Highlights / 核心特色
+
+- **v1.9.0 · 影视改编工坊、IP 营收估值、众筹 2.0 与 4A 内存优化 / Film Adaptation Workshop, IP Valuation, Crowdfunding 2.0, 4A Balance and Memory Improvements**
+  - 4A 工作量与 Bug 密度平滑、无上限系列营收 IP 估值、64 位 IP 购买及五档 IP 分级众筹。
+  - Smoother 4A development, revenue-backed IP pricing, 64-bit IP purchases and five IP-tiered crowdfunding levels.
+  - 按 **Ctrl+Shift+W** 进入专利与 IP 页面，选择声望至少 80 的自有 IP，筹拍动画剧集、流媒体真人剧或院线电影；伴随存档原子写入与界面节点复用显著降低内存波动。
+  - Use **Ctrl+Shift+W** to adapt a game IP with 80+ reputation into an animated series, streaming show or theatrical film; atomic sidecar saves and UI element reuse reduce memory churn.
+  - 保留完整的 BepInEx/config 备份。Keep a backup of your saves and BepInEx/config before upgrading.
+  - [更新说明 / Release notes](CHANGELOG.md) · NexusMods: shiqian114
+
+- **v1.8.2 · 原版画风与 UI 素材统一 / Native UI Art and Controls**
+  - 经营、研发与硬件界面共用原版控件和图标。安装时请同时保留 MGT2_VanillaSkin.dll 和 MGT2_UIKit 素材目录。
+  - Management, research and hardware windows share the game’s native controls and icons. Install MGT2_VanillaSkin.dll together with the MGT2_UIKit asset folder.
+  - [更新说明 / Release notes](CHANGELOG.md) · NexusMods: wk4funny
+
+- **v1.8.1 · Hardware production, QA room performance, IP licensing and market hotfix / 硬件生产、质量保证部性能、IP 授权与股市热修**
+  - Enable automatic restocking on individual GPU cards. Laptop cards show stock, assembly status and a shortcut to production. For the Hardware Lab, research Console Development under Miscellaneous, then build the room and assign an idle Technician.
+  - Browse all eligible IPs in **Ctrl+Shift+W** and drag the title bar to move the window. This update reduces repeated QA room work and clears stale valuations when changing campaigns.
+  - 在显卡卡片上逐款开启自动补货，笔记本卡片可查看缺料情况并跳转生产。自动补货会消耗资金与产能，默认关闭，联机只读。
+  - **Ctrl+Shift+W** 的专利与 IP 页面支持翻页和拖动。多间质量保证部同时工作时减少重复刷新，新开局和读档会清理旧市值缓存。
+  - [Full notes / 完整变更](CHANGELOG.md) · NexusMods: shiqian114 · NexusMods: TBlaster
 
 - **v1.8.0 · Crossover DLCs, digital storefronts and creators / 双向联动 DLC、数字商城与主播生态**
   - Open **Ctrl+Shift+W → Patents, Engines & Awards** to pair a host with another studio or subsidiary title. Release a new expansion for the host to activate the crossover. An unreleased guest gets a launch boost. Poor expansions face a backlash.

@@ -350,6 +350,94 @@ namespace Mgt2HardwareSuite
             return result;
         }
 
+        private const BindingFlags LaptopMembers = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance;
+        private static readonly Type LaptopSimType = HardwareSuitePlugin.FindType("LaptopBiz.LaptopSim");
+        private static readonly Type LaptopHardwareType = HardwareSuitePlugin.FindType("LaptopBiz.HardwareBridge");
+        private static readonly MethodInfo CalculateCapacity = LaptopMethod(LaptopSimType, "CapacityForYear");
+        private static readonly MethodInfo CalculateQuota = LaptopMethod(LaptopSimType, "AssemblyQuota");
+        private static readonly MethodInfo FindObsoletePart = LaptopMethod(LaptopSimType, "ObsoletePart");
+        private static readonly MethodInfo CalculateValue = LaptopMethod(LaptopSimType, "Value");
+        private static readonly MethodInfo CalculateSales = LaptopMethod(LaptopSimType, "ExpectedSales");
+        private static readonly MethodInfo CompanyDemand = LaptopMethod(LaptopHardwareType, "CompanyDemandScale");
+        private static readonly MethodInfo DemandMultiplier = LaptopMethod(LaptopHardwareType, "DemandMultiplier");
+
+        private static MethodInfo LaptopMethod(Type type, string name)
+        {
+            return type == null ? null : type.GetMethod(name, LaptopMembers);
+        }
+
+        internal static Dictionary<string, int> EstimateGpuAssemblyDemand(mainScript main)
+        {
+            var requests = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            EnsureResolved();
+            if (_fLaptopPluginInstance == null || _fLaptopPluginState == null || _fLaptopStateProducts == null
+                || CalculateCapacity == null || CalculateQuota == null || FindObsoletePart == null
+                || CalculateValue == null || CalculateSales == null || CompanyDemand == null || DemandMultiplier == null)
+                return requests;
+            var owner = _fLaptopPluginInstance.GetValue(null);
+            if (owner == null) return requests;
+            var state = _fLaptopPluginState.GetValue(owner);
+            if (state == null) return requests;
+            var products = _fLaptopStateProducts.GetValue(state) as IList;
+            if (products == null || products.Count == 0) return requests;
+
+            int year = main.year;
+            int week = (int)LaptopMethod(_tLaptopPlugin, "AbsWeek").Invoke(null, new object[] { main });
+            float competitor = (float)LaptopMethod(_tLaptopPlugin, "CompetitorValue").Invoke(owner, new object[] { week });
+            float scale = (float)CompanyDemand.Invoke(null, new object[] { main });
+            int level = (int)state.GetType().GetField("capacityLevel", LaptopMembers).GetValue(state);
+            float reputation = (float)state.GetType().GetField("brandReputation", LaptopMembers).GetValue(state);
+            int capacity = (int)CalculateCapacity.Invoke(null, new object[] { level, year });
+            var stock = _tPlayerLaptop.GetField("stock", LaptopMembers);
+            var cancelled = _tPlayerLaptop.GetField("developmentCancelled", LaptopMembers);
+            var clearance = _tPlayerLaptop.GetField("clearanceMode", LaptopMembers);
+            var restock = new int[products.Count];
+            long total = 0;
+            for (int i = 0; i < products.Count; i++)
+            {
+                var item = products[i];
+                if (item == null || (bool)_fLapDiscontinued.GetValue(item) || (bool)_fLapDevPending.GetValue(item)
+                    || (bool)cancelled.GetValue(item) || (bool)clearance.GetValue(item)) continue;
+                if (FindObsoletePart.Invoke(null, new object[] { item, year }) != null) continue;
+                long target = Math.Min(capacity, 120);
+                if ((bool)_fLapOnMarket.GetValue(item))
+                {
+                    float value = (float)CalculateValue.Invoke(null, new object[] { item, year });
+                    long demand = (long)CalculateSales.Invoke(null, new object[] { item, year, value, competitor, capacity, reputation, scale });
+                    demand = Math.Max(0L, (long)(demand * (double)(float)DemandMultiplier.Invoke(null, new object[] { i })));
+                    target = demand + demand / 20;
+                }
+                restock[i] = (int)Math.Min(capacity, Math.Max(0L, target - (int)stock.GetValue(item)));
+                total += restock[i];
+            }
+            int remaining = capacity;
+            for (int i = 0; i < products.Count && remaining > 0 && total > 0; i++)
+            {
+                if (restock[i] <= 0) continue;
+                int quota = (int)CalculateQuota.Invoke(null, new object[] { remaining, restock[i], total });
+                remaining -= quota;
+                total -= restock[i];
+                string name = _fLapLinkedGpuName.GetValue(products[i]) as string;
+                if (quota <= 0 || string.IsNullOrEmpty(name)) continue;
+                int prior;
+                requests.TryGetValue(name, out prior);
+                requests[name] = prior + quota;
+            }
+            return requests;
+        }
+
+        public static int GetLastGpuShortage(int listIndex)
+        {
+            EnsureResolved();
+            if (_fLaptopPluginInstance == null || _fLaptopPluginState == null || _fLaptopStateProducts == null) return 0;
+            var owner = _fLaptopPluginInstance.GetValue(null);
+            var state = owner == null ? null : _fLaptopPluginState.GetValue(owner);
+            var products = state == null ? null : _fLaptopStateProducts.GetValue(state) as IList;
+            if (products == null || listIndex < 0 || listIndex >= products.Count || products[listIndex] == null) return 0;
+            var field = _tPlayerLaptop.GetField("lastWeekGpuShortage", LaptopMembers);
+            return field == null ? 0 : (int)field.GetValue(products[listIndex]);
+        }
+
         // ==================== HARMONY PATCHES ====================
 
         private static void Postfix_LapPerf(object __instance, ref float __result)
@@ -452,6 +540,7 @@ namespace Mgt2HardwareSuite
 
         private static void Postfix_LapAssemblyCashCost(object __instance, ref int __result)
         {
+            __result = Math.Max(1, __result);
             try
             {
                 var lk = GetLinksForRawLaptop(__instance);
@@ -476,7 +565,7 @@ namespace Mgt2HardwareSuite
                     saved += Mathf.RoundToInt(origCost * optCost);
                 }
 
-                __result = Math.Max(0, __result - saved);
+                __result = Math.Max(1, __result - saved);
             }
             catch { }
         }
@@ -486,7 +575,9 @@ namespace Mgt2HardwareSuite
         {
             __state = null;
             var plugin = HardwareSuitePlugin.Instance;
-            if (plugin == null || !plugin.IsGameReady || plugin.State.laptopLinks.Count == 0) return;
+            if (plugin == null || !plugin.IsGameReady) return;
+            GpuRestock.BeforeLaptopAssembly(plugin.Main);
+            if (plugin.State.laptopLinks.Count == 0) return;
             __state = new Dictionary<int, long>();
             try
             {

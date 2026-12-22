@@ -206,6 +206,7 @@ namespace Mgt2SiliconEraWorld
     internal static class WorldState
     {
         internal static readonly List<PatentRecord> Patents = new List<PatentRecord>();
+        internal static readonly List<FilmAdaptation> FilmAdaptations = new List<FilmAdaptation>();
         internal static readonly List<IpDealRecord> IpDeals = new List<IpDealRecord>();
         internal static readonly Dictionary<int, RivalProfile> Rivals = new Dictionary<int, RivalProfile>();
         internal static readonly List<CommunityPost> Feed = new List<CommunityPost>();
@@ -244,6 +245,8 @@ namespace Mgt2SiliconEraWorld
             BumpSession();
             Patents.Clear();
             IpDeals.Clear();
+            FilmAdaptations.Clear();
+            FilmAdaptationEngine.Revision++;
             Rivals.Clear();
             Feed.Clear();
             Events.Clear();
@@ -377,15 +380,25 @@ namespace Mgt2SiliconEraWorld
             return sb.ToString();
         }
 
+        private static void BoundHistory()
+        {
+            if (Feed.Count > MaxFeed) Feed.RemoveRange(MaxFeed, Feed.Count - MaxFeed);
+            if (AiReviews.Count > MaxAiReviews) AiReviews.RemoveRange(MaxAiReviews, AiReviews.Count - MaxAiReviews);
+            if (AwardLobbies.Count > MaxAwardHistory) AwardLobbies.RemoveRange(MaxAwardHistory, AwardLobbies.Count - MaxAwardHistory);
+            if (Events.Count > MaxEvents) Events.RemoveRange(MaxEvents, Events.Count - MaxEvents);
+        }
+
         internal static void SaveSlot(int slot)
         {
             try
             {
+                BoundHistory();
                 CurrentSlot = slot;
                 var sb = new StringBuilder();
-                sb.AppendLine("VER\t8\t" + NextId + "\t" + WeeksUntilNextEvent);
+                sb.AppendLine("VER\t9\t" + NextId + "\t" + WeeksUntilNextEvent);
                 OpinionEngine.WriteState(sb);
                 CrossoverEngine.Write(sb);
+                FilmAdaptationEngine.Write(sb);
 
                 for (int i = 0; i < Patents.Count; i++)
                 {
@@ -507,7 +520,7 @@ namespace Mgt2SiliconEraWorld
                 OptimizationEngine.WriteState(sb);
                 NextGenResearch.WriteState(sb);
                 FinancialResearchDesk.WriteState(sb);
-                File.WriteAllText(GetSavePath(slot), sb.ToString(), new UTF8Encoding(false));
+                SiliconEra.UI.AtomicFile.WriteRows(GetSavePath(slot), sb);
             }
             catch (Exception ex)
             {
@@ -523,197 +536,204 @@ namespace Mgt2SiliconEraWorld
             try
             {
                 string path = GetSavePath(slot);
-                if (!File.Exists(path)) return;
-                string[] lines = File.ReadAllLines(path, Encoding.UTF8);
-                for (int i = 0; i < lines.Length; i++)
+                if (!SiliconEra.UI.AtomicFile.TryRead(path, delegate(Stream file)
                 {
-                    if (string.IsNullOrEmpty(lines[i])) continue;
-                    string[] c = lines[i].Split('\t');
-                    if (c.Length < 2) continue;
+                    Reset();
+                    CurrentSlot = slot;
+                    string[] lines = SiliconEra.UI.AtomicFile.ReadRows(file, 9, 4);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        if (string.IsNullOrEmpty(lines[i])) continue;
+                        string[] c = lines[i].Split('\t');
+                        if (c.Length < 2) continue;
 
-                    if (OptimizationEngine.ReadStateRow(c)) continue;
-                    if (NextGenResearch.ReadStateRow(c)) continue;
-                    if (FinancialResearchDesk.ReadStateRow(c)) continue;
-                    if (OpinionEngine.ReadState(c)) continue;
-                    if (c[0] == "XDL") { CrossoverEngine.Read(c); continue; }
-                    if (c[0] == "VER" && c.Length >= 4)
-                    {
-                        int.TryParse(c[2], out NextId);
-                        int.TryParse(c[3], out WeeksUntilNextEvent);
-                    }
-                    else if (c[0] == "PAT" && c.Length >= 10)
-                    {
-                        var p = new PatentRecord();
-                        int.TryParse(c[1], out p.Id);
-                        p.Name = c[2];
-                        int cat; int.TryParse(c[3], out cat); p.Category = (PatentCategory)cat;
-                        int.TryParse(c[4], out p.YearFiled);
-                        int.TryParse(c[5], out p.ExpiresYear);
-                        p.OpenLicensing = c[6] == "1";
-                        int.TryParse(c[7], out p.ActiveLicensees);
-                        long.TryParse(c[8], out p.TotalRoyalties);
-                        int.TryParse(c[9], out p.EnforceCooldownWeeks);
-                        Patents.Add(p);
-                    }
-                    else if (c[0] == "DEAL" && c.Length >= 11)
-                    {
-                        var d = new IpDealRecord();
-                        int.TryParse(c[1], out d.Id);
-                        int.TryParse(c[2], out d.IpGameId);
-                        d.IpName = c[3];
-                        int.TryParse(c[4], out d.PartnerId);
-                        d.PartnerName = c[5];
-                        int dt; int.TryParse(c[6], out dt); d.DealType = (IpDealType)dt;
-                        int.TryParse(c[7], out d.WeeksLeft);
-                        long.TryParse(c[8], out d.WeeklyRoyalty);
-                        long.TryParse(c[9], out d.TotalEarned);
-                        d.Completed = c[10] == "1";
-                        IpDeals.Add(d);
-                    }
-                    else if (c[0] == "RIV" && c.Length >= 7)
-                    {
-                        var r = new RivalProfile();
-                        int.TryParse(c[1], out r.PublisherId);
-                        r.Name = c[2];
-                        int arc; int.TryParse(c[3], out arc); r.Archetype = (RivalArchetype)arc;
-                        int.TryParse(c[4], out r.Relation);
-                        r.Agenda = c[5];
-                        int.TryParse(c[6], out r.LastActionWeek);
-                        Rivals[r.PublisherId] = r;
-                    }
-                    else if (c[0] == "POST" && c.Length >= 10)
-                    {
-                        var f = new CommunityPost();
-                        int.TryParse(c[1], out f.Year);
-                        int.TryParse(c[2], out f.Week);
-                        int k; int.TryParse(c[3], out k); f.Kind = (PostKind)k;
-                        f.Author = c[4];
-                        f.Title = c[5];
-                        f.Body = c[6];
-                        int.TryParse(c[7], out f.Sentiment);
-                        int.TryParse(c[8], out f.Upvotes);
-                        f.FromLlm = c[9] == "1";
-                        OpinionEngine.ReadPost(f, c);
-                        Feed.Add(f);
-                    }
-                    else if (c[0] == "EVT" && c.Length >= 14)
-                    {
-                        var e = new IndustryEventDilemma();
-                        int.TryParse(c[1], out e.Id);
-                        int.TryParse(c[2], out e.EventTypeId);
-                        e.Title = c[3];
-                        e.Description = c[4];
-                        e.ChoiceAText = c[5];
-                        e.ChoiceBText = c[6];
-                        e.ChoiceCText = c[7];
-                        int.TryParse(c[8], out e.TargetPublisherId);
-                        e.TargetName = c[9];
-                        long.TryParse(c[10], out e.ScaleAmount);
-                        int.TryParse(c[11], out e.WeeksRemaining);
-                        e.Resolved = c[12] == "1";
-                        e.ResolutionText = c[13];
-                        Events.Add(e);
-                    }
-                    else if (c[0] == "BLITZ" && c.Length >= 11)
-                    {
-                        var b = new ActiveBlitzRecord();
-                        int.TryParse(c[1], out b.Id);
-                        int.TryParse(c[2], out b.GameId);
-                        b.GameName = c[3];
-                        int.TryParse(c[4], out b.RivalId);
-                        b.RivalName = c[5];
-                        int.TryParse(c[6], out b.RivalQualityBar);
-                        int.TryParse(c[7], out b.PlayerScore);
-                        int.TryParse(c[8], out b.WeeksLeft);
-                        b.IsCounterCrushed = c[9] == "1";
-                        float mult;
-                        if (!float.TryParse(c[10], NumberStyles.Float, CultureInfo.InvariantCulture, out mult))
-                            mult = 1f;
-                        b.SalesMultiplier = mult;
-                        if (b.WeeksLeft > 0) ActiveBlitzes.Add(b);
-                    }
-                    else if (c[0] == "ENG" && c.Length >= 3)
-                    {
-                        int engId, fam;
-                        if (int.TryParse(c[1], out engId) && int.TryParse(c[2], out fam))
-                            EngineFamiliarity[engId] = fam;
-                    }
-                    else if (c[0] == "AWARD" && c.Length >= 11)
-                    {
-                        var a = new AwardLobbyRecord();
-                        int.TryParse(c[1], out a.Id);
-                        int.TryParse(c[2], out a.GameId);
-                        a.GameName = c[3];
-                        long.TryParse(c[4], out a.CostPaid);
-                        int.TryParse(c[5], out a.Year);
-                        int.TryParse(c[6], out a.OriginalReview);
-                        a.Resolved = c[7] == "1";
-                        a.BacklashTriggered = c[8] == "1";
-                        a.WonAward = c[9] == "1";
-                        a.Summary = c[10];
-                        AwardLobbies.Add(a);
-                    }
-                    else if (c[0] == "AIREV" && c.Length >= 10)
-                    {
-                        var r = new AiReviewDossier();
-                        int.TryParse(c[1], out r.Id);
-                        int.TryParse(c[2], out r.GameId);
-                        r.GameName = c[3];
-                        int.TryParse(c[4], out r.Year);
-                        int.TryParse(c[5], out r.Week);
-                        int.TryParse(c[6], out r.Score);
-                        r.FromLlm = c[7] == "1";
-                        r.TrailblazerVerdict = c[8];
-                        r.FullText = UnescMultiline(c[9]);
-                        AiReviews.Add(r);
-                    }
-                    else if (c[0] == "STORY" && c.Length >= 24)
-                    {
-                        var st = new GameStoryRecord();
-                        int.TryParse(c[1], out st.GameId);
-                        st.GameName = c[2];
-                        int.TryParse(c[3], out st.YearCreated);
-                        int.TryParse(c[4], out st.ReleaseYear);
-                        int.TryParse(c[5], out st.ReleaseScore);
-                        int.TryParse(c[6], out st.Slot0);
-                        int.TryParse(c[7], out st.Slot1);
-                        int.TryParse(c[8], out st.Slot2);
-                        int.TryParse(c[9], out st.Slot3);
-                        int.TryParse(c[10], out st.Slot4);
-                        st.TagSummary = c[11];
-                        st.Synopsis = UnescMultiline(c[12]);
-                        st.VerdictTitle = c[13];
-                        float.TryParse(c[14], NumberStyles.Float, CultureInfo.InvariantCulture, out st.QualityBonus);
-                        float.TryParse(c[15], NumberStyles.Float, CultureInfo.InvariantCulture, out st.LaunchHypeBonus);
-                        if (!float.TryParse(c[16], NumberStyles.Float, CultureInfo.InvariantCulture, out st.SalesBuzzMult) || st.SalesBuzzMult < 0.5f)
-                            st.SalesBuzzMult = 1f;
-                        int.TryParse(c[17], out st.ControversyLevel);
-                        int.TryParse(c[18], out st.HarmonyLevel);
-                        int.TryParse(c[19], out st.TechAheadCount);
-                        st.IsPureGameplay = c[20] == "1";
-                        int.TryParse(c[21], out st.IpPreLaunchEstimate);
-                        st.LaunchEvaluated = c[22] == "1";
-                        st.LaunchOutcome = c[23];
-                        int cult, backlash;
-                        if (c.Length >= 26 && int.TryParse(c[24], out cult) && int.TryParse(c[25], out backlash)
-                            && backlash >= 0 && cult > 0 && cult >= backlash && cult <= 100)
+                        if (OptimizationEngine.ReadStateRow(c)) continue;
+                        if (NextGenResearch.ReadStateRow(c)) continue;
+                        if (FinancialResearchDesk.ReadStateRow(c)) continue;
+                        if (OpinionEngine.ReadState(c)) continue;
+                        if (c[0] == "FILM") { FilmAdaptationEngine.Read(c); continue; }
+                        if (c[0] == "XDL") { CrossoverEngine.Read(c); continue; }
+                        if (c[0] == "VER" && c.Length >= 4)
                         {
-                            st.CultClassicThreshold = cult;
-                            st.BacklashThreshold = backlash;
+                            int.TryParse(c[2], out NextId);
+                            int.TryParse(c[3], out WeeksUntilNextEvent);
                         }
-                        if (st.GameId > 0) Stories[st.GameId] = st;
+                        else if (c[0] == "PAT" && c.Length >= 10)
+                        {
+                            var p = new PatentRecord();
+                            int.TryParse(c[1], out p.Id);
+                            p.Name = c[2];
+                            int cat; int.TryParse(c[3], out cat); p.Category = (PatentCategory)cat;
+                            int.TryParse(c[4], out p.YearFiled);
+                            int.TryParse(c[5], out p.ExpiresYear);
+                            p.OpenLicensing = c[6] == "1";
+                            int.TryParse(c[7], out p.ActiveLicensees);
+                            long.TryParse(c[8], out p.TotalRoyalties);
+                            int.TryParse(c[9], out p.EnforceCooldownWeeks);
+                            Patents.Add(p);
+                        }
+                        else if (c[0] == "DEAL" && c.Length >= 11)
+                        {
+                            var d = new IpDealRecord();
+                            int.TryParse(c[1], out d.Id);
+                            int.TryParse(c[2], out d.IpGameId);
+                            d.IpName = c[3];
+                            int.TryParse(c[4], out d.PartnerId);
+                            d.PartnerName = c[5];
+                            int dt; int.TryParse(c[6], out dt); d.DealType = (IpDealType)dt;
+                            int.TryParse(c[7], out d.WeeksLeft);
+                            long.TryParse(c[8], out d.WeeklyRoyalty);
+                            long.TryParse(c[9], out d.TotalEarned);
+                            d.Completed = c[10] == "1";
+                            IpDeals.Add(d);
+                        }
+                        else if (c[0] == "RIV" && c.Length >= 7)
+                        {
+                            var r = new RivalProfile();
+                            int.TryParse(c[1], out r.PublisherId);
+                            r.Name = c[2];
+                            int arc; int.TryParse(c[3], out arc); r.Archetype = (RivalArchetype)arc;
+                            int.TryParse(c[4], out r.Relation);
+                            r.Agenda = c[5];
+                            int.TryParse(c[6], out r.LastActionWeek);
+                            Rivals[r.PublisherId] = r;
+                        }
+                        else if (c[0] == "POST" && c.Length >= 10)
+                        {
+                            var f = new CommunityPost();
+                            int.TryParse(c[1], out f.Year);
+                            int.TryParse(c[2], out f.Week);
+                            int k; int.TryParse(c[3], out k); f.Kind = (PostKind)k;
+                            f.Author = c[4];
+                            f.Title = c[5];
+                            f.Body = c[6];
+                            int.TryParse(c[7], out f.Sentiment);
+                            int.TryParse(c[8], out f.Upvotes);
+                            f.FromLlm = c[9] == "1";
+                            OpinionEngine.ReadPost(f, c);
+                            Feed.Add(f);
+                        }
+                        else if (c[0] == "EVT" && c.Length >= 14)
+                        {
+                            var e = new IndustryEventDilemma();
+                            int.TryParse(c[1], out e.Id);
+                            int.TryParse(c[2], out e.EventTypeId);
+                            e.Title = c[3];
+                            e.Description = c[4];
+                            e.ChoiceAText = c[5];
+                            e.ChoiceBText = c[6];
+                            e.ChoiceCText = c[7];
+                            int.TryParse(c[8], out e.TargetPublisherId);
+                            e.TargetName = c[9];
+                            long.TryParse(c[10], out e.ScaleAmount);
+                            int.TryParse(c[11], out e.WeeksRemaining);
+                            e.Resolved = c[12] == "1";
+                            e.ResolutionText = c[13];
+                            Events.Add(e);
+                        }
+                        else if (c[0] == "BLITZ" && c.Length >= 11)
+                        {
+                            var b = new ActiveBlitzRecord();
+                            int.TryParse(c[1], out b.Id);
+                            int.TryParse(c[2], out b.GameId);
+                            b.GameName = c[3];
+                            int.TryParse(c[4], out b.RivalId);
+                            b.RivalName = c[5];
+                            int.TryParse(c[6], out b.RivalQualityBar);
+                            int.TryParse(c[7], out b.PlayerScore);
+                            int.TryParse(c[8], out b.WeeksLeft);
+                            b.IsCounterCrushed = c[9] == "1";
+                            float mult;
+                            if (!float.TryParse(c[10], NumberStyles.Float, CultureInfo.InvariantCulture, out mult))
+                                mult = 1f;
+                            b.SalesMultiplier = mult;
+                            if (b.WeeksLeft > 0) ActiveBlitzes.Add(b);
+                        }
+                        else if (c[0] == "ENG" && c.Length >= 3)
+                        {
+                            int engId, fam;
+                            if (int.TryParse(c[1], out engId) && int.TryParse(c[2], out fam))
+                                EngineFamiliarity[engId] = fam;
+                        }
+                        else if (c[0] == "AWARD" && c.Length >= 11)
+                        {
+                            var a = new AwardLobbyRecord();
+                            int.TryParse(c[1], out a.Id);
+                            int.TryParse(c[2], out a.GameId);
+                            a.GameName = c[3];
+                            long.TryParse(c[4], out a.CostPaid);
+                            int.TryParse(c[5], out a.Year);
+                            int.TryParse(c[6], out a.OriginalReview);
+                            a.Resolved = c[7] == "1";
+                            a.BacklashTriggered = c[8] == "1";
+                            a.WonAward = c[9] == "1";
+                            a.Summary = c[10];
+                            AwardLobbies.Add(a);
+                        }
+                        else if (c[0] == "AIREV" && c.Length >= 10)
+                        {
+                            var r = new AiReviewDossier();
+                            int.TryParse(c[1], out r.Id);
+                            int.TryParse(c[2], out r.GameId);
+                            r.GameName = c[3];
+                            int.TryParse(c[4], out r.Year);
+                            int.TryParse(c[5], out r.Week);
+                            int.TryParse(c[6], out r.Score);
+                            r.FromLlm = c[7] == "1";
+                            r.TrailblazerVerdict = c[8];
+                            r.FullText = UnescMultiline(c[9]);
+                            AiReviews.Add(r);
+                        }
+                        else if (c[0] == "STORY" && c.Length >= 24)
+                        {
+                            var st = new GameStoryRecord();
+                            int.TryParse(c[1], out st.GameId);
+                            st.GameName = c[2];
+                            int.TryParse(c[3], out st.YearCreated);
+                            int.TryParse(c[4], out st.ReleaseYear);
+                            int.TryParse(c[5], out st.ReleaseScore);
+                            int.TryParse(c[6], out st.Slot0);
+                            int.TryParse(c[7], out st.Slot1);
+                            int.TryParse(c[8], out st.Slot2);
+                            int.TryParse(c[9], out st.Slot3);
+                            int.TryParse(c[10], out st.Slot4);
+                            st.TagSummary = c[11];
+                            st.Synopsis = UnescMultiline(c[12]);
+                            st.VerdictTitle = c[13];
+                            float.TryParse(c[14], NumberStyles.Float, CultureInfo.InvariantCulture, out st.QualityBonus);
+                            float.TryParse(c[15], NumberStyles.Float, CultureInfo.InvariantCulture, out st.LaunchHypeBonus);
+                            if (!float.TryParse(c[16], NumberStyles.Float, CultureInfo.InvariantCulture, out st.SalesBuzzMult) || st.SalesBuzzMult < 0.5f)
+                                st.SalesBuzzMult = 1f;
+                            int.TryParse(c[17], out st.ControversyLevel);
+                            int.TryParse(c[18], out st.HarmonyLevel);
+                            int.TryParse(c[19], out st.TechAheadCount);
+                            st.IsPureGameplay = c[20] == "1";
+                            int.TryParse(c[21], out st.IpPreLaunchEstimate);
+                            st.LaunchEvaluated = c[22] == "1";
+                            st.LaunchOutcome = c[23];
+                            int cult, backlash;
+                            if (c.Length >= 26 && int.TryParse(c[24], out cult) && int.TryParse(c[25], out backlash)
+                                && backlash >= 0 && cult > 0 && cult >= backlash && cult <= 100)
+                            {
+                                st.CultClassicThreshold = cult;
+                                st.BacklashThreshold = backlash;
+                            }
+                            if (st.GameId > 0) Stories[st.GameId] = st;
+                        }
+                        else if (c[0] == "SBUZZ" && c.Length >= 5)
+                        {
+                            var bz = new StoryBuzzRecord();
+                            int.TryParse(c[1], out bz.GameId);
+                            bz.GameName = c[2];
+                            int.TryParse(c[3], out bz.WeeksLeft);
+                            if (!float.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out bz.SalesMultiplier) || bz.SalesMultiplier < 0.5f)
+                                bz.SalesMultiplier = 1f;
+                            if (bz.WeeksLeft > 0) StoryBuzzes.Add(bz);
+                        }
                     }
-                    else if (c[0] == "SBUZZ" && c.Length >= 5)
-                    {
-                        var bz = new StoryBuzzRecord();
-                        int.TryParse(c[1], out bz.GameId);
-                        bz.GameName = c[2];
-                        int.TryParse(c[3], out bz.WeeksLeft);
-                        if (!float.TryParse(c[4], NumberStyles.Float, CultureInfo.InvariantCulture, out bz.SalesMultiplier) || bz.SalesMultiplier < 0.5f)
-                            bz.SalesMultiplier = 1f;
-                        if (bz.WeeksLeft > 0) StoryBuzzes.Add(bz);
-                    }
-                }
+                    BoundHistory();
+                }, delegate(string message) { if (SiliconEraWorldPlugin.Log != null) SiliconEraWorldPlugin.Log.LogWarning(message); }))
+                { Reset(); CurrentSlot = slot; }
             }
             catch (Exception ex)
             {

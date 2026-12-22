@@ -1232,12 +1232,12 @@ AI 机房已将项目工期缩短 25%。	The AI server room cuts project time by
 硬件套件·106	Mainstream (T2)
 硬件套件·107	High-End (T3)
 硬件套件·108	Flagship (T4)
-硬件套件·109	Hardware engineering room missing
+硬件套件·109	Console Development room missing. Build one under Research → Miscellaneous.
 硬件套件·110	Hardware engineering room is busy
 硬件套件·111	Hardware engineering room is paused
-硬件套件·112	Hardware engineering room has no staff
-硬件套件·114	No free hardware engineering room
-硬件套件·116	Build a hardware engineering room and assign technicians.
+硬件套件·112	Assign at least 1 idle Technician to the Console Development room.
+硬件套件·114	No idle Console Development room. Wait for the current task or build one under Research → Miscellaneous.
+硬件套件·116	Hardware Lab (Console Development room) not ready. Build a Console Development room (Research → Miscellaneous) and assign at least 1 idle Technician.
 硬件套件·117	Game is loading
 硬件套件·127	Research is still in progress
 硬件套件·130	Stock limit reached
@@ -1928,3 +1928,105 @@ Silicon Era  /  数字平台与创作者生态	Silicon Era / Digital Platforms a
 首发独占已开启	Launch exclusivity enabled
 首发独占已关闭	Launch exclusivity disabled
 营收与增长	Revenue & growth
+硬件套件·339	Hardware Lab (Console Development room) not ready. Build a Console Development room (Research → Miscellaneous) and assign at least 1 idle Technician.
+硬件套件·340	Assembly stopped
+硬件套件·341	Assembly paused during clearance
+硬件套件·342	Assembly line active
+硬件套件·343	Linked GPU {0} · {1:N0} in stock
+硬件套件·344	GPU shortage prevented assembly of {0:N0} laptops last week.
+硬件套件·345	The linked GPU is out of stock. Replenish it to resume assembly.
+硬件套件·346	Auto-restock is on. Check shared capacity and available cash.
+硬件套件·347	The linked GPU has no active auto-restock. Produce a batch or enable auto-restock.
+硬件套件·348	Open GPU production
+硬件工程部 · 核心配件研发与制造中心	Hardware Engineering · Component R&D and Manufacturing
+硬件部 · 笔记本电脑研发与经营	Laptop R&D & Business
+≥75 分在售生效（销量+粉丝+赛季留存最高+2.0%） · 65–74 分无加成 · <65 分或下架将产生亏损	On sale ≥75: sales, fans and up to +2 pp retention · 65–74: no bonus · Below 65 or delisted: loss
+选择每周投入；提高投入下周生效，降低投入立即生效。	Set weekly funding. Increases start next week, cuts take effect now.
+目录 {0} 部（在售 {1} 部） · 目录加成 {2} · 预计每周 ${3} · 首发分成 +40% / 前4周分流 35%	Catalog {0} · On sale {1} · Bonus {2} · Est. ${3}/week · Day‑1 share +40% / retail diversion 35% for 4 weeks
+最近作品加入/移出目录 (T)	Toggle latest title (T)
+{0} 年 · 现金 ${1} · 自有算力 {2}（{3}） · {4}	{0} · Cash ${1} · Own Compute {2} ({3}) · {4}
+{0} 年 · 现金 ${1} · 赛季累计净额 {2} · 首发计划 {3} 份	{0} · Cash ${1} · Season Net Total {2} · Launch Plans {3}
+AI 算力消耗 {0} · 外部租用 {1}（租金倍率 {2}x） · 显卡 {3} 款 · AI 模型 {4} 个 · 协同子公司 {5} 家	AI Compute Usage {0} · Cloud Rental {1} (Rent Mult {2}x) · GPU {3} · AI Models {4} · Synergy Subs {5}
+
+# v1.9.0
+动画剧集	Animated series
+流媒体真人剧	Live-action streaming series
+院线大电影	Theatrical film
+中小成本	Modest budget
+主流大制作	Major production
+顶级大片	Blockbuster budget
+忠于原著	Faithful adaptation
+现代重塑	Modern reimagining
+放手魔改	Radical departure
+IP 影视动画改编工坊	IP Adaptation Workshop
+改编媒介	Adaptation medium
+制片投入	Production budget
+改编路线	Adaptation approach
+实时制片数值预览	Live production estimates
+剧本打磨	Script development
+作画与配音	Animation and voice recording
+拍摄	Filming
+后期宣发	Post-production and promotion
+分账已结束	Revenue window closed
+正式上映 · 分账 {0}/12 周	Released · revenue week {0}/12
+{0} · 剩余 {1} 周	{0} · {1} weeks remaining
+恢复原作标签	Restore original tags
+确认制片立项	Commission production
+制片合作已立项。	Co-production commissioned.
+影视深度影评	Screen adaptation reviews
+影视制片与上映档案	Production and release archive
+实时 AI 深度影评	Live AI film reviews
+离线深度影评	Offline film reviews
+银幕观察	Screen Observer
+娱乐周报	Entertainment Weekly Desk
+改编评论室	Adaptation Review Desk
+原作老玩家	Longtime player
+首映场观众	Premiere attendee
+剧情档案员	Story archivist
+新入坑影迷	New viewer
+制片观察员	Production watcher
+原作暂无剧情编年史，可以直接设计五槽剧本。	No original story chronicle is available. Set the five script tags directly.
+原作剧情基准 · 《{0}》\n{1}	Original story baseline · {0}\n{1}
+忠实度 {0}/100 · 题材协同 {1}/100 · 话题度 {2}/100 · 翻车风险 {3}/100	Fidelity {0}/100 · Synergy {1}/100 · Buzz {2}/100 · Risk {3}/100
+联合出品 · 制片 {0} 周 · 出资 {1} · 上映后分账 12 周	Co-production · {0} weeks · Contribution {1} · 12 weeks of revenue after release
+资金不足，无法支付制片出资。	Insufficient funds for the production contribution.
+该 IP 已有影视项目处于制片或分账期。	This IP already has a screen adaptation in production or distribution.
+已有 8 部作品在制片或分账，请等待项目结束。	Eight projects are active. Wait for one to complete.
+影视方案无效。	Invalid production plan.
+请选择已经解锁的剧情标签。	Choose unlocked story tags.
+请在影视改编工坊选择制片方案。	Choose a production plan in the Adaptation Workshop.
+《{0}》影视改编正式上映	The screen adaptation of {0} premieres
+原作调性冲突或制片难度偏高，口碑可能两极分化。	The shift in tone or production demands could divide audiences.
+剧本保留了原作重点，原作粉丝更容易接受。	The script preserves the original’s central ideas, which should appeal to its fans.
+新设定有破圈空间，原作粉丝会关注改写幅度。	The new premise may reach a wider audience. Original fans will watch how much changes.
+《{0}》 · {1} · {2}\n剧本标签：{3}\n忠实度 {4}/100 · 制片出资 {5}	{0} · {1} · {2}\nScript tags: {3}\nFidelity {4}/100 · Production contribution {5}
+媒体 {0}/100 · 观众 {1}/100 · 累计分账 {2}\nIP 声望 {3:+0;-0;0} · 粉丝 {4:+0;-0;0} · 原作销量 {5:+0;-0;0}%（剩余 {6} 周）	Critics {0}/100 · Audience {1}/100 · Revenue to date {2}\nIP prestige {3:+0;-0;0} · Fans {4:+0;-0;0} · Original sales {5:+0;-0;0}% ({6} weeks left)
+这次保留了原作的核心设定。	The adaptation keeps the original premise intact.
+这次对原作的核心设定做了明显改写。	The adaptation substantially rewrites the original premise.
+我会推荐给没玩过原作的朋友。	I’d recommend it to friends who haven’t played the game.
+有亮点，节奏还有打磨空间。	It has its moments, though the pacing could use some work.
+热闹过后，我还是更愿意回去玩原作。	Once the buzz dies down, I’d rather go back to the game.
+{0} 年的这部{1}拿到媒体 {2}/100。{3}	This {1} from {0} scored {2}/100 with critics. {3}
+本作的话题度为 {0}/100，观众打分 {1}/100。{2}	Release buzz was {0}/100, with audiences scoring it {1}/100. {2}
+采用{0}路线，剧本协同 {1}/100。最值得讨论的调整落在「{2}」。	Approach: {0}. Script synergy: {1}/100. The most interesting change is in “{2}”.
+玩过《{0}》后再看这部改编，最在意角色和世界观。{1}	After playing {0}, I paid closest attention to the characters and the world. {1}
+刚看完！我最关注「{0}」这条线。{1}	Just finished it! The “{0}” thread kept me watching. {1}
+我给这版改编的忠实度记了 {0}/100。{1}	I logged this adaptation’s fidelity at {0}/100. {1}
+原作没有可查的剧情编年史。	There’s no original story chronicle to consult.
+我还特地对照了原作剧情档案。	I went back and checked the original story archive too.
+先看{0}才知道《{1}》。{2}	Watching this {0} introduced me to {1}. {2}
+{0}的投入，立项时就有 {1}/100 的争议风险。现在我更关心口碑能撑过多少周。	With this production scale ({0}), the launch plan carried a {1}/100 risk. I’m watching how long the reception holds.
+影视制片功能已在配置中关闭。	Screen production is disabled in the configuration.
+联机模式为只读。	Read-only in multiplayer.
+全新原创 IP	New Original IP
+成长型 IP	Emerging IP
+热门招牌 IP	Signature IP
+顶级旗舰 IP	Flagship IP
+殿堂级传奇 IP	Legendary IP
+系列营收 {0} · 历史均分 {1}	Franchise revenue {0} · Avg. review {1}
+IP 信任加成 +{0} 个百分点	IP trust bonus +{0} pp
+安全基准 {0} · 目标 {1} · 倍率 {2:0.00}x / 最高 {3:0.0}x	Safe goal {0} · Target {1} · Multiplier {2:0.00}x / max {3:0.0}x
+当前无法启动众筹。	Crowdfunding is currently unavailable.
+《{0}》发售未达众筹承诺	{0} falls short of its crowdfunding promise
+支持者等到的是 {1}。下次再说能做成神作，我可要先看试玩了。	We backed this and got {1}. Next time they promise a masterpiece, I want a demo first.
+《{0}》失约，老玩家还愿意为下一作掏钱吗？	After {0} missed its target, will fans still pay for the next game?

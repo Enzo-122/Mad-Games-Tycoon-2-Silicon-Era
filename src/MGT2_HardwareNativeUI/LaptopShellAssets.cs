@@ -19,6 +19,23 @@ namespace Mgt2HardwareNativeUI
         private static bool _loaded;
         private static string _configPath;
 
+        internal static void ResetUi()
+        {
+            for (int i = 0; i < _sprites.Length; i++)
+            {
+                var sprite = _sprites[i];
+                if (sprite)
+                {
+                    var texture = sprite.texture;
+                    UnityEngine.Object.Destroy(sprite);
+                    if (texture) UnityEngine.Object.Destroy(texture);
+                }
+                _sprites[i] = null;
+            }
+            _assignments.Clear();
+            _loaded = false;
+        }
+
         internal static void EnsureLoaded()
         {
             if (_loaded) return;
@@ -44,6 +61,7 @@ namespace Mgt2HardwareNativeUI
                         _sprites[i] = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
                         _sprites[i].hideFlags = HideFlags.HideAndDontSave;
                     }
+                    else UnityEngine.Object.Destroy(tex);
                 }
                 LoadAssignments();
             }

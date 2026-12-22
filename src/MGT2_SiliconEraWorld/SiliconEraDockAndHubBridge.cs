@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using SiliconEra.UI;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -258,6 +259,7 @@ namespace Mgt2SiliconEraWorld
                 img.sprite = sprite;
                 img.type = Image.Type.Sliced;
                 img.color = ColHeader;
+                VanillaSkinKit.StyleButton(_dockBtnGo.GetComponent<Button>());
 
                 var ol = _dockBtnGo.AddComponent<Outline>();
                 ol.effectColor = new Color32(16, 36, 62, 220);
@@ -286,6 +288,7 @@ namespace Mgt2SiliconEraWorld
                 bg.sprite = sprite;
                 bg.type = Image.Type.Sliced;
                 bg.color = ColPanel;
+                VanillaSkinKit.Surface(bg, "window");
 
                 var ol = _quickMenuRoot.AddComponent<Outline>();
                 ol.effectColor = new Color32(26, 48, 76, 230);
@@ -303,9 +306,11 @@ namespace Mgt2SiliconEraWorld
                 himg.sprite = sprite;
                 himg.type = Image.Type.Sliced;
                 himg.color = ColHeader;
+                VanillaSkinKit.Surface(himg, "header");
 
                 MakeLabel(hdr.transform, font, "硅谷纪元 · 快捷功能入口", 14, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
                     Vector2.zero, Vector2.one, new Vector2(12f, 0f), new Vector2(-38f, 0f));
+                VanillaSkinKit.Title(hdr.GetComponentInChildren<Text>(), "world");
 
                 MakeQuickButton(hdr.transform, font, sprite, "X", new Color32(196, 56, 56, 255),
                     new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-30f, -11f), new Vector2(-6f, 11f),
@@ -437,54 +442,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static void InjectNativeEntry(Transform parentMenu, string btnName, string label, UnityAction onClick, Vector2 anchoredPos)
         {
-            if (parentMenu == null || !NativeWorldHubWindow.EnsureThemeReady()) return;
-            Transform target = NativeWorldHubWindow.FindPopupWindowFrame(parentMenu);
-            if (target == null) return;
-            Transform existing = target.Find(btnName);
-            if (existing != null)
-            {
-                Button oldButton = existing.GetComponent<Button>();
-                if (oldButton != null)
-                {
-                    oldButton.onClick.RemoveAllListeners();
-                    if (onClick != null) oldButton.onClick.AddListener(onClick);
-                }
-                return;
-            }
-            var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(target, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1f, 1f);
-            rt.anchorMax = rt.anchorMin;
-            rt.pivot = rt.anchorMin;
-            // The stock trend strip intercepts the header on tall dialogs at 720p.
-            // Keep actions attached to WindowMain, clearing both HUD and close button.
-            int row = btnName == "SE_NextGenResearch" ? 2 :
-                (btnName == "SE_Optimization" || btnName == "SE_DevOptimization" ? 1 : 0);
-            bool wing = target.name == "WindowMain";
-            if (wing)
-            {
-                rt.pivot = new Vector2(0f, 1f);
-                float canvasWidth = Screen.width / Mathf.Max(0.01f, target.lossyScale.x);
-                float margin = (canvasWidth - ((RectTransform)target).rect.width) * 0.5f;
-                rt.sizeDelta = new Vector2(Mathf.Clamp(margin - 16f, 96f, 178f), 36f);
-                rt.anchoredPosition = new Vector2(4f, -92f - row * 40f);
-            }
-            else
-            {
-                rt.anchoredPosition = anchoredPos;
-                rt.sizeDelta = new Vector2(158f, 28f);
-            }
-            var img = go.GetComponent<Image>();
-            img.sprite = NativeWorldHubWindow.RoundedSprite;
-            img.type = Image.Type.Sliced;
-            img.color = ColHeader;
-            var btn = go.GetComponent<Button>();
-            btn.targetGraphic = img;
-            if (onClick != null) btn.onClick.AddListener(onClick);
-            MakeLabel(go.transform, NativeWorldHubWindow.ThemeFont, NativeOptimizationWindow.TranslateForBridge(label), 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
-                Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-4f, -2f));
-            go.transform.SetAsLastSibling();
+            WorldMenuOverlay.Bind(parentMenu, btnName, label, onClick);
         }
 
         // Read config on the UI thread so both F1 edits and ConfigFile.Reload() update the live dock.
@@ -631,8 +589,9 @@ namespace Mgt2SiliconEraWorld
             img.color = bg;
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
+            VanillaSkinKit.StyleButton(btn, label == "X" ? "close" : "button");
             if (onClick != null) btn.onClick.AddListener(onClick);
-            MakeLabel(go.transform, font, label, 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
+            MakeLabel(go.transform, font, label == "X" ? "" : label, 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, new Vector2(6f, 2f), new Vector2(-6f, -2f));
         }
 
@@ -657,6 +616,8 @@ namespace Mgt2SiliconEraWorld
             t.alignment = align;
             t.raycastTarget = false;
             t.text = text;
+            t.font = VanillaSkinKit.FontOr(font);
+            VanillaSkinKit.Fit(t);
         }
 
         private static readonly Type Platform = Type.GetType("Mgt2SiliconEraOps.PlatformBridge, MGT2_SiliconEraOps", false);

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using SiliconEra.UI;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -69,6 +70,7 @@ namespace Mgt2SiliconEraWorld
                     bg.color=new Color32(35,113,155,255);
                     var button=go.GetComponent<Button>();
                     button.targetGraphic=bg;
+                    VanillaSkinKit.StyleButton(button);
                     button.onClick.AddListener(delegate{ SiliconEraDockAndHubBridge.OpenPlatform(tab); });
                     var label=new GameObject("Caption",typeof(RectTransform),typeof(Text));
                     var rt=(RectTransform)label.transform;
@@ -80,6 +82,7 @@ namespace Mgt2SiliconEraWorld
                     e.Caption.fontSize=15;e.Caption.fontStyle=FontStyle.Bold;
                     e.Caption.resizeTextForBestFit=true;e.Caption.resizeTextMinSize=10;e.Caption.resizeTextMaxSize=15;
                     e.Caption.alignment=TextAnchor.MiddleCenter;e.Caption.raycastTarget=false;
+                    e.Caption.font=VanillaSkinKit.FontOr(e.Caption.font);VanillaSkinKit.Fit(e.Caption);
                 }
                 if (!e.Button.gameObject.activeSelf || e.Caption.text.Length==0)
                     e.Caption.text=NativeOptimizationWindow.TranslateForBridge(i==0?"数字发行平台":"直播与直面会");

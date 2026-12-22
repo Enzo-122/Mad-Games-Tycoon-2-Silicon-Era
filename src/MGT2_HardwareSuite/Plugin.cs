@@ -1,3 +1,4 @@
+﻿using SiliconEra.UI;
 using System;
 using System.IO;
 using System.Reflection;
@@ -20,7 +21,7 @@ namespace Mgt2HardwareSuite
     {
         public const string PluginGuid = "mgt2.hardwaresuite";
         public const string PluginName = "MGT2 Hardware Suite";
-        public const string PluginVersion = "2.1.1";
+        public const string PluginVersion = "1.9.0";
 
         public static HardwareSuitePlugin Instance { get; private set; }
         private static ManualLogSource _log;
@@ -138,6 +139,8 @@ namespace Mgt2HardwareSuite
             if (_dynamicPatched) return;
             _dynamicPatched = true;
             LaptopBridge.ApplyDynamicHarmonyPatches(_harmony);
+            try { GpuRestock.Apply(_harmony); }
+            catch (Exception ex) { LogWarn("GPU auto-restock hook could not be installed: " + ex.GetBaseException().Message); }
             NativeUiIntegration.ApplyDynamicHooks(_harmony);
         }
 
@@ -156,6 +159,7 @@ namespace Mgt2HardwareSuite
 
             if (IsGameReady && Input.GetKeyDown(_cfgHotkey.Value))
             {
+                VanillaSkinKit.Click();
                 TogglePanel();
             }
 
@@ -278,7 +282,7 @@ namespace Mgt2HardwareSuite
         internal void WriteSave(mainScript main, ES3Writer writer)
         {
             Main = main;
-            if (main == null || main.multiplayer || State == null) return;
+            if (main == null || main.multiplayer || main.mpLobbyOpen || State == null) return;
             string json;
             try { json = SerializeState(State); }
             catch (Exception ex)
@@ -289,42 +293,63 @@ namespace Mgt2HardwareSuite
             writer.Write<string>(StateKey, json);
         }
 
+        internal static string RecoveryPath(int slot)
+        {
+            return Path.Combine(Paths.ConfigPath, "HardwareSuite_Saves", "slot_" + slot + ".json");
+        }
+
+        internal void SaveRecovery(mainScript main, int slot)
+        {
+            if (!main || main.multiplayer || main.mpLobbyOpen || slot < 0 || State == null) return;
+            try { SiliconEra.UI.AtomicFile.WriteText(RecoveryPath(slot), SerializeState(State)); }
+            catch(Exception ex) { LogWarn("Hardware recovery save: " + ex.Message); }
+        }
+
+        private static HardwareSuiteState ReadHardware(string json)
+        {
+            if (string.IsNullOrEmpty(json) || json.IndexOf("\"categories\"", StringComparison.Ordinal) < 0)
+                throw new InvalidDataException("Missing hardware categories");
+            var state = DeserializeState(json);
+            if (state == null || state.categories == null) throw new InvalidDataException("Missing hardware data");
+            state.EnsureInitialized();
+            return state;
+        }
+
         internal void ReadSave(mainScript main, ES3Reader reader, string path)
         {
             ClearSession();
             Main = main;
-            if (main == null || main.multiplayer) return;
+            if (!main || main.multiplayer || main.mpLobbyOpen) return;
+            HardwareSuiteState embedded = null;
             try
             {
-                HardwareSuiteState loaded = null;
                 string json = reader.Read<string>(StateKey, null);
-                if (json != null)
-                {
-                    loaded = DeserializeState(json);
-                }
-                else if (path.StartsWith("savegame", StringComparison.Ordinal) && path.EndsWith(".sav", StringComparison.Ordinal))
-                {
-                    int slot;
-                    if (int.TryParse(path.Substring(8, path.Length - 12), out slot))
-                    {
-                        string sidecar = Path.Combine(Paths.ConfigPath, "HardwareSuite_Saves", "slot_" + slot + ".json");
-                        if (File.Exists(sidecar))
-                        {
-                            var candidate = DeserializeState(File.ReadAllText(sidecar));
-                            if (candidate != null && NativeHardwareInjector.MatchesLegacySave(main, candidate))
-                                loaded = candidate;
-                        }
-                    }
-                }
-                if (loaded == null) return;
-                loaded.EnsureInitialized();
-                State = loaded;
+                if (json != null) embedded = ReadHardware(json);
             }
-            catch (Exception ex)
+            catch (Exception ex) { LogWarn("Embedded hardware data: " + ex.Message); }
+            // The copy in ES3 travels with a shared save. Never replace good embedded data with another generation.
+            if (embedded != null) State = embedded;
+            try
             {
-                LogWarn("Hardware Suite save data could not be loaded: " + ex.Message);
+                int slot;
+                string name = Path.GetFileName(path);
+                if (string.IsNullOrEmpty(name) || name.Length<=12 || !name.StartsWith("savegame",StringComparison.OrdinalIgnoreCase)
+                    || !name.EndsWith(".sav",StringComparison.OrdinalIgnoreCase) || !int.TryParse(name.Substring(8,name.Length-12),out slot)) return;
+                HardwareSuiteState fallback = LoadRecovery(slot);
+                if (embedded==null && fallback!=null && NativeHardwareInjector.MatchesLegacySave(main,fallback)) State=fallback;
             }
+            catch(Exception ex) { LogWarn("Hardware recovery: "+ex.Message); }
         }
+
+        internal static HardwareSuiteState LoadRecovery(int slot)
+        {
+            HardwareSuiteState candidate=null;
+            bool ok=SiliconEra.UI.AtomicFile.TryRead(RecoveryPath(slot),delegate(Stream input) {
+                candidate=ReadHardware(SiliconEra.UI.AtomicFile.ReadText(input));
+            },delegate(string msg){ LogWarn("Hardware: "+msg); });
+            return ok ? candidate : null;
+        }
+
     }
 
     internal static class CoreHooks
@@ -333,6 +358,8 @@ namespace Mgt2HardwareSuite
         {
             Patch(harmony, typeof(mainScript), "WochenUpdates");
             Patch(harmony, typeof(mainScript), "InitNewGame");
+            var saveMethod = AccessTools.Method(typeof(savegameScript), "Save", new[] { typeof(int) });
+            if (saveMethod != null) harmony.Patch(saveMethod, postfix: new HarmonyMethod(typeof(CoreHooks), "Postfix_Save"));
             Patch(harmony, typeof(savegameScript), "SaveHardware");
             Patch(harmony, typeof(savegameScript), "LoadHardware");
         }
@@ -356,6 +383,11 @@ namespace Mgt2HardwareSuite
         {
             if (HardwareSuitePlugin.Instance != null)
                 HardwareSuitePlugin.Instance.ResetState(__instance);
+        }
+
+        private static void Postfix_Save(mainScript ___mS_, int __0)
+        {
+            if (HardwareSuitePlugin.Instance != null) HardwareSuitePlugin.Instance.SaveRecovery(___mS_, __0);
         }
 
         private static void Postfix_SaveHardware(mainScript ___mS_, ES3Writer __0)

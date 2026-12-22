@@ -86,6 +86,7 @@ namespace Mgt2Localization
 
         private sealed class UiSource
         {
+            internal string Language;
             internal string Original;
             internal string Displayed;
         }
@@ -265,6 +266,7 @@ namespace Mgt2Localization
         {
             if (!forceReload && target == ActiveLang) return;
             ActiveLang = target;
+            SiliconEra.UI.UiPool.LanguageRevision++;
             _activeInfo = GetInfo(target);
             LoadDictionary(target);
             _cache.Clear();
@@ -585,6 +587,11 @@ namespace Mgt2Localization
 
         private static string TranslateUiAssignmentCore(Component component, string original, PerformanceSample sample)
         {
+            if (ActiveLang == "zh-CN")
+            {
+                if (sample != null) sample.Bypasses++;
+                return RewriteCredit(original);
+            }
             if (object.ReferenceEquals(component, null)) return original;
             UiSource record;
             _originalUiTexts.TryGetValue(component, out record);
@@ -606,6 +613,12 @@ namespace Mgt2Localization
 
             if (record != null && string.Equals(original, record.Displayed, StringComparison.Ordinal))
                 original = record.Original;
+            if (record != null && record.Language == ActiveLang &&
+                string.Equals(original, record.Original, StringComparison.Ordinal))
+            {
+                if (sample != null) sample.Bypasses++;
+                return record.Displayed;
+            }
             string displayed = TranslatePrepared(RewriteCredit(original), sample);
             SaveUiSource(component, record, original, displayed);
             return displayed;
@@ -618,6 +631,7 @@ namespace Mgt2Localization
                 record = new UiSource();
                 _originalUiTexts.Add(component, record);
             }
+            record.Language = ActiveLang;
             record.Original = original;
             record.Displayed = displayed;
         }
@@ -638,6 +652,7 @@ namespace Mgt2Localization
             string current = text != null ? text.text : tmp.text;
             UiSource record;
             _originalUiTexts.TryGetValue(component, out record);
+            if (ActiveLang == "zh-CN" && record == null) return;
             string source = current;
             if (record != null && string.Equals(current, record.Displayed, StringComparison.Ordinal))
                 source = record.Original;
@@ -720,7 +735,7 @@ namespace Mgt2Localization
             return TranslatePrepared(input, sample);
         }
 
-        private static string RewriteCredit(string text)
+        internal static string RewriteCredit(string text)
         {
             const string creditTail = "y Enzo";
             const string credit = "· zjjans / Enzo-122 / hhx79";

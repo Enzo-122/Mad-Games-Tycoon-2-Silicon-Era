@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using SiliconEra.UI;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -75,10 +76,11 @@ namespace Mgt2SiliconEraWorld
             SiliconEraDockAndHubBridge.CloseQuickMenu();
             if (_root == null) return;
             _root.SetActive(true);
+            WorldWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             _root.transform.SetAsLastSibling();
             _notice = "";
             if (_scroll != null) _scroll.verticalNormalizedPosition = 1f;
-            RefreshUi();
+            RefreshIfChanged();
             FocusFirstContentButton();
             _nextRefresh = Time.unscaledTime + 4f;
         }
@@ -100,9 +102,8 @@ namespace Mgt2SiliconEraWorld
         {
             EventSystem events = EventSystem.current;
             if (events == null || _content == null) return;
-            Button[] buttons = _content.GetComponentsInChildren<Button>(false);
-            if (buttons != null && buttons.Length > 0 && buttons[0] != null)
-                events.SetSelectedGameObject(buttons[0].gameObject);
+            Button first = _content.GetComponentInChildren<Button>();
+            if (first) events.SetSelectedGameObject(first.gameObject);
         }
 
         private static void ClearSelection()
@@ -124,7 +125,23 @@ namespace Mgt2SiliconEraWorld
         }
 
         // Only rebuild visible cards when their data changes. UI actions refresh immediately.
-        private static long _displayKey;
+        private static long _displayKey, _structureKey;
+        private static bool _bound;
+        private static long ReadStructureKey()
+        {
+            unchecked
+            {
+                long key = UiPool.LanguageKey * 31L + _tab;
+                key = key * 31 + UiPool.GamesKey(SiliconEraWorldPlugin.GetMainCached());
+                key = key * 31 + _selectedGameId;
+                key = key * 31 + (_useAi ? 1 : 0);
+                return key;
+            }
+        }
+        private static void RefreshIfChanged()
+        {
+            if (!_bound || _structureKey!=ReadStructureKey() || _displayKey!=ReadDisplayKey()) RefreshUi();
+        }
         private static long ReadDisplayKey()
         {
             mainScript main = SiliconEraWorldPlugin.GetMainCached();
@@ -132,7 +149,7 @@ namespace Mgt2SiliconEraWorld
             unchecked
             {
                 long key = (main.year * 13L + main.month) * 6L + main.week;
-                key = key * 31 + main.money;
+                key = key * 31 + (_notice ?? "").GetHashCode();
                 key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
                 key = key * 31 + OptimizationEngine.State.CraftLevel;
                 if (_tab == 1) key = key * 31 + TechDragReadout.ProjectsKey(main);
@@ -145,11 +162,12 @@ namespace Mgt2SiliconEraWorld
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
+            WorldWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             if (!SiliconEraDockAndHubBridge.IsInActiveGameplay(SiliconEraWorldPlugin.GetMainCached())) { Close(); return; }
             if (Time.unscaledTime < _nextRefresh) return;
             if (_windowLanguage != AiReviewEngine.DetectActiveLang()) { Open(); return; }
             _nextRefresh = Time.unscaledTime + (_tab == 1 ? 1f : 4f);
-            if (_tab != 2 && _displayKey != ReadDisplayKey()) RefreshUi();
+            if (_tab != 2) RefreshIfChanged();
         }
 
         private static string T(string text)
@@ -185,6 +203,7 @@ namespace Mgt2SiliconEraWorld
 
         private static void BuildWindow()
         {
+            _bound = false;
             Transform canvas = SiliconEraDockAndHubBridge.GetOrCreateOverlayCanvas();
             if (canvas == null) return;
             _root = new GameObject("MGT2_SiliconEra_OptimizationWorkbench", typeof(RectTransform), typeof(Image));
@@ -197,13 +216,15 @@ namespace Mgt2SiliconEraWorld
             rt.anchoredPosition = Vector2.zero;
             Image bg = _root.GetComponent<Image>();
             bg.sprite = _sprite; bg.type = Image.Type.Sliced; bg.color = ColBg;
+            VanillaSkinKit.Surface(bg, "window");
             Outline outline = _root.AddComponent<Outline>();
             outline.effectColor = new Color32(42, 58, 78, 220);
             outline.effectDistance = new Vector2(2f, -2f);
 
             GameObject hdr = Box(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -48f), Vector2.zero);
-            Label(hdr.transform, "硅谷纪元 · 制作优化工作台", 19, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
-                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-120f, 0f));
+            hdr.AddComponent<WorldWindowDragHandle>().Initialize(rt);
+            VanillaSkinKit.Title(Label(hdr.transform, "硅谷纪元 · 制作优化工作台", 19, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
+                Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-120f, 0f)), "research");
             Button(hdr.transform, "关闭", ColRed, Color.white, new Vector2(1f, .5f), new Vector2(1f, .5f), new Vector2(-82f, -15f), new Vector2(-12f, 15f), delegate { Close(); });
 
             GameObject tabs = Box(_root.transform, "Tabs", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -92f), new Vector2(0f, -48f));
@@ -245,18 +266,23 @@ namespace Mgt2SiliconEraWorld
             EventSystem events = EventSystem.current;
             if (events != null && events.currentSelectedGameObject != null && events.currentSelectedGameObject.transform.IsChildOf(_content))
                 selectedButtonName = events.currentSelectedGameObject.name;
-            for (int i = _content.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(_content.GetChild(i).gameObject);
-            mainScript mS = SiliconEraWorldPlugin.GetMainCached();
-            if (mS == null)
+            using (UiPool.Begin(_content, _tab))
             {
-                AddCard("工作台将在进入存档后开放。", ColBad, new Color32(168, 30, 30, 255), 54f);
-                SetStatus(); RestoreInteractionState(scrollPosition, selectedButtonName); return;
+                mainScript mS = SiliconEraWorldPlugin.GetMainCached();
+                if (mS == null)
+                {
+                    AddCard("工作台将在进入存档后开放。", ColBad, new Color32(168, 30, 30, 255), 54f);
+                    SetStatus(); RestoreInteractionState(scrollPosition, selectedButtonName); return;
+                }
+                if (_tab == 0) BuildResearchTab(mS);
+                else if (_tab == 1) BuildProjectsTab(mS);
+                else BuildPortsTab(mS);
+                SetStatus();
+                RestoreInteractionState(scrollPosition, selectedButtonName);
             }
-            if (_tab == 0) BuildResearchTab(mS);
-            else if (_tab == 1) BuildProjectsTab(mS);
-            else BuildPortsTab(mS);
-            SetStatus();
-            RestoreInteractionState(scrollPosition, selectedButtonName);
+            _structureKey=ReadStructureKey();
+            _displayKey=ReadDisplayKey();
+            _bound=true;
         }
 
         private static void RestoreInteractionState(float scrollPosition, string selectedButtonName)
@@ -460,23 +486,25 @@ namespace Mgt2SiliconEraWorld
         }
         private static GameObject NewCard(string name, Color color, float height)
         {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            GameObject go = UiPool.Get(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             go.transform.SetParent(_content, false);
             Image img = go.GetComponent<Image>(); img.sprite = _sprite; img.type = Image.Type.Sliced; img.color = color;
+            VanillaSkinKit.Surface(img, "card");
             go.GetComponent<LayoutElement>().preferredHeight = height;
             return go;
         }
         private static GameObject Box(Transform parent, string name, Color color, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax)
         {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
+            GameObject go = UiPool.Get(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
             RectTransform rt = go.GetComponent<RectTransform>(); rt.anchorMin = amin; rt.anchorMax = amax; rt.offsetMin = omin; rt.offsetMax = omax;
-            Image img = go.GetComponent<Image>(); img.sprite = _sprite; img.type = Image.Type.Sliced; img.color = color; return go;
+            Image img = go.GetComponent<Image>(); img.sprite = _sprite; img.type = Image.Type.Sliced; img.color = color;
+            VanillaSkinKit.Surface(img, name == "Header" ? "header" : "card"); return go;
         }
         private static Text Label(Transform parent, string text, int size, FontStyle style, Color color, TextAnchor align, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax)
         {
-            GameObject go = new GameObject("Label", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
+            GameObject go = UiPool.Get("Label", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
             RectTransform rt = go.GetComponent<RectTransform>(); rt.anchorMin = amin; rt.anchorMax = amax; rt.offsetMin = omin; rt.offsetMax = omax;
-            Text t = go.GetComponent<Text>(); t.font = _font; t.fontSize = Mathf.Max(size, 13); t.fontStyle = style; t.color = color; t.alignment = align; t.text = T(text); t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false; return t;
+            Text t = go.GetComponent<Text>(); t.font = _font; t.fontSize = Mathf.Max(size, 13); t.fontStyle = style; t.color = color; t.alignment = align; UiPool.Label(t, T(text)); t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.raycastTarget = false; t.font = VanillaSkinKit.FontOr(_font); VanillaSkinKit.Fit(t); return t;
         }
         private static void AddText(Transform parent, string text, int size, FontStyle style, Color color, TextAnchor align, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax)
         {
@@ -484,13 +512,14 @@ namespace Mgt2SiliconEraWorld
         }
         private static Button Button(Transform parent, string label, Color color, Color textColor, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax, UnityEngine.Events.UnityAction action)
         {
-            GameObject go = new GameObject("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(parent, false);
+            GameObject go = UiPool.Get("Button_" + label, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(parent, false);
             RectTransform rt = go.GetComponent<RectTransform>(); rt.anchorMin = amin; rt.anchorMax = amax; rt.offsetMin = omin; rt.offsetMax = omax;
             Image img = go.GetComponent<Image>(); img.sprite = _sprite; img.type = Image.Type.Sliced; img.color = color;
             Button b = go.GetComponent<Button>(); b.targetGraphic = img; b.interactable = true;
-            ColorBlock cb = b.colors; cb.normalColor = color; cb.highlightedColor = new Color(Mathf.Min(1f, color.r * 1.08f), Mathf.Min(1f, color.g * 1.08f), Mathf.Min(1f, color.b * 1.08f), color.a); cb.pressedColor = new Color(color.r * .82f, color.g * .82f, color.b * .82f, color.a); cb.disabledColor = new Color(.65f, .65f, .65f, .7f); cb.fadeDuration = .12f; b.colors = cb;
+
             if (action != null) b.onClick.AddListener(action);
-            Label(go.transform, T(label), 15, FontStyle.Bold, textColor, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(6f, 2f), new Vector2(-6f, -2f));
+            VanillaSkinKit.StyleButton(b, label == "关闭" ? "close" : "button");
+            Label(go.transform, label == "关闭" ? "" : T(label), 15, FontStyle.Bold, textColor, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(6f, 2f), new Vector2(-6f, -2f));
             return b;
         }
     }

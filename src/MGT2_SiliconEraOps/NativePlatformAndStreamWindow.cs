@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using SiliconEra.UI;
 using Store = Mgt2SiliconEraOps.DigitalStorefront;
 using Live = Mgt2SiliconEraOps.CreatorEcosystem;
 using Hub = Mgt2SiliconEraOps.NativeOpsHubWindow;
@@ -41,7 +42,8 @@ namespace Mgt2SiliconEraOps
                 Back(rt,new Color32(236,239,243,255));
             }
             _root.transform.SetAsLastSibling(); _root.SetActive(true);
-            _draft=Store.Name; Show(tab);
+            OpsWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
+            _draft=Store.Name; _tab=tab; _notice=""; RefreshIfOpen();
         }
         private static void Show(int tab)
         {
@@ -59,7 +61,7 @@ namespace Mgt2SiliconEraOps
         }
         internal static void RefreshIfOpen()
         {
-            if(IsOpen && (_input==null || !_input.isFocused)) Render();
+            if(IsOpen && (_input==null || !_input.isFocused) && (_body==null || _key!=ReadKey())) Render();
         }
         private static void Done(bool ok,string msg)
         {
@@ -67,16 +69,18 @@ namespace Mgt2SiliconEraOps
         }
         private static RectTransform Place(Transform p,string name,float x,float y,float w,float h)
         {
-            var a=new GameObject(name,typeof(RectTransform));
+            var a=UiPool.Get(name,typeof(RectTransform),name=="Text"?typeof(Text):typeof(Image));
             var r=(RectTransform)a.transform; r.SetParent(p,false);
             r.anchorMin=r.anchorMax=r.pivot=Vector2.up;
             r.anchoredPosition=new Vector2(x,-y); r.sizeDelta=new Vector2(w,h); return r;
         }
         private static Image Back(RectTransform r,Color c)
         {
-            var bg=r.GetComponent<Image>() ?? r.gameObject.AddComponent<Image>();
+            var bg=UiPool.Add<Image>(r.gameObject);
             if (Hub._roundedSprite!=null) { bg.sprite=Hub._roundedSprite; bg.type=Image.Type.Sliced; }
-            bg.color=c; return bg;
+            bg.color=c;
+            VanillaSkinKit.Surface(bg, r == (RectTransform)_root.transform ? "window" : r.name == "Header" ? "header" : "card");
+            return bg;
         }
         private static RectTransform Card(string name,int x,int y,int w,int h,Color c)
         {
@@ -84,32 +88,47 @@ namespace Mgt2SiliconEraOps
         }
         private static Text Label(Transform parent,string s,int x,int y,int w,int h,int size,Color c,bool bold=false,bool center=false)
         {
-            var t=Place(parent,"Text",x,y,w,h).gameObject.AddComponent<Text>();
+            var t=Place(parent,"Text",x,y,w,h).GetComponent<Text>();
             t.font=Hub._font; t.supportRichText=false;
             t.resizeTextForBestFit=true; t.resizeTextMinSize=11;t.resizeTextMaxSize=size;
             t.fontSize=size;t.color=c;t.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
             t.alignment=center?TextAnchor.MiddleCenter:TextAnchor.MiddleLeft;t.raycastTarget=false;
             t.horizontalOverflow=HorizontalWrapMode.Wrap; t.verticalOverflow=VerticalWrapMode.Truncate;
-            t.text=s;return t;
+            UiPool.Label(t,s);t.font=VanillaSkinKit.FontOr(t.font);VanillaSkinKit.Fit(t);return t;
         }
         private static void Btn(Transform p,string name,string value,int x,int y,int w,int h,Color c,UnityAction run,bool enabled=true)
         {
             var r=Place(p,name,x,y,w,h);
             var image=Back(r,enabled?c:Soft);
-            var btn=r.gameObject.AddComponent<Button>(); btn.targetGraphic=image;
+            var btn=UiPool.Add<Button>(r.gameObject); btn.targetGraphic=image;
+            VanillaSkinKit.StyleButton(btn, name == "Close" ? "close" : "button");
             btn.navigation=new Navigation{mode=Navigation.Mode.None};
             btn.interactable=enabled;
             if(enabled) btn.onClick.AddListener(run);
-            Label(r,value,6,1,w-12,h-2,16,enabled?(c==Soft?Ink:Paper):Muted,true,true);
+            Label(r,name == "Close" ? "" : value,6,1,w-12,h-2,16,enabled?(c==Soft?Ink:Paper):Muted,true,true);
+        }
+        private static long _key;
+        private static long ReadKey()
+        {
+            unchecked {
+                long key=(UiPool.LanguageKey*31L+_tab)*31+_page;
+                key=((key*31+_selected)*31+_notice.GetHashCode())*31+(_draft??"").GetHashCode();
+                key=key*31+(_main.year*60+_main.month*5+_main.week);
+                key=((key*31+Store.Level)*31+Store.Commission)*31+Store.Mau;
+                key=(((key*31+Live.Level)*31+Live.LastWeeklyIncome)*31+Store.HardwareUnits)*31+Store.LastCommission;
+                return key*31+UiPool.GamesKey(_main)+(SiliconEraOpsPlugin.CanMutate(_main)?1:0);
+            }
         }
         private static void Render()
         {
             if(!IsOpen || _main==null) return;
-            if(_body!=null) { _body.gameObject.SetActive(false); UnityEngine.Object.Destroy(_body.gameObject); }
+            using(UiPool.Begin(_root.transform,_tab))
+            {
             _input=null;
             _body=Place(_root.transform,"Content",0,0,1120,716);
             var head=Card("Header",0,0,1120,58,Blue);
-            Label(head,T("数字平台与创作者生态"),22,3,810,50,24,Paper,true);
+            UiPool.Add<OpsWindowDragHandle>(head.gameObject).Initialize((RectTransform)_root.transform);
+            VanillaSkinKit.Title(Label(head,T("数字平台与创作者生态"),22,3,810,50,24,Paper,true), "marketing");
             Label(head,"Ctrl + Shift + D",846,6,164,44,15,Paper,false,true);
             Btn(head,"Close",T("关闭"),1012,10,94,38,Soft,Close);
             for(int i=0;i<2;i++)
@@ -124,6 +143,8 @@ namespace Mgt2SiliconEraOps
                 _tab==0?"打造自有数字渠道，以长期运营积累玩家与合作伙伴。":"与主播和创作者建立长期合作，让作品触达新的玩家群体。";
             var foot=Card("Status",18,652,1084,48,Pale);
             Label(foot,T(help),18,3,1048,42,16,readOnly?Warn:_notice.Length==0?Muted:_success?Green:Warn,true);
+            }
+            _key=ReadKey();
         }
         private static void Metric(int i,string caption,string value)
         {
@@ -141,7 +162,8 @@ namespace Mgt2SiliconEraOps
             var left=Card("Store",18,225,415,414,Paper);
             Label(left,T("平台名称"),18,8,380,32,16,Muted,true);
             var ed=Place(left,"Name",18,44,379,42);var field=Back(ed,Soft);
-            _input=ed.gameObject.AddComponent<InputField>();_input.targetGraphic=field;
+            VanillaSkinKit.Surface(field, "input");
+            _input=UiPool.Add<InputField>(ed.gameObject);_input.targetGraphic=field;
             _input.textComponent=Label(ed,"",10,2,359,38,18,Ink,true);
             _input.characterLimit=32; _input.text=_draft??Store.Name;
             _input.onValueChanged.AddListener(delegate(string text){_draft=text;});

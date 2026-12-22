@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using SiliconEra.UI;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -107,29 +108,10 @@ namespace Mgt2SiliconEraWorld
                 if (_font == null) _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             }
             if (_roundedSprite == null)
-                _roundedSprite = CreateRoundedSprite(16, 4);
+                _roundedSprite = VanillaSkinKit.Get("button");
 
+            _font = VanillaSkinKit.FontOr(_font);
             return _canvasRoot != null && _font != null;
-        }
-
-        private static Sprite CreateRoundedSprite(int size, int r)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            tex.wrapMode = TextureWrapMode.Clamp;
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    int dx = x < r ? r - x : (x >= size - r ? x - (size - 1 - r) : 0);
-                    int dy = y < r ? r - y : (y >= size - r ? y - (size - 1 - r) : 0);
-                    byte a = (dx * dx + dy * dy <= r * r) ? (byte)255 : (byte)0;
-                    pixels[y * size + x] = new Color32(255, 255, 255, a);
-                }
-            }
-            tex.SetPixels32(pixels);
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(r, r, r, r));
         }
 
         internal static Transform FindPopupWindowFrame(Transform parentMenu)
@@ -168,43 +150,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static void InjectEntryButton(Transform parentMenu, string btnName, string label, int tabIdx, Vector2 anchoredPos)
         {
-            if (parentMenu == null || !EnsureThemeReady()) return;
-            Transform target = FindPopupWindowFrame(parentMenu);
-            if (target == null) return;
-
-            var existing = target.Find(btnName);
-            if (existing != null)
-            {
-                existing.SetAsLastSibling();
-                return;
-            }
-
-            var go = new GameObject(btnName, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(target, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = new Vector2(158f, 28f);
-
-            var img = go.GetComponent<Image>();
-            img.sprite = _roundedSprite;
-            img.type = Image.Type.Sliced;
-            img.color = ColHeader;
-
-            var ol = go.AddComponent<Outline>();
-            ol.effectColor = new Color32(16, 38, 66, 220);
-            ol.effectDistance = new Vector2(1.2f, -1.2f);
-
-            var btn = go.GetComponent<Button>();
-            btn.targetGraphic = img;
-            int captured = tabIdx;
-            btn.onClick.AddListener(delegate { OpenTab(captured); });
-
-            CreateText(go.transform, label, 13, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter,
-                Vector2.zero, Vector2.one, new Vector2(6f, 2f), new Vector2(-6f, -2f));
-            go.transform.SetAsLastSibling();
+            WorldMenuOverlay.Bind(parentMenu, btnName, label, delegate { OpenTab(tabIdx); });
         }
 
         internal static void ToggleTab(int tabIdx)
@@ -263,8 +209,9 @@ namespace Mgt2SiliconEraWorld
             _noticeText = "";
             WorldAlertHud.HideToast();
             _root.SetActive(true);
+            WorldWindowDragHandle.FitAndClamp((RectTransform)_root.transform);
             _root.transform.SetAsLastSibling();
-            RefreshUi();
+            RefreshIfChanged();
             _nextRefresh = Time.unscaledTime + 1.0f;
         }
 
@@ -276,6 +223,11 @@ namespace Mgt2SiliconEraWorld
         internal static void ResetUiState()
         {
             Close();
+            if (_root) UnityEngine.Object.Destroy(_root);
+            _root=null;_contentArea=null;_statusBanner=null;_heading=null;
+            _tabImgs=null;_tabLbls=null;_workbenchButton=null;
+            _bound = false;
+            ResetFilmUi();
             _communityFilter = 0;
             _selectedIpGameId = -1;
             _host = _guest = -1; _theme = 0;
@@ -289,7 +241,33 @@ namespace Mgt2SiliconEraWorld
         }
 
         // Only rebuild visible cards when their data changes. UI actions refresh immediately.
-        private static long _displayKey;
+        private static long _displayKey, _structureKey;
+        private static bool _bound;
+        private static long ReadStructureKey()
+        {
+            unchecked
+            {
+                long key = UiPool.LanguageKey * 31L + _activeTab;
+                key = key * 31 + UiPool.GamesKey(SiliconEraWorldPlugin.GetMainCached());
+                key = key * 31 + (_focusedPage ? 1 : 0);
+                key = key * 31 + _contextReviewGameId;
+                key = key * 31 + _communityFilter;
+                key = key * 31 + _expandedReviewId;
+                key = key * 31 + _selectedIpGameId;
+                key = key * 31 + _storySelectedGameId;
+                key = key * 31 + (_storyShowChronicle ? 1 : 0);
+                key = key * 31 + WorldState.Stories.Count;
+                key = key * 31 + WorldState.IpDeals.Count;
+                key = key * 31 + WorldState.Patents.Count;
+                key = key * 31 + FilmUiStructureKey();
+                return key;
+            }
+        }
+        private static void RefreshIfChanged()
+        {
+            if (!_bound || _structureKey!=ReadStructureKey() || _displayKey!=ReadDisplayKey()) RefreshUi();
+            RefreshFilmFunds(SiliconEraWorldPlugin.GetMainCached());
+        }
         private static long ReadDisplayKey()
         {
             mainScript main = SiliconEraWorldPlugin.GetMainCached();
@@ -297,7 +275,8 @@ namespace Mgt2SiliconEraWorld
             unchecked
             {
                 long key = (main.year * 13L + main.month) * 6L + main.week;
-                key = key * 31 + main.money;
+                key = key * 31 + (_noticeText ?? "").GetHashCode();
+                key = key * 31 + FilmAdaptationEngine.Revision;
                 key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
                 key = key * 31 + WorldState.NextId;
                 key = key * 31 + WorldState.CountPendingEvents();
@@ -313,6 +292,7 @@ namespace Mgt2SiliconEraWorld
         internal static void TickWhileOpen()
         {
             if (!IsOpen) return;
+            RefreshWindowBounds();
             // Don't auto-rebuild DOM every 1.5s while the player is scrolling & picking Story Workshop tags!
             if (_activeTab == 4)
             {
@@ -323,12 +303,13 @@ namespace Mgt2SiliconEraWorld
             {
                 _nextRefresh = Time.unscaledTime + 1.5f;
                 LivingWorldAndAiEngine.DrainLlmQueue();
-                if (_displayKey != ReadDisplayKey()) RefreshUi();
+                RefreshIfChanged();
             }
         }
 
         private static void BuildWindow()
         {
+            _bound = false;
             _root = new GameObject("MGT2_SiliconEraWorldHub", typeof(RectTransform), typeof(Image));
             _root.transform.SetParent(_canvasRoot, false);
             var rt = _root.GetComponent<RectTransform>();
@@ -342,6 +323,7 @@ namespace Mgt2SiliconEraWorld
             bg.sprite = _roundedSprite;
             bg.type = Image.Type.Sliced;
             bg.color = ColBg;
+            VanillaSkinKit.Surface(bg, "window");
 
             var ol = _root.AddComponent<Outline>();
             ol.effectColor = new Color32(42, 58, 78, 220);
@@ -349,9 +331,11 @@ namespace Mgt2SiliconEraWorld
 
             // Header
             var hdr = CreateBox(_root.transform, "Header", ColHeader, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -46f), Vector2.zero);
+            hdr.AddComponent<WorldWindowDragHandle>().Initialize(rt);
             _heading = CreateText(hdr.transform, FullHeading, 16, FontStyle.Bold, Color.white, TextAnchor.MiddleLeft,
                 Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-482f, 0f));
 
+            VanillaSkinKit.Title(_heading, "world");
             _workbenchButton = CreateButton(hdr.transform, NativeOptimizationWindow.TranslateForBridge("制作优化工作台 [Ctrl+Shift+O]"), ColBtnGreen, Color.white, 11,
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-470f, -14f), new Vector2(-90f, 14f),
                 delegate { Close(); NativeOptimizationWindow.Open(); });
@@ -446,28 +430,31 @@ namespace Mgt2SiliconEraWorld
                 _tabLbls[i].text = titles[i];
             }
 
-            for (int i = _contentArea.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.Destroy(_contentArea.GetChild(i).gameObject);
-
-            var mS = SiliconEraWorldPlugin.GetMainCached();
-            if (mS == null)
+            using (UiPool.Begin(_contentArea, _activeTab, _bound && _structureKey==ReadStructureKey()))
             {
-                AddInfoCard("游戏尚未进入存档，请先开始或读取存档。", ColWarnBg, ColWarnText, 46f);
-                return;
+                var mS = SiliconEraWorldPlugin.GetMainCached();
+                if (mS == null)
+                {
+                    AddInfoCard("游戏尚未进入存档，请先开始或读取存档。", ColWarnBg, ColWarnText, 46f);
+                    return;
+                }
+
+                LivingWorldAndAiEngine.EnsureRivalsSeeded(mS);
+                LivingWorldAndAiEngine.DrainLlmQueue();
+
+                if (_activeTab == 0) BuildCommunityTab(mS);
+                else if (_activeTab == 1) BuildPatentsAndIpTab(mS);
+                else if (_activeTab == 2) BuildRivalsTab(mS);
+                else if (_activeTab == 3) BuildEventsTab(mS);
+                else BuildStoryWorkshopTab(mS);
+
+                _statusBanner.text = string.IsNullOrEmpty(_noticeText)
+                    ? "快捷键：Ctrl+Shift+W 行业生态中心 · Ctrl+Shift+G 剧情设定工坊 · Esc 关闭"
+                    : _noticeText;
             }
-
-            LivingWorldAndAiEngine.EnsureRivalsSeeded(mS);
-            LivingWorldAndAiEngine.DrainLlmQueue();
-
-            if (_activeTab == 0) BuildCommunityTab(mS);
-            else if (_activeTab == 1) BuildPatentsAndIpTab(mS);
-            else if (_activeTab == 2) BuildRivalsTab(mS);
-            else if (_activeTab == 3) BuildEventsTab(mS);
-            else BuildStoryWorkshopTab(mS);
-
-            _statusBanner.text = string.IsNullOrEmpty(_noticeText)
-                ? "快捷键：Ctrl+Shift+W 行业生态中心 · Ctrl+Shift+G 剧情设定工坊 · Esc 关闭"
-                : _noticeText;
+            _structureKey=ReadStructureKey();
+            _displayKey=ReadDisplayKey();
+            _bound=true;
         }
 
         // =====================================================================
@@ -483,6 +470,7 @@ namespace Mgt2SiliconEraWorld
             BuildPostList(0, 2);
             BuildPressControls(mS);
             BuildDossiers(mS);
+            BuildFilmArchive(mS, true);
             BuildPostList(2, int.MaxValue);
         }
 
@@ -792,92 +780,8 @@ namespace Mgt2SiliconEraWorld
                 }
             }
 
-            // IP Licensing & Cross-Studio Crossover Section
-            AddSectionTitle("IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）");
-            var ips = PatentAndIpEngine.GetLicensableIps(mS);
-            gameScript selIp = null;
-            for (int i = 0; i < ips.Count; i++)
-                if (ips[i].myID == _selectedIpGameId) { selIp = ips[i]; break; }
-            if (selIp == null && ips.Count > 0) { selIp = ips[0]; _selectedIpGameId = selIp.myID; }
-
-            if (selIp == null)
-            {
-                AddInfoCard("暂无声望达标的旗舰 IP（发售高分原创游戏积累 IP 声望 ≥ 80 后即可开启影视授权与大厂跨界联动）。", ColWarnBg, ColWarnText, 44f);
-            }
-            else
-            {
-                var ipCard = CreateLayoutCard(ColCard, 134f);
-                CreateText(ipCard.transform, "1. 选择旗舰 IP：", 12, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
-                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -24f), new Vector2(-12f, -6f));
-                int maxIps = Math.Min(ips.Count, 4);
-                for (int i = 0; i < maxIps; i++)
-                {
-                    var g = ips[i];
-                    string nm = !string.IsNullOrEmpty(g.ipName) ? g.ipName : g.GetNameSimple();
-                    bool cur = g.myID == selIp.myID;
-                    CreateButton(ipCard.transform, nm + " (" + Mathf.RoundToInt(g.ipPunkte) + ")",
-                        cur ? ColBtnActive : ColBtn, cur ? Color.white : ColDark, 11,
-                        new Vector2(0f, 1f), new Vector2(0f, 1f),
-                        new Vector2(12f + i * 214f, -54f), new Vector2(12f + i * 214f + 206f, -28f),
-                        delegate { _selectedIpGameId = g.myID; RefreshUi(); });
-                }
-
-                // Pick rival partner for crossover
-                var rivalList = new List<RivalProfile>(WorldState.Rivals.Values);
-                rivalList.Sort(delegate(RivalProfile a, RivalProfile b) { return b.Relation.CompareTo(a.Relation); });
-                RivalProfile selPartner = null;
-                for (int i = 0; i < rivalList.Count; i++)
-                    if (rivalList[i].PublisherId == _selectedPartnerId) { selPartner = rivalList[i]; break; }
-                if (selPartner == null && rivalList.Count > 0) { selPartner = rivalList[0]; _selectedPartnerId = selPartner.PublisherId; }
-
-                string partnerInfo = selPartner != null
-                    ? ("2. 联动对象：" + selPartner.Name + "（当前关系 " + (selPartner.Relation >= 0 ? "+" : "") + selPartner.Relation + "，关系 ≥ -20 方可签约）")
-                    : "2. 联动对象：暂无可用外部大厂";
-                CreateText(ipCard.transform, partnerInfo, 12, FontStyle.Bold, ColMuted, TextAnchor.MiddleLeft,
-                    new Vector2(0f, 1f), new Vector2(0.75f, 1f), new Vector2(12f, -86f), new Vector2(0f, -60f));
-
-                if (rivalList.Count > 1)
-                {
-                    CreateButton(ipCard.transform, "切换联动大厂", ColSubtle, ColDark, 11,
-                        new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-148f, -86f), new Vector2(-12f, -60f),
-                        delegate
-                        {
-                            int curIdx = rivalList.FindIndex(delegate(RivalProfile x) { return x.PublisherId == _selectedPartnerId; });
-                            _selectedPartnerId = rivalList[(curIdx + 1) % rivalList.Count].PublisherId;
-                            RefreshUi();
-                        });
-                }
-
-                var capIp = selIp;
-                var capPartner = selPartner;
-                CreateButton(ipCard.transform, "发起跨厂联动企划 (16W)", ColBtnGreen, Color.white, 12,
-                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 10f), new Vector2(288f, 40f),
-                    delegate
-                    {
-                        string msg;
-                        PatentAndIpEngine.StartIpDeal(mS, capIp, IpDealType.CrossStudioCrossover, capPartner, out msg);
-                        _noticeText = msg;
-                        RefreshUi();
-                    });
-                CreateButton(ipCard.transform, "签署影视动画改编授权 (20W)", ColBtnActive, Color.white, 12,
-                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(298f, 10f), new Vector2(582f, 40f),
-                    delegate
-                    {
-                        string msg;
-                        PatentAndIpEngine.StartIpDeal(mS, capIp, IpDealType.AnimeFilmAdaptation, null, out msg);
-                        _noticeText = msg;
-                        RefreshUi();
-                    });
-                CreateButton(ipCard.transform, "硬件与周边联名授权 (24W)", ColBtnWarn, Color.white, 12,
-                    new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(592f, 10f), new Vector2(868f, 40f),
-                    delegate
-                    {
-                        string msg;
-                        PatentAndIpEngine.StartIpDeal(mS, capIp, IpDealType.HardwareCoBrand, null, out msg);
-                        _noticeText = msg;
-                        RefreshUi();
-                    });
-            }
+            BuildIpLicensing(mS);
+            BuildFilmArchive(mS, false);
 
             // Active & past IP deals
             for (int i = 0; i < WorldState.IpDeals.Count; i++)
@@ -1366,8 +1270,8 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         private static GameObject CreateBox(Transform parent, string name, Color col, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get(name, typeof(RectTransform), typeof(Image));
+            UiPool.Place(go,parent);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = aMin;
             rt.anchorMax = aMax;
@@ -1377,17 +1281,19 @@ namespace Mgt2SiliconEraWorld
             img.sprite = _roundedSprite;
             img.type = Image.Type.Sliced;
             img.color = col;
+            VanillaSkinKit.Surface(img, name == "Header" ? "header" : "card");
             return go;
         }
 
         private static GameObject CreateLayoutCard(Color col, float height)
         {
-            var go = new GameObject("Card", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            go.transform.SetParent(_contentArea, false);
+            var go = UiPool.Get("Card", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            UiPool.Place(go,_contentArea);
             var img = go.GetComponent<Image>();
             img.sprite = _roundedSprite;
             img.type = Image.Type.Sliced;
             img.color = col;
+            VanillaSkinKit.Surface(img, "card");
             var le = go.GetComponent<LayoutElement>();
             le.preferredHeight = height;
             le.minHeight = height;
@@ -1411,8 +1317,8 @@ namespace Mgt2SiliconEraWorld
         private static Text CreateText(Transform parent, string text, int size, FontStyle style, Color col, TextAnchor align,
             Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
         {
-            var go = new GameObject("Txt", typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Txt", typeof(RectTransform), typeof(Text));
+            UiPool.Place(go,parent);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = aMin;
             rt.anchorMax = aMax;
@@ -1426,15 +1332,18 @@ namespace Mgt2SiliconEraWorld
             t.alignment = align;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
-            t.text = text;
+            UiPool.Label(t, text);
+            t.font = VanillaSkinKit.FontOr(_font);
+            t.raycastTarget = false;
+            VanillaSkinKit.Fit(t);
             return t;
         }
 
         private static Button CreateButton(Transform parent, string label, Color bg, Color fg, int size,
             Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, UnityAction onClick)
         {
-            var go = new GameObject("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
+            var go = UiPool.Get("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
+            UiPool.Place(go,parent);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = aMin;
             rt.anchorMax = aMax;
@@ -1447,7 +1356,8 @@ namespace Mgt2SiliconEraWorld
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
             if (onClick != null) btn.onClick.AddListener(onClick);
-            CreateText(go.transform, label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
+            VanillaSkinKit.StyleButton(btn, label == "关闭" ? "close" : label == "◀" ? "left" : label == "▶" ? "right" : "button");
+            CreateText(go.transform, label == "关闭" || label == "◀" || label == "▶" ? "" : label, size, FontStyle.Bold, fg, TextAnchor.MiddleCenter,
                 Vector2.zero, Vector2.one, new Vector2(4f, 2f), new Vector2(-4f, -2f));
             return btn;
         }
