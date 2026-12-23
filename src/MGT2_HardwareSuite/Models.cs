@@ -593,6 +593,16 @@ namespace Mgt2HardwareSuite
             { "自动补货已开启，请检查共享产能和资金。", new Label("硬件套件·346", "Auto-restock is on. Check shared capacity and available cash.") },
             { "联动显卡未自动补货，请手动生产或开启自动补货。", new Label("硬件套件·347", "The linked GPU has no active auto-restock. Produce a batch or enable auto-restock.") },
             { "前往显卡产线", new Label("硬件套件·348", "Open GPU production") },
+            { "显示停售卡 ({0})", new Label("硬件套件·349", "Show Paused ({0})") },
+            { "隐藏停售卡 ({0})", new Label("硬件套件·350", "Hide Paused ({0})") },
+            { "[停售] ", new Label("硬件套件·351", "[Paused] ") },
+            { "当前无在售同年代游戏显卡（有 {0} 张已停售显卡已折叠，点击右侧可展开）", new Label("硬件套件·352", "No active gaming GPUs for this era ({0} paused hidden; click toggle to show)") },
+            { "显示停售/停产 ({0})", new Label("硬件套件·353", "Show Inactive ({0})") },
+            { "隐藏停售/停产 ({0})", new Label("硬件套件·354", "Hide Inactive ({0})") },
+            { "<color=#64748B>[已停产]</color>", new Label("硬件套件·355", "<color=#64748B>[Discontinued]</color>") },
+            { "<color=#0F6E3C>[在售]</color>", new Label("硬件套件·356", "<color=#0F6E3C>[On Sale]</color>") },
+            { "<color=#64748B>[已停售]</color>", new Label("硬件套件·357", "<color=#64748B>[Paused]</color>") },
+            { "当前没有研发中或在售的自研显卡（另有 {0} 张已停售/停产显卡已折叠，点击上方按钮可展开查看或恢复销售）。", new Label("硬件套件·358", "No active or in-development GPUs ({0} paused/discontinued hidden; click above to show or resume sales).") },
         };
 
         private static Func<string, string> _translate;

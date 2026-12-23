@@ -62,7 +62,7 @@ namespace Mgt2HardwareNativeUI
             var main = NativeThemeKit.Main;
             var key = HardwareUiKey.StructureStart(main, view);
             if (view == 1 || view >= 3) key.AddGameStructure(main);
-            if (view == 0 || view == 2 || view == 3 || view == 6)
+            if (view <= 3 || view == 6)
             {
                 var plugin = IndustryPlugin.Instance;
                 var state = plugin && Industry != null ? Industry(plugin) : null;

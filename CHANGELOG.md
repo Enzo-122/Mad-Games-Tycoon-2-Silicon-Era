@@ -10,6 +10,29 @@
 ---
 
 
+## v2.0.3 · 笔记本与显卡供应链联动热修 / Laptop & GPU supply-chain hotfix
+
+修复三项硬件原生 UI 与自研全家桶联动问题：
+
+1. **笔记本「显卡供应链」不再截断 3 张自研卡，且默认过滤停售旧卡**：移除了 `NativeLaptopWindow.BuildDesignTab` 中最多只绘制 3 张自研显卡的硬编码上限，改为多行自动排布（每行 4 张）并按**最新研发优先**排序，新研发的显卡不再被旧卡挤出列表；已暂停销售的显卡默认折叠隐藏（右上角提供「显示停售卡 (N)」按需展开），同时补全 `NativeHardwareKeys.Structure(1)` 对显卡状态变化的追踪。
+2. **显卡产品页默认折叠已停售 / 已停产显卡**：`NativeGpuWindow.BuildProductsTab` 默认仅展示研发中与在售显卡，避免旧卡长期占满产品列表；顶部产能栏新增「显示停售/停产 (N)」/「隐藏停售/停产 (N)」切换按钮，随时展开查看或恢复销售，并明确区分 `[在售]`、`[已停售]` 与 `[已停产]` 状态标签。
+3. **修复笔记本立项页自研全家桶直选卡片空引用与刷新失效**：修复 `MGT2_HardwareSuite` 的 `Postfix_BuildDesignTab` 在 `UiPool` 池化复用下直接调用 `AddComponent<VerticalLayoutGroup>` / `AddComponent<LayoutElement>` 导致反复抛出 `NullReferenceException` 并隐藏整块自研配件直选区的问题；同时将自研配件草稿状态纳入 `NativeLaptopWindow.Rebuild()` 缓存键与结构键，点击「选用自研 / 一键选最强 / 恢复全外购」立即刷新界面与实时预览，并过滤已停产的自研消费级配件。
+
+无需新开档，完整保留 v2.0.2 大存档内存保护、v2.0.1 退出崩溃修复与 v2.0.0 全部玩法。感谢 NexusMods: shiqian114 反馈问题并协助提供日志定位。
+
+Silicon Era v2.0.3 · Laptop & GPU supply-chain hotfix
+
+Fixed three hardware native UI and Hardware Suite integration issues:
+
+1. **Removed the 3-GPU cap and hid paused GPUs by default in Laptop Design**: `NativeLaptopWindow.BuildDesignTab` no longer truncates custom GPUs to the first 3 entries. Active gaming GPUs now display in wrapped multi-row grids (4 per row), ordered newest-first so newly developed GPUs are immediately selectable. Paused GPUs are folded by default with a `Show Paused (N)` toggle, and `NativeHardwareKeys.Structure(1)` now tracks GPU product state changes properly.
+2. **Folded paused and discontinued GPUs by default in the GPU Products tab**: `NativeGpuWindow.BuildProductsTab` now focuses on in-development and on-sale GPUs, adding a `Show Inactive (N)` / `Hide Inactive (N)` toggle in the top capacity bar and clearly distinguishing `[On Sale]`, `[Paused]`, and `[Discontinued]` badges.
+3. **Fixed `Postfix_BuildDesignTab` NullReferenceException and stale preview in Laptop Design**: Migrated `MGT2_HardwareSuite`'s injected custom-component selector card to `UiPool.Add<T>` and safe sibling ordering, eliminating repeated NREs that hid custom CPU/RAM/storage/display/battery selection after UI pool reuse. Draft link state is now included in `NativeLaptopWindow`'s UI and structure keys so selecting or clearing custom components updates the live preview immediately, while filtering out discontinued consumer parts.
+
+Continue your existing save. Includes all v2.0.2 save-memory guards, the v2.0.1 exit-crash fix, and all v2.0.0 features. Thanks to NexusMods: shiqian114 for reporting the bugs and sharing log diagnostics.
+
+---
+
+
 ## v2.0.2 · 大存档与业务附档热修 / Large saves and business data recovery
 
 解决 32 位游戏反复打开存档和读档列表时，由于整份读取大存档而导致的内存不足和正常槽位误显示为空的问题。现在每份主档只探测 16 字节文件头，槽位名称和版本信息按需限量读取与缓存。单个损坏槽不再中断其他槽位的刷新。

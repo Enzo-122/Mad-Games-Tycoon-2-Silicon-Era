@@ -184,7 +184,7 @@ namespace Mgt2HardwareSuite
                 string pid = _draftLinks.Get(cat);
                 if (string.IsNullOrEmpty(pid)) continue;
                 var p = state.FindProduct(cat, pid);
-                if (p == null || p.researchWeeksLeft > 0 || p.design == null || p.design.market != PartMarket.Consumer)
+                if (p == null || p.researchWeeksLeft > 0 || p.discontinued || p.design == null || p.design.market != PartMarket.Consumer)
                 {
                     _draftLinks.Set(cat, "");
                 }
@@ -291,15 +291,74 @@ namespace Mgt2HardwareSuite
         {
             var list = new List<HardwareProduct>();
             var st = state.GetCategory(cat);
-            for (int i = 0; i < st.products.Count; i++)
+            for (int i = st.products.Count - 1; i >= 0; i--)
             {
                 var p = st.products[i];
-                if (p != null && p.design != null && p.researchWeeksLeft == 0 && p.design.market == PartMarket.Consumer)
+                if (p != null && p.design != null && p.researchWeeksLeft == 0 && !p.discontinued && p.design.market == PartMarket.Consumer)
                 {
                     list.Add(p);
                 }
             }
             return list;
+        }
+
+        public static long GetDraftUiKey()
+        {
+            unchecked
+            {
+                ulong h = 14695981039346656037UL;
+                var plugin = HardwareSuitePlugin.Instance;
+                var state = plugin != null && plugin.IsGameReady ? plugin.State : null;
+                h = (h ^ (state != null ? 1UL : 0UL)) * 1099511628211UL;
+                if (state == null) return (long)h;
+                SanitizeDraftLinks(state);
+                for (int i = 0; i < HardwareSuiteState.AllCategories.Length; i++)
+                {
+                    var cat = HardwareSuiteState.AllCategories[i];
+                    string curId = _draftLinks.Get(cat) ?? "";
+                    for (int c = 0; c < curId.Length; c++)
+                        h = (h ^ curId[c]) * 1099511628211UL;
+                    h = (h ^ 0xFFUL) * 1099511628211UL;
+                    var eligible = GetEligibleConsumerParts(state, cat);
+                    h = (h ^ (ulong)eligible.Count) * 1099511628211UL;
+                    var curProd = !string.IsNullOrEmpty(curId) ? state.FindProduct(cat, curId) : null;
+                    if (curProd != null)
+                    {
+                        h = (h ^ (ulong)curProd.stock) * 1099511628211UL;
+                        string nm = curProd.design != null ? (curProd.design.name ?? "") : "";
+                        for (int c = 0; c < nm.Length; c++)
+                            h = (h ^ nm[c]) * 1099511628211UL;
+                    }
+                }
+                return (long)h;
+            }
+        }
+
+        public static long GetDraftStructureKey()
+        {
+            unchecked
+            {
+                ulong h = 14695981039346656037UL;
+                var plugin = HardwareSuitePlugin.Instance;
+                var state = plugin != null && plugin.IsGameReady ? plugin.State : null;
+                h = (h ^ (state != null ? 1UL : 0UL)) * 1099511628211UL;
+                if (state == null) return (long)h;
+                SanitizeDraftLinks(state);
+                bool anyAvail = false;
+                for (int i = 0; i < HardwareSuiteState.AllCategories.Length; i++)
+                {
+                    var cat = HardwareSuiteState.AllCategories[i];
+                    var eligible = GetEligibleConsumerParts(state, cat);
+                    bool hasElig = eligible.Count > 0;
+                    if (hasElig) anyAvail = true;
+                    string curId = _draftLinks.Get(cat);
+                    bool hasCur = !string.IsNullOrEmpty(curId) && state.FindProduct(cat, curId) != null;
+                    h = (h ^ (hasElig ? 1UL : 0UL)) * 1099511628211UL;
+                    h = (h ^ (hasCur ? 2UL : 0UL)) * 1099511628211UL;
+                }
+                h = (h ^ (anyAvail ? 4UL : 0UL)) * 1099511628211UL;
+                return (long)h;
+            }
         }
 
         private static void Postfix_BuildDesignTab()
@@ -327,8 +386,8 @@ namespace Mgt2HardwareSuite
                 if (card == null) return;
                 card.name = "HardwareSuite_DirectSelectCard";
 
-                var vlg = card.AddComponent<VerticalLayoutGroup>();
-                vlg.padding = new RectOffset(12, 12, 10, 10);
+                var vlg = UiPool.Add<VerticalLayoutGroup>(card);
+                if (UiPool.NeedsLayout(vlg.gameObject)) vlg.padding = new RectOffset(12, 12, 10, 10);
                 vlg.spacing = 6f;
                 vlg.childControlWidth = true;
                 vlg.childControlHeight = true;
@@ -339,7 +398,7 @@ namespace Mgt2HardwareSuite
                 var titleGo = CallCreateText(headRow.transform, HardwareText.Get("<b>★ 自研全家桶核心配件直选</b>（与上方自研显卡叠加，立项自动装配并实时预览）"), 14, FontStyle.Bold, colInfo, TextAnchor.MiddleLeft);
                 if (titleGo != null)
                 {
-                    var le = titleGo.AddComponent<LayoutElement>();
+                    var le = UiPool.Add<LayoutElement>(titleGo);
                     le.flexibleWidth = 1f;
                 }
 
@@ -391,7 +450,7 @@ namespace Mgt2HardwareSuite
                     var catLbl = CallCreateText(row.transform, "<b>" + HardwareCatalog.CategoryShort(cat) + "</b>", 13, FontStyle.Bold, colTextDark, TextAnchor.MiddleLeft);
                     if (catLbl != null)
                     {
-                        var le = catLbl.AddComponent<LayoutElement>();
+                        var le = UiPool.Add<LayoutElement>(catLbl);
                         le.preferredWidth = 68f;
                         le.minWidth = 68f;
                     }
@@ -421,7 +480,7 @@ namespace Mgt2HardwareSuite
                     var valGo = CallCreateText(row.transform, statusTxt, 12, curProd != null ? FontStyle.Bold : FontStyle.Normal, statusCol, TextAnchor.MiddleLeft);
                     if (valGo != null)
                     {
-                        var le = valGo.AddComponent<LayoutElement>();
+                        var le = UiPool.Add<LayoutElement>(valGo);
                         le.flexibleWidth = 1f;
                     }
 
@@ -471,9 +530,10 @@ namespace Mgt2HardwareSuite
                 }
 
                 // Place the card right BEFORE the final Preview & Launch button card so the user sees live metrics directly underneath!
-                if (bodyParent.childCount >= 2)
+                int curIdx = card.transform.GetSiblingIndex();
+                if (curIdx >= 1)
                 {
-                    card.transform.SetSiblingIndex(bodyParent.childCount - 2);
+                    card.transform.SetSiblingIndex(curIdx - 1);
                 }
             }
             catch (Exception ex)

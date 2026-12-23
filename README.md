@@ -25,6 +25,12 @@
 
 ## ✨ Highlights / 核心特色
 
+### v2.0.3 · 笔记本与显卡供应链联动热修 / Laptop & GPU supply-chain hotfix
+
+修复笔记本「显卡供应链」硬编码最多显示 3 张自研显卡（且停售旧卡占槽挤掉新卡）的问题，改为多行排布、最新研发优先并默认折叠停售卡；显卡产品页新增停售/停产卡默认折叠与一键展开开关；修复 `MGT2_HardwareSuite` 笔记本直选卡片在 `UiPool` 复用下的 `Postfix_BuildDesignTab` 空引用异常与刷新失效，恢复笔记本研发直选自研全家桶配件与实时预览。无需新开档，完整包含 v2.0.2 大存档热修、v2.0.1 退出崩溃修复与 v2.0.0 全部玩法。感谢 NexusMods: shiqian114 反馈问题并提供日志定位。
+
+Removed the 3-card cap in Laptop Design's GPU supply chain (now multi-row, newest-first, with paused GPUs folded behind a toggle), added a default filter toggle for paused/discontinued cards in the GPU Products tab, and fixed `MGT2_HardwareSuite`'s `Postfix_BuildDesignTab` `NullReferenceException` under `UiPool` reuse so custom CPU/RAM/storage/display/battery selection and live preview work reliably again. Compatible with existing saves; includes all v2.0.2, v2.0.1, and v2.0.0 updates. Thanks to NexusMods: shiqian114 for the bug reports and log diagnostics.
+
 ### v2.0.2 · 大存档与业务附档热修 / Large saves and business data recovery
 
 解决 32 位游戏反复打开存档和读档列表时，由于整份读取大存档而导致的内存不足和正常槽位误显示为空的问题。现在每份主档只探测 16 字节文件头，槽位名称和版本信息按需限量读取与缓存。单个损坏槽不再中断其他槽位的刷新。

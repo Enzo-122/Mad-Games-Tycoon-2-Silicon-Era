@@ -58,6 +58,7 @@ namespace Mgt2HardwareNativeUI
         private static int _tab; // 0=Design, 1=Products
         private static int _marketIndex; // 0=Gaming, 1=Compute
         private static int _refIndex, _vendorIndex, _tierIndex = 1, _vramIndex, _selectedShellIndex = 1;
+        private static bool _showInactiveProducts;
         private static string _cardName = "新一代显卡";
         private static string _priceStr = "";
         private static string _notice = "";
@@ -66,6 +67,7 @@ namespace Mgt2HardwareNativeUI
         internal static void ResetUi()
         {
             BatchLabels.Clear(); _root = null; _bodyParent = null; _hasUiKey = false;
+            _showInactiveProducts = false;
             _noticeText = null;
             _tabBtns = null;
             _statusBanner = null;
@@ -197,7 +199,7 @@ namespace Mgt2HardwareNativeUI
             if (!_root || !_bodyParent) return;
             var key = NativeHardwareKeys.Start(0);
             key.Add(_tab); key.Add(_preferredRoomId); key.Add(_marketIndex); key.Add(_refIndex);
-            key.Add(_vendorIndex); key.Add(_tierIndex); key.Add(_vramIndex); key.Add(_selectedShellIndex); key.Add(_notice);
+            key.Add(_vendorIndex); key.Add(_tierIndex); key.Add(_vramIndex); key.Add(_selectedShellIndex); key.Add(_showInactiveProducts); key.Add(_notice);
             var cashMain=NativeThemeKit.Main;
             if (_hasUiKey && _lastUiKey == key.Value)
             {
@@ -211,7 +213,7 @@ namespace Mgt2HardwareNativeUI
             _shownCash=cashMain?cashMain.money:0L;
             BatchLabels.Clear();
             var structure = NativeHardwareKeys.Structure(0);
-            structure.Add(_tab); structure.Add(_marketIndex); structure.Add(_refIndex); structure.Add(_vendorIndex); structure.Add(_tierIndex); structure.Add(_vramIndex); structure.Add(_selectedShellIndex);
+            structure.Add(_tab); structure.Add(_marketIndex); structure.Add(_refIndex); structure.Add(_vendorIndex); structure.Add(_tierIndex); structure.Add(_vramIndex); structure.Add(_selectedShellIndex); structure.Add(_showInactiveProducts);
             bool sameStructure = _hasUiKey && _lastStructure == structure.Value;
             _lastStructure = structure.Value;
             _lastUiKey = key.Value; _hasUiKey = true;
@@ -480,6 +482,14 @@ namespace Mgt2HardwareNativeUI
             var bonus = GetBonus(ind);
             var s = state.gpu;
 
+            int inactiveCount = 0;
+            for (int i = 0; i < s.products.Count; i++)
+            {
+                var gp = s.products[i];
+                if (gp != null && gp.researchWeeksLeft <= 0 && (gp.discontinued || !gp.onMarket))
+                    inactiveCount++;
+            }
+
             var capCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
             var ch = UiPool.Add<HorizontalLayoutGroup>(capCard);
             if (UiPool.NeedsLayout(ch.gameObject)) ch.padding = new RectOffset(10, 10, 8, 8); ch.spacing = 8f;
@@ -487,6 +497,19 @@ namespace Mgt2HardwareNativeUI
             var ct = NativeThemeKit.CreateText(capCard.transform, string.Format("<b>共享显卡制造产线</b> · 本周已用 {0} / {1} 张", s.producedThisWeek, GpuBusiness.Capacity(s)),
                 13, FontStyle.Normal, NativeThemeKit.ColTextDark);
             UiPool.Add<LayoutElement>(ct).flexibleWidth = 1f;
+            if (inactiveCount > 0)
+            {
+                string filterLbl = string.Format(
+                    HardwareText.Get(_showInactiveProducts ? "隐藏停售/停产 ({0})" : "显示停售/停产 ({0})"),
+                    inactiveCount);
+                NativeThemeKit.CreateButton(capCard.transform, filterLbl,
+                    _showInactiveProducts ? NativeThemeKit.ColWarnBg : NativeThemeKit.ColBtnNormal,
+                    _showInactiveProducts ? NativeThemeKit.ColWarnText : NativeThemeKit.ColTextDark, delegate
+                    {
+                        _showInactiveProducts = !_showInactiveProducts;
+                        Rebuild();
+                    }, 158f, 30f, 12);
+            }
             long upCost = GpuBusiness.CapacityUpgradeCost(s);
             if (upCost > 0)
             {
@@ -505,16 +528,20 @@ namespace Mgt2HardwareNativeUI
                 return;
             }
 
+            int shownCount = 0;
             for (int i = s.products.Count - 1; i >= 0; i--)
             {
                 var p = s.products[i];
+                bool inDev = p.researchWeeksLeft > 0;
+                if (!_showInactiveProducts && !inDev && (p.discontinued || !p.onMarket))
+                    continue;
+                shownCount++;
                 int idx = i;
                 var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
                 var vlg = UiPool.Add<VerticalLayoutGroup>(card);
                 if (UiPool.NeedsLayout(vlg.gameObject)) vlg.padding = new RectOffset(10, 10, 8, 8); vlg.spacing = 5f;
                 vlg.childControlWidth = true; vlg.childControlHeight = true; vlg.childForceExpandWidth = true;
 
-                bool inDev = p.researchWeeksLeft > 0;
                 var hRow = MakeRow(card.transform, 8f);
                 var gSp = GpuShellAssets.GetSpriteForGpu(p.design.name, p.design.market == CardMarket.Compute);
                 if (gSp != null)
@@ -550,7 +577,10 @@ namespace Mgt2HardwareNativeUI
 
                 string superTag = p.superRefreshWeeksLeft > 0 ? " <color=#1D4ED8>[Super 改款中]</color>"
                     : (p.superRefreshed ? " <color=#0F6E3C>[Super +6%]</color>" : "");
-                NativeThemeKit.CreateText(hRow.transform, (p.onMarket ? "<color=#0F6E3C>[在售]</color>" : "<color=#64748B>[已停售]</color>") + superTag, 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                string stateTag = p.discontinued
+                    ? HardwareText.Get("<color=#64748B>[已停产]</color>")
+                    : (p.onMarket ? HardwareText.Get("<color=#0F6E3C>[在售]</color>") : HardwareText.Get("<color=#64748B>[已停售]</color>"));
+                NativeThemeKit.CreateText(hRow.transform, stateTag + superTag, 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
                 if (p.weeklySalesHistory != null && p.weeklySalesHistory.Length > 0)
                     NativeThemeKit.CreateMiniBarChart(card.transform, p.weeklySalesHistory, new Color32(96, 165, 250, 240), NativeThemeKit.ColHeaderBlue, 28f);
 
@@ -611,8 +641,15 @@ namespace Mgt2HardwareNativeUI
                     batchLabel.Label=batchButton.GetComponentInChildren<Text>(true);
                     BatchLabels.Add(batchLabel);
                 }
-                NativeThemeKit.CreateButton(actRow.transform, p.onMarket ? "暂停销售" : "恢复销售", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
-                { p.onMarket = !p.onMarket; _notice = p.onMarket ? "已开放市场销售。" : "已暂停市场销售。"; Rebuild(); }, 76f, 26f, 11);
+                if (!p.discontinued)
+                {
+                    NativeThemeKit.CreateButton(actRow.transform, p.onMarket ? "暂停销售" : "恢复销售", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
+                    {
+                        p.onMarket = !p.onMarket;
+                        _notice = p.onMarket ? "已开放市场销售。" : "已暂停市场销售（已折叠至停售列表，可在顶部展开恢复）。";
+                        Rebuild();
+                    }, 76f, 26f, 11);
+                }
 
                 if (p.launchWeek >= 0 && !p.discontinued && !p.superRefreshed && p.superRefreshWeeksLeft <= 0)
                 {
@@ -649,6 +686,13 @@ namespace Mgt2HardwareNativeUI
                         else { _notice = err; _noticeText.text = err; }
                     }, 148f, 26f, 11);
                 }
+            }
+
+            if (shownCount == 0 && inactiveCount > 0)
+            {
+                NativeThemeKit.CreateBanner(_bodyParent,
+                    string.Format(HardwareText.Get("当前没有研发中或在售的自研显卡（另有 {0} 张已停售/停产显卡已折叠，点击上方按钮可展开查看或恢复销售）。"), inactiveCount),
+                    NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText);
             }
         }
 

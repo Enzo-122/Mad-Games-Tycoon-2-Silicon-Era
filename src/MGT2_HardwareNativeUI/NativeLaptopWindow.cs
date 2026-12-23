@@ -25,6 +25,16 @@ namespace Mgt2HardwareNativeUI
         private static Text _noticeText;
         private static Button[] _tabBtns;
 
+        private sealed class GpuChoice
+        {
+            internal string Name;
+            internal bool Paused;
+            internal int ProductIndex;
+        }
+
+        private static readonly System.Reflection.FieldInfo _fIndustryState =
+            typeof(IndustryPlugin).GetField("State", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+
         private static int _preferredRoomId = -1;
         private static int _tab; // 0=Design, 1=Products, 2=Research
         private static int[] _draftParts = new int[7];
@@ -32,12 +42,14 @@ namespace Mgt2HardwareNativeUI
         private static string _draftName = "Model 1";
         private static int _selectedShellIndex = 0;
         private static string _selectedGpuName = "";
+        private static bool _showPausedGpus;
         private static string _notice = "";
         private static float _nextAutoRefresh;
 
         internal static void ResetUi()
         {
             _root = null; _bodyParent = null; _hasUiKey = false;
+            _showPausedGpus = false;
             _noticeText = null;
             _tabBtns = null;
             _statusBanner = null;
@@ -156,23 +168,89 @@ namespace Mgt2HardwareNativeUI
                 }
                 if (!found) _draftParts[c] = avail[avail.Length - 1].index;
             }
+            if (!string.IsNullOrEmpty(_selectedGpuName))
+            {
+                var gpuNames = LaptopApi.GetAvailableGpuNames();
+                bool stillValid = false;
+                for (int i = 0; i < gpuNames.Length; i++)
+                {
+                    if (string.Equals(gpuNames[i], _selectedGpuName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        stillValid = true;
+                        break;
+                    }
+                }
+                if (!stillValid) _selectedGpuName = "";
+            }
             _draftInited = true;
+        }
+
+        private static List<GpuChoice> GetOrderedLaptopGpus(out int pausedCount)
+        {
+            pausedCount = 0;
+            var result = new List<GpuChoice>();
+            var rawNames = LaptopApi.GetAvailableGpuNames();
+            if (rawNames == null || rawNames.Length == 0) return result;
+
+            var productsByName = new Dictionary<string, GpuProduct>(StringComparer.OrdinalIgnoreCase);
+            var indexByName = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var ind = IndustryPlugin.Instance;
+            var state = (ind && _fIndustryState != null) ? _fIndustryState.GetValue(ind) as IndustryState : null;
+            if (state != null && state.gpu != null && state.gpu.products != null)
+            {
+                var prods = state.gpu.products;
+                for (int i = 0; i < prods.Count; i++)
+                {
+                    var p = prods[i];
+                    if (p == null || p.design == null || string.IsNullOrEmpty(p.design.name)) continue;
+                    if (p.design.market != CardMarket.Gaming) continue;
+                    productsByName[p.design.name] = p;
+                    indexByName[p.design.name] = i;
+                }
+            }
+
+            for (int i = 0; i < rawNames.Length; i++)
+            {
+                string gn = rawNames[i];
+                if (string.IsNullOrEmpty(gn)) continue;
+                GpuProduct prod;
+                bool hasProd = productsByName.TryGetValue(gn, out prod);
+                if (hasProd && prod.discontinued) continue;
+                bool paused = hasProd && !prod.onMarket;
+                if (paused) pausedCount++;
+                bool selected = string.Equals(_selectedGpuName, gn, StringComparison.OrdinalIgnoreCase);
+                if (paused && !_showPausedGpus && !selected) continue;
+                int prodIdx;
+                if (!indexByName.TryGetValue(gn, out prodIdx)) prodIdx = i;
+                result.Add(new GpuChoice { Name = gn, Paused = paused, ProductIndex = prodIdx });
+            }
+
+            result.Sort(delegate (GpuChoice a, GpuChoice b)
+            {
+                if (a.Paused != b.Paused) return a.Paused ? 1 : -1;
+                return b.ProductIndex.CompareTo(a.ProductIndex);
+            });
+            return result;
         }
 
         private static void Rebuild()
         {
             if (!_root || !_bodyParent) return;
+            EnsureDraftValid();
             var key = NativeHardwareKeys.Start(1);
             key.Add(_tab); key.Add(_preferredRoomId); key.Add(_selectedShellIndex); key.Add(_selectedGpuName);
+            key.Add(_showPausedGpus);
+            key.Add(NativeUiIntegration.GetDraftUiKey());
             for (int i = 0; i < _draftParts.Length; i++) key.Add(_draftParts[i]);
             key.Add(_notice);
             if (_hasUiKey && _lastUiKey == key.Value) return;
             var structure = NativeHardwareKeys.Structure(1);
             structure.Add(_tab); structure.Add(_selectedShellIndex); structure.Add(_selectedGpuName);
+            structure.Add(_showPausedGpus);
+            structure.Add(NativeUiIntegration.GetDraftStructureKey());
             bool sameStructure = _hasUiKey && _lastStructure == structure.Value;
             _lastStructure = structure.Value;
             _lastUiKey = key.Value; _hasUiKey = true;
-            EnsureDraftValid();
 
             // Update tab button styles
             for (int i = 0; i < _tabBtns.Length; i++)
@@ -277,26 +355,69 @@ namespace Mgt2HardwareNativeUI
                     delegate { _selectedShellIndex = idx; Rebuild(); }, -1f, 25f, 11);
             }
 
-            // Self-developed GPU selector
-            var gpuNames = LaptopApi.GetAvailableGpuNames();
-            var gpuRow = MakeRow(topCard.transform, 6f);
-            var glbl = NativeThemeKit.CreateText(gpuRow.transform, "显卡供应链", 13, FontStyle.Bold, NativeThemeKit.ColInfoText);
+            // Self-developed GPU selector (active gaming GPUs newest-first, multi-row wrap without 3-card truncation)
+            int pausedGpuCount;
+            var visibleGpus = GetOrderedLaptopGpus(out pausedGpuCount);
+
+            var gpuSec = UiPool.Get("GpuSupplySection", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            UiPool.Place(gpuSec, topCard.transform);
+            var gsv = gpuSec.GetComponent<VerticalLayoutGroup>();
+            gsv.spacing = 4f; gsv.childControlWidth = true; gsv.childControlHeight = true; gsv.childForceExpandWidth = true;
+
+            var gpuHeadRow = MakeRow(gpuSec.transform, 6f);
+            var glbl = NativeThemeKit.CreateText(gpuHeadRow.transform, "显卡供应链", 13, FontStyle.Bold, NativeThemeKit.ColInfoText);
             UiPool.Add<LayoutElement>(glbl).preferredWidth = 86f;
-            NativeThemeKit.CreateButton(gpuRow.transform, string.IsNullOrEmpty(_selectedGpuName) ? "● 外采通用显卡" : "外采通用显卡",
+            NativeThemeKit.CreateButton(gpuHeadRow.transform, string.IsNullOrEmpty(_selectedGpuName) ? "● 外采通用显卡" : "外采通用显卡",
                 string.IsNullOrEmpty(_selectedGpuName) ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
                 string.IsNullOrEmpty(_selectedGpuName) ? Color.white : NativeThemeKit.ColTextDark,
-                delegate { _selectedGpuName = ""; Rebuild(); }, 135f, 28f, 12);
-            for (int i = 0; i < Math.Min(3, gpuNames.Length); i++)
+                delegate { _selectedGpuName = ""; Rebuild(); }, 135f, 26f, 12);
+
+            if (visibleGpus.Count == 0)
             {
-                string gn = gpuNames[i];
-                bool act = _selectedGpuName == gn;
-                NativeThemeKit.CreateButton(gpuRow.transform, (act ? "● " : "") + gn,
-                    act ? NativeThemeKit.ColBtnGreen : NativeThemeKit.ColBtnNormal,
-                    act ? Color.white : NativeThemeKit.ColTextDark,
-                    delegate { _selectedGpuName = gn; Rebuild(); }, 150f, 28f, 12);
+                string emptyHint = pausedGpuCount > 0
+                    ? string.Format(HardwareText.Get("当前无在售同年代游戏显卡（有 {0} 张已停售显卡已折叠，点击右侧可展开）"), pausedGpuCount)
+                    : "研发同年代游戏显卡后可纵向联动降本增效";
+                var hintGo = NativeThemeKit.CreateText(gpuHeadRow.transform, emptyHint, 12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+                UiPool.Add<LayoutElement>(hintGo).flexibleWidth = 1f;
             }
-            if (gpuNames.Length == 0)
-                NativeThemeKit.CreateText(gpuRow.transform, "研发同年代游戏显卡后可纵向联动降本增效", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+            else
+            {
+                var spacer = UiPool.Get("GpuSpacer", typeof(RectTransform), typeof(LayoutElement));
+                UiPool.Place(spacer, gpuHeadRow.transform);
+                spacer.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            }
+
+            if (pausedGpuCount > 0)
+            {
+                string toggleLbl = string.Format(
+                    HardwareText.Get(_showPausedGpus ? "隐藏停售卡 ({0})" : "显示停售卡 ({0})"),
+                    pausedGpuCount);
+                NativeThemeKit.CreateButton(gpuHeadRow.transform, toggleLbl,
+                    _showPausedGpus ? NativeThemeKit.ColWarnBg : NativeThemeKit.ColBtnNormal,
+                    _showPausedGpus ? NativeThemeKit.ColWarnText : NativeThemeKit.ColTextDark,
+                    delegate { _showPausedGpus = !_showPausedGpus; Rebuild(); }, 128f, 26f, 11);
+            }
+
+            if (visibleGpus.Count > 0)
+            {
+                const int perRow = 4;
+                for (int start = 0; start < visibleGpus.Count; start += perRow)
+                {
+                    var btnRow = MakeRow(gpuSec.transform, 5f);
+                    int end = Math.Min(start + perRow, visibleGpus.Count);
+                    for (int i = start; i < end; i++)
+                    {
+                        var item = visibleGpus[i];
+                        string gn = item.Name;
+                        bool act = string.Equals(_selectedGpuName, gn, StringComparison.OrdinalIgnoreCase);
+                        string btnLabel = (act ? "● " : "") + (item.Paused ? HardwareText.Get("[停售] ") : "") + gn;
+                        Color bg = act ? NativeThemeKit.ColBtnGreen : (item.Paused ? NativeThemeKit.ColSubtleBg : NativeThemeKit.ColBtnNormal);
+                        Color fg = act ? Color.white : (item.Paused ? NativeThemeKit.ColTextMuted : NativeThemeKit.ColTextDark);
+                        NativeThemeKit.CreateButton(btnRow.transform, btnLabel, bg, fg,
+                            delegate { _selectedGpuName = gn; Rebuild(); }, 215f, 26f, 12);
+                    }
+                }
+            }
 
             // 7 Hardware Component Selectors
             var partsCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
