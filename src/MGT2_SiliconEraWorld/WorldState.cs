@@ -245,6 +245,7 @@ namespace Mgt2SiliconEraWorld
         internal static void BumpSession()
         {
             System.Threading.Interlocked.Increment(ref SessionGeneration);
+            AiReviewEngine.ClearPendingQueues();
             WorldContextBridge.ResetSnapshot();
         }
 

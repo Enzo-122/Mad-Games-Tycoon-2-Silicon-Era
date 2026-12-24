@@ -68,10 +68,27 @@ namespace Mgt2SiliconEraWorld
                 Perspectives = new[] { body, englishBody, body, englishBody } });
         }
 
-        private static readonly string[] InvestorRoles = { "价值派", "短线客", "套牢老股民", "财务党", "空头" };
-        private static readonly string[] PlayerRoles = { "系列老粉", "新玩家", "考据党", "观望买家" };
-        private static readonly string[] InvestorAuthors = { "ValueLedger", "OpenBell", "StillHolding", "CashFlow", "BearCase" };
-        private static readonly string[] PlayerAuthors = { "OldSave", "FirstRun", "FrameByFrame", "DemoFirst" };
+        internal const int MaxThreadReplies = 20;
+
+        private static readonly string[] InvestorRoles = { "价值派", "短线客", "套牢老股民", "财务党", "空头", "补仓党" };
+        private static readonly string[] PlayerRoles = { "真心认可", "理性批评", "考据党", "观望买家", "云玩家", "情怀党" };
+        private static readonly string[] InvestorAuthors = { "ValueLedger", "OpenBell", "StillHolding", "CashFlow", "BearCase", "韭菜本菜" };
+        private static readonly string[] PlayerAuthors = { "OldSave", "FirstRun", "FrameByFrame", "DemoFirst", "路人甲", "老玩家阿诚" };
+        private static readonly string[] InvestorAuthorsEn = { "ValueLedger", "OpenBell", "StillHolding", "CashFlow", "BearCase", "DipBuyer" };
+        private static readonly string[] PlayerAuthorsEn = { "OldSave", "FirstRun", "FrameByFrame", "DemoFirst", "TrailerCritic", "DayOneVet" };
+
+        private static readonly string[] LlmPosPlayerRoles = { "真心认可", "情怀党", "考据党", "技术党" };
+        private static readonly string[] LlmNegPlayerRoles = { "理性批评", "流量踩", "嘉豪式反调", "水军阴谋论" };
+        private static readonly string[] LlmMidPlayerRoles = { "犹豫观望", "云玩家", "技术党", "考据党" };
+        private static readonly string[] LlmPosInvestorRoles = { "打板多头", "补仓党", "价值派" };
+        private static readonly string[] LlmNegInvestorRoles = { "套牢老股民", "暴躁空头", "割肉大冤种" };
+        private static readonly string[] LlmMidInvestorRoles = { "观望散户", "短线客", "财务党" };
+
+        private static bool IsChineseActive()
+        {
+            string lang = AiReviewEngine.DetectActiveLang();
+            return string.IsNullOrEmpty(lang) || lang.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
+        }
 
         internal static string CommunityText(string source) { return NativeOptimizationWindow.TranslateForBridge(source); }
 
@@ -89,6 +106,7 @@ namespace Mgt2SiliconEraWorld
             post.Upvotes = votes;
             WorldState.AddPost(post);
             Touch();
+            QueueOpinion(m, post, null, CalendarWeek(m));
         }
 
         private static string ThreadTag(CommunityPost post)
@@ -108,77 +126,243 @@ namespace Mgt2SiliconEraWorld
             if (string.IsNullOrEmpty(post.TopicTag)) post.TopicTag = ThreadTag(post);
             if (post.Replies.Count != 0) return;
             bool investor = post.Kind == PostKind.InvestorForum;
-            string[] roles = investor ? InvestorRoles : PlayerRoles, authors = investor ? InvestorAuthors : PlayerAuthors;
+            bool isZh = IsChineseActive();
+            string[] roles = investor ? InvestorRoles : PlayerRoles;
+            string[] authors = investor ? (isZh ? InvestorAuthors : InvestorAuthorsEn) : (isZh ? PlayerAuthors : PlayerAuthorsEn);
             string key = post.OpinionAction ?? "";
-            string[] lines = investor ? InvestorThreadLines(key) : PlayerThreadLines(key);
+            string[] lines = investor ? InvestorThreadLines(key, isZh) : PlayerThreadLines(key, isZh);
+            int[] sentiments = investor ? new[] { -1, -1, 0, -1, 0, 1 } : new[] { 1, -1, 0, 0, -1, 1 };
             for (int i = 0; i < lines.Length; i++)
-                post.Replies.Add(new CommunityReply { Author = authors[i], Role = roles[i], Body = lines[i],
-                    Sentiment = i == 0 ? 1 : i == 1 ? -1 : i == 2 ? 0 : i == 3 ? 1 : -1,
-                    Likes = 4 + (post.Upvotes + 13 * i) % (29 + 13 * i) });
+                post.Replies.Add(new CommunityReply
+                {
+                    Author = authors[i % authors.Length],
+                    Role = roles[i % roles.Length],
+                    Body = lines[i],
+                    Sentiment = sentiments[i % sentiments.Length],
+                    Likes = 4 + (post.Upvotes + 13 * i) % (29 + 13 * i)
+                });
         }
 
-        private static string[] InvestorThreadLines(string key)
+        private static string[] InvestorThreadLines(string key, bool isZh)
         {
-            string first = "先把短线情绪放下，我只看这事能不能变成经常性收入。";
-            string second = "等季报出来就晚了。我先盯开盘的量，没放量就不追。";
-            string third = "我从上次的高点拿到现在，别一涨就对我们说解套在即。";
-            string fourth = "看现金流和毛利一起走。只有营收涨，利润薄了也白搭。";
-            string fifth = "你们把最好的一种结果都算进去了，我等一次预期落空。";
+            if (!isZh)
+            {
+                if (key == "stock.split" || key == "stock.reversesplit")
+                    return new[] {
+                        "Same pie, different slice count—yet my finger is already hovering over Buy like it's a discount.",
+                        "Wait for opening volume. If the spread widens, I'm out before lunch.",
+                        "Reply #2: Easy for you to say, I've been bagholding since the last peak!",
+                        "Check adjusted volume and cash flow, not just the shiny share price.",
+                        "Every time I sell it moons; every time I buy it craters. Certified double-bagholder.",
+                        "Reply #3: Hang in there—closing the app for five minutes before my spouse calls a family meeting."
+                    };
+                if (key.StartsWith("stock.", StringComparison.Ordinal))
+                    return new[] {
+                        "Red again?! Swearing up and down I'm selling, yet my thumb is hovering over Buy the Dip. Not a loss if I don't sell!",
+                        "Sold yesterday and it bounced today. Slapped my own forehead so hard it sparked.",
+                        "Want to chase but scared of buying the top; want to dump but scared of selling the bottom. My nerves are shredded.",
+                        "Don't ask—my household standing just hit zero and the couch is already warming up.",
+                        "Reply #2: Classic retail curse. Burying myself inside the K-line chart until tomorrow's bell.",
+                        "Reply #3: Deep breath, watch the volume first—no volume means pure hopium."
+                    };
+                if (key.StartsWith("classic.", StringComparison.Ordinal) || key.StartsWith("revive.", StringComparison.Ordinal)
+                    || key.StartsWith("launch.", StringComparison.Ordinal))
+                    return new[] {
+                        "Launch hype looks wild—my mouth says 'don't chase', my mouse already opened the order ticket.",
+                        "Wait for quarterly earnings? By then the whole rally is over. Watching live volume first.",
+                        "Been stuck at the old high forever—don't tell me 'breakeven soon' on one green candle!",
+                        "Factor in marketing burn and refunds before popping champagne. Revenue without margin is air.",
+                        "Buy and it dumps, skip and it rockets. Closing the app for five minutes to keep my sanity.",
+                        "Reply #2: Agreed, wake me up when week-8 retention actually holds."
+                    };
+                return new[] {
+                    "Told myself 'just one quick glance' and somehow ended up on the Buy screen again.",
+                    "Tempted to double down, terrified of catching a falling knife. Stepping away from the desk.",
+                    "Buy high, sell low—both cheeks bruised. Literally the market's favorite exit liquidity.",
+                    "Household budget meeting incoming if this slips another percent. Couch pillow preheating.",
+                    "Ready to uninstall the brokerage app, yet we both know I'll be back at 9:30 tomorrow.",
+                    "Reply #1: Same boat—hide the portfolio tab and wait for real earnings."
+                };
+            }
             if (key == "stock.split" || key == "stock.reversesplit")
-            {
-                first = "同一块饼切得更碎或更大，先算持股比例有没有变。";
-                fourth = "看调整后的成交额与买卖价差，单看股数会误判。";
-            }
-            else if (key == "stock.chop" || key == "stock.slide" || key == "stock.rebound" || key == "stock.down")
-            {
-                second = "我只准备小仓试一次反弹，破前低就走。";
-                fifth = "低点反弹得再快，也得看看离前高还有多远。";
-            }
-            else if (key == "stock.up" || key == "stock.rally" || key == "forbes")
-            {
-                third = "前面几轮高点都有人接盘，这回我先把套住的仓位减一点。";
-                fourth = "市值要靠未来利润兑现，把手里的 IP 和现金一起估一遍。";
-            }
-            else if (key.StartsWith("launch.", StringComparison.Ordinal) || key.StartsWith("revive.", StringComparison.Ordinal)
-                || key.StartsWith("classic.", StringComparison.Ordinal))
-            {
-                first = "首周热度只能看开局，我更想知道第八周还卖多少。";
-                fourth = "把宣发和退款算进去，再看本作有多少利可以兑现。";
-            }
-            else if (key.StartsWith("parent.", StringComparison.Ordinal) || key.StartsWith("invest.", StringComparison.Ordinal))
-                fourth = "渠道和注资是好事，先把要交出去的长期分成算清楚。";
-            else if (key.StartsWith("ai.", StringComparison.Ordinal) || key.StartsWith("hardware.", StringComparison.Ordinal))
-                fourth = "只看订单会高估利润，把算力、电费和交付排期都写进模型。";
-            return new[] { first, second, third, fourth, fifth };
+                return new[] {
+                    "同一块饼切碎或合拢，持股比例没变，但我这手怎么又忍不住点开买入了。",
+                    "先盯开盘成交额和买卖价差，没放量我就绝不追高。",
+                    "回复 2L：说得轻巧，我从上次高点套到现在，别一动就喊解套！",
+                    "看复权后的现金流和毛利，光盯着单股价容易被庄家忽悠成大冤种。",
+                    "刚卖就拉、刚买就砸，左右脸打肿，心态裂开得比 K 线还碎。",
+                    "回复 3L：兄弟稳住，先关软件冷静五分钟，家庭地位不能再跌了。"
+                };
+            if (key.StartsWith("stock.", StringComparison.Ordinal))
+                return new[] {
+                    "卧槽又绿了！嘴上骂着要清仓，手指头倒挺诚实还想再补一点，不卖就不算亏。",
+                    "麻了，刚割就反弹，直拍大腿拍出火星子，双倍大冤种说的就是我。",
+                    "想追又怕接盘，想跑又怕卖飞，我这心态裂开得比 K 线还碎。",
+                    "别问，问就是家庭地位归零、搓衣板预热中，账户再跌下去得开家庭会议。",
+                    "离谱到家了，这走势我是真看不懂；先把自己埋进 K 线冷静一下，明天再战。",
+                    "回复 3L：兄弟别急，我也在等解套，先关软件冷静五分钟，明天再看量能。"
+                };
+            if (key.StartsWith("classic.", StringComparison.Ordinal) || key.StartsWith("revive.", StringComparison.Ordinal)
+                || key.StartsWith("launch.", StringComparison.Ordinal))
+                return new[] {
+                    "首周热度看着热闹，我嘴硬说不追，手已经抖着点开买入界面了。",
+                    "等季报？等出来黄花菜都凉了，先盯量能，没量我绝不接盘。",
+                    "我上次高点套到现在，一涨就跟我说解套在即？服了。",
+                    "宣发费、退款率都算进去再说，营收涨利润薄照样白搭，离谱。",
+                    "买了怕跌，不买怕飞，心累，先关软件五分钟冷静一下。",
+                    "回复 2L：同意，首周冲锋不算数，第八周还能稳住销量才是真利好。"
+                };
+            return new[] {
+                "嘴上说再看一眼，身体已经打开交易界面了，手痒真忍不住。",
+                "想加仓但怕接盘，算了先关软件冷静会儿，别冲动。",
+                "刚买就跌、刚卖就涨，左右脸都被打肿了，我是双倍大冤种。",
+                "家庭会议警告：再亏这个月零花钱归零，搓衣板已经在预热了。",
+                "心态炸裂，想原地卸载软件，但明天开盘还得回来，服了。",
+                "回复 2L：都别吵了，先看量能和现金流，没真业绩说啥都是画饼。"
+            };
         }
 
-        private static string[] PlayerThreadLines(string key)
+        private static string[] PlayerThreadLines(string key, bool isZh)
         {
-            if (key == "egg.find") return new[] { "我翻出前作存档对了三遍，这个位置确实藏着线索。", "会不会只是复用素材？有人能录下完整触发过程吗？",
-                "先别贴结局。把触发条件和对照截图放一起，我们来复现。", "我还没买，看完这串讨论反倒想亲自找一次。" };
-            if (key.StartsWith("classic.", StringComparison.Ordinal)) return new[] { "我签了。原来的攻略还留着，真能再玩就值了。",
-                "翻新画面可以，原来的操作和配乐可别一起改掉。", "做复刻也行，先让新人有合法渠道买到这款。", "希望先给可玩的版本，等过几次空头承诺了。" };
-            if (key.StartsWith("revive.", StringComparison.Ordinal)) return new[] { "当年的攻略本还在抽屉里，我就想看招牌玩法留下了多少。",
-                "我没玩过前作，希望开场能把旧设定交代清楚。", "先对照玩法和关卡，再决定这次回归值不值。", "续作要有新东西，反复翻出旧梗我可不会买单。" };
-            return new[] { "我会为了工作室之前的作品多给一次机会。", "我先等实机演示，排期和预告都当不了试玩。",
-                "把公告和旧消息放一起看，有实质变化再下结论。", "有人只看热度，我更关心几周后还剩什么值得玩。" };
+            if (!isZh)
+            {
+                if (key == "egg.find")
+                    return new[] {
+                        "Pulled out my old save and checked three times—that clue is 100% intentional. Veterans know.",
+                        "New to the series—is this real or just reused assets? Anyone have a full trigger clip?",
+                        "Reply #2: Grab the Chapter 3 key and backtrack—recorded it myself, go verify.",
+                        "Don't spoil the ending yet! Drop the exact trigger steps so we can test it.",
+                        "Haven't even bought it yet, just watching streamers argue—looks wild though.",
+                        "Reply #4: Honestly this thread sold me harder than the trailer. Wishlisted."
+                    };
+                if (key.StartsWith("classic.", StringComparison.Ordinal))
+                    return new[] {
+                        "Signed immediately. Still have the original box on my shelf—day-one buy if they don't butcher it!",
+                        "Never played the original, but this thread has me curious. Waiting for real gameplay footage.",
+                        "Reply #2: Play or read up on the original first, half the callbacks won't land otherwise.",
+                        "Wait and see on pricing—if a remaster costs more than a new release I'm out.",
+                        "Hot take: everyone begs for remasters until it drops and then complains it changed too much.",
+                        "Reply #4: Just modernize the controls and keep the soundtrack untouched, instant wishlist."
+                    };
+                if (key.StartsWith("revive.", StringComparison.Ordinal))
+                    return new[] {
+                        "Childhood officially back! Waited years for this revival—straight onto the wishlist.",
+                        "Newcomer passing through—which entry should I start with, or can I jump right in?",
+                        "Reply #2: Start with the first classic, the story callbacks hit way harder.",
+                        "Tempted to buy, terrified of getting burned—waiting for a demo and frame-rate tests.",
+                        "Only watched the trailer so far, smells a bit overhyped—proving me wrong is on the devs.",
+                        "Reply #4: Reading this thread somehow hyped me up more. Wishlisting now, refunding later if it flops."
+                    };
+                if (key.StartsWith("ip.adapt.", StringComparison.Ordinal) || key.StartsWith("film.", StringComparison.Ordinal))
+                    return new[] {
+                        "Honestly better than expected—that classic character cameo gave me goosebumps.",
+                        "Never played the game, enjoyed the adaptation enough to go try the original.",
+                        "Reply #2: They cut the game's final foreshadowing though, definitely play the source material!",
+                        "Waiting for word-of-mouth to settle—game adaptations have burned me too many times.",
+                        "Comment section feels suspiciously positive... waiting for real viewer impressions.",
+                        "Reply #4: Fair, but at least the devs didn't completely rewrite the lore this time."
+                    };
+                return new[] {
+                    "Higher polish than I expected and fair pricing—wishlisted, let's see it deliver.",
+                    "New player asking for the entry order—don't gatekeep me out on day one!",
+                    "Reply #2: Catch up on the studio's previous hit first, you'll appreciate all the references.",
+                    "Want to buy, scared of a launch mess—waiting for a playable demo and patch notes.",
+                    "Only seen screenshots so far and the UI already looks suspiciously cramped—need real footage.",
+                    "Reply #4: Fair skepticism, still adding to wishlist—if it's broken at launch I'll come right back here to roast it."
+                };
+            }
+            if (key == "egg.find")
+                return new[] {
+                    "我翻出旧存档对照三遍，这位置确实藏着东西，老玩家懂的都懂。",
+                    "刚入坑的，这彩蛋真的假的？会不会只是复用素材，求个完整触发视频。",
+                    "回复 2L：第 3 章拿钥匙后回头触发，我录屏了，不服来对。",
+                    "先别剧透结局！把触发条件和截图放一起，我们来复现。",
+                    "云玩家路过，虽然还没买，但光看你们考据我都觉得制作组挺有活。",
+                    "回复 4L：看完这楼反而更心动了，先加愿望单，真雷了再回来骂。"
+                };
+            if (key.StartsWith("classic.", StringComparison.Ordinal))
+                return new[] {
+                    "我签了，老版光盘还留着，真出重制我第一个补票，别让我失望！",
+                    "我没玩过前作，但看你们这楼聊得有点心动，等实机看看再入坑。",
+                    "回复 2L：先补原版剧情吧，不然重制里一堆彩蛋和名场面看不懂。",
+                    "先看定价再说，重制卖得比新作还贵我直接劝退，绝不当大冤种。",
+                    "全网吹经典？我先泼盆冷水，别到时候画面翻新了手感反而改烂了。",
+                    "回复 4L：只要保留原版配乐和核心玩法、修修操作，我直接无脑冲。"
+                };
+            if (key.StartsWith("revive.", StringComparison.Ordinal))
+                return new[] {
+                    "爷青回！等了这么多年终于有续作了，直接加愿望单先冲为敬。",
+                    "新玩家路过，请问从哪代开始补？直接玩新作会不会看不懂。",
+                    "回复 2L：先玩原版第一部，后面剧情和梗都能接上，别问。",
+                    "想买又怕雷，先云一波等 demo 和实机，别又是预告骗。",
+                    "只看了宣传片感觉味冲，评论区夸得太齐了吧，我先观望两天。",
+                    "回复 4L：看完这楼我反而更想买了，先加愿望单，真翻车再回来喷。"
+                };
+            if (key.StartsWith("ip.adapt.", StringComparison.Ordinal) || key.StartsWith("film.", StringComparison.Ordinal))
+                return new[] {
+                    "改编居然还行，老角色出场那下直接爷青回，值回票价。",
+                    "没玩过游戏，看完觉得还可以，准备回去把原作补了。",
+                    "回复 2L：改编删了结局的伏笔，原作游戏里才回收，强烈建议补原作。",
+                    "等口碑稳了再说，游改作品我现在都先观望三天。",
+                    "怎么感觉夸的点都一模一样？别又是宣发带节奏，先看真实观众打分。",
+                    "回复 4L：至少没把原作核心设定魔改到妈都不认，已经谢天谢地了。"
+                };
+            return new[] {
+                "完成度比预期高，价格也还行，加愿望单先冲为敬。",
+                "新人求入坑顺序，别一上来就劝退，给点真实体验。",
+                "回复 2L：先把前作补了再看这作，很多梗看不懂别怪制作组。",
+                "想买又怕雷，先云着，等 demo、实机和帧数测试再说。",
+                "别急着上钩，先等实机再吹，这些年画大饼的雷作还少吗。",
+                "回复 4L：看完这楼我反而更想买了，先加愿望单，真雷了再回来骂。"
+            };
         }
 
-        internal static void ApplyGeneratedReplies(CommunityPost post, string[] copy)
+        internal static void ApplyGeneratedReplies(CommunityPost post, string[] copy, int[] sentiments)
         {
-            PopulateReplies(post);
-            int[] sentiments = { 1, -1, 0, -1 };
-            for (int i = 0; i < 4; i++)
+            if (post == null || copy == null || copy.Length < 3) return;
+            if (string.IsNullOrEmpty(post.TopicTag)) post.TopicTag = ThreadTag(post);
+
+            // Preserve any official studio reply before replacing offline seed replies.
+            var preservedOfficial = new List<CommunityReply>();
+            for (int i = 0; i < post.Replies.Count; i++)
             {
-                post.Replies[i].Body = copy[i + 2];
-                post.Replies[i].Sentiment = sentiments[i];
+                if (post.Replies[i] != null && post.Replies[i].Role == "工作室官方")
+                    preservedOfficial.Add(post.Replies[i]);
             }
-            if (post.Replies.Count == 5 && post.Kind == PostKind.InvestorForum)
-                post.Replies.RemoveAt(4);
+            post.Replies.Clear();
+
+            bool investor = post.Kind == PostKind.InvestorForum;
+            bool isZh = IsChineseActive();
+            string[] authors = investor ? (isZh ? InvestorAuthors : InvestorAuthorsEn) : (isZh ? PlayerAuthors : PlayerAuthorsEn);
+            int replyCount = Math.Min(MaxThreadReplies, copy.Length - 2);
+            int seed = Math.Abs((post.Title ?? "").GetHashCode() + post.Upvotes);
+
+            for (int i = 0; i < replyCount; i++)
+            {
+                int sent = (sentiments != null && i < sentiments.Length) ? sentiments[i] : (i == 0 ? 1 : i == 2 ? 0 : -1);
+                string[] rolePool;
+                if (investor)
+                    rolePool = sent > 0 ? LlmPosInvestorRoles : (sent < 0 ? LlmNegInvestorRoles : LlmMidInvestorRoles);
+                else
+                    rolePool = sent > 0 ? LlmPosPlayerRoles : (sent < 0 ? LlmNegPlayerRoles : LlmMidPlayerRoles);
+
+                post.Replies.Add(new CommunityReply
+                {
+                    Author = authors[(i + seed) % authors.Length],
+                    Role = rolePool[(i + seed) % rolePool.Length],
+                    Body = copy[i + 2],
+                    Sentiment = sent,
+                    Likes = 4 + (post.Upvotes + 13 * i) % (29 + 13 * i)
+                });
+            }
+
+            for (int i = 0; i < preservedOfficial.Count && post.Replies.Count < MaxThreadReplies; i++)
+                post.Replies.Add(preservedOfficial[i]);
         }
 
         internal static IList<CommunityReply> VisibleReplies(CommunityPost post)
         {
+            if (post == null) return new List<CommunityReply>();
             if (!post.FromLlm || GeneratedLanguageMatches(post) || string.IsNullOrEmpty(post.OpinionAction))
                 return post.Replies;
             var copy = new CommunityPost { Kind = post.Kind, OpinionAction = post.OpinionAction, Upvotes = post.Upvotes };
@@ -238,18 +422,24 @@ namespace Mgt2SiliconEraWorld
 
         internal static void AddOfficialReply(CommunityPost post)
         {
+            if (post == null) return;
             PopulateReplies(post);
-            if (post.Replies.Count >= 6) return;
-            post.Replies.Add(new CommunityReply { Author = "", Role = "工作室官方", Sentiment = 1, Likes = post.Upvotes / 3,
+            for (int i = 0; i < post.Replies.Count; i++)
+                if (post.Replies[i] != null && post.Replies[i].Role == "工作室官方") return;
+            var official = new CommunityReply { Author = "", Role = "工作室官方", Sentiment = 1, Likes = post.Upvotes / 3,
                 Body = post.OpinionAction == "classic.ask" ? "签名收到了。我们承诺在 144 周内发售本系列的新作、重制或复刻。" :
-                "感谢大家考据。触发线索是制作组特意留给细心玩家的，欢迎分享你的发现。" });
+                "感谢大家考据。触发线索是制作组特意留给细心玩家的，欢迎分享你的发现。" };
+            if (post.Replies.Count >= MaxThreadReplies)
+                post.Replies[MaxThreadReplies - 1] = official;
+            else
+                post.Replies.Add(official);
         }
 
         internal static void WriteThread(StringBuilder sb, CommunityPost p)
         {
             if (p.Replies.Count == 0 && string.IsNullOrEmpty(p.TopicTag) && p.ActionGameId < 0) return;
             sb.Append("V2THREAD\t").Append(Pack(p.TopicTag)).Append('\t').Append(p.ActionGameId).Append('\t').Append(p.ActionTaken ? 1 : 0);
-            for (int i = 0; i < Math.Min(6, p.Replies.Count); i++)
+            for (int i = 0; i < Math.Min(MaxThreadReplies, p.Replies.Count); i++)
             {
                 var r = p.Replies[i];
                 sb.Append('\t').Append(Pack(r.Author)).Append('\t').Append(Pack(r.Role)).Append('\t').Append(Pack(r.Body))
@@ -266,7 +456,7 @@ namespace Mgt2SiliconEraWorld
             if (int.TryParse(c[2], out id) && id >= 0) post.ActionGameId = id;
             post.ActionTaken = c[3] == "1";
             post.Replies.Clear();
-            for (int i = 4; i + 4 < c.Length && post.Replies.Count < 6; i += 5)
+            for (int i = 4; i + 4 < c.Length && post.Replies.Count < MaxThreadReplies; i += 5)
             {
                 int sentiment, likes;
                 if (!int.TryParse(c[i + 3], out sentiment) || !int.TryParse(c[i + 4], out likes)) continue;

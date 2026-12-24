@@ -10,6 +10,52 @@
 ---
 
 
+## v2.0.4 · 社区与股吧 AI 深度升级、解除节流卡顿与长文防截断 / Community & Stock Forum AI Overhaul, Queue & Truncation Fixes
+
+原生整合社区与股吧 AI 风格化、可热编辑提示词与 20 楼主动盖楼系统，同时根治旧版节流吞事件与长回复截断问题：
+
+1. **9 种玩家人格 + 暴躁散户股吧全面焕新（离线与实时 LLM 双覆盖）**：
+   - 玩家社区与股吧离线兜底均升级为 6 楼起评（自带楼层互相引用如「回复 2L / 回复 4L」与多元立场对线），告别以往千篇一律的书面研报口吻；多语言界面下自动提供对应英文社区与散户风格，不串语言。
+   - 实时 LLM 舆论与发售三媒体评测默认注入多元人格与风格要求（三家媒体错开文风与角度、5 位不同人格玩家、仅在确有前作的续作/重制时输出「前作 vs 续作细节档」并防止破坏文末 `|||` 分隔符）；彩蛋挖掘与经典请愿贴也同步接入实时 LLM。
+2. **外部提示词热重载（无需重编译）**：
+   - 首次启动自动在 `BepInEx/config/` 生成 `SiliconEra_LLM_Opinion_Prompt.txt` 与 `SiliconEra_LLM_Review_Prompt.txt`，修改后下次生成即刻生效（可在 F1 通过 `EnablePromptFileHotReload` 开关，删空自动重建默认版）。
+3. **帖子内置「继续盖楼 (LLM)」与 20 楼存档上限**：
+   - 社区与股吧帖子卡片新增「继续盖楼 (LLM)」按钮（不抢占二手市场 `F10` 快捷键），可为当前热帖按对应人设续写 3~5 楼互怼/引用楼层，单帖楼层与存档上限由 6 提升至 20（100% 兼容旧存档）；带切档会话保护与重复官方回复防护。
+4. **解除 LLM 节流吞事件与并发瓶颈**：
+   - 新增配置 `OpinionCooldownWeeks`（默认 `0` 周，所有新事件均可触发实时 LLM，按需可在 F1 调回 1~12 省额度）与 `MaxConcurrentLlmRequests`（默认 `3`，范围 1~6）。
+   - 移除旧版 `_activeOpinion` 单并发丢包锁，改为有界后台排队队列（最多缓存 6 项），连续事件不再因前一条 3 秒 HTTP 请求而被静默丢弃；手动速报冷却由 12 秒降至 3 秒。
+5. **彻底修复长回复 UI 截断、解析拒收与 `UiPool` 刷新错位**：
+   - 修复 `NativeWorldHubWindow` 中 `FlowText`、评测全文与世界上下文预览因开启 `resizeTextForBestFit` 与 `VerticalWrapMode.Truncate` 导致长文末尾被裁切的问题。
+   - 补全 `ReadStructureKey()` 对展开楼层数、Feed/评测数量、世界上下文展开状态及按钮布局的追踪，防止 `UiPool` 轻刷新错位。
+   - 强化 `ParseOpinion`（支持 4~8 条回复、自动过滤 Markdown 代码块与空行、宽容 `->` / 全角 `｜` / 编号前缀、安全转义 `<`/`>`）与 `ExtractChatContent`（安全处理推理模型与 `"content": null`）。
+   - 内置旧版独立补丁 `MGT2_WorldCommunityStyle.dll` 冲突检测：若尚未删除旧补丁将自动避免重复追加提示词并在界面提示移除。
+
+无需新开档，完整包含 v2.0.3 硬件供应链热修、v2.0.2 大存档热修、v2.0.1 退出崩溃修复与 v2.0.0 全部玩法。特别感谢 NexusMods: shiqian114 提供社区/股吧 AI 风格化原型、提示词设计与问题定位。
+
+Silicon Era v2.0.4 · Community & Stock Forum AI Overhaul, Queue & Truncation Fixes
+
+Natively integrated vibrant community/investor AI personas, hot-reloadable prompt files, and 20-floor LLM thread continuation while fixing LLM throttling drops and long-text truncation:
+
+1. **9-Persona Player Community & Expressive Retail Stock Forum (Offline & Live LLM)**:
+   - Upgraded offline fallback discussions for both Player Community and Investor Forum to 6 cross-referencing floors with distinct viewpoints (fully localized for both Chinese and non-Chinese UI).
+   - Enriched live LLM opinion and 3-outlet launch review prompts with sharp editorial diversity, 5 distinct player personas, and predecessor-vs-sequel checklists (scoped strictly to actual sequels/remasters with fullwidth `｜` protection); Easter egg and classic petition threads also receive live LLM generation.
+2. **Hot-Reloadable External Prompt Files**:
+   - Auto-generates `BepInEx/config/SiliconEra_LLM_Opinion_Prompt.txt` and `SiliconEra_LLM_Review_Prompt.txt` on launch; edits apply immediately on the next generation without restarting (`EnablePromptFileHotReload` in F1).
+3. **In-Card "Continue Thread (LLM)" & 20-Floor Persistence**:
+   - Added a native `继续盖楼 (LLM)` button directly on community and stock-forum thread cards (avoiding any global `F10` conflict with AfterMarket), appending 3–5 contextual replies up to 20 floors with full save/load persistence, session-switch safety, and official-reply preservation.
+4. **Removed Aggressive LLM Throttling & Request Drops**:
+   - Added `OpinionCooldownWeeks` (default `0`, range `0–12`) and `MaxConcurrentLlmRequests` (default `3`, range `1–6`) under `[OptionalLLM]`.
+   - Replaced the single-slot drop lock with a bounded background FIFO queue (up to 6 pending jobs) so consecutive events are no longer dropped during 3-second HTTP calls; manual briefing debounce lowered from 12s to 3s.
+5. **Fixed Multi-Line Text Truncation, Strict Parser Rejections & `UiPool` Keys**:
+   - Fixed `NativeWorldHubWindow` `FlowText`, full review dossiers, and world-context preview cards clipping long replies by disabling `resizeTextForBestFit` on multi-line body blocks, switching to `VerticalWrapMode.Overflow`, and tightening height measurement.
+   - Added reply counts, feed/review counts, and preview toggles to `ReadStructureKey()` to keep `UiPool` structure keys exact.
+   - Hardened `ParseOpinion`, `ParseFilmReview`, and `ExtractChatContent` against Markdown code fences, blank lines, `->` arrows, fullwidth separators, reasoning fields, and `"content": null`, plus added conflict detection for the legacy standalone `MGT2_WorldCommunityStyle.dll`.
+
+Continue your existing save. Includes all v2.0.3, v2.0.2, v2.0.1, and v2.0.0 updates. Special thanks to NexusMods: shiqian114 for contributing the community/stock-forum AI style prototype, prompts, and diagnostics.
+
+---
+
+
 ## v2.0.3 · 笔记本与显卡供应链联动热修 / Laptop & GPU supply-chain hotfix
 
 修复三项硬件原生 UI 与自研全家桶联动问题：

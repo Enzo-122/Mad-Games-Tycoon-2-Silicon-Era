@@ -25,6 +25,12 @@
 
 ## ✨ Highlights / 核心特色
 
+### v2.0.4 · 社区与股吧 AI 深度升级、解除节流卡顿与长文防截断 / Community & Stock Forum AI Overhaul
+
+原生整合 9 种玩家人格与暴躁散户股吧风格（离线 6 楼起评 + 实时 LLM 多样化评测），支持 `BepInEx/config/SiliconEra_LLM_Opinion_Prompt.txt` 与 `SiliconEra_LLM_Review_Prompt.txt` 热编辑提示词、帖子卡片内「继续盖楼 (LLM)」及 20 楼存档上限（不冲突 `F10`）；解除旧版 3 周硬节流与单并发 3 秒丢包（新增可配置 `OpinionCooldownWeeks` 默认 `0`、并发数默认 `3` 与后台排队队列），并根治社区长文截断、解析误拒收与 `UiPool` 刷新错位。无需新开档，完整包含 v2.0.3 ~ v2.0.0 全部更新。特别感谢 NexusMods: shiqian114 贡献社区 AI 风格原型与提示词设计。
+
+Natively integrated 9-persona gamer community & expressive retail stock-forum voices (6-floor offline threads + live LLM), hot-reloadable external prompt files (`BepInEx/config/SiliconEra_LLM_*.txt`), in-card LLM thread continuation up to 20 saved floors (zero `F10` conflict), non-dropping queued LLM dispatch (`OpinionCooldownWeeks = 0`, `MaxConcurrentLlmRequests = 3`), and fixes for multi-line UI truncation, strict parser rejections, and `UiPool` structure keys. Compatible with existing saves; includes all v2.0.3–v2.0.0 updates. Special thanks to NexusMods: shiqian114 for the community AI style prototype and prompts.
+
 ### v2.0.3 · 笔记本与显卡供应链联动热修 / Laptop & GPU supply-chain hotfix
 
 修复笔记本「显卡供应链」硬编码最多显示 3 张自研显卡（且停售旧卡占槽挤掉新卡）的问题，改为多行排布、最新研发优先并默认折叠停售卡；显卡产品页新增停售/停产卡默认折叠与一键展开开关；修复 `MGT2_HardwareSuite` 笔记本直选卡片在 `UiPool` 复用下的 `Postfix_BuildDesignTab` 空引用异常与刷新失效，恢复笔记本研发直选自研全家桶配件与实时预览。无需新开档，完整包含 v2.0.2 大存档热修、v2.0.1 退出崩溃修复与 v2.0.0 全部玩法。感谢 NexusMods: shiqian114 反馈问题并提供日志定位。

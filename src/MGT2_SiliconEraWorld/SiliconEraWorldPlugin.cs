@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.0.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.0.4")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -45,6 +45,9 @@ namespace Mgt2SiliconEraWorld
         internal static ConfigEntry<float> CfgLlmTemperature;
         internal static ConfigEntry<int> CfgLlmMaxTokens;
         internal static ConfigEntry<int> CfgLlmTimeoutSec;
+        internal static ConfigEntry<int> CfgLlmOpinionCooldownWeeks;
+        internal static ConfigEntry<int> CfgLlmMaxConcurrentRequests;
+        internal static ConfigEntry<bool> CfgEnablePromptFileHotReload;
         internal static ConfigEntry<bool> CfgEnableExternalAiGameDescBridge;
 
         private Harmony _harmony;
@@ -109,8 +112,17 @@ namespace Mgt2SiliconEraWorld
                     new AcceptableValueRange<int>(64, 4096)));
             CfgLlmTimeoutSec = Config.Bind("OptionalLLM", "TimeoutSeconds", 60,
                 "HTTP request timeout in seconds for async LLM reviews.");
+            CfgLlmOpinionCooldownWeeks = Config.Bind("OptionalLLM", "OpinionCooldownWeeks", 0,
+                new ConfigDescription("Minimum in-game weeks between automatic LLM community/investor thread updates (0 = every event uses live LLM; raise to 2-4 to conserve API tokens).",
+                    new AcceptableValueRange<int>(0, 12)));
+            CfgLlmMaxConcurrentRequests = Config.Bind("OptionalLLM", "MaxConcurrentLlmRequests", 3,
+                new ConfigDescription("Maximum concurrent background LLM HTTP requests (additional opinion events queue safely instead of being dropped).",
+                    new AcceptableValueRange<int>(1, 6)));
+            CfgEnablePromptFileHotReload = Config.Bind("OptionalLLM", "EnablePromptFileHotReload", true,
+                "Hot-read customizable prompt directives from BepInEx/config/SiliconEra_LLM_Opinion_Prompt.txt and SiliconEra_LLM_Review_Prompt.txt before each LLM request.");
             CfgEnableExternalAiGameDescBridge = Config.Bind("OptionalLLM", "EnableExternalAiGameDescBridge", true,
                 "v1.2.0: If external mod mods/AI_GameDesc exists, safely exports world_context.txt and syncs 【行业世界状态】 into ai_config.json with strict JSON validation & backup.");
+            CommunityPromptStore.Initialize();
         }
 
         private void Start()
@@ -166,8 +178,9 @@ namespace Mgt2SiliconEraWorld
             SiliconEraDockAndHubBridge.Install(_harmony);
 
             SceneManager.sceneLoaded += OnSceneLoaded;
+            CommunityPromptStore.DetectLegacyPatch();
 
-            Log.LogInfo("MGT2 Silicon Era Living World 2.0.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 2.0.4 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");

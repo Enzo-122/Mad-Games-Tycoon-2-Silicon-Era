@@ -187,11 +187,11 @@ namespace Mgt2SiliconEraWorld
                 return false;
             }
 
-            _nextBrief = Time.realtimeSinceStartup + 12f;
+            _nextBrief = Time.realtimeSinceStartup + 3f;
             CommunityPost latest = WorldState.Feed.Find(p => !string.IsNullOrEmpty(p.OpinionAction) && !p.OpinionBrief);
             AddPair(m, latest == null ? "brief" : latest.OpinionAction,
                 latest == null ? m.GetCompanyName() : latest.OpinionSubject,
-                latest == null ? "" : latest.OpinionDetail, 0, 0, true);
+                latest == null ? "" : latest.OpinionDetail, 0, 0, true, null, true);
             msg = Copy("已更新社区与股吧速报。", "The community and investor briefings are ready.");
             return true;
         }
@@ -225,7 +225,7 @@ namespace Mgt2SiliconEraWorld
         }
 
         private static void AddPair(mainScript m, string action, string subject, string detail,
-            int playerDelta, int investorDelta, bool briefing, string voice = null)
+            int playerDelta, int investorDelta, bool briefing, string voice = null, bool forceLlm = false)
         {
             var community = NewPost(m, PostKind.CommunityThread, action, subject, detail, playerDelta, briefing, null);
             var forum = NewPost(m, PostKind.InvestorForum, action, subject, detail, investorDelta, briefing, voice);
@@ -233,12 +233,16 @@ namespace Mgt2SiliconEraWorld
             WorldState.AddPost(community);
             Touch();
 
-            QueueOpinion(m, community, forum, CalendarWeek(m));
+            QueueOpinion(m, community, forum, CalendarWeek(m), forceLlm);
         }
 
-        private static void QueueOpinion(mainScript m, CommunityPost community, CommunityPost forum, int week)
+        private static void QueueOpinion(mainScript m, CommunityPost community, CommunityPost forum, int week, bool forceLlm = false)
         {
-            if (week - _lastAiWeek >= 3 && AiReviewEngine.QueueOpinion(m, community, forum))
+            int cooldown = SiliconEraWorldPlugin.CfgLlmOpinionCooldownWeeks != null
+                ? Math.Max(0, SiliconEraWorldPlugin.CfgLlmOpinionCooldownWeeks.Value)
+                : 0;
+            bool eligible = forceLlm || cooldown <= 0 || _lastAiWeek < 0 || week - _lastAiWeek >= cooldown;
+            if (eligible && AiReviewEngine.QueueOpinion(m, community, forum))
                 _lastAiWeek = week;
         }
 

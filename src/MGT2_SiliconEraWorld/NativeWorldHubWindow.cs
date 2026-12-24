@@ -254,7 +254,23 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + (_focusedPage ? 1 : 0);
                 key = key * 31 + _contextReviewGameId;
                 key = key * 31 + _communityFilter;
-                if (_activeTab == 0) key = key * 31 + (_expandedThread == null ? 0 : _expandedThread.GetHashCode());
+                if (_activeTab == 0)
+                {
+                    key = key * 31 + (_showWorldContextPreview ? 1 : 0);
+                    key = key * 31 + (CommunityPromptStore.HasLegacyStylePatch ? 1 : 0);
+                    key = key * 31 + WorldState.Feed.Count;
+                    key = key * 31 + WorldState.AiReviews.Count;
+                    key = key * 31 + (_expandedThread == null ? 0 : _expandedThread.GetHashCode());
+                    key = key * 31 + (_expandedThread == null ? 0 : _expandedThread.Replies.Count);
+                    for (int i = 0; i < WorldState.Feed.Count; i++)
+                    {
+                        var p = WorldState.Feed[i];
+                        if (p == null) continue;
+                        key = key * 31 + (int)p.Kind;
+                        key = key * 31 + (p.Replies.Count > 0 ? 1 : 0);
+                        key = key * 31 + (p.ActionGameId >= 0 ? 1 : 0);
+                    }
+                }
                 key = key * 31 + _expandedReviewId;
                 key = key * 31 + _selectedIpGameId;
                 key = key * 31 + _storySelectedGameId;
@@ -285,8 +301,10 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + WorldState.CountPendingEvents();
                 key = key * 31 + WorldState.AiReviews.Count;
                 key = key * 31 + (AiReviewEngine.IsBusy ? 1 : 0);
+                key = key * 31 + AiReviewEngine.ActiveContinueCount;
                 key = key * 31 + WorldState.Feed.Count;
                 key = key * 31 + OpinionEngine.Revision;
+                if (_expandedThread != null) key = key * 31 + _expandedThread.Replies.Count;
                 if (AiReviewEngine.LastStatusMessage != null) key = key * 31 + AiReviewEngine.LastStatusMessage.GetHashCode();
                 return key;
             }
@@ -510,16 +528,50 @@ namespace Mgt2SiliconEraWorld
                 Vector2.zero, Vector2.zero, new Vector2(12f, 6f), new Vector2(192f, 34f), ForbesRankingWindow.Open);
         }
 
+        internal static void OnThreadContinued(CommunityPost post)
+        {
+            if (post == null) return;
+            _expandedThread = post;
+            _noticeText = OpinionEngine.CommunityText("AI 已完成继续盖楼并展开最新回复！");
+            if (IsOpen && _activeTab == 0) RefreshUi();
+        }
+
+        private static void ConfigureMultilineText(Text t)
+        {
+            if (t == null) return;
+            t.resizeTextForBestFit = false;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+        }
+
+        private static float MeasureMultilineHeight(Text t, float maxWidth)
+        {
+            if (t == null) return 22f;
+            var settings = t.GetGenerationSettings(new Vector2(maxWidth, 0f));
+            settings.resizeTextForBestFit = false;
+            settings.horizontalOverflow = HorizontalWrapMode.Wrap;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            float ppu = t.pixelsPerUnit > 0.001f ? t.pixelsPerUnit : 1f;
+            return t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, settings) / ppu;
+        }
+
         private static void BuildPressControls(mainScript mS)
         {
+            if (CommunityPromptStore.HasLegacyStylePatch)
+            {
+                AddInfoCard(
+                    "检测到旧版独立补丁 MGT2_WorldCommunityStyle.dll：v2.0.4 已原生整合 9 人格玩家社区、暴躁散户股吧、20 楼继续盖楼与可热改提示词（BepInEx/config/SiliconEra_LLM_*.txt），请删除该旧 DLL 避免重复挂载或 F10 快捷键冲突。",
+                    ColWarnBg, ColWarnText, 56f);
+            }
+
             // v1.2.0 AI Deep Press & Living World Bridge Control Panel
             bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled.Value;
             string llmMode = llmOn
-                ? ("实时 AI 时代评委已开启（模型：" + SiliconEraWorldPlugin.CfgLlmModel.Value + " · 自动注入行业世界状态与 1976-2025 技术年表）")
-                : "世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 深度评测）";
+                ? ("实时 AI 时代评委已开启（模型：" + SiliconEraWorldPlugin.CfgLlmModel.Value + " · 并发上限 " + AiReviewEngine.MaxConcurrentRequests + " · 可热改 BepInEx/config/SiliconEra_LLM_*.txt）")
+                : "世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 与继续盖楼）";
             string statusLine = !string.IsNullOrEmpty(AiReviewEngine.LastStatusMessage)
                 ? ("\n状态：" + AiReviewEngine.LastStatusMessage)
-                : "\n提示：世界上下文桥接与时代评测体系整合自 shiqian114 原型，亦原生兼容外部 AI_GameDesc。";
+                : "\n提示：世界上下文桥接、时代评测与多元社区人设整合自 shiqian114 原型，亦原生兼容外部 AI_GameDesc。";
 
             var ctrlCard = CreateLayoutCard(ColInfoBg, 94f);
             CreateText(ctrlCard.transform, llmMode + statusLine, 12, FontStyle.Normal, ColInfoText, TextAnchor.UpperLeft,
@@ -567,12 +619,13 @@ namespace Mgt2SiliconEraWorld
                 string ctx = WorldContextBridge.BuildWorldContext(mS, 6, 6, 6, 4);
                 if (string.IsNullOrEmpty(ctx))
                     ctx = "【行业世界状态】当前存档尚无专利、宿敌狙击或社区热帖，游玩几周或发售首作后自动填充。";
-                int lineCount = 1;
-                for (int c = 0; c < ctx.Length; c++) if (ctx[c] == '\n') lineCount++;
-                float h = Mathf.Clamp(lineCount * 17f + 24f, 84f, 260f);
-                var ctxCard = CreateLayoutCard(ColWarnBg, h);
-                CreateText(ctxCard.transform, ctx, 11, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
+                var ctxCard = CreateLayoutCard(ColWarnBg, 90f);
+                Text ctxText = CreateText(ctxCard.transform, ctx, 11, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
                     Vector2.zero, Vector2.one, new Vector2(12f, 8f), new Vector2(-12f, -8f));
+                ConfigureMultilineText(ctxText);
+                float measuredCtx = MeasureMultilineHeight(ctxText, 816f);
+                var ctxLe = ctxCard.GetComponent<LayoutElement>();
+                ctxLe.minHeight = ctxLe.preferredHeight = Mathf.Max(84f, Mathf.Ceil(measuredCtx) + 22f);
             }
 
         }
@@ -623,10 +676,10 @@ namespace Mgt2SiliconEraWorld
                             delegate { _expandedReviewId = -2; RefreshUi(); });
                         Text reviewBody = CreateText(full.transform, CrossoverPress.Display(rev), 12, FontStyle.Normal, ColDark, TextAnchor.UpperLeft,
                             new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(12f, 8f), new Vector2(-12f, -34f));
+                        ConfigureMultilineText(reviewBody);
+                        float measured = MeasureMultilineHeight(reviewBody, 816f);
                         var cardLayout = full.GetComponent<LayoutElement>();
-                        var settings = reviewBody.GetGenerationSettings(new Vector2(824f, 0f));
-                        float measured = reviewBody.cachedTextGeneratorForLayout.GetPreferredHeight(reviewBody.text, settings) / reviewBody.pixelsPerUnit;
-                        cardLayout.minHeight = cardLayout.preferredHeight = Mathf.Max(cardH, 50f + Mathf.Ceil(measured));
+                        cardLayout.minHeight = cardLayout.preferredHeight = Mathf.Max(cardH, 54f + Mathf.Ceil(measured));
                     }
                 }
             }
@@ -678,16 +731,22 @@ namespace Mgt2SiliconEraWorld
         {
             var replies = OpinionEngine.VisibleReplies(post);
             bool expanded = _expandedThread == post;
-            string toggle = OpinionEngine.CommunityText(expanded ? "收起热评楼层" : "展开热评楼层（{0}）");
-            CreateButton(parent, string.Format(toggle, replies.Count), ColBtn, ColDark, 12,
-                new Vector2(0f, 1f), new Vector2(.34f, 1f), new Vector2(12f, -top - 26f), new Vector2(-4f, -top),
-                delegate { _expandedThread = expanded ? null : post; RefreshUi(); });
+            string toggle = OpinionEngine.CommunityText(expanded ? "收起热评楼层（{0}）" : "展开热评楼层（{0}）");
             bool allowed;
             string action = CommunityLifecycle.ActionLabel(main, post, out allowed);
-            if (action != null)
+            bool canContinueKind = post.Kind == PostKind.CommunityThread || post.Kind == PostKind.InvestorForum;
+            bool hasAction = action != null;
+
+            float toggleRight = hasAction ? 0.32f : (canContinueKind ? 0.50f : 0.42f);
+            CreateButton(parent, string.Format(toggle, replies.Count), ColBtn, ColDark, 12,
+                new Vector2(0f, 1f), new Vector2(toggleRight, 1f), new Vector2(12f, -top - 26f), new Vector2(-4f, -top),
+                delegate { _expandedThread = expanded ? null : post; RefreshUi(); });
+
+            if (hasAction)
             {
+                float actionRight = canContinueKind ? 0.72f : 1f;
                 var button = CreateButton(parent, OpinionEngine.CommunityText(action), ColBtnGreen, Color.white, 12,
-                    new Vector2(.34f, 1f), new Vector2(1f, 1f), new Vector2(4f, -top - 26f), new Vector2(-12f, -top),
+                    new Vector2(toggleRight, 1f), new Vector2(actionRight, 1f), new Vector2(4f, -top - 26f), new Vector2(canContinueKind ? -4f : -12f, -top),
                     delegate
                     {
                         if (CommunityLifecycle.Respond(main, post)) _expandedThread = post;
@@ -695,6 +754,30 @@ namespace Mgt2SiliconEraWorld
                     });
                 button.interactable = allowed;
             }
+
+            if (canContinueKind)
+            {
+                float contLeft = hasAction ? 0.72f : toggleRight;
+                bool continuing = AiReviewEngine.IsContinuing(post);
+                bool capped = post.Replies.Count >= OpinionEngine.MaxThreadReplies;
+                bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled != null && SiliconEraWorldPlugin.CfgLlmEnabled.Value;
+                string contLabel = continuing
+                    ? OpinionEngine.CommunityText("AI 盖楼中…")
+                    : (capped ? OpinionEngine.CommunityText("已满 20 楼") : OpinionEngine.CommunityText("继续盖楼 (LLM)"));
+                Color contBg = continuing ? ColBtnWarn : (capped ? ColSubtle : (llmOn ? ColBtnActive : ColBtn));
+                Color contFg = (continuing || (llmOn && !capped)) ? Color.white : ColMuted;
+                var contBtn = CreateButton(parent, contLabel, contBg, contFg, 12,
+                    new Vector2(contLeft, 1f), new Vector2(1f, 1f), new Vector2(4f, -top - 26f), new Vector2(-12f, -top),
+                    delegate
+                    {
+                        string msg;
+                        AiReviewEngine.QueueContinueThread(main, post, out msg);
+                        _noticeText = msg;
+                        RefreshUi();
+                    });
+                contBtn.interactable = !continuing && !capped && OpinionEngine.CanWrite(main);
+            }
+
             top += 30f;
             if (!expanded) return top;
             for (int i = 0; i < replies.Count; i++)
@@ -714,10 +797,10 @@ namespace Mgt2SiliconEraWorld
         private static float FlowText(Transform parent, string value, int size, FontStyle style, Color color, float top)
         {
             var text = CreateText(parent, value, size, style, color, TextAnchor.UpperLeft,
-                new Vector2(0f, 1f), Vector2.one, new Vector2(12f, -top - 20f), new Vector2(-12f, -top));
-            var settings = text.GetGenerationSettings(new Vector2(824f, 0f));
-            float measured = text.cachedTextGeneratorForLayout.GetPreferredHeight(text.text, settings) / text.pixelsPerUnit;
-            float bottom = top + Mathf.Max(20f, Mathf.Ceil(measured) + 3f);
+                new Vector2(0f, 1f), Vector2.one, new Vector2(12f, -top - 22f), new Vector2(-12f, -top));
+            ConfigureMultilineText(text);
+            float measured = MeasureMultilineHeight(text, 816f);
+            float bottom = top + Mathf.Max(22f, Mathf.Ceil(measured) + 6f);
             text.rectTransform.offsetMin = new Vector2(12f, -bottom);
             return bottom;
         }

@@ -69,7 +69,7 @@ namespace Mgt2SiliconEraWorld
             string model = SiliconEraWorldPlugin.CfgLlmModel.Value;
             string key = SiliconEraWorldPlugin.CfgLlmApiKey.Value;
             if (string.IsNullOrWhiteSpace(endpoint) || string.IsNullOrWhiteSpace(model)) return;
-            if (Interlocked.Increment(ref _activeRequests) > 2)
+            if (Interlocked.Increment(ref _activeRequests) > MaxConcurrentRequests)
             {
                 Interlocked.Decrement(ref _activeRequests);
                 return;
@@ -113,7 +113,9 @@ namespace Mgt2SiliconEraWorld
 
         internal static string[] ParseFilmReview(string json, string language)
         {
-            if (string.IsNullOrWhiteSpace(json) || json.Length > 34000 || !WorldContextBridge.ValidateJsonStrict(json)) return null;
+            if (string.IsNullOrWhiteSpace(json) || json.Length > 34000) return null;
+            json = StripCodeFence(json);
+            if (!WorldContextBridge.ValidateJsonStrict(json)) return null;
             const string item = @"""(?:[^""\\]|\\.)*""";
             if (!Regex.IsMatch(json, @"\A\s*\[\s*" + item + @"(?:\s*,\s*" + item + @"){7}\s*\]\s*\z")) return null;
             MatchCollection matches = Regex.Matches(json, item);
