@@ -71,6 +71,8 @@ namespace Mgt2SiliconEraOps
 
         internal static void Reset()
         {
+            LaunchCalendar.Reset();
+            LicensedIp.Reset();
             ParentAffiliationEngine.Reset();
             Policies.Clear();
             Campaigns.Clear();
@@ -199,6 +201,8 @@ namespace Mgt2SiliconEraOps
                 foreach (int publisherId in FormerOrCurrentInvestors)
                     sb.Append("EQUITYHISTORY\t").Append(publisherId).AppendLine();
 
+                LaunchCalendar.Write(sb);
+                LicensedIp.Write(sb);
                 ParentAffiliationEngine.Write(sb);
                 string path = GetSaveFilePath(slot);
                 SiliconEra.UI.AtomicFile.WriteRows(path, sb);
@@ -229,6 +233,8 @@ namespace Mgt2SiliconEraOps
                         string[] cols = line.Split('\t');
                         if (cols.Length < 2) continue;
 
+                        if (cols[0] == "PENDINGRELEASE") { LaunchCalendar.Read(cols); continue; }
+                        if (cols[0] == "LICENSEDIP") { LicensedIp.Read(cols); continue; }
                         if (cols[0] == "PARENT" || cols[0] == "PARENTLAUNCH") ParentAffiliationEngine.Read(cols);
                         else if (cols[0] == "STORE" || cols[0] == "STORELAUNCH") DigitalStorefront.Read(cols);
                         else if (cols[0] == "CREATOR" || cols[0] == "CREATORDEAL") CreatorEcosystem.Read(cols);

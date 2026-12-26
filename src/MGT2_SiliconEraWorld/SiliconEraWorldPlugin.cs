@@ -20,10 +20,12 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.0.4")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.2.0")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
+        internal static ConfigEntry<bool> CfgEnableCommercialSnipe, CfgEnableCopycat, CfgEnableEarlyAccess;
+        internal static ConfigEntry<int> CfgEarlyAccessStartYear;
         internal static ConfigEntry<bool> CfgEnablePatentsAndIp;
         internal static ConfigEntry<bool> CfgEnableRandomEvents;
         internal static ConfigEntry<bool> CfgEnableLivingWorld;
@@ -57,6 +59,7 @@ namespace Mgt2SiliconEraWorld
         private struct ReviewPoints
         {
             public bool Active;
+            public bool CopycatReview;
             public float Gameplay;
             public float Graphics;
             public float Technology;
@@ -73,6 +76,14 @@ namespace Mgt2SiliconEraWorld
             Log = Logger;
             _harmony = new Harmony("mgt2.siliconeraworld");
 
+            CfgEnableCommercialSnipe = Config.Bind("Commerce", "EnableCommercialSnipe", true,
+                "Allow new campaigns from the World Hub. Existing bookings still settle. Single player with limited funds.");
+            CfgEnableCopycat = Config.Bind("Commerce", "EnableCopycat", true,
+                "Allow new reverse-engineering projects. Existing liabilities and contracts remain in force.");
+            CfgEnableEarlyAccess = Config.Bind("Commerce", "EnableEarlyAccess", true,
+                "Allow new Early Access campaigns. Existing campaigns still settle.");
+            CfgEarlyAccessStartYear = Config.Bind("Commerce", "EarlyAccessStartYear", 2005,
+                new ConfigDescription("Earliest year for new Early Access releases.", new AcceptableValueRange<int>(1976, 2200)));
             CfgEnablePatentsAndIp = Config.Bind("Gameplay", "EnablePatentsAndIpCrossovers", true,
                 "Enables the Game Patent Office (licensing royalties / exclusive moats / disputes) and IP Licensing & Cross-Studio Crossovers (Ctrl+Shift+W).");
             CfgEnableRandomEvents = Config.Bind("Gameplay", "EnableDynamicIndustryEvents", true,
@@ -138,6 +149,8 @@ namespace Mgt2SiliconEraWorld
             patched += PatchPost(typeof(Menu_Dev_AddonMMOSelectGame).GetMethod("CheckGameData", bf), "Postfix_MmoHost", sbf);
             patched += PatchPost(typeof(Menu_Marketing_Main).GetMethod("Start", bf), "Postfix_MarketingStart", sbf);
             SalesLink.Install(_harmony);
+            CopycatEngine.Install(_harmony);
+            EarlyAccessEngine.Install(_harmony);
             DeepEvents.Install();
             AiEcosystemEngine.Install(_harmony);
             PortMenuIntegration.Install(_harmony);
@@ -179,8 +192,10 @@ namespace Mgt2SiliconEraWorld
 
             SceneManager.sceneLoaded += OnSceneLoaded;
             CommunityPromptStore.DetectLegacyPatch();
+            NpcOnlineLiveOps.Install();
+            LicensedReleaseBridge.Install(_harmony);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 2.0.4 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 2.2.0 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -188,6 +203,7 @@ namespace Mgt2SiliconEraWorld
 
         private void OnDestroy()
         {
+            LicensedReleaseBridge.Disconnect();
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
@@ -304,6 +320,7 @@ namespace Mgt2SiliconEraWorld
             LivingWorldAndAiEngine.DrainLlmQueue();
             WorkbenchIntegration.TickWarning();
             TechDragReadout.Tick();
+            CopycatUi.Tick();
             WorldMenuOverlay.Tick();
             PlatformEntries.Tick();
             IpMenuEntries.Tick();
@@ -333,7 +350,12 @@ namespace Mgt2SiliconEraWorld
             }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
+                if (CopycatUi.IsOpen)
+                {
+                    CopycatUi.Close();
+                    EscapeKeyGuard.MarkModConsumedEscape();
+                }
+                else if (SiliconEraDockAndHubBridge.IsQuickMenuOpen)
                 {
                     SiliconEraDockAndHubBridge.CloseQuickMenu();
                     EscapeKeyGuard.MarkModConsumedEscape();
@@ -384,6 +406,16 @@ namespace Mgt2SiliconEraWorld
         private static void Postfix_WochenUpdates(mainScript __instance)
         {
             _cachedMain = __instance;
+            UpdateOnlineWeek(__instance);
+            if (Commerce.CanAct(__instance))
+            {
+                try { CommercialSnipe.Tick(__instance); }
+                catch (Exception ex) { Log.LogWarning("Campaign week: " + ex.Message); }
+                try { CopycatEngine.TickWeekly(__instance); }
+                catch (Exception ex) { Log.LogWarning("Design claims: " + ex.Message); }
+                try { EarlyAccessEngine.Tick(__instance); }
+                catch (Exception ex) { Log.LogWarning("Early Access week: " + ex.Message); }
+            }
             try { CrossoverEngine.Tick(__instance); }
             catch (Exception ex) { Log.LogWarning("Crossover weekly: " + ex.Message); }
             try { WorkbenchIntegration.TickResearch(__instance); }
@@ -420,12 +452,19 @@ namespace Mgt2SiliconEraWorld
             catch (Exception ex) { Log.LogWarning("NextGenResearch TickWeekly: " + ex.Message); }
         }
 
+        private static void UpdateOnlineWeek(mainScript main)
+        {
+            try { NpcOnlineMarket.Refresh(main); }
+            catch (Exception ex) { Log.LogWarning("Online activity: " + ex.Message); }
+        }
+
         private static void Postfix_InitNewGame(mainScript __instance)
         {
             try
             {
                 _cachedMain = __instance;
                 WorldState.Reset();
+                UpdateOnlineWeek(__instance);
                 WorldState.CurrentSlot = -1;
                 WorldAlertHud.HideAll();
                 SiliconEraDockAndHubBridge.HideAll();
@@ -448,6 +487,7 @@ namespace Mgt2SiliconEraWorld
         private static void Prefix_GameCalcReview(gameScript __instance, bool entwicklungsbericht, out ReviewPoints __state)
         {
             __state = default(ReviewPoints);
+            __state.CopycatReview = !entwicklungsbericht && __instance && __instance.reviewTotal <= 0;
             try
             {
                 if (__instance == null || __instance.mS_ == null || __instance.reviewTotal > 0) return;
@@ -490,6 +530,8 @@ namespace Mgt2SiliconEraWorld
                 __instance.points_grafik = __state.Graphics;
                 __instance.points_technik = __state.Technology;
             }
+            if (__exception == null && __state.CopycatReview)
+                CopycatEngine.OnReview(__instance, false);
             return __exception;
         }
 
@@ -524,6 +566,7 @@ namespace Mgt2SiliconEraWorld
         private static void Postfix_DevGameInit(Menu_DevGame __instance)
         {
             if (__instance == null) return;
+            CopycatUi.Inject(__instance);
             SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_StoryWorkshop", "剧情工坊", delegate { NativeWorldHubWindow.OpenFocused(4); }, new Vector2(-168f, -34f));
             SiliconEraDockAndHubBridge.InjectNativeEntry(__instance.transform, "SE_DevOptimization", "平台优化", delegate { NativeOptimizationWindow.OpenTab(1); }, new Vector2(-338f, -34f));
         }
@@ -556,8 +599,26 @@ namespace Mgt2SiliconEraWorld
         {
             __state = __instance != null && !__instance.isOnMarket && !__instance.auftragsspiel;
         }
+        private static Func<gameScript, bool> _scheduledRelease = null;
+
         private static void Postfix_GameSetOnMarket(gameScript __instance, bool __state)
         {
+            if (_scheduledRelease != null && _scheduledRelease(__instance)) return;
+            if (!__instance || !__instance.isOnMarket) return;
+            PublishRelease(__instance, __state);
+        }
+
+        private static void PublishRelease(gameScript __instance, bool __state)
+        {
+            if (__state && __instance && Commerce.CanAct(__instance.mS_))
+            {
+                try { CopycatEngine.OnRelease(__instance); }
+                catch (Exception ex) { Log.LogWarning("Design release: " + ex.Message); }
+                try { EarlyAccessEngine.OnReleased(__instance); }
+                catch (Exception ex) { Log.LogWarning("Early Access release: " + ex.Message); }
+                try { CommercialSnipe.OnRelease(__instance); }
+                catch (Exception ex) { Log.LogWarning("Campaign release: " + ex.Message); }
+            }
             try { if (__state) CrossoverEngine.OnRelease(__instance); }
             catch (Exception ex) { Log.LogWarning("Crossover release: " + ex.Message); }
             try { WorkbenchIntegration.OnReleased(__instance); }
@@ -620,7 +681,11 @@ namespace Mgt2SiliconEraWorld
 
         private static void Prefix_TaskGameWork(taskGame __instance, ref float f, int what)
         {
-            try { EngineAndAwardEngine.OnTaskGameWorkPrefix(__instance, ref f, what); }
+            try
+            {
+                EngineAndAwardEngine.OnTaskGameWorkPrefix(__instance, ref f, what);
+                CopycatEngine.OnTaskWork(__instance, ref f, what);
+            }
             catch (Exception ex) { Log.LogWarning("EngineWork Prefix: " + ex.Message); }
         }
 
@@ -674,6 +739,7 @@ namespace Mgt2SiliconEraWorld
                 if (loadedMain != null)
                 {
                     _cachedMain = loadedMain;
+                    UpdateOnlineWeek(loadedMain);
                     if (single) NextGenResearch.Restore(loadedMain);
                 }
                 if (single) GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);

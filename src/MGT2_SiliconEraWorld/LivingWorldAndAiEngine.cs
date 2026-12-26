@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -421,6 +421,7 @@ namespace Mgt2SiliconEraWorld
         internal static void OnGameReleased(gameScript g)
         {
             if (g == null || g.mS_ == null || !SiliconEraWorldPlugin.CfgEnableLivingWorld.Value) return;
+            if (LicensedReleaseBridge.IsLicensed(g)) return;
             var mS = g.mS_;
             EnsureRivalsSeeded(mS);
 

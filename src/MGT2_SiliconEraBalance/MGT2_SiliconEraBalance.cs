@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -31,7 +31,7 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "2.0.2")]
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "2.0.5")]
     public sealed partial class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -164,7 +164,7 @@ namespace Mgt2SiliconEraBalance
                 Log.LogWarning("Could not install StockRepair: " + ex);
             }
 
-            Log.LogInfo("MGT2 Silicon Era Balance 2.0.2 active (applied " + patched + " patches: ConsoleFix="
+            Log.LogInfo("MGT2 Silicon Era Balance 2.0.5 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
                 + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value
                 + ", LaptopCooling=" + CfgEnableLaptopCooling.Value + ", LaptopTech=" + CfgEnableLaptopTechCalibration.Value

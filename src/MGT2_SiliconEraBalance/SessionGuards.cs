@@ -6,8 +6,8 @@ using HarmonyLib;
 using MiyoStockMarket;
 using UnityEngine.SceneManagement;
 
-[assembly: AssemblyVersion("2.0.2.0")]
-[assembly: AssemblyFileVersion("2.0.2.0")]
+[assembly: AssemblyVersion("2.0.5.0")]
+[assembly: AssemblyFileVersion("2.0.5.0")]
 
 namespace Mgt2SiliconEraBalance
 {

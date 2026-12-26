@@ -235,6 +235,9 @@ namespace Mgt2SiliconEraWorld
         internal static readonly List<NextGenTechnology> NextGenCompleted = new List<NextGenTechnology>();
         internal static NextGenProject NextGenProject;
 
+        internal static readonly Dictionary<int, CopycatRecord> Copycats = new Dictionary<int, CopycatRecord>();
+        internal static readonly Dictionary<int, EarlyAccessRecord> EarlyAccess = new Dictionary<int, EarlyAccessRecord>();
+        internal static int EarlyAccessRugpullUntil;
         internal static int NextId = 100;
         internal static int WeeksUntilNextEvent = 6;
         internal static int CurrentSlot = -1;
@@ -247,6 +250,7 @@ namespace Mgt2SiliconEraWorld
             System.Threading.Interlocked.Increment(ref SessionGeneration);
             AiReviewEngine.ClearPendingQueues();
             WorldContextBridge.ResetSnapshot();
+            NpcOnlineMarket.Reset();
         }
 
         private const int MaxFeed = 45;
@@ -265,6 +269,9 @@ namespace Mgt2SiliconEraWorld
             Feed.Clear();
             Events.Clear();
             ActiveBlitzes.Clear();
+            CommercialSnipe.Reset();
+            CopycatEngine.Reset();
+            EarlyAccessEngine.Reset();
             EngineFamiliarity.Clear();
             AwardLobbies.Clear();
             AiReviews.Clear();
@@ -417,6 +424,9 @@ namespace Mgt2SiliconEraWorld
                 sb.AppendLine("VER\t9\t" + NextId + "\t" + WeeksUntilNextEvent);
                 OpinionEngine.WriteState(sb);
                 CommunityLifecycle.Write(sb);
+                CommercialSnipe.Write(sb);
+                CopycatEngine.Write(sb);
+                EarlyAccessEngine.Write(sb);
                 var featureRows = new List<string>();
                 ForbesRankingEngine.Write(featureRows);
                 AiEcosystemEngine.Write(featureRows);
@@ -578,6 +588,9 @@ namespace Mgt2SiliconEraWorld
                         if (NextGenResearch.ReadStateRow(c)) continue;
                         if (FinancialResearchDesk.ReadStateRow(c)) continue;
                         if (OpinionEngine.ReadState(c) || CommunityLifecycle.Read(c)) continue;
+                        if (c[0] == "V2SNIPE") { CommercialSnipe.Read(c); continue; }
+                        if (c[0] == "V2COPYCAT") { CopycatEngine.Read(c); continue; }
+                        if (c[0] == "V2EA") { EarlyAccessEngine.Read(c); continue; }
                         if (c[0] == "V2FORBES") { ForbesRankingEngine.Read(c); continue; }
                         if (c[0] == "V2SIGNAL") { BusinessSignals.Read(c); continue; }
                         if (c[0] == "V2AI") { AiEcosystemEngine.Read(c); continue; }

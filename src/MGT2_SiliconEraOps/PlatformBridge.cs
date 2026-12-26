@@ -11,6 +11,11 @@ namespace Mgt2SiliconEraOps
             Bind<Action<mainScript, string, string, int, int>>("PublishPlatformOpinion");
         static readonly Action<mainScript, int, int> Fans = Bind<Action<mainScript, int, int>>("SafeAddFans");
         static readonly Func<mainScript, bool> Available = Bind<Func<mainScript, bool>>("CanOpenPlatform");
+        static readonly Func<mainScript,double> Credit = Bind<Func<mainScript,double>>("CrowdfundingConversion");
+        internal static double FundingConversion(mainScript main)
+        {
+            return Credit != null && main && SiliconEraOpsPlugin.CanMutate(main) ? Credit(main) : 1d;
+        }
         static readonly Action CloseOther = Bind<Action>("ClosePlatformPeers");
         static T Bind<T>(string method) where T : class
         {

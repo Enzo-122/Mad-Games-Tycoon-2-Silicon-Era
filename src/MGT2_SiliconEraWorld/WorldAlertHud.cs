@@ -130,7 +130,7 @@ namespace Mgt2SiliconEraWorld
                 return;
             }
 
-            int pendingEvents = WorldState.CountPendingEvents();
+            int pendingEvents = WorldState.CountPendingEvents() + CopycatUi.UnansweredCount;
             int activeBlitzes = WorldState.CountActiveBlitzes();
             if (pendingEvents <= 0 && activeBlitzes <= 0)
             {

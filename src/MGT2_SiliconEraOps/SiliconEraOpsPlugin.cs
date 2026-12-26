@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "2.0.0")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "2.2.0")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -58,6 +58,9 @@ namespace Mgt2SiliconEraOps
             const BindingFlags bf = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             const BindingFlags sbf = BindingFlags.Static | BindingFlags.NonPublic;
             int patched = 0;
+            patched += ParentAcquisitionGuard.Install(_harmony);
+            LaunchCalendar.Install(_harmony);
+            patched += LicensedIp.Install(_harmony);
 
             patched += PatchPost(typeof(mainScript).GetMethod("WochenUpdates", bf), "Postfix_WochenUpdates", sbf);
             patched += PatchHooks(typeof(mainScript).GetMethod("UpdateBankWarning", bf), "Prefix_UpdateBankWarning", null, null, sbf);
@@ -176,7 +179,7 @@ namespace Mgt2SiliconEraOps
             }
             else if (NativeOpsHubWindow.IsOpen && Input.GetKeyDown(KeyCode.Escape))
             {
-                NativeOpsHubWindow.Close();
+                NativeOpsHubWindow.HandleEscape();
                 NotifyEscapeConsumed();
             }
 
@@ -215,6 +218,8 @@ namespace Mgt2SiliconEraOps
             _cachedMain = __instance;
             try { PlatformBridge.Tick(__instance); }
             catch (Exception ex) { Log.LogWarning("Store & creators: " + ex.Message); }
+            try { LicensedIp.TickWeekly(__instance); }
+            catch (Exception ex) { Log.LogWarning("Licensed IP weekly update: " + ex.Message); }
             try { SubsidiaryOpsEngine.TickWeekly(__instance); }
             catch (Exception ex) { Log.LogWarning("SubsidiaryOps TickWeekly: " + ex.Message); }
             try { CrowdfundingEngine.TickWeekly(__instance); }
@@ -238,6 +243,11 @@ namespace Mgt2SiliconEraOps
         private static bool Prefix_CreateNewGame2(publisherScript __instance, bool forceContractGame, bool newTryForTochterfirma,
             ref gameScript __result)
         {
+            if (LicensedIp.HandleStudioSchedule(__instance, forceContractGame, newTryForTochterfirma))
+            {
+                __result = null;
+                return false;
+            }
             if (__instance == null || !CoDevSupportEngine.Enabled(__instance.mS_) ||
                 !CoDevSupportEngine.IsAssigned(__instance) || !__instance.IsMyTochterfirma())
                 return true;
@@ -308,16 +318,27 @@ namespace Mgt2SiliconEraOps
 
         private static void Postfix_GameSetOnMarket(gameScript __instance, bool __state)
         {
+            if (LaunchCalendar.Waiting(__instance))
+            {
+                if (__state && __instance.isOnMarket) LaunchCalendar.Remember(__instance);
+                return;
+            }
+            DispatchRelease(__instance, __state, false);
+        }
+
+        internal static void DispatchRelease(gameScript __instance, bool __state, bool firstSellingWeek)
+        {
             try { CrowdfundingEngine.EvaluateOnLaunch(__instance); }
             catch (Exception ex) { Log.LogWarning("Crowdfunding EvaluateOnLaunch: " + ex.Message); }
             if (!__state) return;
             if (__instance != null && __instance.isOnMarket && CanMutate(__instance.mS_))
             {
-                DigitalStorefront.OnLaunch(__instance);
+                DigitalStorefront.OnLaunch(__instance, firstSellingWeek);
                 CreatorEcosystem.OnRelease(__instance);
             }
             try { StrategicEquityEngine.ApplyLaunch(__instance); }
             catch (Exception ex) { Log.LogWarning("Strategic equity launch: " + ex.Message); }
+            LicensedIp.OnRelease(__instance);
             try { ParentAffiliationEngine.OnRelease(__instance); }
             catch (Exception ex) { Log.LogWarning("Parent affiliation launch: " + ex.Message); }
         }
@@ -333,6 +354,8 @@ namespace Mgt2SiliconEraOps
             __state = default(SaleRecord);
             if (__instance == null || !__instance.isOnMarket || __instance.inDevelopment ||
                 !CanMutate(__instance.mS_) || __instance.developerID != __instance.mS_.myID) return;
+            // Covers saves where another mod advanced the countdown to zero between sales.
+            if (__instance.releaseDate <= 0) LaunchCalendar.FirstSale(__instance);
             __state.Own = true;
             __state.Sold = __instance.sellsTotalOnline;
             __state.Hype = __instance.hype;
@@ -354,7 +377,11 @@ namespace Mgt2SiliconEraOps
         {
             try
             {
-                if (CanMutate(___mS_)) OpsState.LoadSlot(i);
+                if (CanMutate(___mS_))
+                {
+                    OpsState.LoadSlot(i);
+                    LicensedIp.ReconcileLoad(___mS_);
+                }
                 else OpsState.Reset();
                 NativePlatformAndStreamWindow.Cleanup();
                 NativeOpsHubWindow.ResetSceneUi();

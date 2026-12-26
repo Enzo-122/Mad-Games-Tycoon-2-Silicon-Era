@@ -19,6 +19,8 @@ namespace Mgt2SiliconEraWorld
             bool usesHan = language.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ||
                 language.StartsWith("ja", StringComparison.OrdinalIgnoreCase);
             if (string.IsNullOrEmpty(localized) || (!usesHan && HasHan(localized))) localized = english;
+            // UI callers sometimes select a localized format before supplying values.
+            if (args == null || args.Length == 0) return localized;
             try { return string.Format(CultureInfo.CurrentCulture, localized, args); }
             catch (FormatException) { return string.Format(CultureInfo.CurrentCulture, english, args); }
         }
@@ -144,6 +146,7 @@ namespace Mgt2SiliconEraWorld
             result.Add("creator.direct", new Article { Title = "工作室直面会 · {0}", EnglishTitle = "Studio Direct · {0}", Perspectives = new[] { "发布会看完了，下一步该把试玩版放出来了吧？", "Great reveal. Can we have a playable demo now?", "{0} 刚亮出 {1}。我明明来挑毛病，怎么又开始盼开盘了？", "{0} just showed {1}. I came to nitpick. Why am I counting down to the opening bell?" } });
             result.Add("creator.invest", new Article { Title = "创作者合作升至 {0} 级", EnglishTitle = "Creator partnership reaches level {0}", Perspectives = new[] { "希望小主播也有机会试到新作。", "Hope the smaller channels get early access too.", "{0} 把直播合作升到 {1} 级。会员分成快点到账，我先把计算器拿出来！", "{0} took streaming to level {1}. Bring on that membership money. I’ve got my calculator ready!" } });
             AddCommunityArticles(result);
+            AddCommerceArticles(result);
             return result;
         }
 

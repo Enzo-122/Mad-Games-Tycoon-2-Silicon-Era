@@ -204,6 +204,7 @@ namespace Mgt2SiliconEraOps
             if (!EnsureThemeReady()) return;
             if (_root == null) BuildWindow();
             _activeTab = Mathf.Clamp(tabIdx, 0, TabNames.Length - 1);
+            ResetLicensedIpPage();
             ResetConfirmation();
             ScrollToStart();
             _noticeText = "";
@@ -227,6 +228,7 @@ namespace Mgt2SiliconEraOps
             ResetConfirmation();
             _equitySearch = "";
             _equityPage = 0;
+            ResetLicensedIpPage();
             if (_root != null) _root.SetActive(false);
         }
 
@@ -277,6 +279,7 @@ namespace Mgt2SiliconEraOps
                 key = key * 31 + (_equitySearch == null ? 0 : _equitySearch.GetHashCode());
                 key = key * 31 + OpsState.Shareholders.Count;
                 if (_activeTab == 3) key = key * 31 + ParentStructureKey();
+                if (_activeTab == 0) key = key * 31 + LicensedIpStructureKey();
                 return key;
             }
         }
@@ -298,7 +301,7 @@ namespace Mgt2SiliconEraOps
                 key = key * 31 + OpsState.ActivityLog.Count;
                 if (OpsState.ActivityLog.Count > 0) key = key * 31 + OpsState.ActivityLog[0].GetHashCode();
                 if (_activeTab == 3) key = key * 31 + ParentDisplayKey(main);
-                if (_activeTab == 0) key = key * 31 + CoDevSupportEngine.GetDisplayKey(main);
+                if (_activeTab == 0) key = (key * 31 + CoDevSupportEngine.GetDisplayKey(main)) * 31 + LicensedIpDisplayKey(main);
                 else if (_activeTab == 1)
                 {
                     var game = CrowdfundingEngine.FindGameById(main, _selectedGameId);
@@ -442,7 +445,8 @@ namespace Mgt2SiliconEraOps
                     return;
                 }
 
-                if (_activeTab == 0) BuildSubsidiaryTab(mS);
+                if (_activeTab == 0 && _licenseStage >= 0) BuildLicensedIpPage(mS);
+                else if (_activeTab == 0) BuildSubsidiaryTab(mS);
                 else if (_activeTab == 1) BuildCrowdfundingTab(mS);
                 else if (_activeTab == 2) BuildEquityTab(mS);
                 else BuildParentTab(mS);
@@ -461,6 +465,7 @@ namespace Mgt2SiliconEraOps
         // =====================================================================
         private static void BuildSubsidiaryTab(mainScript mS)
         {
+            AddLicensedIpEntry(mS);
             CoDevStatus cd = SubsidiaryOpsEngine.GetCoDevStatus(mS);
             string coDevLine;
             bool editable = CoDevSupportEngine.Enabled(mS);
@@ -860,6 +865,7 @@ namespace Mgt2SiliconEraOps
                 bool canStart = SiliconEraOpsPlugin.CanMutate(mS) && SiliconEraOpsPlugin.CfgEnableCrowdfunding.Value;
                 string terms = mS.multiplayer || mS.mpLobbyOpen ? T("联机模式为只读。")
                     : T("筹备与平台宣传费（4%）：") + Money(mS, risk.CampaignSetupCost) + "   ·   " + T("周期：4 周");
+                if (PlatformBridge.FundingConversion(mS) < 1d) terms += "   ·   " + T("抢先体验失信 −50%");
                 CreateText(cfgCard.transform, terms, 12, FontStyle.Normal, ColMuted, TextAnchor.MiddleLeft,
                     new Vector2(0f, 0f), new Vector2(0.65f, 0f), new Vector2(12f, 10f), new Vector2(0f, 42f));
 

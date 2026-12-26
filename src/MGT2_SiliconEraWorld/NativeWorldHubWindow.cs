@@ -193,6 +193,7 @@ namespace Mgt2SiliconEraWorld
             NativeOptimizationWindow.Close();
             NextGenResearchWindow.Close();
             if (_root == null) BuildWindow();
+            ResetSnipeChoice();
             _activeTab = tabIdx;
             _contextReviewGameId = reviewId;
             _storyShowChronicle = history;
@@ -228,6 +229,8 @@ namespace Mgt2SiliconEraWorld
             _tabImgs=null;_tabLbls=null;_workbenchButton=null;
             _bound = false;
             ResetFilmUi();
+            _leadId = -1;
+            ResetSnipeChoice();
             _communityFilter = 0;
             _expandedThread = null;
             _selectedIpGameId = -1;
@@ -244,6 +247,9 @@ namespace Mgt2SiliconEraWorld
         // Only rebuild visible cards when their data changes. UI actions refresh immediately.
         private static long _displayKey, _structureKey;
         private static CommunityPost _expandedThread;
+        private static CommunityPost _originalThread;
+        private static string _threadNotice;
+        private static string _threadNoticeLanguage;
         private static bool _bound;
         private static long ReadStructureKey()
         {
@@ -254,6 +260,8 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + (_focusedPage ? 1 : 0);
                 key = key * 31 + _contextReviewGameId;
                 key = key * 31 + _communityFilter;
+                if (_activeTab == 0 && _communityFilter == 3)
+                    key = key * 311 + _onlinePage * 3 + _onlineType;
                 if (_activeTab == 0)
                 {
                     key = key * 31 + (_showWorldContextPreview ? 1 : 0);
@@ -261,11 +269,15 @@ namespace Mgt2SiliconEraWorld
                     key = key * 31 + WorldState.Feed.Count;
                     key = key * 31 + WorldState.AiReviews.Count;
                     key = key * 31 + (_expandedThread == null ? 0 : _expandedThread.GetHashCode());
+                    key = key * 31 + (_originalThread == null ? 0 : _originalThread.GetHashCode());
                     key = key * 31 + (_expandedThread == null ? 0 : _expandedThread.Replies.Count);
                     for (int i = 0; i < WorldState.Feed.Count; i++)
                     {
                         var p = WorldState.Feed[i];
                         if (p == null) continue;
+                        // Equal-length feeds can replace a visible thread without changing its type.
+                        // The pooled action must then bind to the new post, not the previous object.
+                        key = key * 31 + p.GetHashCode();
                         key = key * 31 + (int)p.Kind;
                         key = key * 31 + (p.Replies.Count > 0 ? 1 : 0);
                         key = key * 31 + (p.ActionGameId >= 0 ? 1 : 0);
@@ -279,6 +291,9 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + WorldState.IpDeals.Count;
                 key = key * 31 + WorldState.Patents.Count;
                 key = key * 31 + FilmUiStructureKey();
+                if (_activeTab == 2) key = key * 31 + SnipeKey(SiliconEraWorldPlugin.GetMainCached(), false);
+                if (_activeTab == 3) key = key * 31 + CopycatUi.LegalCount;
+                if (_activeTab == 5) key = key * 31 + EarlyAccessStructureKey(SiliconEraWorldPlugin.GetMainCached());
                 return key;
             }
         }
@@ -295,6 +310,7 @@ namespace Mgt2SiliconEraWorld
             {
                 long key = (main.year * 13L + main.month) * 6L + main.week;
                 key = key * 31 + (_noticeText ?? "").GetHashCode();
+                key = key * 31 + (_threadNotice ?? "").GetHashCode();
                 key = key * 31 + FilmAdaptationEngine.Revision;
                 key = key * 31 + (main.multiplayer || main.mpLobbyOpen ? 1 : 0);
                 key = key * 31 + WorldState.NextId;
@@ -304,6 +320,9 @@ namespace Mgt2SiliconEraWorld
                 key = key * 31 + AiReviewEngine.ActiveContinueCount;
                 key = key * 31 + WorldState.Feed.Count;
                 key = key * 31 + OpinionEngine.Revision;
+                if (_activeTab == 2) key = key * 31 + SnipeKey(main,true);
+                if (_activeTab == 3) key = key * 31 + CopycatUi.LegalKey(main);
+                if (_activeTab == 5) key = key * 31 + EarlyAccessDisplayKey(main);
                 if (_expandedThread != null) key = key * 31 + _expandedThread.Replies.Count;
                 if (AiReviewEngine.LastStatusMessage != null) key = key * 31 + AiReviewEngine.LastStatusMessage.GetHashCode();
                 return key;
@@ -365,19 +384,25 @@ namespace Mgt2SiliconEraWorld
                 new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-78f, -14f), new Vector2(-12f, 14f),
                 delegate { Close(); });
 
-            // 5 Tabs (12 + 5*172 + 4*9 = 908 of 920px -> exact symmetry)
+            // Keep the same 920-unit frame and two 12-unit margins.
             var tabBar = CreateBox(_root.transform, "TabBar", ColSubtle, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -88f), new Vector2(0f, -46f));
-            string[] titles = new string[] { "社区与媒体热评", "专利、引擎与评奖", "行业宿敌与狙击", "动态事件中心", "剧情设定工坊" };
-            _tabImgs = new Image[5];
-            _tabLbls = new Text[5];
-            float tw = 172f;
-            for (int i = 0; i < 5; i++)
+            string[] titles = new string[] { "社区与媒体热评", "专利、引擎与评奖", "行业宿敌与狙击", "动态事件中心", "剧情设定工坊", "抢先体验" };
+            _tabImgs = new Image[titles.Length];
+            _tabLbls = new Text[titles.Length];
+            float tw = (896f - 9f * (titles.Length - 1)) / titles.Length;
+            for (int i = 0; i < titles.Length; i++)
             {
                 int idx = i;
                 var b = CreateButton(tabBar.transform, titles[i], ColBtn, ColDark, 13,
                     new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
                     new Vector2(12f + i * (tw + 9f), -20f), new Vector2(12f + i * (tw + 9f) + tw, 20f),
-                    delegate { _activeTab = idx; _noticeText = ""; RefreshUi(); });
+                    delegate {
+                        ResetSnipeChoice();
+                        _activeTab = idx; _noticeText = ""; RefreshUi();
+                        var viewport = _contentArea.GetComponentInParent<ScrollRect>();
+                        if (viewport) { viewport.StopMovement(); viewport.verticalNormalizedPosition = 1f; }
+                        _contentArea.anchoredPosition=Vector2.zero;
+                    });
                 _tabImgs[i] = b.GetComponent<Image>();
                 _tabLbls[i] = b.GetComponentInChildren<Text>();
             }
@@ -432,7 +457,7 @@ namespace Mgt2SiliconEraWorld
             _displayKey = ReadDisplayKey();
             if (_root == null || _contentArea == null) return;
 
-            int pending = WorldState.CountPendingEvents();
+            int pending = WorldState.CountPendingEvents() + CopycatUi.LegalCount;
             int blitzes = WorldState.CountActiveBlitzes();
             string[] titles = new string[]
             {
@@ -440,9 +465,10 @@ namespace Mgt2SiliconEraWorld
                 "专利、引擎与评奖",
                 blitzes > 0 ? ("行业宿敌与狙击 (" + blitzes + ")") : "行业宿敌与狙击",
                 pending > 0 ? ("动态事件中心 (" + pending + ")") : "动态事件中心",
-                WorldState.Stories.Count > 0 ? ("剧情设定工坊 (" + WorldState.Stories.Count + ")") : "剧情设定工坊"
+                WorldState.Stories.Count > 0 ? ("剧情设定工坊 (" + WorldState.Stories.Count + ")") : "剧情设定工坊",
+                Commerce.T("抢先体验","Early Access")
             };
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < titles.Length; i++)
             {
                 bool sel = (i == _activeTab);
                 bool alertTab = (i == 3 && pending > 0) || (i == 2 && blitzes > 0);
@@ -467,11 +493,15 @@ namespace Mgt2SiliconEraWorld
                 else if (_activeTab == 1) BuildPatentsAndIpTab(mS);
                 else if (_activeTab == 2) BuildRivalsTab(mS);
                 else if (_activeTab == 3) BuildEventsTab(mS);
+                else if (_activeTab == 5) BuildEarlyAccessTab(mS);
                 else BuildStoryWorkshopTab(mS);
 
-                _statusBanner.text = string.IsNullOrEmpty(_noticeText)
-                    ? "快捷键：Ctrl+Shift+W 行业生态中心 · Ctrl+Shift+G 剧情设定工坊 · Esc 关闭"
-                    : _noticeText;
+                string notice = _activeTab == 0 && !string.IsNullOrEmpty(_threadNotice) && _threadNoticeLanguage == AiReviewEngine.DetectActiveLang()
+                    ? _threadNotice : _noticeText;
+                _statusBanner.text = string.IsNullOrEmpty(notice)
+                    ? OpinionEngine.CommunityCopy("快捷键：Ctrl+Shift+W 行业生态中心 · Ctrl+Shift+G 剧情设定工坊 · Esc 关闭",
+                        "Ctrl+Shift+W World Hub · Ctrl+Shift+G Story Workshop · Esc Close")
+                    : notice;
             }
             _structureKey=ReadStructureKey();
             _displayKey=ReadDisplayKey();
@@ -485,6 +515,7 @@ namespace Mgt2SiliconEraWorld
         {
             if (_contextReviewGameId >= 0) { BuildDossiers(mS); return; }
             BuildOpinionBar(mS);
+            if (_communityFilter == 3) { BuildOnlineMarket(mS); return; }
             // Put the latest opinions in view immediately. A long review must never
             // push the active filter or a freshly generated bulletin off screen.
             if (_communityFilter == 2) { BuildPostList(0, int.MaxValue); return; }
@@ -512,14 +543,18 @@ namespace Mgt2SiliconEraWorld
                 CreateButton(card.transform, NativeOptimizationWindow.TranslateForBridge(labels[i]),
                     _communityFilter == i ? ColBtnActive : ColBtn, _communityFilter == i ? Color.white : ColDark, 12,
                     Vector2.zero, Vector2.zero, new Vector2(12f + i * 148f, 38f), new Vector2(152f + i * 148f, 66f),
-                    delegate { _communityFilter = filter; _noticeText = ""; RefreshUi(); });
+                    delegate { _communityFilter = filter; _noticeText = ""; SetThreadNotice(null); RefreshUi(); });
             }
+            CreateButton(card.transform, OnlineLabel("NPC 网游活跃榜","NPC online chart"),
+                _communityFilter == 3 ? ColBtnActive : ColBtn, _communityFilter == 3 ? Color.white : ColDark,
+                12,Vector2.zero,Vector2.zero,new Vector2(456f,38f),new Vector2(654f,66f),OpenOnlineMarket);
             var brief = CreateButton(card.transform, NativeOptimizationWindow.TranslateForBridge("生成当前局势舆论速报"),
                 ColBtnGreen, Color.white, 12, new Vector2(1f, 0f), new Vector2(1f, 0f),
                 new Vector2(-338f, 6f), new Vector2(-12f, 34f), delegate
                 {
                     string msg;
                     OpinionEngine.GenerateBriefing(mS, out msg);
+                    SetThreadNotice(null);
                     _noticeText = msg;
                     RefreshUi();
                 });
@@ -528,12 +563,25 @@ namespace Mgt2SiliconEraWorld
                 Vector2.zero, Vector2.zero, new Vector2(12f, 6f), new Vector2(192f, 34f), ForbesRankingWindow.Open);
         }
 
+        internal static void ClearCommunitySession()
+        {
+            _expandedThread = null;
+            _originalThread = null;
+            _threadNotice = null;
+            _threadNoticeLanguage = null;
+            _noticeText = "";
+        }
+
         internal static void OnThreadContinued(CommunityPost post)
         {
-            if (post == null) return;
+            if (_expandedThread != post) _originalThread = null;
             _expandedThread = post;
-            _noticeText = OpinionEngine.CommunityText("AI 已完成继续盖楼并展开最新回复！");
-            if (IsOpen && _activeTab == 0) RefreshUi();
+        }
+
+        internal static void SetThreadNotice(string notice)
+        {
+            _threadNotice = notice;
+            _threadNoticeLanguage = AiReviewEngine.DetectActiveLang();
         }
 
         private static void ConfigureMultilineText(Text t)
@@ -560,34 +608,40 @@ namespace Mgt2SiliconEraWorld
             if (CommunityPromptStore.HasLegacyStylePatch)
             {
                 AddInfoCard(
-                    "检测到旧版独立补丁 MGT2_WorldCommunityStyle.dll：v2.0.4 已原生整合 9 人格玩家社区、暴躁散户股吧、20 楼继续盖楼与可热改提示词（BepInEx/config/SiliconEra_LLM_*.txt），请删除该旧 DLL 避免重复挂载或 F10 快捷键冲突。",
+                    OpinionEngine.CommunityCopy("检测到旧版 MGT2_WorldCommunityStyle.dll，请移除该文件以避免重复挂载和 F10 快捷键冲突。",
+                        "Legacy MGT2_WorldCommunityStyle.dll detected. Remove it to avoid duplicate hooks and F10 shortcut conflicts."),
                     ColWarnBg, ColWarnText, 56f);
             }
 
             // v1.2.0 AI Deep Press & Living World Bridge Control Panel
             bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled.Value;
             string llmMode = llmOn
-                ? ("实时 AI 时代评委已开启（模型：" + SiliconEraWorldPlugin.CfgLlmModel.Value + " · 并发上限 " + AiReviewEngine.MaxConcurrentRequests + " · 可热改 BepInEx/config/SiliconEra_LLM_*.txt）")
-                : "世界感知离线三媒体模式运行中（按 F1 → Silicon Era Living World 填 DeepSeek / OpenAI / 本地 Ollama 即可开启实时 AI 与继续盖楼）";
+                ? OpinionEngine.CommunityCopy("实时 AI 已开启 · 模型 {0} · 并发上限 {1} · 提示词 BepInEx/config/SiliconEra_LLM_*.txt",
+                    "Live AI · Model {0} · Concurrent requests {1} · Prompts BepInEx/config/SiliconEra_LLM_*.txt",
+                    SiliconEraWorldPlugin.CfgLlmModel.Value, AiReviewEngine.MaxConcurrentRequests)
+                : OpinionEngine.CommunityCopy("当前使用离线评测。按 F1 → Silicon Era Living World 可设置实时 AI。",
+                    "Offline reviews are active. To set up live AI, open F1 → Silicon Era Living World.");
             string statusLine = !string.IsNullOrEmpty(AiReviewEngine.LastStatusMessage)
-                ? ("\n状态：" + AiReviewEngine.LastStatusMessage)
-                : "\n提示：世界上下文桥接、时代评测与多元社区人设整合自 shiqian114 原型，亦原生兼容外部 AI_GameDesc。";
+                ? "\n" + AiReviewEngine.LastStatusMessage : "";
 
             var ctrlCard = CreateLayoutCard(ColInfoBg, 94f);
             CreateText(ctrlCard.transform, llmMode + statusLine, 12, FontStyle.Normal, ColInfoText, TextAnchor.UpperLeft,
                 new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -54f), new Vector2(-12f, -6f));
 
-            CreateButton(ctrlCard.transform, "为最新发售游戏生成深度评测", ColBtnGreen, Color.white, 12,
+            CreateButton(ctrlCard.transform, OpinionEngine.CommunityCopy("为最新发售游戏生成深度评测", "Review latest release"), ColBtnGreen, Color.white, 12,
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(12f, 8f), new Vector2(280f, 36f),
                 delegate
                 {
                     string msg;
                     AiReviewEngine.GenerateReviewForLatestPlayerGame(mS, out msg);
+                    SetThreadNotice(null);
                     _noticeText = msg;
                     RefreshUi();
                 });
 
-            CreateButton(ctrlCard.transform, _showWorldContextPreview ? "隐藏世界上下文预览" : "预览注入 AI 的行业世界状态",
+            CreateButton(ctrlCard.transform, _showWorldContextPreview
+                ? OpinionEngine.CommunityCopy("隐藏世界上下文预览", "Hide world context")
+                : OpinionEngine.CommunityCopy("预览注入 AI 的行业世界状态", "Preview AI world context"),
                 _showWorldContextPreview ? ColBtnWarn : ColBtnActive, Color.white, 12,
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(290f, 8f), new Vector2(560f, 36f),
                 delegate
@@ -596,14 +650,18 @@ namespace Mgt2SiliconEraWorld
                     RefreshUi();
                 });
 
-            CreateButton(ctrlCard.transform, AiReviewEngine.IsBusy ? "AI 请求中…" : "测试 AI 接口连通性",
+            CreateButton(ctrlCard.transform, AiReviewEngine.IsBusy
+                ? OpinionEngine.CommunityCopy("AI 请求中…", "AI working…")
+                : OpinionEngine.CommunityCopy("测试 AI 接口连通性", "Test AI connection"),
                 llmOn ? ColBtnActive : ColSubtle, llmOn ? Color.white : ColMuted, 12,
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(570f, 8f), new Vector2(868f, 36f),
                 delegate
                 {
+                    SetThreadNotice(null);
                     if (!llmOn)
                     {
-                        _noticeText = "请先按 F1 → Silicon Era Living World 开启 EnableLiveLlmReviews 并填入 API Key 或本地 Ollama 地址。";
+                        _noticeText = OpinionEngine.CommunityCopy("请先按 F1 → Silicon Era Living World 开启 EnableLiveLlmReviews 并填入 API Key 或本地 Ollama 地址。",
+                            "Open F1 → Silicon Era Living World to enable EnableLiveLlmReviews and set an API key or local Ollama address.");
                     }
                     else
                     {
@@ -704,19 +762,23 @@ namespace Mgt2SiliconEraWorld
                 if (matching++ < skip) continue;
                 if (shown++ == 0 && skip == 0)
                     AddSectionTitle(_communityFilter == 2 ? NativeOptimizationWindow.TranslateForBridge("股吧热议") :
-                        "实时社区热帖与大厂舆论动态");
+                        OpinionEngine.CommunityCopy("实时社区热帖与大厂舆论动态", "Community and industry discussions"));
                 Color bg = post.Sentiment > 0 ? ColGoodBg : (post.Sentiment < 0 ? ColBadBg : ColCard);
                 Color titleColor = post.Sentiment > 0 ? ColGoodText : (post.Sentiment < 0 ? ColBadText : ColDark);
                 var card = CreateLayoutCard(bg, 94f);
-                string meta = string.Format("[{0}Y W{1}] {2}{3}   ·   点赞 {4:N0}",
+                string meta = OpinionEngine.CommunityCopy("[{0}Y W{1}] {2}{3}   ·   点赞 {4:N0}",
+                    "[{0}Y W{1}] {2}{3}   ·   {4:N0} likes",
                     post.Year, post.Week, OpinionEngine.PostAuthor(post), post.FromLlm ? " [LLM]" : "", post.Upvotes);
                 CreateText(card.transform, meta, 11, FontStyle.Bold, ColMuted, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), Vector2.one, new Vector2(12f, -24f), new Vector2(-12f, -4f));
                 OpinionEngine.PopulateReplies(post);
                 string tag = OpinionEngine.CommunityText(post.TopicTag);
-                string heading = (string.IsNullOrEmpty(tag) ? "" : "[" + tag + "] ") + OpinionEngine.PostTitle(post);
+                bool original = _expandedThread == post && _originalThread == post;
+                string heading = (string.IsNullOrEmpty(tag) ? "" : "[" + tag + "] ") +
+                    (original ? post.Title : OpinionEngine.PostTitle(post));
                 float bottom = FlowText(card.transform, heading, 14, FontStyle.Bold, titleColor, 24f);
-                bottom = FlowText(card.transform, OpinionEngine.PostBody(post), 13, FontStyle.Normal, ColDark, bottom + 2f);
+                bottom = FlowText(card.transform, original ? post.Body : OpinionEngine.PostBody(post),
+                    13, FontStyle.Normal, ColDark, bottom + 2f);
                 if (post.Replies.Count != 0)
                     bottom = BuildThreadDetails(card.transform, post, bottom + 5f, SiliconEraWorldPlugin.GetMainCached());
                 var le = card.GetComponent<LayoutElement>();
@@ -729,18 +791,25 @@ namespace Mgt2SiliconEraWorld
 
         private static float BuildThreadDetails(Transform parent, CommunityPost post, float top, mainScript main)
         {
-            var replies = OpinionEngine.VisibleReplies(post);
+            var localized = OpinionEngine.VisibleReplies(post);
             bool expanded = _expandedThread == post;
-            string toggle = OpinionEngine.CommunityText(expanded ? "收起热评楼层（{0}）" : "展开热评楼层（{0}）");
+            bool original = expanded && _originalThread == post;
+            int total = post.Replies.Count;
+            bool differs = localized.Count != total || (post.FromLlm && !OpinionEngine.GeneratedLanguageMatches(post));
+            string count = total.ToString();
+            if (differs && !original)
+                count = OpinionEngine.CommunityCopy("{0}/{1}", "{0}/{1}", localized.Count, total);
+            string toggle = expanded ? OpinionEngine.CommunityCopy("收起热评楼层（{0}）", "Hide replies ({0})", count)
+                : OpinionEngine.CommunityCopy("展开热评楼层（{0}）", "Show replies ({0})", count);
             bool allowed;
             string action = CommunityLifecycle.ActionLabel(main, post, out allowed);
             bool canContinueKind = post.Kind == PostKind.CommunityThread || post.Kind == PostKind.InvestorForum;
             bool hasAction = action != null;
 
             float toggleRight = hasAction ? 0.32f : (canContinueKind ? 0.50f : 0.42f);
-            CreateButton(parent, string.Format(toggle, replies.Count), ColBtn, ColDark, 12,
+            CreateButton(parent, toggle, ColBtn, ColDark, 12,
                 new Vector2(0f, 1f), new Vector2(toggleRight, 1f), new Vector2(12f, -top - 26f), new Vector2(-4f, -top),
-                delegate { _expandedThread = expanded ? null : post; RefreshUi(); });
+                delegate { _expandedThread = expanded ? null : post; _originalThread = null; RefreshUi(); });
 
             if (hasAction)
             {
@@ -762,8 +831,9 @@ namespace Mgt2SiliconEraWorld
                 bool capped = post.Replies.Count >= OpinionEngine.MaxThreadReplies;
                 bool llmOn = SiliconEraWorldPlugin.CfgLlmEnabled != null && SiliconEraWorldPlugin.CfgLlmEnabled.Value;
                 string contLabel = continuing
-                    ? OpinionEngine.CommunityText("AI 盖楼中…")
-                    : (capped ? OpinionEngine.CommunityText("已满 20 楼") : OpinionEngine.CommunityText("继续盖楼 (LLM)"));
+                    ? OpinionEngine.CommunityCopy("AI 盖楼中…", "Replies pending…")
+                    : (capped ? OpinionEngine.CommunityCopy("已满 20 楼", "20-reply limit") :
+                        OpinionEngine.CommunityCopy("继续盖楼 (LLM)", "Add AI replies"));
                 Color contBg = continuing ? ColBtnWarn : (capped ? ColSubtle : (llmOn ? ColBtnActive : ColBtn));
                 Color contFg = (continuing || (llmOn && !capped)) ? Color.white : ColMuted;
                 var contBtn = CreateButton(parent, contLabel, contBg, contFg, 12,
@@ -772,7 +842,7 @@ namespace Mgt2SiliconEraWorld
                     {
                         string msg;
                         AiReviewEngine.QueueContinueThread(main, post, out msg);
-                        _noticeText = msg;
+                        SetThreadNotice(msg);
                         RefreshUi();
                     });
                 contBtn.interactable = !continuing && !capped && OpinionEngine.CanWrite(main);
@@ -780,15 +850,30 @@ namespace Mgt2SiliconEraWorld
 
             top += 30f;
             if (!expanded) return top;
+            if (differs || original)
+            {
+                string mode = original ? OpinionEngine.CommunityCopy("返回本地化预览", "Back to localized preview")
+                    : OpinionEngine.CommunityCopy("查看原帖（{0} 楼）", "View original thread ({0} replies)", total);
+                CreateButton(parent, mode, ColBtn, ColDark, 12,
+                    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -top - 26f), new Vector2(-12f, -top),
+                    delegate { _originalThread = original ? null : post; RefreshUi(); });
+                top += 30f;
+                if (!original)
+                    top = FlowText(parent, OpinionEngine.CommunityCopy("本地化预览 · 显示 {0} / {1} 楼",
+                        "Localized preview · {0} of {1} replies", localized.Count, total), 12, FontStyle.Normal, ColMuted, top);
+            }
+            var replies = original ? post.Replies : localized;
             for (int i = 0; i < replies.Count; i++)
             {
                 CommunityReply r = replies[i];
                 Color color = r.Sentiment > 0 ? ColGoodText : r.Sentiment < 0 ? ColBadText : ColDark;
-                string identity = "#" + (i + 1) + "  " + r.Author + "  ·  " +
-                    OpinionEngine.CommunityText(r.Role) + "  ·  " + string.Format(OpinionEngine.CommunityText("赞 {0:N0}"), r.Likes);
+                int originalIndex = post.Replies.IndexOf(r);
+                string floor = !differs || original || originalIndex >= 0 ? "#" + (originalIndex >= 0 ? originalIndex + 1 : i + 1) + "  " : "";
+                string identity = floor + r.Author + "  ·  " +
+                    (original ? r.Role : OpinionEngine.CommunityText(r.Role)) + "  ·  " +
+                    OpinionEngine.CommunityCopy("赞 {0:N0}", "{0:N0} likes", r.Likes);
                 top = FlowText(parent, identity, 12, FontStyle.Bold, color, top + 3f);
-                string body = post.FromLlm && post.OpinionLanguage == AiReviewEngine.DetectActiveLang() && r.Role != "工作室官方"
-                    ? r.Body : OpinionEngine.CommunityText(r.Body);
+                string body = original || r.Role != "工作室官方" ? r.Body : OpinionEngine.CommunityText(r.Body);
                 top = FlowText(parent, body, 12, FontStyle.Normal, ColDark, top);
             }
             return top;
@@ -1017,7 +1102,9 @@ namespace Mgt2SiliconEraWorld
             var list = new List<RivalProfile>(WorldState.Rivals.Values);
             list.Sort(delegate(RivalProfile a, RivalProfile b) { return Math.Abs(b.Relation).CompareTo(Math.Abs(a.Relation)); });
 
-            int show = Math.Min(list.Count, 16);
+            var targets = new Dictionary<int,gameScript>();
+            var lead = BuildSnipeLeads(mS,targets);
+            int show = list.Count;
             for (int i = 0; i < show; i++)
             {
                 var r = list[i];
@@ -1048,6 +1135,7 @@ namespace Mgt2SiliconEraWorld
                         _noticeText = LivingWorldAndAiEngine.SendDiplomaticAction(mS, capR, false);
                         RefreshUi();
                     });
+                BuildSnipeOffer(mS,r,lead,targets);
             }
         }
 
@@ -1056,10 +1144,12 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         private static void BuildEventsTab(mainScript mS)
         {
+            BuildCopycatLegal(mS);
             AddInfoCard("动态行业随机事件：每 9~15 周随机爆发行业风波（主播爆红、大厂挖角、反垄断听证、演示泄露、专利流氓、高管叫板等），你的每一个抉择都会影响口碑、资金与大厂关系。", ColCard, ColDark, 48f);
 
             if (WorldState.Events.Count == 0)
             {
+                if (CopycatUi.LegalCount > 0) return;
                 AddInfoCard("当前暂无行业突发事件（距离下一次行业风波约 " + Math.Max(1, WorldState.WeeksUntilNextEvent) + " 周）。", ColInfoBg, ColInfoText, 46f);
                 return;
             }

@@ -251,13 +251,13 @@ namespace Mgt2SiliconEraOps
             return true;
         }
 
-        internal static void OnLaunch(gameScript game)
+        internal static void OnLaunch(gameScript game, bool firstSellingWeek = false)
         {
             if (game == null || Level == 0 || !Exclusive || !IsOwnGame(game) || !game.isOnMarket ||
                 !game.digitalVersion || game.gameTyp == 2 || game.freeware || game.typ_addon ||
                 game.typ_mmoaddon || game.typ_addonStandalone || game.typ_budget ||
                 game.typ_bundle || game.typ_bundleAddon || PcFraction(game) == 0f) return;
-            int end = PlatformBridge.Week(game.mS_) + Math.Max(0, game.releaseDate) + LaunchDuration;
+            int end = PlatformBridge.Week(game.mS_) + LaunchDuration + (firstSellingWeek ? -1 : Math.Max(0, game.releaseDate));
             if (!ExclusiveLaunches.ContainsKey(game.myID)) ExclusiveLaunches.Add(game.myID, end);
         }
 

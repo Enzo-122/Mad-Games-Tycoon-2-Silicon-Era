@@ -25,6 +25,63 @@
 
 ## ✨ Highlights / 核心特色
 
+### v2.2.0 · 商战狙击、逆向借鉴与抢先体验 / Rival campaigns, reverse engineering and Early Access
+
+- 在「开发新游戏」中拆解 NPC 爆款。借鉴可以缩短工期，也会引发原创性质疑与版权纠纷。
+- 按 Ctrl+Shift+W 选「行业宿敌与狙击」发起档期竞争，或在「抢先体验」页提前售卖在研作品。持续更新赢得口碑，停更会触发退款并影响下一次众筹。
+- 新增操作仅限单机有限资金模式。F1 → Commerce 下可调整三个开关和抢先体验起始年份。
+
+Study rival hits in Develop a New Game, challenge a studio in Rivals & Sales Blitzes, or sell a work in progress through Early Access. Copyright claims, campaign backlash and refund demands carry real costs. Open the Industry Hub with Ctrl+Shift+W. New actions require limited funds in single-player. Configure them under F1 → Commerce.
+
+[完整更新说明 / Full notes](CHANGELOG.md)
+
+特别感谢 / Special thanks to NexusMods: shiqian114
+
+### v2.1.0 · 授权外传、网游活跃榜与社区热评 / Licensed spin-offs, NPC activity and forum replies
+
+中文
+
+• 按 Ctrl+Shift+S 进入「子公司主动运营」，选择已发售的自有根 IP 和一家空闲子公司。确认报价后，母公司一次支付研发费，子公司开发继承系列、题材和类型的外传。母公司可以同时开发同系列作品。每个 IP 同一时间只能有一项未上市的子公司授权项目。
+• 授权外传由子公司发行。销售分成按母公司 70%、子公司 30% 结算，零头跨次累计。普通子公司项目沿用原有规则。新项目和上市表现会进入社区讨论，已上市母公司的股价在首发阶段会小幅反映作品评分和实际分账。
+• 按 Ctrl+Shift+W 打开「社区与媒体热评」，选择「NPC 网游活跃榜」。可按 MMO 或 F2P 筛选，查看每款在营作品的周活跃估算与份额。合计包含玩家在营网游，按作品统计，同一玩家可重复计入。榜单不会给 NPC 凭空增加销量或收入。
+• 修正反垄断听证、专利诉讼、收购、联动、众筹、重启和改编等话题错用游戏购买评论的问题。热评区分事件进展与结果，AI 生成和续楼也会参考首帖。旧帖只替换能精确识别的默认回复，保留原点赞、后续回复和官方回应。
+
+安装与兼容
+
+需要 Steam 原版游戏。退出游戏，将本完整包解压到游戏根目录，允许覆盖同名文件。v2.0.5 玩家无需先装补丁或另开新档。建议更新前备份存档和 BepInEx/config 下的伴随数据。
+授权立项用于单机有限资金模式。联机仅房主生成本地只读榜单，客机不独立模拟。无需安装 LiveOps，兼容接口见 docs/LiveOps-NPC.md。
+
+感谢 shiqian114 提供授权立项建议、NPC 网游规模参考和社区热评反馈。
+
+English
+
+• Press Ctrl+Shift+S and open Subsidiary Operations. Pick a released original IP that you own, choose an available studio and confirm the development budget. The parent pays once. The subsidiary develops a spin-off with the original series, theme and genre. The parent can work on the same IP in parallel. Only one subsidiary license per IP may be pending release.
+• The subsidiary publishes the spin-off. The parent receives 70% of sales proceeds and the studio keeps 30%, with fractional amounts carried forward. Ordinary subsidiary projects keep their existing rules. New licenses and releases generate discussion. Reviews and actual receipts can modestly affect a listed parent's shares during the launch period.
+• Press Ctrl+Shift+W and select NPC online chart in the community tab. Filter by MMO or F2P to compare estimated weekly activity and market share. Totals include active player-run games and count activity per title. These estimates do not add sales or income.
+• Fixed off-topic forum replies about antitrust hearings, patent cases, takeovers, licensing, crowdfunding, revivals and adaptations. Replies distinguish announcements from outcomes. AI threads and follow-ups use the opening post as context. Only recognizable default replies in older threads are replaced. Likes, later comments and official responses are preserved.
+
+Installation and compatibility
+
+Requires the Steam base game. Exit the game, extract this full mod pack into the game folder and overwrite matching files. Existing v2.0.5 saves are supported. Back up saves and companion data under BepInEx/config before updating.
+New licenses require a single-player game with limited funds. In multiplayer the activity chart runs locally on the host only. LiveOps is optional. See docs/LiveOps-NPC.md for the integration API.
+
+Thanks to shiqian114 for the licensing proposal, NPC activity reference and forum feedback.
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+
+### v2.0.5 · 硬件、存档与社区稳定性热修 / Hardware, saves and community stability hotfix
+
+恢复 F11 硬件套件和保存钩子，修正 NPC 拆合股挂单、延期发售、AI 排名和社区续写。单机保存失败时尝试回滚整套槽位。存档管理器备份包含主档和附档，确认删除前也会先备份。
+
+Restores F11 and hardware persistence. Fixes NPC split orders, delayed launches, AI rankings and community replies. Single-player saves attempt a full rollback on failure. Save Browser includes companion files and backs up before deletion.
+
+退出游戏后先备份原存档目录及 BepInEx/config。完整包直接解压至游戏根目录，联机双方使用同版。首次保存建议另存新槽。若有旧版独立 MGT2_WorldCommunityStyle.dll，请移出插件目录，避免重复加载。
+
+存档管理器备份位于主档旁的 savegameN.sav.bak_时间戳 文件夹。还原前先退出游戏，将 profile 的内容放回原存档目录，config 中相应槽位的文件放回 BepInEx/config。MiyoStockMarket_Data.json 由多个槽位共用，覆盖会影响其他槽位，恢复前另存现有副本。旧版本没有写入且没有备份的记录无法还原。若保存提示恢复未完成，请关闭占用文件的程序，保留 .se-transaction 目录并重启游戏。
+
+Back up your profile and BepInEx/config before updating. Extract into the game folder and use the same version on all peers. Save to a new slot first. Remove the legacy standalone MGT2_WorldCommunityStyle.dll if present.
+
+Save Browser puts savegameN.sav.bak_timestamp beside the main save. With the game closed, restore profile to your save folder and the matching slot files from config to BepInEx/config. MiyoStockMarket_Data.json is shared across slots. Back up the current file before restoring it. If recovery is incomplete, close programs holding the files, leave .se-transaction in place and restart.
+
 ### v2.0.4 · 社区与股吧 AI 深度升级、解除节流卡顿与长文防截断 / Community & Stock Forum AI Overhaul
 
 原生整合 9 种玩家人格与暴躁散户股吧风格（离线 6 楼起评 + 实时 LLM 多样化评测），支持 `BepInEx/config/SiliconEra_LLM_Opinion_Prompt.txt` 与 `SiliconEra_LLM_Review_Prompt.txt` 热编辑提示词、帖子卡片内「继续盖楼 (LLM)」及 20 楼存档上限（不冲突 `F10`）；解除旧版 3 周硬节流与单并发 3 秒丢包（新增可配置 `OpinionCooldownWeeks` 默认 `0`、并发数默认 `3` 与后台排队队列），并根治社区长文截断、解析误拒收与 `UiPool` 刷新错位。无需新开档，完整包含 v2.0.3 ~ v2.0.0 全部更新。特别感谢 NexusMods: shiqian114 贡献社区 AI 风格原型与提示词设计。

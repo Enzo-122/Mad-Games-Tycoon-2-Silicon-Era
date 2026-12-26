@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Reflection;
 using HarmonyLib;
@@ -56,7 +56,7 @@ namespace Mgt2SiliconEraWorld
             if (Number(store, null, "Level") > 0 && Number(store, null, "Mau") > 0)
                 value += Math.Max(0m, Number(store, null, "LastCommission") - Number(store, null, "LastMaintenance") -
                     Number(store, null, "LastRebate")) * DiscountedWeeks;
-            return Math.Max(0m, value) * (1m + Math.Max(0m, Math.Min(.1m, (decimal)AiEcosystemEngine.BenchmarkPremium)));
+            return Math.Max(0m, value) * (1m + Math.Max(0m, Math.Min(.1m, (Flag(ai, "operationsPaused") ? 0m : (decimal)AiEcosystemEngine.BenchmarkPremium))));
         }
 
         private static decimal Parts(object state)

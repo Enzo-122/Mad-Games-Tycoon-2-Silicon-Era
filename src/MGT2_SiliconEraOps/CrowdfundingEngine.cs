@@ -185,6 +185,8 @@ namespace Mgt2SiliconEraOps
 
             float hypeBonus = (NormalizedHype(g) - 50f) * 0.10f;
             int successPct = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(newIpChance, legendChance, clout) + hypeBonus), 2, 99);
+            // The campaign stores this once at launch. Existing pledges and saved odds stay intact.
+            if (g && PlatformBridge.FundingConversion(g.mS_) < 1d) successPct = Math.Max(1, successPct / 2);
             float review = 64f + Mathf.Max(0f, ratio - 0.7f) * 7f + clout * (3f + Mathf.Max(0f, ratio - 0.8f) * 2f);
             int reqReview = Mathf.Clamp(Mathf.RoundToInt(review), 64, 94);
 
@@ -345,7 +347,7 @@ namespace Mgt2SiliconEraOps
             camp.CumulativeHypeChange += NormalizedHype(g) - camp.InitialHype;
             camp.WeeksLeft--;
             int weeksTotal = Math.Max(1, camp.WeeksTotal);
-            double chance = Mathf.Clamp((camp.InitialSuccessChancePct + camp.CumulativeHypeChange * 0.20f / weeksTotal) / 100f, 0.02f, 0.99f);
+            double chance = Mathf.Clamp((camp.InitialSuccessChancePct + camp.CumulativeHypeChange * 0.20f / weeksTotal) / 100f, 0.01f, 0.99f);
 
             bool reachesGoal = camp.FundingRoll < chance;
             double pledgeRatio = reachesGoal

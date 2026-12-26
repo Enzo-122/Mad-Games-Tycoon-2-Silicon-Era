@@ -101,6 +101,8 @@ namespace Mgt2SiliconEraBalance
                 if (slipUi != null && _slippageRate != null)
                     Patch(patches, AccessTools.Method(slipUi, "Show"), "LocalizeSlippage", null, null);
 
+                CorporateOrderAdjustment.Install(harmony);
+                InstallClientReceipts(harmony);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 _installed = true;
                 SiliconEraBalancePlugin.Log.LogInfo("[StockRepair] Trade input, execution feedback, weekly limit matching and subsidiary ownership installed.");
@@ -480,18 +482,6 @@ namespace Mgt2SiliconEraBalance
             return true;
         }
 
-        private static string Success(StockMarketManager manager)
-        {
-            var main = GameMain(manager);
-            if (main && main.multiplayer)
-            {
-                var sync = AccessTools.TypeByName("Mgt2Industry.MarketMultiplayerSync");
-                var host = sync == null ? null : AccessTools.Property(sync, "IsHost");
-                if (host != null && !(bool)host.GetValue(null, null)) return Pending;
-            }
-            return Filled;
-        }
-
         private static void AfterSubmit(SubmitState __state)
         {
             if (__state == null) return;
@@ -504,7 +494,7 @@ namespace Mgt2SiliconEraBalance
             }
             var shares = SharesOf(company, __state.Player.ID);
             bool filled = __state.Buy ? shares > __state.Shares : shares < __state.Shares;
-            Notice(company, filled ? Success(manager) : Rejected);
+            Notice(company, filled ? Success(manager, company) : Rejected);
         }
 
         private static void MarkWeek(StockMarketManager manager)
@@ -555,7 +545,7 @@ namespace Mgt2SiliconEraBalance
             try
             {
                 bool success = manager.ExecuteTradeCore(company, buy, amount, fill);
-                Notice(company, success ? Success(manager) : Blocked);
+                Notice(company, success ? Success(manager, company) : Blocked);
                 return success;
             }
             finally

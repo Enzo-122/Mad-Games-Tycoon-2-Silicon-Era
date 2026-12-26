@@ -318,7 +318,7 @@ namespace Mgt2SiliconEraWorld
             return body;
         }
 
-        private static bool GeneratedLanguageMatches(CommunityPost p)
+        internal static bool GeneratedLanguageMatches(CommunityPost p)
         {
             return string.Equals(p.OpinionLanguage, AiReviewEngine.DetectActiveLang(), StringComparison.OrdinalIgnoreCase);
         }

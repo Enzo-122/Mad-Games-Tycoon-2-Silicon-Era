@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 
@@ -600,7 +600,6 @@ namespace Mgt2HardwareSuite
             { "显示停售/停产 ({0})", new Label("硬件套件·353", "Show Inactive ({0})") },
             { "隐藏停售/停产 ({0})", new Label("硬件套件·354", "Hide Inactive ({0})") },
             { "<color=#64748B>[已停产]</color>", new Label("硬件套件·355", "<color=#64748B>[Discontinued]</color>") },
-            { "<color=#0F6E3C>[在售]</color>", new Label("硬件套件·356", "<color=#0F6E3C>[On Sale]</color>") },
             { "<color=#64748B>[已停售]</color>", new Label("硬件套件·357", "<color=#64748B>[Paused]</color>") },
             { "当前没有研发中或在售的自研显卡（另有 {0} 张已停售/停产显卡已折叠，点击上方按钮可展开查看或恢复销售）。", new Label("硬件套件·358", "No active or in-development GPUs ({0} paused/discontinued hidden; click above to show or resume sales).") },
         };

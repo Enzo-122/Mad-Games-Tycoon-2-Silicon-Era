@@ -108,10 +108,34 @@ namespace Mgt2SiliconEraWorld
             for(int i=0;i<count;i++)
             {
                 int level=Math.Max(1,tier-i), units=level*4+Math.Min(Math.Max(0,spare-level*4)/3,level*12);
-                int fee=(int)Math.Round((units*(675+level*105)+level*1750)*(1+BenchmarkPremium));
+                int fee=Quote(units,level);
                 Offers.Add(new Order{Id=week*4+i+1,Client=clients[(Rand(week,61,clients.Count)+i)%clients.Count],
                     Level=level,Units=units,Type=(week+i)%3,Weeks=12+Rand(week,i+2,13),Fee=fee});
             }
+        }
+        // A pause revokes the premium immediately; resuming must not wait for the
+        // next quarter. Reprice existing offers only. Signed contracts stay fixed.
+        private static void RefreshBenchmark(mainScript m,AiState a,int week,int tier,float quality)
+        {
+            bool trading=tier>0 && !a.operationsPaused;
+            if(quarter==week/12 && (rank>0)==trading)return;
+            int previous=rank;
+            quarter=tier==0?-1:week/12;
+            rank=trading?1:0;
+            if(trading)
+            {
+                double score=tier*14+quality*34+Math.Min(24,Math.Sqrt(Math.Max(0,a.ownedCompute))*1.6);
+                for(int i=0;i<9;i++)
+                    if(86-i*5+Rand(quarter,i,7)+Math.Min(5,(m.year-2015)/3)>score)rank++;
+            }
+            if(previous==rank)return;
+            foreach(Order c in Offers)
+                c.Fee=Quote(c.Units,c.Level);
+            Revision++;
+        }
+        private static int Quote(int units,int level)
+        {
+            return (int)Math.Round((units*(675+level*105)+level*1750)*(1+BenchmarkPremium));
         }
         private static void AfterLedger(IndustryPlugin __instance,mainScript __0)
         {
@@ -121,21 +145,20 @@ namespace Mgt2SiliconEraWorld
             if(industry==null || industry.clock==null || industry.clock.lastWeek!=week)return;
             BusinessSignals.Observe(__0,industry,week);
             AiState a=industry.ai;
-            if(a!=null && a.hasTicked && a.lastTickWeek==week)Settle(__0,a,week);
+            if(a==null)return;
+            if(a.hasTicked && a.lastTickWeek==week)Settle(__0,a,week);
+            if(__0.year>=2015 && ((rank>0 && a.operationsPaused) || (rank==0 && !a.operationsPaused && quarter>=0)))
+            {
+                float quality;int tier=Tier(a,out quality);
+                RefreshBenchmark(__0,a,week,tier,quality);
+            }
         }
         private static void Settle(mainScript m,AiState a,int week)
         {
             if(!OpinionEngine.CanWrite(m) || a==null || week<=settled || m.year<2015)return;
             settled=week;lastIncome=lastCost=lastUnits=0;Revision++;
             float quality;int tier=Tier(a,out quality), spare=Spare(a);
-            if(quarter!=week/12 || tier==0)
-            {
-                quarter=tier==0?-1:week/12;
-                double score=tier*14+quality*34+Math.Min(24,Math.Sqrt(Math.Max(0,a.ownedCompute))*1.6);
-                rank=tier==0 || a.operationsPaused?0:1;
-                if(rank>0)for(int i=0;i<9;i++)
-                    if(86-i*5+Rand(quarter,i,7)+Math.Min(5,(m.year-2015)/3)>score)rank++;
-            }
+            RefreshBenchmark(m,a,week,tier,quality);
             if(tier==0){Offers.Clear();refresh=0;}
             else if(week>=refresh)Generate(m,week,tier,spare);
             if(policy==0)
@@ -208,6 +231,11 @@ namespace Mgt2SiliconEraWorld
             var p=IndustryPlugin.Instance;var a=State(p);mainScript m=OwnerMain(p);
             if(a==null || !m)return new string[0];
             int week=Week(m);
+            if(m.year>=2015 && OpinionEngine.CanWrite(m) && quarter>=0 && ((rank>0)==a.operationsPaused))
+            {
+                float quality;int tier=Tier(a,out quality);
+                RefreshBenchmark(m,a,week,tier,quality);
+            }
             var rows=new List<string>();
             rows.Add(policy.ToString());rows.Add(OpinionEngine.CanWrite(m)?"1":"0");
             rows.Add(string.Format(T("季度排名 {0}  ·  合同溢价 {1:P0}  ·  闲置算力 {2}  ·  距换单 {3} 周"),

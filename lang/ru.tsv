@@ -2321,3 +2321,103 @@ IP 组合	Портфель ИС
 展开热评楼层（{0}）	Показать ответы ({0})
 赞 {0:N0}	Лайков {0:N0}
 媒体盛赞人工匠心认证作品的细节打磨。	Пресса похвалила внимание к деталям в этой игре ручной работы.
+
+# Silicon Era 2.2.0
+良心折价（6 折）	Скидка (60%)
+标准体验（8 折）	Стандарт (80%)
+原价体验（100%）	Полная цена (100%)
+抢先体验（EA）	Ранний доступ (EA)
+35%–85% 的付费自研项目可提前发行。继续在研发室开发，数字收入每周结算，正式版首月折抵部分重复购买。	Paid in-house games at 35%–85% can launch Early Access. Development continues in the dev room, digital revenue arrives weekly, and 1.0 sales account for some Early Access copies in the first four weeks.
+跑路前科还有 {0} 周。期间抢先体验和众筹转化率降低 50%。	Abandonment penalty lasts another {0} weeks. Early Access and crowdfunding conversions are halved.
+目前没有进度在 35%–85% 的可参与自研项目。	There are no eligible projects between 35% and 85% complete.
+近期结案	Итоги
+F1 设置已暂停开启新的抢先体验，现有发行照常结算。	New Early Access campaigns are paused in F1 settings. Existing campaigns still settle.
+抢先体验操作仅在单机有限资金存档中开放。	Early Access actions require a single-player game with limited funds.
+原版结算接口未能加载，暂时无法开启抢先体验。	The game's sales or cancellation hook is unavailable. New campaigns are paused.
+抢先体验将在 {0} 年开放。	Early Access unlocks in {0}.
+折价最易获客；未完成就收原价，停更更易引发退款。	Discounts appeal to more buyers. Full-price campaigns face more refund pressure when updates stall.
+抢先体验已开启，研发继续。	Early Access is live. Development continues.
+项目已不满足抢先体验条件。	This project is no longer eligible for Early Access.
+{0} · {1} 周 · {2:N0} 份 · 回款 {3} · 退款 {4}	{0} · {1} weeks · {2:N0} copies · Revenue {3} · Refunds {4}
+1.0 发售前六周周销量加成 +{0}%	1.0 sales bonus for the first six weeks: +{0}%
+上周进度 {0:0}% · 本周已售 {1:N0} 份 · 连续停滞 {2} 周 / 48	Progress at settlement {0:0}% · Latest weekly sales {1:N0} · Consecutive stalled weeks {2} / 48
+停止更新将扣除平台退款、造成掉粉，并留下 96 周信用惩罚。	Abandoning triggers refunds, costs fans and carries a 96-week credibility penalty.
+确认终止更新	Подтвердить отказ
+终止更新并跑路	Бросить проект
+抢先体验已终止，平台退款已结算。	Early Access ended and storefront refunds were settled.
+当前无法终止该项目的抢先体验。	This campaign cannot be ended right now.
+原版取消项目时出现错误。	The game reported an error while cancelling the project.
+抢先体验中	In Early Access
+神级转正	Acclaimed 1.0 launch
+画饼翻车	Disappointing 1.0 launch
+已放弃更新	Abandoned
+已发布 1.0	Released 1.0
+仅单机有限资金模式可投放。	Requires single-player, limited funds and enabled campaigns.
+该厂冷却剩余 	Studio cooldown: 
+该作品已有档期投放。	One campaign per title at a time.
+作品或报价已变化，请重新选择。	Title or fee changed. Choose again.
+营销预算不足。	Not enough cash for this campaign.
+档期已锁定，营销费已付 	Campaign booked. Marketing paid: 
+   ·   即将发售	   ·   Upcoming
+主动狙击  /  主力对标作品	Кампания / Ваша игра
+投放 8 周，单厂冷却 12 周。高出 4 分能吸引对手客流，落后 6 分会让对手反涨。未发售作品最多预留 8 周，撤项或错过档期不退费。	8 weeks of ads, 12-week studio cooldown. Lead by 4 to draw buyers, trail by 6 and the rival gains sales. Upcoming games have 8 weeks to launch. No refunds.
+需要一款在售、开发进度达 85% 或 8 周内发售的自研本篇。	You need a self-developed title on sale, at 85% progress or due within 8 weeks.
+等待发售	До релиза
+对手销量 	Rival sales 
+己方销量 +	Your sales +
+ 周剩余	 weeks left
+暂无符合条件的在售代表作	No eligible title currently on sale
+在售代表作   	Featured title   
+确认投放	Запустить
+精准档期  −22% 至 −30%	Точно −22%…−30%
+全网围剿  −32% 至 −42%	Массово −32%…−42%
+再次点击同一档位确认扣款。与对方关系 	Click the same tier again to pay. Rival relations 
+当前立项不能使用借鉴方案。	Reverse engineering is unavailable for this project.
+现金不足以研究所选玩法特性。	Insufficient cash to research the selected gameplay features.
+当前已解锁的项目规模容不下这些特性。可关闭临时研究或选择另一款原作。	The unlocked project sizes cannot fit these features. Turn off temporary research or choose another source.
+已套用《{0}》的设计。开始开发后生效。继承 {1} 项，跳过 {2} 项。	Design applied from {0}. It takes effect when development starts. {1} inherited, {2} skipped.
+立项时支付至多 {0} 研究费。	The project will pay up to {0} for temporary research.
+已提高项目规模以容纳这些特性。	Project scope increased to fit these features.
+原作工作重点数据无效，已使用原版均衡配比。	The source's work priorities were invalid. Native balanced priorities were used.
+当前模式已关闭逆向研究。请重新打开立项菜单。	Reverse engineering is disabled here. Reopen the development menu.
+现金不足以同时支付开发与逆向研究费。	Insufficient cash to cover both development and temporary research.
+当前无法处理版权争议。	This copyright claim is unavailable.
+现金不足，请选择其他处置。	Insufficient cash. Choose another response.
+已支付和解金，纠纷结束。	Settlement paid. The dispute is closed.
+已委托法务，预计 2 至 4 周宣判。	Counsel retained. Expect a ruling in two to four weeks.
+（撤回版）	 (Withdrawn Edition)
+已公开致歉并更名下架。	Public apology issued. The game was renamed and withdrawn.
+拆解借鉴 / 抄袭爆款	Разбор хита
+年份 · 全部	Year · Any
+年份 · 最近 {0} 年	Year · Last {0} years
+评分 · 全部	Score · Any
+评分 · {0}+	Score · {0}+
+销量 · 全部	Units · Any
+销量 · {0:N0}+	Units · {0:N0}+
+共 {0} 款 · 按销量排序	{0} games · Sorted by units sold
+{0} 年 · {1} 分 · {2:N0} 份	{0} · {1}/100 · {2:N0} units
+已选原作	Выбрано
+没有符合条件的 NPC 作品。	No NPC games match these filters.
+原作《{0}》 · 继承 {1} 项 · 原作未解锁 {2} 项 · 跳过 {3} 项	Source: {0} · {1} inherited · {2} require research · {3} skipped
+请选择原作以查看可继承的玩法特性。	Choose a source to see which gameplay features can be inherited.
+已应用到当前立项草稿：{0}	Applied to this draft: {0}
+临时研究 · 开	Анализ вкл.
+临时研究 · 关	Анализ выкл.
+立项研究费 {0}，仅用于此项目。	{0} research fee at project start. Applies to this project only.
+无需研究费，未解锁的特性会跳过。	No research fee. Locked features will be skipped.
+仅单机有限资金模式下的自研新作可应用。	Available for new in-house projects in finite-money single-player games.
+像素级抄袭 · 2.0×	Клон · 2,0×
+微创新借鉴 · 1.65×	Вариация · 1,65×
+清除当前借鉴标记	Убрать образец
+像素级抄袭研发更快，媒体扣分和版权风险更高。返回立项菜单开始开发。	Direct clones develop faster and face steeper review penalties and copyright risk. Start development in the original menu.
+借鉴作品 · 版权纠纷	Спор об авторских правах
+《{0}》遭 {1} 投诉，指其与《{2}》高度雷同。	{1} filed a claim that {0} closely resembles {2}.
+预计 {0} 周后宣判。	Ruling due in {0} weeks.
+请在 {0} 周内回应，逾期将按败诉处理。致歉会更名并下架。	Respond within {0} weeks to avoid a default judgment. A public apology renames and withdraws the game.
+支付和解金 	Settle 
+聘请法务 	Retain counsel 
+致歉、更名并下架	Извиниться и снять игру
+抢先体验	Ранний доступ
+抢先体验失信 −50%	Срыв EA −50%
+商业狙击	Кампания против конкурента
+鉴抄争议	Спор о плагиате

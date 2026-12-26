@@ -13,7 +13,8 @@ namespace Mgt2SiliconEraOps
         {
             if (!CoDevSupportEngine.Enabled(main) || subsidiary == null || subsidiary.mS_ != main ||
                 !subsidiary.IsMyTochterfirma() || subsidiary.tf_geschlossen ||
-                !Enum.IsDefined(typeof(SubsidiaryMode), mode))
+                !Enum.IsDefined(typeof(SubsidiaryMode), mode) ||
+                (mode == SubsidiaryMode.CoDevSupport && LicensedIp.StudioHasProject(subsidiary)))
                 return false;
             SubsidiaryPolicy policy = OpsState.GetOrCreatePolicy(subsidiary.myID);
             if (policy.Mode == mode) return true;

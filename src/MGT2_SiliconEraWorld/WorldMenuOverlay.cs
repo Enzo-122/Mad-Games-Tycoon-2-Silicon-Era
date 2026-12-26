@@ -43,7 +43,7 @@ namespace Mgt2SiliconEraWorld
 
         private static int Row(string name)
         {
-            if (name == "SE_NextGenResearch") return 2;
+            if (name == "SE_NextGenResearch" || name == "SE_Copycat") return 2;
             if (name == "SE_StoryChronicle" || name == "SE_Forbes") return 1;
             if (name == "SE_Optimization" || name == "SE_DevOptimization") return 1;
             return 0;
@@ -53,7 +53,7 @@ namespace Mgt2SiliconEraWorld
         {
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + .15f;
-            bool blocked = NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || ForbesRankingWindow.IsOpen || FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen;
+            bool blocked = CopycatUi.IsOpen || NativeWorldHubWindow.IsOpen || NativeOptimizationWindow.IsOpen || ForbesRankingWindow.IsOpen || FinancialDeskWindow.IsOpen || NextGenResearchWindow.IsOpen || SiliconEraDockAndHubBridge.IsQuickMenuOpen;
             for (int i = Entries.Count - 1; i >= 0; i--)
             {
                 Entry entry = Entries[i];

@@ -38,6 +38,8 @@ namespace Mgt2SiliconEraWorld
                     code.Insert(j+1, new CodeInstruction(OpCodes.Ldarg_0));
                     code.Insert(j+2, new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(SalesLink),"Scale")));
                     Installed = true;
+                    if (!EarlyAccessEngine.InsertSales(code))
+                        SiliconEraWorldPlugin.Log.LogWarning("Early Access: no unique final volume anchor. Enrolment disabled.");
                     return code;
                 }
             }
@@ -51,6 +53,8 @@ namespace Mgt2SiliconEraWorld
             if (DeepEvents.ParentSales != null) factor *= DeepEvents.ParentSales(game);
             var campaigns = SiliconEraDockAndHubBridge.CampaignFactor;
             if (campaigns != null) factor *= campaigns(game);
+            if (Commerce.CanAct(game.mS_))
+                factor *= CommercialSnipe.Scale(game) * CopycatEngine.SalesMultiplier(game);
             return units * factor;
         }
     }

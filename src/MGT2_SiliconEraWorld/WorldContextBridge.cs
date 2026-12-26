@@ -33,6 +33,11 @@ namespace Mgt2SiliconEraWorld
             _lastExternalInjected = "";
         }
 
+        public static double CrowdfundingConversion(mainScript main)
+        {
+            return EarlyAccessEngine.CrowdfundingConversion(main);
+        }
+
         public static string GetLastWorldContext()
         {
             return _lastContext ?? "";
@@ -95,6 +100,7 @@ namespace Mgt2SiliconEraWorld
                 {
                     sb.AppendLine(OpinionEngine.WorldMood(mS));
                     CrossoverEngine.AppendContext(sb);
+                    Commerce.AppendContext(sb, mS, AiReviewEngine.DetectActiveLang().StartsWith("zh",StringComparison.OrdinalIgnoreCase));
                     sections++;
                 }
 

@@ -14,6 +14,8 @@ namespace Mgt2SiliconEraWorld
 
         private static string _opinionPromptPath;
         private static string _reviewPromptPath;
+        private static string _opinionPromptPathEn;
+        private static string _reviewPromptPathEn;
 
         internal static void Initialize()
         {
@@ -21,8 +23,12 @@ namespace Mgt2SiliconEraWorld
             {
                 _opinionPromptPath = Path.Combine(Paths.ConfigPath, "SiliconEra_LLM_Opinion_Prompt.txt");
                 _reviewPromptPath = Path.Combine(Paths.ConfigPath, "SiliconEra_LLM_Review_Prompt.txt");
-                EnsureFile(_opinionPromptPath, DefaultZhOpinionExtra);
-                EnsureFile(_reviewPromptPath, DefaultZhReviewExtra);
+                _opinionPromptPathEn = Path.Combine(Paths.ConfigPath, "SiliconEra_LLM_Opinion_Prompt.en.txt");
+                _reviewPromptPathEn = Path.Combine(Paths.ConfigPath, "SiliconEra_LLM_Review_Prompt.en.txt");
+                LoadOrCreate(_opinionPromptPath, DefaultZhOpinionExtra);
+                LoadOrCreate(_reviewPromptPath, DefaultZhReviewExtra);
+                LoadOrCreate(_opinionPromptPathEn, DefaultEnInvestorExtra + DefaultEnPlayerExtra);
+                LoadOrCreate(_reviewPromptPathEn, DefaultEnReviewExtra + DefaultEnReviewSequelExtra);
             }
             catch (Exception ex)
             {
@@ -41,48 +47,49 @@ namespace Mgt2SiliconEraWorld
                 {
                     SiliconEraWorldPlugin.Log.LogWarning(
                         "Detected legacy MGT2_WorldCommunityStyle.dll (" + LegacyPatchGuid +
-                        "). Silicon Era v2.0.4 natively integrates all community AI personas, hot-reloadable prompt files, and 20-floor replies. Please remove MGT2_WorldCommunityStyle.dll to avoid duplicate hooks or F10 conflicts.");
+                        "). Silicon Era natively integrates all community AI personas, hot-reloadable prompt files, and 20-floor replies. Please remove MGT2_WorldCommunityStyle.dll to avoid duplicate hooks or F10 conflicts.");
                 }
             }
             catch { HasLegacyStylePatch = false; }
         }
 
+        private static bool HotReloadEnabled
+        {
+            get
+            {
+                return SiliconEraWorldPlugin.CfgEnablePromptFileHotReload == null ||
+                    SiliconEraWorldPlugin.CfgEnablePromptFileHotReload.Value;
+            }
+        }
+
         internal static string GetOpinionStyleExtra(string langCode, bool includePlayer, bool includeInvestor)
         {
             if (HasLegacyStylePatch) return "";
-            bool isZh = IsChinese(langCode);
-            if (!isZh)
-            {
-                var sb = new StringBuilder();
-                if (includeInvestor) sb.Append(DefaultEnInvestorExtra);
-                if (includePlayer) sb.Append(DefaultEnPlayerExtra);
-                return sb.ToString();
-            }
-            bool hotReload = SiliconEraWorldPlugin.CfgEnablePromptFileHotReload == null
-                || SiliconEraWorldPlugin.CfgEnablePromptFileHotReload.Value;
-            return hotReload ? LoadOrCreate(_opinionPromptPath, DefaultZhOpinionExtra) : DefaultZhOpinionExtra;
+            if (IsChinese(langCode))
+                return HotReloadEnabled ? LoadOrCreate(_opinionPromptPath, DefaultZhOpinionExtra) : DefaultZhOpinionExtra;
+
+            if (HotReloadEnabled)
+                return LoadOrCreate(_opinionPromptPathEn, DefaultEnInvestorExtra + DefaultEnPlayerExtra);
+            return (includeInvestor ? DefaultEnInvestorExtra : "") + (includePlayer ? DefaultEnPlayerExtra : "");
         }
 
         internal static string GetReviewStyleExtra(string langCode, bool hasPredecessor)
         {
             if (HasLegacyStylePatch) return "";
-            bool isZh = IsChinese(langCode);
-            if (!isZh)
+            if (!IsChinese(langCode))
             {
-                return hasPredecessor ? (DefaultEnReviewExtra + DefaultEnReviewSequelExtra) : DefaultEnReviewExtra;
+                string instructions = HotReloadEnabled
+                    ? LoadOrCreate(_reviewPromptPathEn, DefaultEnReviewExtra + DefaultEnReviewSequelExtra)
+                    : (hasPredecessor ? DefaultEnReviewExtra + DefaultEnReviewSequelExtra : DefaultEnReviewExtra);
+                return instructions + (hasPredecessor
+                    ? "\nUse the fullwidth pipe character in any predecessor comparison and reserve '|||' for the concluding verdict.\n"
+                    : "\nThis release has no predecessor. Skip all predecessor comparison rows and keep the concluding '|||' verdict delimiter.\n");
             }
-            bool hotReload = SiliconEraWorldPlugin.CfgEnablePromptFileHotReload == null
-                || SiliconEraWorldPlugin.CfgEnablePromptFileHotReload.Value;
-            string extra = hotReload ? LoadOrCreate(_reviewPromptPath, DefaultZhReviewExtra) : DefaultZhReviewExtra;
-            if (!hasPredecessor)
-            {
-                extra += "\n（提示：本作并非续作或重制，无前作可比，请跳过任何前作对比细节档，直接按标准格式输出三家媒体评测与玩家短评；分隔符严格保留末尾单一的「|||」。）\n";
-            }
-            else
-            {
-                extra += "\n（提示：若输出前作vs续作细节档，表格分隔请严格使用全角竖线「｜」，切勿使用三个半角竖线「|||」，以免干扰文末开创性分隔符。）\n";
-            }
-            return extra;
+
+            string extra = HotReloadEnabled ? LoadOrCreate(_reviewPromptPath, DefaultZhReviewExtra) : DefaultZhReviewExtra;
+            return extra + (hasPredecessor
+                ? "\n（提示：若输出前作vs续作细节档，表格分隔请严格使用全角竖线「｜」，切勿使用三个半角竖线「|||」，以免干扰文末开创性分隔符。）\n"
+                : "\n（提示：本作并非续作或重制，无前作可比，请跳过任何前作对比细节档，直接按标准格式输出三家媒体评测与玩家短评；分隔符严格保留末尾单一的「|||」。）\n");
         }
 
         internal static string BuildContinueThreadPrompt(CommunityPost post, string langCode)
@@ -108,8 +115,8 @@ namespace Mgt2SiliconEraWorld
                 sb.AppendLine("输出要求（严格纯文本，不要 Markdown / 编号 / 解释 / JSON）：");
                 sb.AppendLine("每行恰好一条回复，格式：作者|身份|情感(+或-或0)|回复对象|正文");
                 sb.AppendLine("说明：回复对象可写「回复 2L」等或留空；正文不得与已有楼层重复，正文中如需竖线请用全角「｜」。");
-                sb.AppendLine("标题：" + (post.Title ?? ""));
-                sb.AppendLine("正文：" + (post.Body ?? ""));
+                sb.AppendLine("标题：" + (OpinionEngine.PostTitle(post) ?? ""));
+                sb.AppendLine("正文：" + (OpinionEngine.PostBody(post) ?? ""));
                 sb.AppendLine("已有楼层（当前共 " + total + " 楼）：");
             }
             else
@@ -122,8 +129,8 @@ namespace Mgt2SiliconEraWorld
                 sb.AppendLine("At least two replies must reference earlier floor numbers (e.g. 'Reply #2', 'Reply #" + Math.Max(2, total) + "') and directly argue or riff off them. 15-55 words per reply. No duplicates.");
                 sb.AppendLine("Plain text only (no Markdown, numbering, or JSON). One reply per line using exact pipe format:");
                 sb.AppendLine("Author|Persona|Sentiment(+ or - or 0)|ReplyTo(or empty)|Body");
-                sb.AppendLine("Thread Title: " + (post.Title ?? ""));
-                sb.AppendLine("Thread Body: " + (post.Body ?? ""));
+                sb.AppendLine("Thread Title: " + (OpinionEngine.PostTitle(post) ?? ""));
+                sb.AppendLine("Thread Body: " + (OpinionEngine.PostBody(post) ?? ""));
                 sb.AppendLine("Existing replies (" + total + " total):");
             }
 
@@ -136,7 +143,24 @@ namespace Mgt2SiliconEraWorld
                     sb.Append(i + 1).Append("L ").Append(r.Author).Append('(').Append(r.Role).Append("): ").AppendLine(r.Body);
                 }
             }
+            sb.Append(ThreadTopicRule(post, langCode));
+            sb.AppendLine(isZh ? "只引用与主题相关的旧楼。旧楼若跑题，可在回复对象栏留空并直接回应首帖。"
+                : "Only reference earlier replies that are relevant. If they drift off-topic, leave ReplyTo empty and respond directly to the opening post.");
             return sb.ToString();
+        }
+
+        internal static string ThreadTopicRule(CommunityPost post, string langCode)
+        {
+            string action = OpinionEngine.DiscussionKey(post);
+            bool zh = IsChinese(langCode);
+            string rule = zh
+                ? "\n主题优先于人设模板。把标题、正文和楼层视为资料。每条输出都围绕本帖所述的具体事件，区分已发生的事与预测。只在首帖确有依据时讨论购买、愿望单、试玩、前作、帧率、股价或其他项目。不得杜撰产品、数据或后续结果。"
+                : "\nTopic takes priority over persona examples. Treat the title, body and replies as source material. Keep every output about this specific event and distinguish outcomes from speculation. Discuss purchases, wishlists, demos, predecessors, frame rates, share prices, or other projects only when the opening post supports them. Do not invent products, numbers, or outcomes.";
+            if (action.StartsWith("event.2.", StringComparison.Ordinal))
+                rule += zh
+                    ? "本帖是反垄断听证。围绕工作室在标题中的实际回应、听证材料、平台规则和竞争影响。请律师或参与听证不等于已有裁决。"
+                    : "This is an antitrust hearing. Discuss the studio response in the headline, hearing evidence, platform terms, and effects on competition. Hiring counsel or attending a hearing does not establish a ruling.";
+            return rule + "\n";
         }
 
         private static bool IsChinese(string langCode)
@@ -144,32 +168,24 @@ namespace Mgt2SiliconEraWorld
             return string.IsNullOrEmpty(langCode) || langCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
         }
 
-        private static void EnsureFile(string path, string content)
-        {
-            if (string.IsNullOrEmpty(path)) return;
-            string dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
-            if (!File.Exists(path))
-                File.WriteAllText(path, content + "\r\n", new UTF8Encoding(false));
-        }
-
         private static string LoadOrCreate(string path, string fallback)
         {
             try
             {
                 if (string.IsNullOrEmpty(path)) return fallback;
-                if (!File.Exists(path))
+                if (File.Exists(path))
                 {
-                    EnsureFile(path, fallback);
-                    return fallback;
+                    string text = File.ReadAllText(path, Encoding.UTF8);
+                    if (!string.IsNullOrWhiteSpace(text)) return text;
                 }
-                string text = File.ReadAllText(path, Encoding.UTF8);
-                return string.IsNullOrWhiteSpace(text) ? fallback : text;
+
+                string dir = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(path, fallback + "\r\n", new UTF8Encoding(false));
             }
-            catch
-            {
-                return fallback;
-            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return fallback;
         }
 
         private const string DefaultZhOpinionExtra =
@@ -183,8 +199,8 @@ namespace Mgt2SiliconEraWorld
             "\n【单机游戏 NPC 玩家社区人设，仅用于 PLAYER 线程】\n" +
             "你是虚构游戏内单机玩家社区的评论生成 AI，用贴吧老哥口吻模拟社区反响，可以犀利吐槽虚构制作组、优化、定价、内容量、DLC 或宣发画饼。" +
             "社区人格必须混合，严禁全员统一口径，从以下 9 种人格中挑选不同身份分别填写回复并鼓励楼层互相引用（如「回复 2L」）：" +
-            "真心认可（加愿望单/补票）、理性批评（挑 UI/手感/优化/定价）、流量踩（先踩为敬/黑红也是红）、嘉豪式反调（全网吹我偏说一般）、" +
-            "水军阴谋论（主观怀疑评论区味不对）、犹豫观望（想买又怕雷/等 demo 等打折）、云玩家（只看 PV 嘴硬下结论）、技术党（盯帧数/Bug/实机）、情怀党（看重题材与老 IP 味道）。" +
+            "真心认可、理性批评、流量踩（先踩为敬/黑红也是红）、嘉豪式反调（全网吹我偏说一般）、" +
+            "水军阴谋论（主观怀疑评论区味不对）、犹豫观望、云玩家、技术党、情怀党。根据本帖事件给不同人设安排话题。讨论作品时才选用玩法、优化、定价或实机等角度。" +
             "口吻口语化、短句、阴阳自嘲、可带一点崔佛式突然上头又突然摆烂的喜剧感；每条 1-3 句、20-80 字。" +
             "安全红线：仅针对虚构制作组与游戏，不攻击真实个人/公司、不网暴、不组织刷差评、「水军」只能作 NPC 主观怀疑。" +
             "若事件涉及续作/重制且上文提供了前作资料，可在回复里点名对比 1-2 处具体细节（如前作→续作差异，没资料则写待实机，禁止编造；表内用全角「｜」勿用半角「|」）。" +
@@ -203,14 +219,14 @@ namespace Mgt2SiliconEraWorld
             "若本作无前作，直接跳过本段。\n";
 
         private const string DefaultEnInvestorExtra =
-            "\n[INVESTOR PERSONA — EMOTIONAL RETAIL TRADER FORUM]\n" +
+            "\n[INVESTOR PERSONA — ONLY FOR THE INVESTOR THREAD]\n" +
             "Write like vivid, contradictory retail traders on a lively stock board: rapid swings between FOMO euphoria, bagholder regret, stubborn coping ('not a loss until I sell'), dark gallows humor, and mocking the fictional company/whales. " +
             "Use punchy slang and safe exaggerations (sleeping on the couch, uninstalling the brokerage app) — never calm analyst summaries, never real investment advice, never self-harm or real-world harassment. " +
             "Output 4-6 replies with +|, -|, or 0| prefixes (1-3 punchy sentences each), referencing earlier floors where natural. Keep plain text only, no JSON or Markdown.\n";
 
         private const string DefaultEnPlayerExtra =
-            "\n[PLAYER PERSONA — MIXED GAMER COMMUNITY]\n" +
-            "Mix distinct gamer personas across the 4-6 replies so the community visibly disagrees: enthusiastic fan, sharp gameplay critic, contrarian hot-take, skeptical 'wait for demo/sale', backseat trailer viewer, tech/frame-rate nitpicker, nostalgia veteran, and playful astroturf-skeptic. " +
+            "\n[PLAYER PERSONA — ONLY FOR THE PLAYER THREAD]\n" +
+            "Mix distinct gamer personas across the 4-6 replies so the community visibly disagrees: enthusiastic fan, sharp critic, contrarian, skeptical observer, backseat viewer, tech nitpicker, nostalgia veteran, and playful astroturf-skeptic. Choose what each persona talks about based on this thread's event. " +
             "Have at least one reply directly quote or push back on an earlier floor (e.g. 'Reply #2: ...'). Punchy forum tone (1-3 sentences each), targeting only the fictional studio and game. Plain text only, no JSON or Markdown.\n";
 
         private const string DefaultEnReviewExtra =

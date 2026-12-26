@@ -9,6 +9,15 @@ namespace Mgt2SiliconEraWorld
     {
         private static void AddCommunityArticles(Dictionary<string, Article> articles)
         {
+            AddCommunityArticle(articles, "license.start", "《{0}》交给 {1} 制作外传", "{1} takes on a spin-off of {0}",
+                "原班人马没有接手。老玩家想知道，这个系列换了工作室还会保留哪些招牌设计？",
+                "A new studio is taking over. Fans are asking which parts of the original will survive the handover.");
+            AddCommunityArticle(articles, "license.hit", "《{0}》外传拿下 {1} 分", "Spin-off {0} earns a score of {1}",
+                "新团队交出了一份漂亮的答卷，原作粉丝开始催下一部。", "The new team won fans over. Now they want another entry.");
+            AddCommunityArticle(articles, "license.mixed", "《{0}》外传获 {1} 分，粉丝意见不一", "Spin-off {0} divides fans with a score of {1}",
+                "新方向吸引了一批玩家，也让部分老粉怀念起原作的节奏。", "Some love the new direction. Others miss the pace of the original.");
+            AddCommunityArticle(articles, "license.miss", "《{0}》外传仅得 {1} 分", "Spin-off {0} disappoints with a score of {1}",
+                "原作粉丝质疑授权是否太仓促，要求工作室先修好手头的作品。", "Fans question the rushed license and want the studio to fix the game first.");
             AddCommunityArticle(articles, "egg.find", "《{0}》玩家挖出隐藏彩蛋", "Players uncover an Easter egg in {0}",
                 "有人在《{0}》里找到了平时很容易错过的线索。考据党正在对照旧作和隐藏结局。", "Players have found a clue in {0} that is easy to miss. They are comparing it with older games and hidden endings.");
             AddCommunityArticle(articles, "classic.ask", "万人请愿 · 希望《{0}》重返货架", "Fan petition to bring back {0}",
@@ -76,6 +85,8 @@ namespace Mgt2SiliconEraWorld
         private static readonly string[] PlayerAuthors = { "OldSave", "FirstRun", "FrameByFrame", "DemoFirst", "路人甲", "老玩家阿诚" };
         private static readonly string[] InvestorAuthorsEn = { "ValueLedger", "OpenBell", "StillHolding", "CashFlow", "BearCase", "DipBuyer" };
         private static readonly string[] PlayerAuthorsEn = { "OldSave", "FirstRun", "FrameByFrame", "DemoFirst", "TrailerCritic", "DayOneVet" };
+        private static readonly int[] OfflineInvestorSentiments = { -1, -1, 0, -1, 0, 1 };
+        private static readonly int[] OfflinePlayerSentiments = { 1, -1, 0, 0, -1, 1 };
 
         private static readonly string[] LlmPosPlayerRoles = { "真心认可", "情怀党", "考据党", "技术党" };
         private static readonly string[] LlmNegPlayerRoles = { "理性批评", "流量踩", "嘉豪式反调", "水军阴谋论" };
@@ -91,6 +102,11 @@ namespace Mgt2SiliconEraWorld
         }
 
         internal static string CommunityText(string source) { return NativeOptimizationWindow.TranslateForBridge(source); }
+
+        internal static string CommunityCopy(string chinese, string english, params object[] values)
+        {
+            return Copy(chinese, english, values);
+        }
 
         internal static string Headline(string action, string name, string detail)
         {
@@ -112,6 +128,9 @@ namespace Mgt2SiliconEraWorld
         private static string ThreadTag(CommunityPost post)
         {
             string key = post.OpinionAction ?? "";
+            if (key.StartsWith("snipe.", StringComparison.Ordinal)) return "商业狙击";
+            if (key.StartsWith("copycat.", StringComparison.Ordinal)) return "鉴抄争议";
+            if (key.StartsWith("ea.", StringComparison.Ordinal)) return "抢先体验";
             if (key.StartsWith("egg.", StringComparison.Ordinal)) return "彩蛋考据";
             if (key.StartsWith("classic.", StringComparison.Ordinal)) return "重制请愿";
             if (post.Kind == PostKind.InvestorForum) return "股吧博弈";
@@ -124,23 +143,175 @@ namespace Mgt2SiliconEraWorld
         {
             if (post.Kind != PostKind.InvestorForum && post.Kind != PostKind.CommunityThread) return;
             if (string.IsNullOrEmpty(post.TopicTag)) post.TopicTag = ThreadTag(post);
-            if (post.Replies.Count != 0) return;
+            if (post.Replies.Count == 0)
+                post.Replies.AddRange(BuildSeedReplies(post, IsChineseActive()));
+            else
+                RefreshLegacySeedReplies(post);
+        }
+
+        private static List<CommunityReply> BuildSeedReplies(CommunityPost post, bool isZh)
+        {
             bool investor = post.Kind == PostKind.InvestorForum;
-            bool isZh = IsChineseActive();
             string[] roles = investor ? InvestorRoles : PlayerRoles;
             string[] authors = investor ? (isZh ? InvestorAuthors : InvestorAuthorsEn) : (isZh ? PlayerAuthors : PlayerAuthorsEn);
             string key = post.OpinionAction ?? "";
-            string[] lines = investor ? InvestorThreadLines(key, isZh) : PlayerThreadLines(key, isZh);
-            int[] sentiments = investor ? new[] { -1, -1, 0, -1, 0, 1 } : new[] { 1, -1, 0, 0, -1, 1 };
+            int[] sentiments = investor ? OfflineInvestorSentiments : OfflinePlayerSentiments;
+            string[] lines;
+            int commerce = CommerceIndex(key);
+            if (commerce >= 0)
+                lines = TopicDiscussionLines(post, isZh);
+            else if (key.StartsWith("license.", StringComparison.Ordinal))
+                lines = LicensedReleaseBridge.Replies(key, investor, isZh, out sentiments);
+            else if (investor && key.StartsWith("stock.", StringComparison.Ordinal))
+                lines = StockEventLines(key, isZh, out sentiments);
+            else if (UsesExistingPlayerCopy(key))
+                lines = investor ? StockEventLines(key, isZh, out sentiments) : PlayerThreadLines(key, isZh);
+            else
+                lines = TopicDiscussionLines(post, isZh);
+            var replies = new List<CommunityReply>(lines.Length);
             for (int i = 0; i < lines.Length; i++)
-                post.Replies.Add(new CommunityReply
+                replies.Add(new CommunityReply
                 {
-                    Author = authors[i % authors.Length],
-                    Role = roles[i % roles.Length],
+                    Author = authors[i],
+                    Role = !investor && commerce >= 0 ? CommercePlayerRole(commerce, i) : roles[i],
                     Body = lines[i],
-                    Sentiment = sentiments[i % sentiments.Length],
+                    Sentiment = sentiments[i],
                     Likes = 4 + (post.Upvotes + 13 * i) % (29 + 13 * i)
                 });
+            return replies;
+        }
+
+        private static bool UsesExistingPlayerCopy(string key)
+        {
+            return key.StartsWith("film.", StringComparison.Ordinal);
+        }
+
+        private static void RefreshLegacySeedReplies(CommunityPost post)
+        {
+            if (post.FromLlm || (post.Kind != PostKind.CommunityThread && post.Kind != PostKind.InvestorForum)) return;
+            string key = post.OpinionAction ?? "";
+            bool investor = post.Kind == PostKind.InvestorForum;
+            if (CommerceIndex(key) >= 0 || UsesExistingPlayerCopy(key) || key.StartsWith("license.", StringComparison.Ordinal) ||
+                (investor && key.StartsWith("stock.", StringComparison.Ordinal))) return;
+
+            string[] zhLines = investor ? InvestorThreadLines(key, true) : PlayerThreadLines(key, true);
+            string[] enLines = investor ? InvestorThreadLines(key, false) : PlayerThreadLines(key, false);
+            int[] sentiments = investor ? OfflineInvestorSentiments : OfflinePlayerSentiments;
+            string[] roles = investor ? InvestorRoles : PlayerRoles;
+            string[] zhAuthors = investor ? InvestorAuthors : PlayerAuthors;
+            string[] enAuthors = investor ? InvestorAuthorsEn : PlayerAuthorsEn;
+            string[] newZh = null, newEn = null;
+            for (int floor = 0; floor < post.Replies.Count && floor < roles.Length; floor++)
+            {
+                CommunityReply reply = post.Replies[floor];
+                if (reply == null || reply.Role != roles[floor] || reply.Sentiment != sentiments[floor]) continue;
+                if (reply.Author == zhAuthors[floor] && reply.Body == zhLines[floor])
+                {
+                    if (newZh == null) newZh = TopicDiscussionLines(post, true);
+                    reply.Body = newZh[floor];
+                }
+                else if (reply.Author == enAuthors[floor] && reply.Body == enLines[floor])
+                {
+                    if (newEn == null) newEn = TopicDiscussionLines(post, false);
+                    reply.Body = newEn[floor];
+                }
+            }
+        }
+
+        private static string[] StockEventLines(string key, bool zh, out int[] sentiments)
+        {
+            switch (key)
+            {
+                case "stock.up":
+                    sentiments = new[] { 1, 1, 1, 0, -1, 1 };
+                    return zh ? new[] {
+                        "这根阳线总算让我翻红了，先截图，免得明天又看不见。",
+                        "开盘那笔大单是真敢买，量放出来之后我才跟上。",
+                        "回复 2L：我比你早一周蹲着，终于摸到成本线了。",
+                        "先看这周新增订单，放量上涨后也得有业绩接上。",
+                        "单周急涨最容易回吐，我先看看前高有没有人卖。",
+                        "回复 3L：先喝口水，今天账户终于不用藏起来看了。"
+                    } : new[] {
+                        "That green candle finally put me in profit. Screenshotting it before tomorrow.",
+                        "I only joined the move after that opening buy and the jump in volume.",
+                        "Reply #2: I've been waiting a week longer. Finally back to my cost basis.",
+                        "I'm checking new orders next. A jump on volume still needs earnings to back it up.",
+                        "Sharp one-week rallies can fade. Let's see who sells at the old high.",
+                        "Reply #3: For once I can open my portfolio without hiding the screen."
+                    };
+                case "stock.down":
+                case "stock.slide":
+                    sentiments = new[] { -1, -1, -1, 0, -1, 0 };
+                    return zh ? new[] {
+                        "这波卖单砸下来，账户把前几周攒的涨幅全交回去了。",
+                        "早盘还说守得住，午后连挂那口价的人都撤了。",
+                        "回复 2L：我把成本线画粗了一倍，距离它还是好远。",
+                        "先看成交量和下次回款，能不能止跌要等数字说话。",
+                        "今天连低位买单都少了，我可不想再猜哪儿是底。",
+                        "回复 3L：先关软件吃饭，等下周的成交出来再讨论。"
+                    } : new[] {
+                        "This selloff wiped out the gains my account had built up over weeks.",
+                        "The price looked like it would hold at the open. By lunch the bids were gone.",
+                        "Reply #2: I drew my break-even line twice as thick. Still miles away.",
+                        "I'm waiting for volume and the next cash receipts before calling a bottom.",
+                        "Even the low bids dried up today. I'm tired of guessing where the floor is.",
+                        "Reply #3: Close the app and eat. We can talk when next week's trades come in."
+                    };
+                case "stock.rally":
+                    sentiments = new[] { 1, 1, 1, 0, -1, 0 };
+                    return zh ? new[] {
+                        "连续几周收高，之前那张解套表终于派上用场了。",
+                        "每次回踩都有买单接上，这回我开始相信有人真在收。",
+                        "回复 2L：我上周刚减，剩下那点居然又把账户推高了。",
+                        "把几周的成交额摊开看吧，我想知道追价的人是不是越来越多。",
+                        "涨得越久越容易想当然，我最怕开盘一口把这周涨幅吞掉。",
+                        "回复 3L：我暂时不动，想看看下周能不能守住这段涨势。"
+                    } : new[] {
+                        "Weeks of higher closes. That break-even spreadsheet is finally coming in handy.",
+                        "Buyers keep showing up on every dip. Looks like someone's building a position.",
+                        "Reply #2: I trimmed last week, and the shares I kept still pushed the account higher.",
+                        "I'm comparing weekly turnover to see how many buyers are still chasing the price.",
+                        "A long winning streak can make people careless. One bad open could erase this week.",
+                        "Reply #3: I'm sitting tight to see whether the streak holds next week."
+                    };
+                case "stock.rebound":
+                    sentiments = new[] { 1, 1, 0, 0, -1, 1 };
+                    return zh ? new[] {
+                        "总算从低位弹起来了，今天打开账户前不用先做心理建设。",
+                        "前几周一挂卖单就有人压价，今天终于有人愿意抬价接。",
+                        "回复 2L：我那口还套着，不过已经能看见原来的成本线了。",
+                        "等反弹站稳再算，之前砸盘留下的卖单还排着呢。",
+                        "一个反弹就喊牛市回来了？先看看上周的缺口能不能补。",
+                        "回复 3L：至少今天有了盼头，熬到收盘看看能不能守住。"
+                    } : new[] {
+                        "Finally bounced off the lows. I didn't have to brace myself before opening the app.",
+                        "Sellers kept undercutting me for weeks. Today someone finally paid up.",
+                        "Reply #2: I'm still underwater, but at least I can see my cost basis again.",
+                        "The rebound needs time. Sellers from the last rout are still lined up.",
+                        "A bounce and suddenly everyone calls it a bull run. Can it even fill last week's gap?",
+                        "Reply #3: At least there's some hope today. Let's see if it holds through the close."
+                    };
+                case "stock.chop":
+                    sentiments = new[] { 0, -1, 0, 0, -1, 1 };
+                    return zh ? new[] {
+                        "开盘在这儿，收盘还在这儿，这几周就手续费在认真走趋势。",
+                        "上午涨一点我就追，下午跌一点我就跑，来回给券商凑业绩。",
+                        "回复 2L：我把提醒都设到区间外了，让账户安静一周。",
+                        "量能没跟上，先看看往哪一边走出区间再说。",
+                        "这横盘天天给人错觉，刚想走出方向就又缩回去了。",
+                        "回复 3L：这倒好，几周来账户波动小了，总算能睡个整觉。"
+                    } : new[] {
+                        "Opens here, closes here. My commissions are the only thing trending.",
+                        "I chase every morning uptick and bail on every afternoon dip. My broker loves me.",
+                        "Reply #2: I moved my alerts outside the range. Giving my account a week of peace.",
+                        "Volume hasn't picked up. I'm waiting to see which side of the range breaks.",
+                        "Every breakout tease ends back where it started. Weeks of the same thing.",
+                        "Reply #3: The quieter account means I can finally get a full night's sleep."
+                    };
+                default:
+                    sentiments = new[] { -1, -1, 0, -1, 0, 1 };
+                    return InvestorThreadLines(key, zh);
+            }
         }
 
         private static string[] InvestorThreadLines(string key, bool isZh)
@@ -317,25 +488,32 @@ namespace Mgt2SiliconEraWorld
             };
         }
 
-        internal static void ApplyGeneratedReplies(CommunityPost post, string[] copy, int[] sentiments)
+        internal static void ApplyGeneratedReplies(CommunityPost post, string[] copy, int[] sentiments, string language)
         {
             if (post == null || copy == null || copy.Length < 3) return;
             if (string.IsNullOrEmpty(post.TopicTag)) post.TopicTag = ThreadTag(post);
+            RefreshLegacySeedReplies(post);
 
-            // Preserve any official studio reply before replacing offline seed replies.
-            var preservedOfficial = new List<CommunityReply>();
+            // Only discard known offline template replies. Official and hand-continued floors survive.
+            var preserved = new List<CommunityReply>();
+            var seedZh = BuildSeedReplies(post, true);
+            var seedEn = BuildSeedReplies(post, false);
+            bool investor = post.Kind == PostKind.InvestorForum;
+            string[] legacyZh = investor ? InvestorThreadLines(post.OpinionAction ?? "", true) : null;
+            string[] legacyEn = investor ? InvestorThreadLines(post.OpinionAction ?? "", false) : null;
             for (int i = 0; i < post.Replies.Count; i++)
             {
-                if (post.Replies[i] != null && post.Replies[i].Role == "工作室官方")
-                    preservedOfficial.Add(post.Replies[i]);
+                CommunityReply reply = post.Replies[i];
+                if (reply != null && !MatchesSeedAt(reply, i, seedZh, seedEn) && !IsLegacyInvestorSeed(reply, i, legacyZh, legacyEn))
+                    preserved.Add(reply);
             }
             post.Replies.Clear();
 
-            bool investor = post.Kind == PostKind.InvestorForum;
-            bool isZh = IsChineseActive();
+            bool isZh = string.IsNullOrEmpty(language) || language.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
             string[] authors = investor ? (isZh ? InvestorAuthors : InvestorAuthorsEn) : (isZh ? PlayerAuthors : PlayerAuthorsEn);
-            int replyCount = Math.Min(MaxThreadReplies, copy.Length - 2);
-            int seed = Math.Abs((post.Title ?? "").GetHashCode() + post.Upvotes);
+            int replyCount = Math.Min(MaxThreadReplies - preserved.Count, copy.Length - 2);
+            int seed = ((post.Title ?? "").GetHashCode() + post.Upvotes) & 0x7fffffff;
+            seed %= 24; // Divisible by each role and author array length.
 
             for (int i = 0; i < replyCount; i++)
             {
@@ -356,20 +534,68 @@ namespace Mgt2SiliconEraWorld
                 });
             }
 
-            for (int i = 0; i < preservedOfficial.Count && post.Replies.Count < MaxThreadReplies; i++)
-                post.Replies.Add(preservedOfficial[i]);
+            post.Replies.AddRange(preserved);
+        }
+
+        private static bool MatchesSeedAt(CommunityReply reply, int index, List<CommunityReply> first, List<CommunityReply> second)
+        {
+            return index < first.Count && index < second.Count &&
+                (SameSeedReply(reply, first[index]) || SameSeedReply(reply, second[index]));
+        }
+
+        private static bool SameSeedReply(CommunityReply reply, CommunityReply seed)
+        {
+            return reply.Role == seed.Role && reply.Author == seed.Author &&
+                reply.Body == seed.Body && reply.Sentiment == seed.Sentiment;
+        }
+
+        private static bool IsLegacyInvestorSeed(CommunityReply reply, int index, string[] chinese, string[] english)
+        {
+            return chinese != null && index < chinese.Length && reply.Role == InvestorRoles[index] &&
+                reply.Sentiment == OfflineInvestorSentiments[index] &&
+                ((reply.Author == InvestorAuthors[index] && reply.Body == chinese[index]) ||
+                (reply.Author == InvestorAuthorsEn[index] && reply.Body == english[index]));
         }
 
         internal static IList<CommunityReply> VisibleReplies(CommunityPost post)
         {
             if (post == null) return new List<CommunityReply>();
-            if (!post.FromLlm || GeneratedLanguageMatches(post) || string.IsNullOrEmpty(post.OpinionAction))
-                return post.Replies;
-            var copy = new CommunityPost { Kind = post.Kind, OpinionAction = post.OpinionAction, Upvotes = post.Upvotes };
-            PopulateReplies(copy);
-            foreach (CommunityReply reply in post.Replies)
-                if (reply.Role == "工作室官方") copy.Replies.Add(reply);
-            return copy.Replies;
+            if (post.Replies.Count == 0) return post.Replies;
+            RefreshLegacySeedReplies(post);
+            bool isZh = IsChineseActive();
+            var localizedSeeds = BuildSeedReplies(post, isZh);
+            var otherSeeds = BuildSeedReplies(post, !isZh);
+            string language = AiReviewEngine.DetectActiveLang();
+            bool canReadHan = isZh || language.StartsWith("ja", StringComparison.OrdinalIgnoreCase);
+            bool mismatch = post.FromLlm && !GeneratedLanguageMatches(post);
+            var visible = new List<CommunityReply>();
+
+            if (mismatch && !string.IsNullOrEmpty(post.OpinionAction))
+                visible.AddRange(localizedSeeds);
+
+            string[] legacyZh = post.Kind == PostKind.InvestorForum ? InvestorThreadLines(post.OpinionAction ?? "", true) : null;
+            string[] legacyEn = post.Kind == PostKind.InvestorForum ? InvestorThreadLines(post.OpinionAction ?? "", false) : null;
+            for (int i = 0; i < post.Replies.Count; i++)
+            {
+                CommunityReply reply = post.Replies[i];
+                if (reply == null) continue;
+                if (reply.Role == "工作室官方")
+                {
+                    visible.Add(reply);
+                    continue;
+                }
+                if (mismatch) continue;
+
+                if (!post.FromLlm && (MatchesSeedAt(reply, i, localizedSeeds, otherSeeds) || IsLegacyInvestorSeed(reply, i, legacyZh, legacyEn)))
+                {
+                    var localized = localizedSeeds[i];
+                    localized.Likes = reply.Likes;
+                    visible.Add(localized);
+                }
+                else if (canReadHan || (!HasHan(reply.Body) && !HasHan(reply.Author) && !HasHan(CommunityText(reply.Role))))
+                    visible.Add(reply);
+            }
+            return visible;
         }
 
         internal static string OpinionMarketContext(mainScript main)
@@ -465,6 +691,7 @@ namespace Mgt2SiliconEraWorld
                 post.Replies.Add(new CommunityReply { Author = Unpack(c[i]), Role = Unpack(c[i + 1]), Body = body,
                     Sentiment = Math.Sign(sentiment), Likes = Math.Max(0, likes) });
             }
+            RefreshLegacySeedReplies(post);
         }
     }
 }

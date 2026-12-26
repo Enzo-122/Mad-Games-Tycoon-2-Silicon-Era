@@ -10,6 +10,125 @@
 ---
 
 
+## v2.2.0 · 商战狙击、逆向借鉴与抢先体验 / Rival campaigns, reverse engineering and Early Access
+
+### 中文
+
+- 主动狙击。按 Ctrl+Shift+W 打开「行业宿敌与狙击」，用在售或即将推出的自研作品挑战对手。精准档期压低对手销量 22%–30%，全网围剿压低 32%–42%。投放持续 8 周，同一厂商冷却 12 周。评分领先至少 4 分可吸引对方客流，落后至少 6 分会让对手销量反涨 15%–25%。两档都要先付营销费，还会损害双方关系。
+
+- 拆解借鉴。在「开发新游戏」中按年份、评分和销量寻找 NPC 作品，沿用类型、主题、设计配比和兼容特性。未解锁的特性可跳过，也可付费研究，仅供本作使用。像素级抄袭的开发速度为 2 倍，媒体扣 4–7 分。微创新借鉴为 1.65 倍，扣 1–3 分。最终评分反超原作至少 8 分，可获得 6 周口碑带来的额外销量。
+
+- 版权纠纷。发售后第 2–6 周可能收到原厂投诉。请在「动态事件中心」的倒计时内回应。可支付项目营收的 15%–30% 和解，聘请法务应诉，或公开致歉、改名并下架。逾期按败诉处理。
+
+- 抢先体验。自 2005 年起，进度在 35%–85% 的付费自研项目可在行业生态中心的「抢先体验」页按六折、八折或原价开卖。团队继续开发，每周结算数字销售。持续更新有助于修复 Bug，正式版前四周会抵扣部分重复购买。正式版表现出色可享受 6 周口碑增益，停更或低分可能引发退款。
+
+- 放弃更新。主动放弃、取消研发或连续 48 周没有进展会触发紧急退款，按抢先体验收入的 15%–25% 扣款，最多扣至现金为零。工作室损失粉丝和 35 点口碑，接下来 96 周新开抢先体验与众筹的转化率减半。
+
+- 社区与股吧增加 17 个事件话题，离线也有针对事件的六楼讨论。启用 AI 后，媒体和社区可参考商战、借鉴与履约记录。
+
+### English
+
+- Rival campaigns. Open Rivals & Sales Blitzes with Ctrl+Shift+W. Back a current or upcoming in-house game with a focused campaign (−22% to −30% rival sales) or a full offensive (−32% to −42%). Each run lasts eight weeks with a 12-week cooldown per studio. Lead by four review points to draw customers away. Trail by six and rival sales rise 15%–25% instead. Either way, you pay up front and damage the relationship.
+
+- Reverse engineering. In Develop a New Game, filter NPC hits by year, score and sales. Adopt genres, themes, design settings and compatible features. Skip locked features or pay for project-only research. A close copy develops at 2× speed and loses 4–7 review points. A reinterpretation runs at 1.65× and loses 1–3 points. Beat the original by eight points after deductions for a six-week sales boost.
+
+- Copyright claims can arrive in weeks 2–6 after launch. Respond in Industry Events before the deadline. Settle for 15%–30% of project revenue, hire counsel or apologize, rename and withdraw the game. Ignoring the claim results in a loss.
+
+- Early Access. From 2005, paid in-house games at 35%–85% completion can open sales at 60%, 80% or 100% of the list price in the Industry Hub. Development continues and digital revenue arrives weekly. Regular updates help fix bugs. The first four weeks of 1.0 sales account for returning buyers. A strong launch can boost sales for six weeks. Poor reviews or stalled updates can trigger refunds.
+
+- Abandoning a game, cancelling development or making no progress for 48 consecutive weeks triggers refunds of 15%–25% of Early Access revenue, capped at available cash. Lose fans and 35 reputation points. Conversion for new Early Access and crowdfunding campaigns falls by half for 96 weeks.
+
+- Seventeen new events bring six contextual offline replies per thread to the community and investor boards. Optional AI reviews and discussions can reference campaigns, copying disputes and broken promises.
+
+新增操作仅在单机有限资金模式下可用。三个开关默认开启，可在 F1 的 Commerce 分组调整。EarlyAccessStartYear 最早可设为 1976。已有存档继续使用 VER 9 伴随文件。退出游戏并备份存档与配置后，将完整包解压到游戏根目录，保留同名个人配置。
+
+The new actions require single-player with limited funds. All three switches default to on in F1 under Commerce. EarlyAccessStartYear can be set as early as 1976. Existing saves keep their version 9 sidecars. Exit the game, back up saves and settings, then extract the full pack into the game root. Keep your customized configuration files.
+
+特别感谢 / Special thanks to NexusMods: shiqian114
+
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+
+## v2.1.0 · 授权外传、网游活跃榜与社区热评 / Licensed spin-offs, NPC activity and forum replies
+
+中文
+
+• 按 Ctrl+Shift+S 进入「子公司主动运营」，选择已发售的自有根 IP 和一家空闲子公司。确认报价后，母公司一次支付研发费，子公司开发继承系列、题材和类型的外传。母公司可以同时开发同系列作品。每个 IP 同一时间只能有一项未上市的子公司授权项目。
+• 授权外传由子公司发行。销售分成按母公司 70%、子公司 30% 结算，零头跨次累计。普通子公司项目沿用原有规则。新项目和上市表现会进入社区讨论，已上市母公司的股价在首发阶段会小幅反映作品评分和实际分账。
+• 按 Ctrl+Shift+W 打开「社区与媒体热评」，选择「NPC 网游活跃榜」。可按 MMO 或 F2P 筛选，查看每款在营作品的周活跃估算与份额。合计包含玩家在营网游，按作品统计，同一玩家可重复计入。榜单不会给 NPC 凭空增加销量或收入。
+• 修正反垄断听证、专利诉讼、收购、联动、众筹、重启和改编等话题错用游戏购买评论的问题。热评区分事件进展与结果，AI 生成和续楼也会参考首帖。旧帖只替换能精确识别的默认回复，保留原点赞、后续回复和官方回应。
+
+安装与兼容
+
+需要 Steam 原版游戏。退出游戏，将本完整包解压到游戏根目录，允许覆盖同名文件。v2.0.5 玩家无需先装补丁或另开新档。建议更新前备份存档和 BepInEx/config 下的伴随数据。
+授权立项用于单机有限资金模式。联机仅房主生成本地只读榜单，客机不独立模拟。无需安装 LiveOps，兼容接口见 docs/LiveOps-NPC.md。
+
+感谢 shiqian114 提供授权立项建议、NPC 网游规模参考和社区热评反馈。
+
+English
+
+• Press Ctrl+Shift+S and open Subsidiary Operations. Pick a released original IP that you own, choose an available studio and confirm the development budget. The parent pays once. The subsidiary develops a spin-off with the original series, theme and genre. The parent can work on the same IP in parallel. Only one subsidiary license per IP may be pending release.
+• The subsidiary publishes the spin-off. The parent receives 70% of sales proceeds and the studio keeps 30%, with fractional amounts carried forward. Ordinary subsidiary projects keep their existing rules. New licenses and releases generate discussion. Reviews and actual receipts can modestly affect a listed parent's shares during the launch period.
+• Press Ctrl+Shift+W and select NPC online chart in the community tab. Filter by MMO or F2P to compare estimated weekly activity and market share. Totals include active player-run games and count activity per title. These estimates do not add sales or income.
+• Fixed off-topic forum replies about antitrust hearings, patent cases, takeovers, licensing, crowdfunding, revivals and adaptations. Replies distinguish announcements from outcomes. AI threads and follow-ups use the opening post as context. Only recognizable default replies in older threads are replaced. Likes, later comments and official responses are preserved.
+
+Installation and compatibility
+
+Requires the Steam base game. Exit the game, extract this full mod pack into the game folder and overwrite matching files. Existing v2.0.5 saves are supported. Back up saves and companion data under BepInEx/config before updating.
+New licenses require a single-player game with limited funds. In multiplayer the activity chart runs locally on the host only. LiveOps is optional. See docs/LiveOps-NPC.md for the integration API.
+
+Thanks to shiqian114 for the licensing proposal, NPC activity reference and forum feedback.
+Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
+
+## v2.0.5 · 硬件、存档与社区稳定性热修 / Hardware, saves and community stability hotfix
+
+中文
+
+本次更新保留 v2.0.4 全部玩法。已有存档可继续游玩。
+
+硬件与保存
+- 修复硬件套件初始化失败，恢复 F11、配件研发、每周推进及硬件数据的主档内嵌保存与独立备份。
+- 单机保存会检查主档和经营附档。未完成整套写入时提示失败并尝试恢复上一次保存，避免显示虚假的保存成功。下次启动也会检查中断的写入。
+- 存档管理器可成套备份单机槽位。确认删除时先备份，备份失败则保留主档。
+
+股市、经营与发售
+- 修复 NPC 拆股、合股后限价单数量和限价不同步的问题。合股后不足一股的订单会撤销，读档会清理旧零股挂单。恢复 NPC 拆合股年份限制。
+- 修复客机收到主机交易结果后 F8 仍显示等待的问题。签约期间不能反向收购母公司，完成管理层收购后可恢复正常收购。
+- 新安排的延期作品在实际开卖时结算首发效果。等待状态随档保存。AI 停运和复运后，本季度排名及估值溢价及时更新。
+
+社区与股吧
+- 同帖的自动生成和手动续写依次处理，保留官方回复。队列满时已接收任务继续，新帖保留离线评论并给出提示。
+- 修正 20 楼上限附近的新增楼层数和跨存档状态残留。切换语言后可区分本地化预览与原帖总数，也可查看完整原帖。
+- 上涨、下跌、连涨、反弹和横盘有各自的离线回复。补齐英文按钮、身份标签及提示。
+- 评测和舆论提示词均支持热改。中文沿用原文件，其他语言使用 BepInEx/config 下的 SiliconEra_LLM_Opinion_Prompt.en.txt 和 SiliconEra_LLM_Review_Prompt.en.txt。清空文件后会写回默认内容。
+
+安装
+退出游戏，备份存档和 BepInEx/config。将完整包解压覆盖到 Steam 游戏根目录。联机双方请使用相同版本。升级后建议先另存一个槽位。旧版本从未写入且没有备份的硬件记录不会凭空恢复。已有数量异常的非零挂单请核对后撤单重挂。
+
+English
+
+This update keeps the v2.0.4 features and supports existing saves.
+
+Hardware and saves
+- Fixed Hardware Suite startup. F11, component R&D, weekly progress, embedded hardware data and the separate recovery file work again.
+- Single-player saves now check the main file and companion data together. If a write fails, the game reports the failure and attempts to restore the previous set. Interrupted saves are checked on startup.
+- Save Browser now backs up the slot and its companions together. Confirming deletion creates a backup first. If the backup fails, the main save stays in place.
+
+Markets and operations
+- NPC splits and reverse splits now adjust limit order quantities and prices consistently. Orders below one share are cancelled. Loading clears old zero-share orders. The NPC split year setting works again.
+- F8 now reflects the host’s trade decision on the client. You must regain independence before buying your own parent company.
+- Newly scheduled releases apply launch effects when sales actually begin. Pending launches survive reloads. Pausing or resuming AI operations updates the current quarter’s ranking and valuation premium.
+
+Community and investor forum
+- Automatic replies and follow-up requests on the same thread run in order. Official replies are preserved. A full queue keeps accepted jobs and leaves new threads with offline replies and a notice.
+- Reply counts reflect what was actually added near the 20-reply limit. Status messages no longer carry over between saves. Localized previews show how many replies are visible and let you open the full original thread.
+- Rising, falling, rallying, rebounding and sideways markets now receive distinct offline replies. English controls, role labels and messages have been updated.
+- Both review and community prompts support live edits. Chinese keeps the original files. Other languages use SiliconEra_LLM_Opinion_Prompt.en.txt and SiliconEra_LLM_Review_Prompt.en.txt in BepInEx/config. Empty templates are repopulated with defaults.
+
+Installation
+Close the game. Back up your saves and BepInEx/config, then extract the complete mod pack into the Steam game folder. Use the same version on the host and clients. Save to a fresh slot first. Missing hardware records cannot be reconstructed without a saved copy. Check existing nonzero orders affected by earlier splits and replace them if necessary.
+
+---
+
 ## v2.0.4 · 社区与股吧 AI 深度升级、解除节流卡顿与长文防截断 / Community & Stock Forum AI Overhaul, Queue & Truncation Fixes
 
 原生整合社区与股吧 AI 风格化、可热编辑提示词与 20 楼主动盖楼系统，同时根治旧版节流吞事件与长回复截断问题：
