@@ -71,6 +71,7 @@ namespace Mgt2SiliconEraOps
 
         internal static void Reset()
         {
+            CrowdfundingEngine.ResetGameIndex();
             LaunchCalendar.Reset();
             LicensedIp.Reset();
             ParentAffiliationEngine.Reset();

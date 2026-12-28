@@ -10,6 +10,26 @@
 ---
 
 
+## v2.3.2 · 后期性能优化与厂商库精简 / Late-game performance and studio roster
+
+### 中文
+
+- 公司估值按周汇总 IP 价值。股市按公司汇总软件和硬件数据，保留原有定价、股价和抢先体验结算规则。
+- 多家子公司共用一次作品筛选。NPC 集中立项时，新作品即时可查，减少反复扫描整个场景。销量卡片只写入变化的内容，周榜按批次刷新。
+- 厂商记录由 4,089 条精简到 916 条。原有 911 条核心记录不变，另保留 Kakao Games、Pearl Abyss、Amazon Game Studios、Yostar 香港和盛趣游戏并修正入场年月。合并 20 个重复 ID 对应的 32 条作品，保留原厂商 ID 和图标编号。作品库保留 9,360 条，历史评分同步调整。
+- 不删除旧档对象。默认暂停无玩家关联的闲置填充工作室入场和新立项。子公司、持股、平台、在执行合同等关系受保护。可在 F1 → Performance 中关闭 `SleepLegacyFillerStudios`。联机各端须使用同一版本和相同设置。
+
+### English
+
+- Weekly valuations aggregate IP value once. The stock market groups software and hardware figures by company. Pricing, share movements and Early Access settlement keep their existing rules.
+- Subsidiaries share one pass over eligible games. Newly created NPC games remain visible during the batch. Sales cards update only changed fields, and the weekly chart refreshes once per batch.
+- The roster now contains 916 records, down from 4,089. All 911 core records remain intact. Kakao Games, Pearl Abyss, Amazon Game Studios, Yostar Hong Kong and Shengqu Games keep their original IDs with corrected entry dates. We reassigned 32 titles from 20 duplicate IDs, preserved the existing logo IDs and aligned historical scores with the 9,360 remaining titles.
+- Existing saves retain all objects. Eligible idle studios from the 2026 batch pause entry and new projects by default. Subsidiaries, holdings, platform owners and active contracts are protected. Toggle `SleepLegacyFillerStudios` under F1 → Performance. Hosts and clients should use the same version and setting.
+
+感谢 NexusMods: shiqian114 提供反馈。 / Thanks to NexusMods: shiqian114 for the feedback.
+
+---
+
 ## v2.3.1 · 硅谷硬核、创业经济与 AI 竞赛 / Silicon Hardcore, studio economics and the AI race
 
 ### 中文

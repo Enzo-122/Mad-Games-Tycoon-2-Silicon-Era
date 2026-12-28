@@ -22,7 +22,7 @@ namespace Mgt2SiliconEraOps
         internal static decimal CashBasis, ProfitBasis;
         internal static readonly Dictionary<int, int> Launches = new Dictionary<int, int>();
         private static readonly FieldInfo MarketMain = AccessTools.Field(typeof(StockMarketManager), "mS_");
-        private static MethodInfo _value;
+        private static Func<publisherScript, long> _value;
 
         internal static void Reset()
         {
@@ -44,6 +44,18 @@ namespace Mgt2SiliconEraOps
         public static bool IsAffiliated(mainScript main)
         {
             return main != null && ParentId >= 0;
+        }
+
+        public static void CollectActivePartners(HashSet<int> ids)
+        {
+            if (ids == null) return;
+            if (ParentId >= 0) ids.Add(ParentId);
+            foreach (int id in OpsState.Shareholders.Keys)
+                if (id >= 0) ids.Add(id);
+
+            mainScript main = SiliconEraOpsPlugin.GetMainCached();
+            if (OfferId >= 0 && (!main || SiliconEraOpsPlugin.WeekIndex(main) < OfferUntil)) ids.Add(OfferId);
+            LicensedIp.CollectActivePartners(main, ids);
         }
 
         internal static bool Active(mainScript main, publisherScript company)
@@ -78,9 +90,11 @@ namespace Mgt2SiliconEraOps
             if (_value == null)
             {
                 var type = AccessTools.TypeByName("Mgt2SiliconEraBalance.SiliconEraBalancePlugin");
-                if (type != null) _value = AccessTools.Method(type, "GetEffectiveFirmenwert");
+                var method = type == null ? null : AccessTools.Method(type, "GetEffectiveFirmenwert");
+                if (method != null)
+                    _value = (Func<publisherScript, long>)Delegate.CreateDelegate(typeof(Func<publisherScript, long>), method);
             }
-            return _value == null ? company.GetFirmenwert() : (long)_value.Invoke(null, new object[] { company });
+            return _value == null ? company.GetFirmenwert() : _value(company);
         }
 
         internal static List<publisherScript> Candidates(mainScript main)

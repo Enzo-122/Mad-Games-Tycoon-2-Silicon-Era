@@ -386,10 +386,8 @@ namespace Mgt2SiliconEraWorld
             int end = value[0] == '#' ? value.IndexOf('#', 1) : -1;
             int id;
             if (end < 0 || !int.TryParse(value.Substring(1, end - 1), out id)) return value;
-            var m = SiliconEraWorldPlugin.GetMainCached();
-            if (m != null && m.arrayPublisherScripts != null)
-                foreach (var publisher in m.arrayPublisherScripts)
-                    if (publisher != null && publisher.myID == id) return publisher.GetName();
+            var publisher = WorldState.FindPublisher(SiliconEraWorldPlugin.GetMainCached(), id);
+            if (publisher) return publisher.GetName();
             return end + 1 < value.Length ? value.Substring(end + 1) : Copy("相关厂商", "the studio involved");
         }
 

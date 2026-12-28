@@ -16,6 +16,16 @@ Tutte le finestre principali sono state ricostruite in **Unity UGUI 100% nativo*
 
 ---
 
+## v2.3.2 · Prestazioni nelle fasi avanzate e salvataggi precedenti
+
+Il gioco calcola insieme le valutazioni e i dati di borsa settimanali. Le schede delle vendite aggiornano solo i campi modificati. Le nuove partite includono 916 aziende e 9.360 titoli con gli ID originali. I vecchi salvataggi conservano aziende, proprietà intellettuali e azioni.
+
+**F1 → Performance → `SleepLegacyFillerStudios`**
+
+Per impostazione predefinita gli studi secondari inattivi sospendono il loro ingresso e i nuovi progetti. Sono protetti le controllate, gli investimenti, i proprietari di piattaforme e i partner contrattuali. In multigiocatore usate la stessa versione e la stessa impostazione.
+
+NexusMods: shiqian114
+
 ## v2.3.1 · Mercato del calcolo e reputazione dello studio
 
 La settima difficoltà è disponibile nelle nuove partite e nella modalità sandbox. Il menu rapido permette di cambiare profilo economico. Con Ctrl+Shift+W puoi automatizzare brevetti, licenze e adattamenti. Le tre opzioni sono inizialmente disattivate. Eventi e ricerca variano con epoca e difficoltà. Nel terminale IA puoi affinare i modelli, decidere se aprire i pesi e vedere i premi annuali. Controlla Nvidia o AMD per gestire le forniture.

@@ -31,7 +31,7 @@ namespace Mgt2SiliconEraBalance
     //      console/handheld R&D speed (+18%..+50%).
     //    - Upgrades GPU Ecosystem PC game sales demand boost (up to +35%..+40% instead of tiny +5% cap), adds
     //      in-house GPU driver quality bonus (+3%..+8% graphics/tech), and studio hardware/AI hype synergy (+10%..+25%).
-    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "2.3.1")]
+    [BepInPlugin("mgt2.siliconerabalance", "MGT2 Silicon Era Gameplay & Valuation Balance", "2.3.2")]
     public sealed partial class SiliconEraBalancePlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -166,7 +166,7 @@ namespace Mgt2SiliconEraBalance
                 Log.LogWarning("Could not install StockRepair: " + ex);
             }
 
-            Log.LogInfo("MGT2 Silicon Era Balance 2.3.1 active (applied " + patched + " patches: ConsoleFix="
+            Log.LogInfo("MGT2 Silicon Era Balance 2.3.2 active (applied " + patched + " patches: ConsoleFix="
                 + CfgEnableConsoleFix.Value + ", RealisticValuations=" + CfgEnableRealisticValuations.Value
                 + ", AiBoost=" + CfgEnableAiManagementBoost.Value + ", GpuEcosystem=" + CfgEnableGpuEcosystemBoost.Value
                 + ", LaptopCooling=" + CfgEnableLaptopCooling.Value + ", LaptopTech=" + CfgEnableLaptopTechCalibration.Value
@@ -291,7 +291,7 @@ namespace Mgt2SiliconEraBalance
             }
         }
 
-        private bool PatchMethod(MethodBase target, string prefixName, string postfixName)
+        private bool PatchMethod(MethodBase target, string prefixName, string postfixName, HarmonyMethod transpiler = null)
         {
             if (target == null) return false;
             try
@@ -299,7 +299,7 @@ namespace Mgt2SiliconEraBalance
                 const BindingFlags sbf = BindingFlags.Static | BindingFlags.NonPublic;
                 HarmonyMethod pre = string.IsNullOrEmpty(prefixName) ? null : new HarmonyMethod(typeof(SiliconEraBalancePlugin).GetMethod(prefixName, sbf));
                 HarmonyMethod post = string.IsNullOrEmpty(postfixName) ? null : new HarmonyMethod(typeof(SiliconEraBalancePlugin).GetMethod(postfixName, sbf));
-                _harmony.Patch(target, prefix: pre, postfix: post);
+                _harmony.Patch(target, prefix: pre, postfix: post, transpiler: transpiler);
                 return true;
             }
             catch (Exception ex)
@@ -526,6 +526,7 @@ namespace Mgt2SiliconEraBalance
         // =====================================================================
         private static MethodInfo _miOrigGetFirmenwert;
         private static MethodInfo _miEffectiveFirmenwert;
+        private static MethodInfo _miCachedVanillaFirmenwert;
 
         private int PatchValuations()
         {
@@ -535,16 +536,17 @@ namespace Mgt2SiliconEraBalance
 
             _miOrigGetFirmenwert = typeof(publisherScript).GetMethod("GetFirmenwert", bf);
             _miEffectiveFirmenwert = typeof(SiliconEraBalancePlugin).GetMethod("GetEffectiveFirmenwert", sbf);
+            _miCachedVanillaFirmenwert = typeof(SiliconEraBalancePlugin).GetMethod("GetVanillaFirmenwert", sbf);
 
-            // 1. UI string display everywhere (Publisher/Developer lists, Studio Info, Buy/Sell menus)
+            // Keep their original base formatting and historical floors; the postfixes apply Balance.
+            var cached = new HarmonyMethod(typeof(SiliconEraBalancePlugin), "Transpiler_ReplaceVanillaFirmenwert");
             var mGetFwStr = typeof(publisherScript).GetMethod("GetFirmenwertString", bf);
-            if (PatchMethod(mGetFwStr, null, "Postfix_PublisherGetFirmenwertString")) count++;
+            if (PatchMethod(mGetFwStr, null, "Postfix_PublisherGetFirmenwertString", cached)) count++;
 
-            // 2. HistoricalMarketPlugin.AcquisitionPrice (static method -> safe on 32-bit Mono!)
             if (_tHistPlugin != null)
             {
                 var mAcqPrice = _tHistPlugin.GetMethod("AcquisitionPrice", sbf);
-                if (PatchMethod(mAcqPrice, null, "Postfix_HistoricalAcquisitionPrice")) count++;
+                if (PatchMethod(mAcqPrice, null, "Postfix_HistoricalAcquisitionPrice", cached)) count++;
             }
 
             // 3. Transpile void Buy/Sell/Sort methods to use GetEffectiveFirmenwert(publisherScript)
@@ -583,20 +585,33 @@ namespace Mgt2SiliconEraBalance
         public static long GetEffectiveFirmenwert(publisherScript pub)
         {
             if (pub == null) return 0L;
-            long vanilla = pub.GetFirmenwert();
+            long vanilla = GetVanillaFirmenwert(pub);
             long realistic = GetRealisticMarketValue(pub);
             return realistic > vanilla ? realistic : vanilla;
         }
 
         private static IEnumerable<CodeInstruction> Transpiler_ReplaceGetFirmenwert(IEnumerable<CodeInstruction> instructions)
         {
+            return ReplaceCompanyValueCall(instructions, _miEffectiveFirmenwert);
+        }
+
+        private static IEnumerable<CodeInstruction> Transpiler_ReplaceVanillaFirmenwert(IEnumerable<CodeInstruction> instructions)
+        {
+            return ReplaceCompanyValueCall(instructions, _miCachedVanillaFirmenwert);
+        }
+
+        private static IEnumerable<CodeInstruction> ReplaceCompanyValueCall(
+            IEnumerable<CodeInstruction> instructions, MethodInfo replacement)
+        {
             foreach (var ins in instructions)
             {
                 if ((ins.opcode == OpCodes.Callvirt || ins.opcode == OpCodes.Call) &&
-                    _miOrigGetFirmenwert != null && _miEffectiveFirmenwert != null &&
+                    _miOrigGetFirmenwert != null && replacement != null &&
                     object.Equals(ins.operand, _miOrigGetFirmenwert))
                 {
-                    yield return new CodeInstruction(OpCodes.Call, _miEffectiveFirmenwert);
+                    ins.opcode = OpCodes.Call;
+                    ins.operand = replacement;
+                    yield return ins;
                 }
                 else
                 {

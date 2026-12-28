@@ -259,8 +259,33 @@ namespace Mgt2SiliconEraWorld
         private const int MaxAwardHistory = 14;
         private const int MaxAiReviews = 15;
 
+        private static readonly Dictionary<int, publisherScript> PublishersById = new Dictionary<int, publisherScript>();
+        private static mainScript publisherWorld;
+        private static publisherScript[] publisherArray;
+
+        internal static publisherScript FindPublisher(mainScript main, int id)
+        {
+            if (!main || main.arrayPublisherScripts == null) return null;
+            if (!ReferenceEquals(publisherWorld, main) || !ReferenceEquals(publisherArray, main.arrayPublisherScripts))
+            {
+                PublishersById.Clear();
+                foreach (publisherScript publisher in main.arrayPublisherScripts)
+                    if (publisher && !PublishersById.ContainsKey(publisher.myID))
+                        PublishersById.Add(publisher.myID, publisher);
+                publisherWorld = main;
+                publisherArray = main.arrayPublisherScripts;
+            }
+
+            publisherScript found;
+            return PublishersById.TryGetValue(id, out found) && found ? found : null;
+        }
+
         internal static void Reset()
         {
+            PublishersById.Clear();
+            publisherWorld = null;
+            publisherArray = null;
+            OptimizationEngine.ResetGameIndex();
             BumpSession();
             Patents.Clear();
             IpDeals.Clear();

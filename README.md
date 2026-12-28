@@ -25,6 +25,18 @@
 
 ## ✨ Highlights / 核心特色
 
+### v2.3.2 · 后期性能优化与厂商库精简 / Late-game performance and studio roster
+
+周结算时，公司估值、股市统计和子公司项目筛选按批次汇总。销量卡片复用控件，周榜只在批次结束时刷新一次。新档保留 916 条厂商记录和 9,360 条作品记录，厂商 ID 和图标编号不变。
+
+旧档保留原有公司、作品、IP 和持股。F1 → Performance → `SleepLegacyFillerStudios` 默认开启，暂缓符合条件的 2026 年填充工作室入场和立项。子公司、玩家持股公司、平台商及与玩家有合同的公司受保护。联机请统一版本与该设置。
+
+Weekly processing batches company valuations, stock statistics and subsidiary project selection. Sales cards reuse their controls, and the weekly chart refreshes once per sales batch. New games keep 916 publisher records and 9,360 title records, with existing publisher and logo IDs intact.
+
+Older saves keep their studios, games, IP and holdings. F1 → Performance → `SleepLegacyFillerStudios` is on by default. It pauses entry and new projects for eligible idle studios from the 2026 batch. Subsidiaries, player investments, platform owners and contract partners are protected. Use the same version and setting on every multiplayer client and the host.
+
+感谢 NexusMods: shiqian114 提供反馈。 / Thanks to NexusMods: shiqian114 for the feedback.
+
 ### v2.3.1 · 硅谷硬核、创业经济与 AI 竞赛 / Silicon Hardcore, studio economics and the AI race
 
 - 新游戏和沙盒可选第 7 档「硅谷硬核」，旧档可在「硅谷纪元」快捷菜单切换经济规则。按 Ctrl+Shift+W 管理专利、IP 联动和影视排片，三个托管开关默认关闭。事件、专利和超前研发随年代与难度变化。在 AI 终端微调模型、选择开源或闭源、查看年度奖项。控股 Nvidia 或 AMD 后还能控制全球算力卡供货。
@@ -239,8 +251,8 @@ Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
   - **AI 算力机房与科技商业**：调拨算力卡训练大模型，支持 API/订阅/企业合约变现与 AI 辅助研发。
 - **📈 Publishing, Live Seasons, Day-1 Subscriptions, Esports & Real Stock Market (`F8`)** — 4-week launch reviews & Crisis PR, Online Seasons, Studio Auto-Collab, Day-1 Subscription Pre-Booking, Official Esports Sponsorship, Merch & Aftermarket, Stock Terminal with slippage & 1976/2020 historical calibration + full multiplayer sync.
   - **发行、赛季、订阅、电竞与真实股市**：发售复盘与危机公关、在线赛季、工作室自动协作、Day-1 首发预约订阅、官方电竞赞助、周边/二手市场及 `F8` 真实股市与联机同步。
-- **🎨 100% Native Unity UGUI & 11-Language Global Localization** — All core windows rebuilt in vanilla-styled Unity UGUI; **11 languages** switchable live in-game (`Ctrl + Shift + L` or Options menu button), covering **4,089 companies** and **10,838+ game titles**.
-  - **100% 原生 UGUI 与 11 国语言实时切换**：六大核心窗口与右侧销量栏全原生化，内置 11 国语言（含 4,089 家公司与 10,838+ 部游戏标题全覆盖）。
+- **🎨 100% Native Unity UGUI & 11-Language Global Localization** — All core windows rebuilt in vanilla-styled Unity UGUI; **11 languages** switchable live in-game (`Ctrl + Shift + L` or Options menu button), with **916 publisher records** and **9,360 title records** for new games.
+  - **100% 原生 UGUI 与 11 国语言实时切换**：六大核心窗口与右侧销量栏全原生化，内置 11 国语言（新档含 916 条厂商记录与 9,360 条作品记录）。
 
 ---
 
@@ -283,7 +295,7 @@ Provided by NexusMods: zjjans · GitHub: Enzo-122, hhx79
 - `src/MGT2_HardwareSuite/` — Component design, production, console and laptop integration, save handling and the F11 window
 - `src/MGT2_HardwareNativeUI/` — C# source for the 100% native Unity UGUI hardware/AI/ops/subscription/esports plugin
 - `src/MGT2_Localization/` — C# source for the 11-language runtime localization engine & native language picker
-- `src/MGT2_PerfFix/` — C# source for the v1.0.1 runtime performance fix (eliminates per-frame `FindObjectOfType` scans)
+- `src/MGT2_PerfFix/` — C# source for weekly processing, stock aggregation, UI caching and older-save safeguards
 - `src/MGT2_SiliconEraBalance/` — C# source for run-time stock trading repairs, laptop cooling, tech progression, player-only review locks, the console/handheld review fix, realistic historical company valuations, currency formatting safeguard & AI/GPU management rebalance
 - `src/MGT2_SiliconEraOps/` — C# source for Active Subsidiary Operations & Custom Crowdfunding Goals / Public Backlash (100% native UGUI)
 - `src/MGT2_SiliconEraWorld/` — C# source for the Financial Research Desk, Production & Optimization Workbench, Living World & Era-Locked AI Press Engine: Living World Context Bridge (`WorldContextBridge`), 1952–2025 Era Knowledge Base (`EraKnowledgeBase`), 3-Outlet + 5-Player World-Aware Offline & Async LLM Reviews (`AiReviewEngine`), Floating HUD Alerts, Top-Bar Quick Launcher & ESC Guard, Real 8-Week Rival Sales Blitzes & Counter-Crush, Proprietary Engine Tradeoffs, Award Lobbying Backlash, Game Patents, IP Crossovers & Dynamic Events (100% native UGUI)

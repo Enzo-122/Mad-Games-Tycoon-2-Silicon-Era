@@ -14,6 +14,7 @@ namespace Mgt2SiliconEraBalance
         private static ConfigEntry<float> CfgIpRevenueValuationMultiplier;
         private static readonly Dictionary<int, IpFranchise> IpFranchises = new Dictionary<int, IpFranchise>();
         private static mainScript _ipCacheOwner;
+        private static gameScript[] _ipCacheGames;
         private static int _ipCacheYear, _ipCacheMonth, _ipCacheWeek;
         private static readonly MethodInfo VanillaIpValue = AccessTools.Method(typeof(gameScript), "GetIpWert");
         private static readonly MethodInfo EffectiveIpValue = AccessTools.Method(typeof(SiliconEraBalancePlugin), "GetEffectiveIpWert");
@@ -42,6 +43,7 @@ namespace Mgt2SiliconEraBalance
         private static void ResetIpValuationCache()
         {
             _ipCacheOwner = null;
+            _ipCacheGames = null;
             IpFranchises.Clear();
         }
 
@@ -58,7 +60,13 @@ namespace Mgt2SiliconEraBalance
             // GetIpWert resolves script_mainIP through FindMainIpScript when necessary.
             gameScript root = g.script_mainIP ? g.script_mainIP : g;
             mainScript main = g.mS_ ? g.mS_ : root.mS_;
-            if (!main || !main.games_ || main.games_.arrayGamesScripts == null || root.myID < 0)
+            return ApplyFranchiseIpValue(root, main, vanillaValue);
+        }
+
+        private static long ApplyFranchiseIpValue(gameScript root, mainScript main, long vanillaValue)
+        {
+            if ((CfgEnableRevenueBasedIpValuation != null && !CfgEnableRevenueBasedIpValuation.Value) ||
+                !main || !main.games_ || main.games_.arrayGamesScripts == null || root.myID < 0)
                 return vanillaValue;
 
             RefreshIpFranchises(main);
@@ -90,7 +98,8 @@ namespace Mgt2SiliconEraBalance
 
         private static void RefreshIpFranchises(mainScript main)
         {
-            if (ReferenceEquals(_ipCacheOwner, main) && _ipCacheYear == main.year &&
+            if (ReferenceEquals(_ipCacheOwner, main) && ReferenceEquals(_ipCacheGames, main.games_.arrayGamesScripts) &&
+                _ipCacheYear == main.year &&
                 _ipCacheMonth == main.month && _ipCacheWeek == main.week)
                 return;
 
@@ -102,6 +111,7 @@ namespace Mgt2SiliconEraBalance
                 if (title.mainIP != title.myID) AddIpTitle(title.mainIP, title);
             }
             _ipCacheOwner = main;
+            _ipCacheGames = main.games_.arrayGamesScripts;
             _ipCacheYear = main.year;
             _ipCacheMonth = main.month;
             _ipCacheWeek = main.week;

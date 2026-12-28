@@ -16,6 +16,16 @@ Todas as janelas principais foram recriadas em **Unity UGUI 100% nativo**, com *
 
 ---
 
+## v2.3.2 · Desempenho em partidas avançadas e compatibilidade
+
+O jogo agrupa os cálculos semanais de avaliação e os dados da bolsa. Os cartões de vendas atualizam apenas os campos alterados. Novas partidas usam 916 empresas e 9.360 títulos com os IDs originais. Partidas anteriores mantêm empresas, franquias e ações.
+
+**F1 → Performance → `SleepLegacyFillerStudios`**
+
+Por padrão, estúdios de preenchimento inativos suspendem a entrada no mercado e os novos projetos. Subsidiárias, participações, proprietários de plataformas e parceiros com contrato estão protegidos. No multijogador, todos devem usar a mesma versão e configuração.
+
+NexusMods: shiqian114
+
 ## v2.3.1 · Mercado de computação e reputação do estúdio
 
 A sétima dificuldade está disponível em novos jogos e no modo livre. O menu rápido permite trocar o perfil econômico. Ctrl+Shift+W oferece automação de patentes, licenças e adaptações, desativada por padrão. Eventos e pesquisa acompanham a época e a dificuldade. No terminal de IA, ajuste os modelos, escolha se os pesos serão abertos e confira os prêmios anuais. Controle a Nvidia ou a AMD para gerenciar o fornecimento.

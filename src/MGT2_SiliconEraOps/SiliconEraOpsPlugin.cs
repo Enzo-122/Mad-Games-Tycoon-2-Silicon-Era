@@ -20,7 +20,7 @@ namespace Mgt2SiliconEraOps
     //  2. Custom Crowdfunding Campaigns & Public Backlash (Ctrl+Shift+C + native button in Marketing menu):
     //     - Player-defined fundraising goal with live Success Probability, Backlash Risk, & Review Bar
     //     - Immediate over-promise scrutiny backlash + post-launch delivery accountability (fan loss & IP damage)
-    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "2.2.0")]
+    [BepInPlugin("mgt2.siliconeraops", "MGT2 Silicon Era Executive Operations", "2.3.2")]
     public sealed class SiliconEraOpsPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
@@ -93,6 +93,7 @@ namespace Mgt2SiliconEraOps
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            CrowdfundingEngine.ResetGameIndex();
         }
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)

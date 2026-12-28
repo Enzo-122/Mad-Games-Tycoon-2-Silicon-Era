@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -6,8 +6,9 @@ using HarmonyLib;
 using MiyoStockMarket;
 using UnityEngine.SceneManagement;
 
-[assembly: AssemblyVersion("2.3.1.0")]
-[assembly: AssemblyFileVersion("2.3.1.0")]
+[assembly: AssemblyVersion("2.3.2.0")]
+[assembly: AssemblyFileVersion("2.3.2.0")]
+[assembly: AssemblyInformationalVersion("2.3.2")]
 
 namespace Mgt2SiliconEraBalance
 {
@@ -27,6 +28,14 @@ namespace Mgt2SiliconEraBalance
             _harmony.Patch(AccessTools.Method(typeof(mainScript), "InitNewGame"), prefix:reset);
             _harmony.Patch(AccessTools.Method(typeof(savegameScript), "Load", new[]{typeof(int)}), prefix:reset);
             SceneManager.sceneLoaded += OnSceneLoaded;
+            var valuationChanged = new HarmonyMethod(typeof(SiliconEraBalancePlugin), "InvalidateCompanyValuations");
+            _harmony.Patch(AccessTools.Method(typeof(games), "SellAllGames"), postfix: valuationChanged);
+            _harmony.Patch(AccessTools.Method(typeof(gameScript), "AddIpPoints"), postfix: valuationChanged);
+            foreach (Type menu in new[] { typeof(Menu_W_IpHandel_Buy), typeof(Menu_Result_IpVerkauf) })
+            {
+                var confirm = AccessTools.Method(menu, "BUTTON_Yes");
+                if (confirm != null) _harmony.Patch(confirm, postfix: valuationChanged);
+            }
             var invalidate = new HarmonyMethod(typeof(SiliconEraBalancePlugin), "InvalidateQuotes", null) { priority = Priority.Last };
             foreach (string name in new[]{"Init","UpdateStocks","CompleteLoad","ExecuteTradeCore"})
                 _harmony.Patch(AccessTools.Method(typeof(StockMarketManager), name),postfix:invalidate);
@@ -86,7 +95,11 @@ namespace Mgt2SiliconEraBalance
             }
         }
 
-        private void OnDestroy() { SceneManager.sceneLoaded -= OnSceneLoaded; }
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            ResetCompanyValuationCache();
+        }
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode==LoadSceneMode.Single) ResetSessionCaches();
@@ -105,6 +118,7 @@ namespace Mgt2SiliconEraBalance
             SidecarRecoveryGuard.ResetSession();
             InvalidateQuotes();
             ResetIpValuationCache();
+            ResetCompanyValuationCache();
             _marketOwner=null;
             _marketSource=null;
             _qualityBoostApplied.Clear();

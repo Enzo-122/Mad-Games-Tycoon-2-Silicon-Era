@@ -158,12 +158,44 @@ namespace Mgt2SiliconEraWorld
             };
         }
 
+        private static readonly Dictionary<int, gameScript> _gameIndex = new Dictionary<int, gameScript>();
+        private static mainScript _gameIndexOwner;
+        private static gameScript[] _indexedGameArray;
+        private static int _lastIdRetryWeek = -1;
+
+        internal static void ResetGameIndex()
+        {
+            _gameIndexOwner = null;
+            _indexedGameArray = null;
+            _lastIdRetryWeek = -1;
+            _gameIndex.Clear();
+        }
+
         internal static gameScript FindGame(mainScript main, int id)
         {
-            if (main.games_ == null || main.games_.arrayGamesScripts == null) return null;
-            foreach (gameScript game in main.games_.arrayGamesScripts)
-                if (game != null && game.myID == id) return game;
-            return null;
+            if (!main || !main.games_ || main.games_.arrayGamesScripts == null) return null;
+            var titles = main.games_.arrayGamesScripts;
+            // The loader can finalize an ID in place after exposing the array.
+            // Reject a stale key immediately. Coalesce absent-ID retries for the week.
+            int stamp = main.year * 64 + main.month * 5 + main.week;
+            gameScript result;
+            if (ReferenceEquals(_gameIndexOwner, main) && ReferenceEquals(_indexedGameArray, titles))
+            {
+                bool known = _gameIndex.TryGetValue(id, out result);
+                if (known && result && result.myID == id) return result;
+                if (!known && _lastIdRetryWeek == stamp) return null;
+                _lastIdRetryWeek = stamp;
+            }
+            else _lastIdRetryWeek = -1;
+            _gameIndex.Clear();
+            foreach (gameScript game in titles)
+            {
+                if (!game) continue;
+                if (!_gameIndex.ContainsKey(game.myID)) _gameIndex.Add(game.myID, game);
+            }
+            _gameIndexOwner = main;
+            _indexedGameArray = titles;
+            return _gameIndex.TryGetValue(id, out result) && result ? result : null;
         }
 
         internal static List<OptimizationPortWindow> GetPortWindows(mainScript main)

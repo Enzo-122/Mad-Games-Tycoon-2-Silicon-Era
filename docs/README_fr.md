@@ -16,6 +16,16 @@ L'ensemble des fenêtres a été reconstruit en **Unity UGUI 100 % natif**, avec
 
 ---
 
+## v2.3.2 · Performances en fin de partie et anciennes sauvegardes
+
+Le jeu regroupe les calculs hebdomadaires de valorisation et de statistiques boursières. Seuls les champs modifiés des fiches de vente sont actualisés. Les nouvelles parties comptent 916 sociétés et 9 360 titres avec leurs identifiants d’origine. Les anciennes sauvegardes conservent les sociétés, les licences et les actions.
+
+**F1 → Performance → `SleepLegacyFillerStudios`**
+
+Par défaut, les studios de remplissage inactifs suspendent leur arrivée et leurs nouveaux projets. Les filiales, les participations, les propriétaires de plateformes et les partenaires sous contrat sont protégés. En multijoueur, utilisez la même version et le même réglage.
+
+NexusMods: shiqian114
+
 ## v2.3.1 · Puissance de calcul et réputation du studio
 
 Le septième niveau est disponible en nouvelle partie et en mode bac à sable. Le menu rapide permet de changer de profil économique. Ctrl+Shift+W propose trois automatismes désactivés par défaut pour les brevets, les licences et les adaptations. Les événements et la recherche varient selon l’époque et la difficulté. Le terminal IA permet d’affiner les modèles, de choisir le partage des poids et de consulter le palmarès annuel. Contrôlez Nvidia ou AMD pour gérer les livraisons.

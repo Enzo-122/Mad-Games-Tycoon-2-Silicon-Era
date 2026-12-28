@@ -47,10 +47,9 @@ namespace Mgt2SiliconEraWorld
         {
             if (g == null || m == null || g.mS_ != m || g.myID < 0 || g.typ_contractGame || g.auftragsspiel) return false;
             if (g.ownerID == m.myID) return true;
-            if (m.arrayPublisherScripts == null || g.ownerID < 0) return false;
-            foreach (publisherScript s in m.arrayPublisherScripts)
-                if (s != null && s.myID == g.ownerID) return !s.tf_geschlossen && s.IsMyTochterfirma();
-            return false;
+            if (g.ownerID < 0) return false;
+            publisherScript owner = WorldState.FindPublisher(m, g.ownerID);
+            return owner && !owner.tf_geschlossen && owner.IsMyTochterfirma();
         }
         internal static bool HostEligible(mainScript m, gameScript g)
         {
@@ -69,10 +68,7 @@ namespace Mgt2SiliconEraWorld
         }
         internal static gameScript Find(mainScript m,int id)
         {
-            if (id < 0 || m == null || m.games_ == null || m.games_.arrayGamesScripts == null) return null;
-            foreach (gameScript game in m.games_.arrayGamesScripts)
-                if (game != null && game.myID == id) return game;
-            return null;
+            return id < 0 ? null : OptimizationEngine.FindGame(m, id);
         }
         internal static gameScript Root(mainScript m, gameScript g)
         {

@@ -455,10 +455,7 @@ namespace Mgt2SiliconEraWorld
 
         internal static gameScript FindGame(mainScript main, int gameId)
         {
-            if (main == null || main.games_ == null || main.games_.arrayGamesScripts == null) return null;
-            foreach (gameScript game in main.games_.arrayGamesScripts)
-                if (game != null && game.myID == gameId) return game;
-            return null;
+            return OptimizationEngine.FindGame(main, gameId);
         }
 
         private static float IpPrestige(mainScript main, gameScript game)

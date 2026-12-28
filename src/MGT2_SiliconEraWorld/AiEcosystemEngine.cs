@@ -45,6 +45,28 @@ namespace Mgt2SiliconEraWorld
             var plugin=IndustryPlugin.Instance;
             return main && OwnerMain(plugin)==main ? StateField.GetValue(plugin) as IndustryState : null;
         }
+        public static void CollectActivePartners(HashSet<int> ids)
+        {
+            if (ids == null) return;
+            if (contract != null && contract.Weeks > 0 && contract.Client >= 0) ids.Add(contract.Client);
+            foreach (IpDealRecord deal in WorldState.IpDeals)
+                if (deal != null && !deal.Completed && deal.WeeksLeft > 0 && deal.PartnerId >= 0)
+                    ids.Add(deal.PartnerId);
+
+            if (CrossoverEngine.Plans.Count == 0) return;
+            mainScript main = SiliconEraWorldPlugin.GetMainCached();
+            if (!main) return;
+            int week = CrossoverEngine.Week(main);
+            foreach (CrossoverPlan plan in CrossoverEngine.Plans)
+            {
+                if (!plan.Live(week)) continue;
+                gameScript host = CrossoverEngine.Find(main, plan.Host);
+                gameScript guest = CrossoverEngine.Find(main, plan.Guest);
+                if (host && host.ownerID >= 0 && host.ownerID != main.myID) ids.Add(host.ownerID);
+                if (guest && guest.ownerID >= 0 && guest.ownerID != main.myID) ids.Add(guest.ownerID);
+            }
+        }
+
         internal static void Reset()
         {
             policy=selectedWeek=settled=quarter=paidThrough=-1;

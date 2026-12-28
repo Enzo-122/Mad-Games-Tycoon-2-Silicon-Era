@@ -16,6 +16,16 @@ Todas las ventanas clave están reconstruidas en **Unity UGUI 100 % nativo**, co
 
 ---
 
+## v2.3.2 · Rendimiento en partidas avanzadas y compatibilidad
+
+Las valoraciones y las estadísticas bursátiles se calculan por lotes cada semana. Las fichas de ventas solo actualizan los campos que cambian. Las partidas nuevas incluyen 916 empresas y 9360 títulos con sus identificadores originales. Se conservan las empresas, las franquicias y las acciones de las partidas anteriores.
+
+**F1 → Performance → `SleepLegacyFillerStudios`**
+
+Por defecto se pausa la incorporación de estudios de relleno inactivos y sus nuevos proyectos. Se protegen las filiales, las inversiones, los propietarios de plataformas y los socios con contrato. En multijugador, usad la misma versión y configuración.
+
+NexusMods: shiqian114
+
 ## v2.3.1 · Mercado de cómputo y reputación del estudio
 
 El séptimo nivel está disponible en partidas nuevas y en el modo libre. El menú rápido permite cambiar el perfil económico. Ctrl+Shift+W ofrece automatización para patentes, licencias y adaptaciones, desactivada por defecto. Los eventos y la investigación dependen de la época y la dificultad. En el terminal de IA puedes afinar modelos, abrir o cerrar sus pesos y consultar los premios anuales. Controla Nvidia o AMD para gestionar el suministro.

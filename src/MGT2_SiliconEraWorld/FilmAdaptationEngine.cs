@@ -258,7 +258,8 @@ namespace Mgt2SiliconEraWorld
 
         private static gameScript FindIp(mainScript main, int id)
         {
-            if (main.games_ == null || main.games_.arrayGamesScripts == null) return null;
+            gameScript first = OptimizationEngine.FindGame(main, id);
+            if (!first || first.ownerID == main.myID) return first;
             foreach (gameScript game in main.games_.arrayGamesScripts)
                 if (game != null && game.myID == id && game.ownerID == main.myID) return game;
             return null;

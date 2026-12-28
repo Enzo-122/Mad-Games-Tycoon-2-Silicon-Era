@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2PerfFix
 {
-    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "2.0.5")]
+    [BepInPlugin("mgt2.perffix", "MGT2 Silicon Era Performance Fix", "2.3.2")]
     public sealed class PerfFixPlugin : BaseUnityPlugin
     {
         private static ManualLogSource _log;
@@ -107,7 +107,12 @@ namespace Mgt2PerfFix
                 new[] { typeof(bool) });
             SaveBrowserBackup.Install(_harmony, _log);
             QaRoomPerformance.Install(_harmony, _log);
-            _log.LogInfo("MGT2 Performance Fix 2.0.5 active (cached scene lookups in " + patched + " methods, "
+            StockWeekPerformance.Install(_harmony);
+            SalesBatchPerformance.Install(_harmony);
+            PublisherWeekPerformance.Install(_harmony, Config);
+            GameTabPerformance.Install(_harmony);
+            _log.LogInfo("[PerfFix] publisher batches, relationship safeguards, sales and valuation support ready. gameTab sites=" + GameTabPerformance.BoundSites);
+            _log.LogInfo("MGT2 Performance Fix 2.3.2 active (cached scene lookups in " + patched + " methods, "
                 + _stockAiLogSites + " guarded stock AI log sites, and " + _patchedDebugOverloads
                 + " filtered Debug.Log overloads).");
         }
@@ -128,6 +133,8 @@ namespace Mgt2PerfFix
 
         private static void ResetSceneCaches()
         {
+            PublisherWeekPerformance.Reset();
+            GameTabPerformance.Clear();
             _cachedMain = null;
             _cachedGuiMain = null;
             _cachedMenuBank = null;

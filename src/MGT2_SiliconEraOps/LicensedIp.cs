@@ -313,10 +313,10 @@ namespace Mgt2SiliconEraOps
 
         private static gameScript FindGame(mainScript main, int id)
         {
-            var games = GetGames(main);
-            if (games != null)
-                foreach (gameScript game in games)
-                    if (game && game.myID == id && game.CompareTag("Game")) return game;
+            gameScript first = CrowdfundingEngine.FindGameById(main, id);
+            if (!first || first.CompareTag("Game")) return first;
+            foreach (gameScript game in GetGames(main))
+                if (game && game.myID == id && game.CompareTag("Game")) return game;
             return null;
         }
 
@@ -339,6 +339,18 @@ namespace Mgt2SiliconEraOps
             subsidiaryId = license.StudioId;
             fee = license.Fee;
             return true;
+        }
+
+        internal static void CollectActivePartners(mainScript main, HashSet<int> ids)
+        {
+            if (!main) return;
+            foreach (License license in Projects.Values)
+            {
+                gameScript game = FindGame(main, license.GameId);
+                License valid;
+                if (license.StudioId >= 0 && GetLicense(game, out valid) && !game.schublade &&
+                    (game.inDevelopment || game.isOnMarket)) ids.Add(license.StudioId);
+            }
         }
 
         private static bool HasPendingLicense(mainScript main, int rootId, int studioId)

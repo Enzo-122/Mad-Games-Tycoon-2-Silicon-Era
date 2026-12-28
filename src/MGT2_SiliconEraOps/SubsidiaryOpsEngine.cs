@@ -7,7 +7,7 @@ namespace Mgt2SiliconEraOps
     // Active Subsidiary Operations Engine:
     // Turns acquired subsidiaries (publisherScript.IsMyTochterfirma()) from passive accounts into
     // real operational partners that patch legacy titles, cultivate owned IPs, and initiate projects.
-    internal static class SubsidiaryOpsEngine
+    internal static partial class SubsidiaryOpsEngine
     {
         internal static bool SetMode(mainScript main, publisherScript subsidiary, SubsidiaryMode mode)
         {
@@ -63,6 +63,7 @@ namespace Mgt2SiliconEraOps
 
             var allGames = mS.games_ != null ? mS.games_.arrayGamesScripts : null;
             int stamp = mS.year * 100 + mS.month;
+            WeeklyGames weekly = null;
 
             for (int i = 0; i < subs.Count; i++)
             {
@@ -75,13 +76,19 @@ namespace Mgt2SiliconEraOps
                     continue;
                 }
 
+                // Build the roster only when a subsidiary actually needs to inspect games.
+                if (weekly == null && allGames != null) weekly = new WeeklyGames(allGames, mS.myID);
+
                 // 1. Legacy Game Maintenance & Auto-Patching (FullOps or LiveSupportAndIp)
                 if (pol.Mode == SubsidiaryMode.FullOps || pol.Mode == SubsidiaryMode.LiveSupportAndIp)
                 {
                     pol.PatchCooldown--;
                     if (pol.PatchCooldown <= 0 && allGames != null)
                     {
-                        bool patched = RunLegacyGamePatch(mS, sub, pol, allGames);
+                        var target = weekly.Patches.Best(sub.myID, sub.fanGenre);
+                        weekly.Patches.RemoveShared(target);
+                        bool patched = RunLegacyGamePatch(mS, sub, pol, target == null ? null : target.Game);
+                        weekly.Patches.AddShared(target);
                         pol.PatchCooldown = pol.Mode == SubsidiaryMode.LiveSupportAndIp
                             ? (patched ? 4 : 2)
                             : (patched ? 6 : 3);
@@ -91,7 +98,10 @@ namespace Mgt2SiliconEraOps
                     pol.IpCooldown--;
                     if (pol.IpCooldown <= 0 && allGames != null)
                     {
-                        bool cultivated = RunIpStewardship(mS, sub, pol, allGames);
+                        var target = weekly.Ips.Best(sub.myID, sub.fanGenre);
+                        weekly.Ips.RemoveShared(target);
+                        bool cultivated = RunIpStewardship(mS, sub, pol, target == null ? null : target.Game);
+                        weekly.Ips.AddShared(target);
                         pol.IpCooldown = pol.Mode == SubsidiaryMode.LiveSupportAndIp
                             ? (cultivated ? 5 : 3)
                             : (cultivated ? 8 : 4);
@@ -101,37 +111,13 @@ namespace Mgt2SiliconEraOps
                 // 3. Autonomous Studio Project Initiation (FullOps or AutonomousStudio)
                 if (pol.Mode == SubsidiaryMode.FullOps || pol.Mode == SubsidiaryMode.AutonomousStudio)
                 {
-                    TickAutonomousStudio(mS, sub, pol, stamp);
+                    TickAutonomousStudio(mS, sub, pol, stamp, weekly);
                 }
             }
         }
 
-        private static bool RunLegacyGamePatch(mainScript mS, publisherScript sub, SubsidiaryPolicy pol, gameScript[] allGames)
+        private static bool RunLegacyGamePatch(mainScript mS, publisherScript sub, SubsidiaryPolicy pol, gameScript best)
         {
-            gameScript best = null;
-            float bestPriority = -1f;
-
-            for (int i = 0; i < allGames.Length; i++)
-            {
-                var g = allGames[i];
-                if (g == null || !g.isOnMarket || g.inDevelopment || g.typ_contractGame) continue;
-                if (g.ownerID != mS.myID && g.developerID != mS.myID && g.developerID != sub.myID) continue;
-                if (g.weeksOnMarket < 4) continue; // let brand-new launches settle first
-
-                float totalBugs = g.points_bugs + g.points_bugsInvis;
-                bool needsUpdates = g.amountUpdates < 12;
-                if (totalBugs < 1f && !needsUpdates) continue;
-
-                float prio = totalBugs * 5f + (needsUpdates ? (12 - g.amountUpdates) * 2.5f : 0f);
-                if (g.maingenre == sub.fanGenre) prio += 15f;
-                if (g.hype < 50f) prio += (50f - g.hype) * 0.25f;
-                if (prio > bestPriority)
-                {
-                    bestPriority = prio;
-                    best = g;
-                }
-            }
-
             if (best == null) return false;
 
             // Charge small realistic maintenance ops cost if player has cash
@@ -170,28 +156,8 @@ namespace Mgt2SiliconEraOps
             return g.mainIP == -1 || g.mainIP == g.myID;
         }
 
-        private static bool RunIpStewardship(mainScript mS, publisherScript sub, SubsidiaryPolicy pol, gameScript[] allGames)
+        private static bool RunIpStewardship(mainScript mS, publisherScript sub, SubsidiaryPolicy pol, gameScript bestIp)
         {
-            gameScript bestIp = null;
-            float bestScore = -1f;
-
-            for (int i = 0; i < allGames.Length; i++)
-            {
-                var g = allGames[i];
-                if (!IsRootIpGame(g) || g.inDevelopment || g.typ_contractGame) continue;
-                if (g.ownerID != mS.myID && g.ownerID != sub.myID) continue;
-                if (g.ipPunkte >= 960f) continue; // already near max prestige
-
-                float score = 500f - Math.Abs(g.ipPunkte - 450f);
-                if (g.maingenre == sub.fanGenre) score += 250f;
-                if (g.sellsTotal > 0) score += 100f;
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    bestIp = g;
-                }
-            }
-
             if (bestIp == null) return false;
 
             float gain = pol.Mode == SubsidiaryMode.LiveSupportAndIp ? 36f : 22f;
@@ -213,10 +179,13 @@ namespace Mgt2SiliconEraOps
             return true;
         }
 
-        private static void TickAutonomousStudio(mainScript mS, publisherScript sub, SubsidiaryPolicy pol, int stamp)
+        private static void TickAutonomousStudio(mainScript mS, publisherScript sub, SubsidiaryPolicy pol,
+            int stamp, WeeklyGames weekly)
         {
-            var curDev = sub.FindGameInDevelopment();
-            if (curDev != null) return; // already developing a game
+            // Use the exact vanilla source if this studio points to a different game manager.
+            bool indexed = weekly != null && sub.games_ == mS.games_;
+            if (indexed ? weekly.InDevelopment.Contains(sub.myID) :
+                !sub.games_ || sub.games_.arrayGamesScripts == null || sub.FindGameInDevelopment()) return;
 
             // Speed up cooldown until subsidiary initiates its next independent title
             if (sub.newGameInWeeks > 1)
@@ -227,11 +196,18 @@ namespace Mgt2SiliconEraOps
             else if (sub.newGameInWeeks <= 1 && (pol.Mode == SubsidiaryMode.AutonomousStudio || (stamp + sub.myID) % 2 == 0))
             {
                 string err;
-                GreenlightProject(mS, sub, out err, false);
+                if (GreenlightProject(mS, sub, out err, false, indexed) && indexed)
+                    weekly.InDevelopment.Add(sub.myID);
             }
         }
 
         internal static bool GreenlightProject(mainScript mS, publisherScript sub, out string statusMsg, bool manualOrder)
+        {
+            return GreenlightProject(mS, sub, out statusMsg, manualOrder, false);
+        }
+
+        private static bool GreenlightProject(mainScript mS, publisherScript sub, out string statusMsg, bool manualOrder,
+            bool checkedDevelopment)
         {
             statusMsg = "";
             if (!CoDevSupportEngine.Enabled(mS) || sub == null || sub.mS_ != mS || !sub.IsMyTochterfirma() || sub.tf_geschlossen)
@@ -244,7 +220,7 @@ namespace Mgt2SiliconEraOps
                 statusMsg = "联合开发期间暂缓子公司独立立项。";
                 return false;
             }
-            var existing = sub.FindGameInDevelopment();
+            var existing = checkedDevelopment ? null : sub.FindGameInDevelopment();
             if (existing != null)
             {
                 statusMsg = "子公司正在开发《" + existing.GetNameSimple() + "》，请等待当前项目完成。";

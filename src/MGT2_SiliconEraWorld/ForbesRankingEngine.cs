@@ -71,6 +71,7 @@ namespace Mgt2SiliconEraWorld
         private static readonly FieldInfo Loading = AccessTools.Field(typeof(StockMarketManager), "loadSessionPending");
         private static Func<publisherScript, long> _companyValue;
         private static Func<gameScript, long> _ipValue;
+        private static Func<gameScript, long> _rankedIpValue;
         private static mainScript _main;
         private static int _stamp = -1;
         internal static int BestMilestone { get; private set; }
@@ -165,7 +166,7 @@ namespace Mgt2SiliconEraWorld
                     int owner = game.ownerID >= 0 ? game.ownerID : game.developerID;
                     decimal prior;
                     ips.TryGetValue(owner, out prior);
-                    ips[owner] = prior + IpValue(game);
+                    ips[owner] = prior + RankedIpValue(game);
                 }
 
             var player = new Entry { Publisher = main.myPubS_, CompanyId = main.myID, IsPlayer = true, Name = main.GetCompanyName(),
@@ -260,6 +261,12 @@ namespace Mgt2SiliconEraWorld
         {
             return company != null && company.IsListed && company.StockShares > 0 &&
                 company.CurrentPrice > 0 && !float.IsInfinity(company.CurrentPrice) ? Math.Max(0L, company.MarketCap) : 0m;
+        }
+
+        private static long RankedIpValue(gameScript game)
+        {
+            if (_rankedIpValue == null) _rankedIpValue = BalanceMethod<gameScript>("GetRankedIpWert");
+            return _rankedIpValue == null ? IpValue(game) : Math.Max(0L, _rankedIpValue(game));
         }
 
         internal static long IpValue(gameScript game)

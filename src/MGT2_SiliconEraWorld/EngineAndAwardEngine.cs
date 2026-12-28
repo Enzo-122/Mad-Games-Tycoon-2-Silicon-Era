@@ -506,11 +506,7 @@ namespace Mgt2SiliconEraWorld
 
         private static gameScript FindGameById(mainScript mS, int gameId)
         {
-            if (mS == null || mS.games_ == null || mS.games_.arrayGamesScripts == null) return null;
-            var arr = mS.games_.arrayGamesScripts;
-            for (int i = 0; i < arr.Length; i++)
-                if (arr[i] != null && arr[i].myID == gameId) return arr[i];
-            return null;
+            return OptimizationEngine.FindGame(mS, gameId);
         }
     }
 }

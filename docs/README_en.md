@@ -16,6 +16,16 @@ Every core window has been rebuilt in **100% native Unity UGUI**, paired with **
 
 ---
 
+## v2.3.2 · Late-game performance and older saves
+
+The game batches weekly valuations and market statistics. Sales cards redraw only changed fields. New games use 916 publisher and 9,360 title records with their original IDs. Existing saves keep companies, IP and holdings.
+
+**F1 → Performance → `SleepLegacyFillerStudios`**
+
+By default, idle filler studios pause entry and new projects. Subsidiaries, investments, platform owners and contract partners are protected. Hosts and clients should match versions and settings.
+
+NexusMods: shiqian114
+
 ## v2.3.1 · Compute markets and studio reputation
 
 Choose Silicon Hardcore in New Game or Sandbox, or change the economic preset in the Silicon Era shortcut menu. Ctrl+Shift+W lets you automate patents, IP deals and film scheduling. All three start off. Events, patents and early research scale with era and difficulty. Fine-tune live models, choose open or closed weights and view annual awards in the AI terminal. Control Nvidia or AMD to set supply policy.

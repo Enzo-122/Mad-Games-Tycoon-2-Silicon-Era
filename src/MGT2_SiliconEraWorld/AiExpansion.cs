@@ -16,6 +16,9 @@ namespace Mgt2SiliconEraWorld
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         private static int strategy, target = -1, strain, embargoWeeks, marketWeek = -1, trainingWeek = -1;
         private static bool overlord;
+        private static mainScript vendorWorld;
+        private static publisherScript[] vendorRoster;
+        private static readonly List<publisherScript> Vendors = new List<publisherScript>();
         private static int revision;
         private static mainScript Main { get { return SiliconEraWorldPlugin.GetMainCached(); } }
         private static string T(string key) { return NativeOptimizationWindow.TranslateForBridge(key); }
@@ -27,6 +30,9 @@ namespace Mgt2SiliconEraWorld
             strategy = strain = embargoWeeks = 0;
             target = marketWeek = trainingWeek = -1;
             overlord = false;
+            vendorWorld = null;
+            vendorRoster = null;
+            Vendors.Clear();
             Models.Clear();
             Awards.Clear();
             revision++;
@@ -35,18 +41,30 @@ namespace Mgt2SiliconEraWorld
         // Use the same active-subsidiary checks as the protected industry plugin.
         internal static int Ownership(mainScript m)
         {
+            if (!m || m.arrayPublisherScripts == null) return 0;
+            if (!ReferenceEquals(vendorWorld, m) || !ReferenceEquals(vendorRoster, m.arrayPublisherScripts))
+            {
+                Vendors.Clear();
+                foreach (publisherScript p in m.arrayPublisherScripts)
+                    if (p && Vendor(p) != 0) Vendors.Add(p);
+                vendorWorld = m;
+                vendorRoster = m.arrayPublisherScripts;
+            }
+
             int mask = 0;
-            if (m && m.arrayPublisherScripts != null)
-                foreach (var p in m.arrayPublisherScripts)
-                {
-                    if (!p || p.mS_ != m || !p.isUnlocked || p.isPlayer || p.tf_geschlossen) continue;
-                    int vendor = string.Equals(p.name_EN, "Nvidia", StringComparison.OrdinalIgnoreCase) ? Nvidia :
-                        string.Equals(p.name_EN, "AMD", StringComparison.OrdinalIgnoreCase) ? Amd : 0;
-                    if (vendor == 0 || !p.IsMyTochterfirma()) continue;
-                    mask |= vendor;
-                    if (mask == (Nvidia | Amd)) break;
-                }
+            foreach (publisherScript p in Vendors)
+            {
+                if (!p || p.mS_ != m || !p.isUnlocked || p.isPlayer || p.tf_geschlossen || !p.IsMyTochterfirma()) continue;
+                mask |= Vendor(p);
+                if (mask == (Nvidia | Amd)) break;
+            }
             return mask;
+        }
+
+        private static int Vendor(publisherScript p)
+        {
+            return string.Equals(p.name_EN, "Nvidia", StringComparison.OrdinalIgnoreCase) ? Nvidia :
+                string.Equals(p.name_EN, "AMD", StringComparison.OrdinalIgnoreCase) ? Amd : 0;
         }
 
         internal static bool Subsidiary(int ownership, string lab)

@@ -16,6 +16,16 @@ Alle Kernfenster wurden in **100 % nativem Unity UGUI** neu gebaut – inklusive
 
 ---
 
+## v2.3.2 · Leistung im späteren Spiel und ältere Spielstände
+
+Firmenwerte und Börsendaten werden wöchentlich gebündelt berechnet. Die Verkaufsanzeige aktualisiert nur geänderte Felder. Neue Partien nutzen 916 Firmeneinträge und 9.360 Titel mit ihren bisherigen IDs. In alten Spielständen bleiben Firmen, Marken und Anteile erhalten.
+
+**F1 → Performance → `SleepLegacyFillerStudios`**
+
+Zusätzliche inaktive Studios pausieren standardmäßig den Einstieg und neue Projekte. Tochterfirmen, Beteiligungen, Plattformbetreiber und Vertragspartner sind geschützt. Im Mehrspielermodus müssen Version und Einstellung übereinstimmen.
+
+NexusMods: shiqian114
+
 ## v2.3.1 · Rechenleistung und Studioruf
 
 Die siebte Stufe ist im neuen Spiel und im Sandbox-Modus verfügbar. In alten Spielständen lässt sich das Wirtschaftsprofil im Schnellmenü wechseln. Mit Ctrl+Shift+W lassen sich Patente, Lizenzverträge und Verfilmungen automatisieren. Alle drei Optionen sind zunächst aus. Ereignisse und Forschung hängen von Epoche und Schwierigkeit ab. Im KI-Terminal gibt es Modellpflege, offene oder geschlossene Gewichte und Jahrespreise. Wer Nvidia oder AMD kontrolliert, kann die Lieferpolitik ändern.

@@ -504,13 +504,21 @@ namespace Mgt2SiliconEraOps
                 AddInfoCard("当前暂无已收购的在运营子公司。请在原版「发行商/开发商」收购工作室后，在此分配运营指令！", ColWarnBg, ColWarnText);
             }
 
+            var development = new Dictionary<int, gameScript>();
+            if (subs.Count > 0 && mS.games_ && mS.games_.arrayGamesScripts != null)
+                foreach (gameScript game in mS.games_.arrayGamesScripts)
+                    if (game && game.inDevelopment && !game.isOnMarket && !development.ContainsKey(game.developerID))
+                        development.Add(game.developerID, game);
+
             for (int i = 0; i < subs.Count; i++)
             {
                 var sub = subs[i];
                 SubsidiaryPolicy pol;
                 if (!OpsState.Policies.TryGetValue(sub.myID, out pol))
                     pol = editable ? OpsState.GetOrCreatePolicy(sub.myID) : new SubsidiaryPolicy { PublisherId = sub.myID };
-                var devGame = sub.FindGameInDevelopment();
+                gameScript devGame;
+                if (sub.games_ == mS.games_) development.TryGetValue(sub.myID, out devGame);
+                else devGame = sub.games_ && sub.games_.arrayGamesScripts != null ? sub.FindGameInDevelopment() : null;
 
                 var card = CreateLayoutCard(ColCard, 128f);
                 bool loaned = pol.Mode == SubsidiaryMode.CoDevSupport;

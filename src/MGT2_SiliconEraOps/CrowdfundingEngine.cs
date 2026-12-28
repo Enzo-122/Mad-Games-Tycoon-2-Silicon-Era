@@ -579,15 +579,41 @@ namespace Mgt2SiliconEraOps
             root.ipPunkte = Mathf.Clamp(root.ipPunkte + delta, 0f, 1000f);
         }
 
+        private static readonly Dictionary<int, gameScript> GameIndex = new Dictionary<int, gameScript>();
+        private static mainScript _gameIndexOwner;
+        private static gameScript[] _indexedGames;
+        private static int _lastIdRetryWeek = -1;
+
+        internal static void ResetGameIndex()
+        {
+            _gameIndexOwner = null;
+            _indexedGames = null;
+            _lastIdRetryWeek = -1;
+            GameIndex.Clear();
+        }
+
         internal static gameScript FindGameById(mainScript mS, int gameId)
         {
-            if (mS == null || mS.games_ == null || mS.games_.arrayGamesScripts == null) return null;
-            var arr = mS.games_.arrayGamesScripts;
-            for (int i = 0; i < arr.Length; i++)
+            if (!mS || !mS.games_ || mS.games_.arrayGamesScripts == null) return null;
+            var titles = mS.games_.arrayGamesScripts;
+            // The loader can finalize an ID in place after exposing the array.
+            // Reject a stale key immediately. Coalesce absent-ID retries for the week.
+            int stamp = mS.year * 64 + mS.month * 5 + mS.week;
+            gameScript result;
+            if (ReferenceEquals(_gameIndexOwner, mS) && ReferenceEquals(_indexedGames, titles))
             {
-                if (arr[i] != null && arr[i].myID == gameId) return arr[i];
+                bool known = GameIndex.TryGetValue(gameId, out result);
+                if (known && result && result.myID == gameId) return result;
+                if (!known && _lastIdRetryWeek == stamp) return null;
+                _lastIdRetryWeek = stamp;
             }
-            return null;
+            else _lastIdRetryWeek = -1;
+            GameIndex.Clear();
+            foreach (gameScript game in titles)
+                if (game && !GameIndex.ContainsKey(game.myID)) GameIndex.Add(game.myID, game);
+            _gameIndexOwner = mS;
+            _indexedGames = titles;
+            return GameIndex.TryGetValue(gameId, out result) && result ? result : null;
         }
     }
 }
