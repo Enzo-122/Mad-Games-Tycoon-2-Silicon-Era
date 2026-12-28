@@ -13,7 +13,7 @@ namespace Mgt2HardwareSuite
         {
             var list = new List<PartReference>();
 
-            // ===================== CPU (1976 - 2028) =====================
+            // ===================== CPU (1976 - 2034) =====================
             Add(list, PartCategory.Cpu, "cpu_76", "8位微处理器 (8080/Z80 级)", 1976, 0, "8-bit 单核", 2.5f, 0.90f, 3, 18, 45);
             Add(list, PartCategory.Cpu, "cpu_79", "16位微处理器 (8086/68000 级)", 1979, 0, "16-bit 单核", 5.5f, 0.95f, 4, 38, 95);
             Add(list, PartCategory.Cpu, "cpu_83", "保护模式处理器 (286 级)", 1983, 1, "16-bit 高频", 9.0f, 1.00f, 5, 58, 145);
@@ -27,8 +27,11 @@ namespace Mgt2HardwareSuite
             Add(list, PartCategory.Cpu, "cpu_17", "模块化多核架构 (Zen/Coffee Lake 级)", 2017, 6, "8核16线程", 86.0f, 1.15f, 50, 260, 620);
             Add(list, PartCategory.Cpu, "cpu_21", "先进制程混合架构 (M1/Alder Lake 级)", 2021, 7, "12~16核 异构", 94.0f, 1.22f, 48, 290, 690);
             Add(list, PartCategory.Cpu, "cpu_25", "3D大缓存/2nm 旗舰处理器 (X3D/M4 Max 级)", 2025, 8, "16~24核 3D缓存", 102.0f, 1.28f, 52, 330, 790);
+            Add(list, PartCategory.Cpu, "cpu_27", "堆叠缓存多芯粒处理器", 2027, 8, "32C/64T · 3D SRAM", 108.0f, 1.34f, 51, 350, 830);
+            Add(list, PartCategory.Cpu, "cpu_30", "异构混合键合处理器", 2030, 8, "48C/96T · 2.5D", 120.0f, 1.43f, 50, 380, 890);
+            Add(list, PartCategory.Cpu, "cpu_34", "三维堆叠异构处理器", 2034, 8, "64C/128T · 3D SoC", 137.0f, 1.53f, 49, 420, 980);
 
-            // ===================== 内存 RAM (1976 - 2028) =====================
+            // ===================== 内存 RAM (1976 - 2034) =====================
             Add(list, PartCategory.Ram, "ram_76", "64KB 动态内存模组", 1976, 0, "64KB DRAM", 2.0f, 0.95f, 1, 14, 35);
             Add(list, PartCategory.Ram, "ram_82", "512KB~1MB SIMM 内存", 1982, 1, "1MB SIMM", 9.0f, 1.00f, 2, 28, 68);
             Add(list, PartCategory.Ram, "ram_88", "4MB~8MB FPM 内存", 1988, 2, "8MB FPM", 18.0f, 1.00f, 2, 42, 100);
@@ -40,8 +43,11 @@ namespace Mgt2HardwareSuite
             Add(list, PartCategory.Ram, "ram_15", "16GB DDR4 内存", 2015, 6, "16GB DDR4-3200", 84.0f, 1.16f, 2, 72, 175);
             Add(list, PartCategory.Ram, "ram_21", "32GB DDR5 / LPDDR5 内存", 2021, 7, "32GB DDR5-6000", 94.0f, 1.22f, 2, 95, 230);
             Add(list, PartCategory.Ram, "ram_25", "64GB LPDDR5X / DDR5-8000", 2025, 8, "64GB 高频低延迟", 102.0f, 1.28f, 2, 125, 295);
+            Add(list, PartCategory.Ram, "ram_27", "低压宽通道内存", 2027, 8, "96 GB · LPDDR6", 108.0f, 1.35f, 2, 131, 310);
+            Add(list, PartCategory.Ram, "ram_30", "高密度 DDR6 内存", 2030, 8, "128 GB · DDR6", 120.0f, 1.44f, 2, 146, 340);
+            Add(list, PartCategory.Ram, "ram_34", "堆叠式统一内存", 2034, 8, "192 GB · 3D DRAM", 137.0f, 1.56f, 2, 160, 370);
 
-            // ===================== 硬盘 Storage (1976 - 2028) =====================
+            // ===================== 硬盘 Storage (1976 - 2034) =====================
             Add(list, PartCategory.Storage, "sto_76", "磁带/软盘存储系统", 1976, 0, "360KB 软驱", 2.0f, 0.90f, 2, 20, 48);
             Add(list, PartCategory.Storage, "sto_82", "10MB~20MB 机械硬盘", 1982, 1, "20MB HDD", 10.0f, 0.95f, 4, 48, 115);
             Add(list, PartCategory.Storage, "sto_89", "120MB IDE 硬盘", 1989, 2, "120MB IDE", 20.0f, 1.00f, 4, 58, 138);
@@ -52,8 +58,11 @@ namespace Mgt2HardwareSuite
             Add(list, PartCategory.Storage, "sto_15", "512GB NVMe Gen3 SSD", 2015, 6, "512GB PCIe 3.0", 83.0f, 1.18f, 3, 90, 220);
             Add(list, PartCategory.Storage, "sto_20", "1TB NVMe Gen4 SSD", 2020, 7, "1TB PCIe 4.0", 93.0f, 1.22f, 3, 100, 245);
             Add(list, PartCategory.Storage, "sto_24", "2TB~4TB NVMe Gen5 旗舰固态", 2024, 8, "4TB PCIe 5.0", 102.0f, 1.26f, 4, 135, 320);
+            Add(list, PartCategory.Storage, "sto_27", "直连式 NVMe 旗舰固态", 2027, 8, "8 TB · PCIe 6.0", 110.0f, 1.33f, 4, 141, 335);
+            Add(list, PartCategory.Storage, "sto_30", "高层堆叠 NAND 固态", 2030, 8, "16 TB · PCIe 7.0", 123.0f, 1.42f, 4, 154, 360);
+            Add(list, PartCategory.Storage, "sto_34", "分区式大容量固态", 2034, 8, "32 TB · NVMe/ZNS", 141.0f, 1.55f, 4, 172, 410);
 
-            // ===================== 屏幕 Screen (1976 - 2028) =====================
+            // ===================== 屏幕 Screen (1976 - 2034) =====================
             Add(list, PartCategory.Screen, "scr_76", "单色 CRT 显示屏", 1976, 0, "单色 CRT", 2.5f, 0.90f, 12, 28, 68);
             Add(list, PartCategory.Screen, "scr_84", "彩色 CGA/EGA 显示屏", 1984, 1, "彩色 EGA", 10.0f, 0.95f, 14, 48, 115);
             Add(list, PartCategory.Screen, "scr_90", "被动矩阵 VGA 液晶屏", 1990, 2, "VGA STN-LCD", 20.0f, 1.00f, 10, 68, 165);
@@ -63,8 +72,11 @@ namespace Mgt2HardwareSuite
             Add(list, PartCategory.Screen, "scr_14", "高色域 1080p/2K IPS 屏", 2014, 6, "2K 100%sRGB IPS", 79.0f, 1.16f, 10, 120, 290);
             Add(list, PartCategory.Screen, "scr_19", "2K 165Hz 电竞高刷屏", 2019, 7, "2K 165Hz IPS", 90.0f, 1.20f, 12, 145, 348);
             Add(list, PartCategory.Screen, "scr_23", "4K MiniLED / Tandem OLED 屏", 2023, 8, "4K 240Hz OLED", 102.0f, 1.25f, 11, 185, 440);
+            Add(list, PartCategory.Screen, "scr_27", "高刷双层 OLED 面板", 2027, 8, "4K · 360 Hz · OLED", 113.0f, 1.32f, 11, 196, 465);
+            Add(list, PartCategory.Screen, "scr_30", "高亮 MicroLED 面板", 2030, 8, "5K · 240 Hz · MicroLED", 126.0f, 1.43f, 10, 219, 510);
+            Add(list, PartCategory.Screen, "scr_34", "自适应高密度 MicroLED 面板", 2034, 8, "6K · 360 Hz · MicroLED", 145.0f, 1.57f, 10, 247, 570);
 
-            // ===================== 电池 Battery (1976 - 2028) =====================
+            // ===================== 电池 Battery (1976 - 2034) =====================
             Add(list, PartCategory.Battery, "bat_76", "基础直流供电/镍镉电池", 1976, 0, "NiCd 早期电芯", 8.0f, 0.90f, 0, 15, 38);
             Add(list, PartCategory.Battery, "bat_86", "高容量镍镉电池包", 1986, 1, "NiCd 3h 级", 18.0f, 0.95f, 0, 22, 55);
             Add(list, PartCategory.Battery, "bat_92", "镍氢环保电池", 1992, 2, "NiMH 4h 级", 30.0f, 1.00f, 0, 28, 68);
@@ -74,6 +86,9 @@ namespace Mgt2HardwareSuite
             Add(list, PartCategory.Battery, "bat_18", "高倍率快充电芯", 2018, 6, "85Wh 快充", 86.0f, 1.20f, 0, 62, 148);
             Add(list, PartCategory.Battery, "bat_23", "硅碳负极超长续航电池", 2023, 7, "99Wh 硅碳负极", 96.0f, 1.25f, 0, 78, 188);
             Add(list, PartCategory.Battery, "bat_26", "次世代全固态电池", 2026, 8, "120Wh 固态电池", 104.0f, 1.32f, 0, 105, 250);
+            Add(list, PartCategory.Battery, "bat_27", "锂金属固态电池", 2027, 8, "130 Wh · Li-metal", 109.0f, 1.36f, 0, 110, 262);
+            Add(list, PartCategory.Battery, "bat_30", "薄层固态复合电芯", 2030, 8, "155 Wh · Li-metal", 122.0f, 1.47f, 0, 123, 292);
+            Add(list, PartCategory.Battery, "bat_34", "多层长寿命固态电池", 2034, 8, "180 Wh · Li-metal", 139.0f, 1.60f, 0, 140, 330);
 
             AllReferences = list.ToArray();
         }
@@ -354,7 +369,7 @@ namespace Mgt2HardwareSuite
 
         public static HardwareDesign CreateDesign(PartCategory cat, PartMarket market, ArchStyle arch, int year, int tier, string customName)
         {
-            year = Mathf.Clamp(year, 1976, 2050);
+            year = Math.Max(1976, year);
             tier = Mathf.Clamp(tier, 1, 4);
             var r = HardwareCatalog.BestReferenceForYear(cat, year);
 
@@ -388,11 +403,7 @@ namespace Mgt2HardwareSuite
                 archEco = 1.08f;
             }
 
-            // Year drift if past reference year
-            int yearAhead = Mathf.Clamp(year - r.Year, 0, 6);
-            float eraDrift = 1f + yearAhead * 0.025f;
-
-            float perf = r.Perf * tierPerfMul * mktPerf * archPerf * eraDrift;
+            float perf = ReferencePerformance(r, year) * tierPerfMul * mktPerf * archPerf;
             float eff = Mathf.Clamp(r.Efficiency * archEff, 0.55f, 1.8f);
             int power = r.PowerWatts <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(r.PowerWatts * tierPowMul * mktPow * archPow));
             long cost = Math.Max(5L, (long)Math.Round(r.UnitCost * tierCostMul * mktCost * archCost));
@@ -419,6 +430,17 @@ namespace Mgt2HardwareSuite
                 unitCost = cost,
                 price = price
             };
+        }
+
+        private static float ReferencePerformance(PartReference reference, int year)
+        {
+            long elapsed = Math.Max(0L, (long)year - reference.Year);
+            if (year <= 2034)
+                return reference.Perf * (1f + Math.Min(6L, elapsed) * 0.025f);
+
+            // Continue from the final reference at roughly 2.5% initially, then
+            // ease toward a ceiling so a long-running save retains finite values.
+            return reference.Perf * (float)(1d + 0.75d * elapsed / (30d + elapsed));
         }
 
         private static string TierShort(int tier)
@@ -486,7 +508,7 @@ namespace Mgt2HardwareSuite
         {
             if (p == null || p.design == null) return 1f;
             var r = HardwareCatalog.BestReferenceForYear(p.design.category, year);
-            float baseRef = r != null ? Mathf.Max(1f, r.Perf) : 10f;
+            float baseRef = r != null ? Mathf.Max(1f, year > 2034 ? ReferencePerformance(r, year) : r.Perf) : 10f;
             float ratio = EffectivePerformance(p) / baseRef;
             return Mathf.Clamp(ratio, 0.55f, 1.65f);
         }
@@ -496,14 +518,25 @@ namespace Mgt2HardwareSuite
             if (p == null || p.design == null) return false;
             if (p.researchWeeksLeft > 0 || p.discontinued) return false;
             if (p.design.market != PartMarket.Consumer) return false;
-            if (year - p.design.year > 6) return false;
+            if ((long)year - p.design.year > 6) return false;
             return true;
+        }
+
+        private static long AddToLedger(long total, long amount)
+        {
+            amount = Math.Max(0L, amount);
+            return total > long.MaxValue - amount ? long.MaxValue : total + amount;
+        }
+
+        private static bool CanWrite(mainScript main)
+        {
+            return main && !main.multiplayer && !main.mpLobbyOpen;
         }
 
         public static bool StartResearch(mainScript main, HardwareSuiteState state, HardwareDesign design, out string message)
         {
             message = "";
-            if (main == null || state == null || design == null) { message = HardwareText.Get("游戏未就绪"); return false; }
+            if (!CanWrite(main) || state == null || design == null) { message = HardwareText.Get("游戏未就绪"); return false; }
             var catSt = state.GetCategory(design.category);
             if (catSt.products.Count >= MaxProductsPerCategory)
             {
@@ -546,7 +579,7 @@ namespace Mgt2HardwareSuite
                 weeklySalesHistory = new int[24]
             };
             catSt.products.Insert(0, prod);
-            catSt.totalCost += cost;
+            catSt.totalCost = AddToLedger(catSt.totalCost, cost);
             message = HardwareText.Get("已立项研发「") + design.name + HardwareText.Get("」（研发费 ") + main.GetMoney(cost, true) + HardwareText.Get("，硬件工程部开始推进）");
             return true;
         }
@@ -554,13 +587,13 @@ namespace Mgt2HardwareSuite
         public static bool CancelResearch(mainScript main, HardwareSuiteState state, HardwareProduct prod, out string message)
         {
             message = "";
-            if (main == null || state == null || prod == null || prod.researchWeeksLeft <= 0)
+            if (!CanWrite(main) || state == null || prod == null || prod.design == null || prod.researchWeeksLeft <= 0)
             {
                 message = HardwareText.Get("该产品当前不在研发中");
                 return false;
             }
             var catSt = state.GetCategory(prod.design.category);
-            long refund = prod.researchPaid / 2L;
+            long refund = Math.Min(prod.researchPaid / 2L, long.MaxValue - Math.Max(0L, main.money));
             if (refund > 0) main.Earn(refund, 11);
             catSt.products.Remove(prod);
             message = HardwareText.Get("已取消研发，退还 50% 研发费 ") + main.GetMoney(refund, true);
@@ -570,7 +603,7 @@ namespace Mgt2HardwareSuite
         public static bool Produce(mainScript main, HardwareSuiteState state, HardwareProduct prod, int requestedUnits, out string message)
         {
             message = "";
-            if (main == null || state == null || prod == null) { message = HardwareText.Get("无效产品"); return false; }
+            if (!CanWrite(main) || state == null || prod == null || prod.design == null) { message = HardwareText.Get("无效产品"); return false; }
             if (prod.researchWeeksLeft > 0) { message = HardwareText.Get("尚未研发完成"); return false; }
             if (prod.discontinued) { message = HardwareText.Get("已停产，请先恢复发售"); return false; }
 
@@ -584,17 +617,17 @@ namespace Mgt2HardwareSuite
             if (units <= 0) { message = HardwareText.Get("库存已达上限"); return false; }
 
             long unitCost = Math.Max(1L, prod.design.unitCost);
-            long affordable = main.money / unitCost;
+            long affordable = Math.Max(0L, main.money) / unitCost;
             units = (int)Math.Min((long)units, affordable);
             if (units <= 0) { message = HardwareText.Get("资金不足以生产"); return false; }
 
             long cost = units * unitCost;
             main.Pay(cost, 11);
             prod.stock += units;
-            prod.productionCost += cost;
+            prod.productionCost = AddToLedger(prod.productionCost, cost);
             catSt.producedThisWeek += units;
-            catSt.totalCost += cost;
-            catSt.lastWeekCost += cost;
+            catSt.totalCost = AddToLedger(catSt.totalCost, cost);
+            catSt.lastWeekCost = AddToLedger(catSt.lastWeekCost, cost);
             message = HardwareText.Get("已排产 ") + units.ToString("N0") + HardwareText.Get(" 件「") + prod.design.name + HardwareText.Get("」（支出 ") + main.GetMoney(cost, true) + "）";
             return true;
         }
@@ -602,13 +635,14 @@ namespace Mgt2HardwareSuite
         public static bool UpgradeCapacity(mainScript main, HardwareSuiteState state, PartCategory cat, out string message)
         {
             message = "";
+            if (!CanWrite(main) || state == null) { message = HardwareText.Get("游戏未就绪"); return false; }
             var catSt = state.GetCategory(cat);
             if (catSt.capacityLevel >= MaxCapacityLevel) { message = HardwareText.Get("产能已满级"); return false; }
             long cost = CapacityUpgradeCost(catSt.capacityLevel, main.year);
             if (main.money < cost) { message = HardwareText.Get("资金不足（需要 ") + main.GetMoney(cost, true) + "）"; return false; }
             main.Pay(cost, 11);
             catSt.capacityLevel++;
-            catSt.totalCost += cost;
+            catSt.totalCost = AddToLedger(catSt.totalCost, cost);
             message = HardwareCatalog.CategoryShort(cat) + HardwareText.Get(" 产线升级至 Lv.") + catSt.capacityLevel + HardwareText.Get("（周产能 ") + CapacityPerWeek(catSt.capacityLevel, main.year).ToString("N0") + "）";
             return true;
         }
@@ -616,7 +650,7 @@ namespace Mgt2HardwareSuite
         public static bool StartRefresh(mainScript main, HardwareSuiteState state, HardwareProduct prod, out string message)
         {
             message = "";
-            if (prod == null || prod.researchWeeksLeft > 0 || prod.refreshed || prod.refreshWeeksLeft > 0)
+            if (!CanWrite(main) || state == null || prod == null || prod.design == null || prod.researchWeeksLeft > 0 || prod.refreshed || prod.refreshWeeksLeft > 0)
             {
                 message = HardwareText.Get("该产品无法改款");
                 return false;
@@ -631,7 +665,8 @@ namespace Mgt2HardwareSuite
             main.Pay(cost, 11);
             prod.roomId = roomId;
             prod.refreshWeeksLeft = 5;
-            state.GetCategory(prod.design.category).totalCost += cost;
+            var category = state.GetCategory(prod.design.category);
+            category.totalCost = AddToLedger(category.totalCost, cost);
             message = HardwareText.Get("已启动「") + prod.design.name + HardwareText.Get("」Super/工艺改款（预计 5 周，完成后性能与能效 +6%）");
             return true;
         }
@@ -639,7 +674,7 @@ namespace Mgt2HardwareSuite
         public static bool OptimizeFirmware(mainScript main, HardwareSuiteState state, HardwareProduct prod, out string message)
         {
             message = "";
-            if (prod == null || prod.researchWeeksLeft > 0 || prod.firmwareOptimized)
+            if (!CanWrite(main) || state == null || prod == null || prod.design == null || prod.researchWeeksLeft > 0 || prod.firmwareOptimized)
             {
                 message = HardwareText.Get("该产品无法进行固件优化");
                 return false;
@@ -649,14 +684,27 @@ namespace Mgt2HardwareSuite
 
             main.Pay(cost, 11);
             prod.firmwareOptimized = true;
-            state.GetCategory(prod.design.category).totalCost += cost;
+            var category = state.GetCategory(prod.design.category);
+            category.totalCost = AddToLedger(category.totalCost, cost);
             message = "「" + prod.design.name + HardwareText.Get("」微码/固件优化完成（性能 +3%，售后返修率降低 35%）");
             return true;
         }
 
+        private static float WorkInAssignedRoom(mainScript main, HardwareSuiteState state, HardwareProduct product, out string reason)
+        {
+            var room = FindRoomById(main, product.roomId);
+            if (room == null || room.typ != 8)
+            {
+                product.roomId = FindAvailableHardwareRoom(main, state, out reason);
+                if (product.roomId < 0) return 0f;
+                room = FindRoomById(main, product.roomId);
+            }
+            return ComputeRoomWork(main, room, out reason);
+        }
+
         public static void TickWeekly(mainScript main, HardwareSuiteState state)
         {
-            if (main == null || state == null) return;
+            if (!CanWrite(main) || state == null) return;
             int absWeek = (main.year - 1976) * 48 + (main.month - 1) * 4 + (main.week - 1);
             if (state.lastTickWeek == absWeek) return;
             state.lastTickWeek = absWeek;
@@ -672,7 +720,7 @@ namespace Mgt2HardwareSuite
                 catSt.lastWeekChannelCost = 0;
 
                 var eraRef = HardwareCatalog.BestReferenceForYear(cat, main.year);
-                float eraPerf = eraRef != null ? Mathf.Max(1f, eraRef.Perf) : 10f;
+                float eraPerf = eraRef != null ? Mathf.Max(1f, main.year > 2034 ? ReferencePerformance(eraRef, main.year) : eraRef.Perf) : 10f;
                 long eraBasePrice = eraRef != null ? Math.Max(20L, eraRef.BasePrice) : 100L;
 
                 for (int i = 0; i < catSt.products.Count; i++)
@@ -685,15 +733,8 @@ namespace Mgt2HardwareSuite
                     // 1. Research progress
                     if (p.researchWeeksLeft > 0)
                     {
-                        var room = FindRoomById(main, p.roomId);
-                        if (room == null)
-                        {
-                            string dummy;
-                            p.roomId = FindAvailableHardwareRoom(main, state, out dummy);
-                            room = FindRoomById(main, p.roomId);
-                        }
                         string err;
-                        float work = ComputeRoomWork(main, room, out err);
+                        float work = WorkInAssignedRoom(main, state, p, out err);
                         p.pauseReason = err;
                         if (work > 0f)
                         {
@@ -715,9 +756,8 @@ namespace Mgt2HardwareSuite
                     // 2. Refresh progress
                     if (p.refreshWeeksLeft > 0)
                     {
-                        var room = FindRoomById(main, p.roomId);
                         string err;
-                        float work = ComputeRoomWork(main, room, out err);
+                        float work = WorkInAssignedRoom(main, state, p, out err);
                         p.pauseReason = err;
                         if (work > 0f)
                         {
@@ -777,32 +817,43 @@ namespace Mgt2HardwareSuite
                     float repMul = 0.65f + Mathf.Clamp01(catSt.brandReputation) * 0.85f;
                     float demandF = catDemandBase * eraScale * valueScore * lifeFactor * repMul;
                     int sold = Mathf.Clamp(Mathf.RoundToInt(demandF), 0, p.stock);
+                    if (p.design.price <= 0L) sold = 0;
+                    else
+                    {
+                        long cashHeadroom = long.MaxValue - Math.Max(0L, main.money);
+                        long revenueHeadroom = long.MaxValue - Math.Max(0L, catSt.totalRevenue);
+                        long productHeadroom = long.MaxValue - Math.Max(0L, p.revenue);
+                        long saleLimit = Math.Min(cashHeadroom, Math.Min(revenueHeadroom, productHeadroom)) / p.design.price;
+                        sold = (int)Math.Min(sold, saleLimit);
+                    }
 
                     if (sold > 0)
                     {
                         p.stock -= sold;
-                        p.unitsSold += sold;
-                        p.installedUnits += sold;
+                        p.unitsSold = AddToLedger(p.unitsSold, sold);
+                        p.installedUnits = AddToLedger(p.installedUnits, sold);
                         p.lastWeekSales = sold;
-                        catSt.lifetimeSales += sold;
+                        catSt.lifetimeSales = AddToLedger(catSt.lifetimeSales, sold);
 
                         long grossRev = sold * p.design.price;
                         long channelCost = (long)Math.Round(grossRev * 0.085); // 8.5% channel fee
                         float rmaRate = p.design.archStyle == ArchStyle.HighPerf ? 0.022f
                             : p.design.archStyle == ArchStyle.LowPower ? 0.010f : 0.015f;
                         if (p.firmwareOptimized) rmaRate *= 0.65f;
-                        long rmaCost = (long)Math.Round(sold * p.design.unitCost * rmaRate);
+                        double expectedRma = (double)sold * Math.Max(0L, p.design.unitCost) * rmaRate;
+                        long rmaBudget = grossRev - channelCost;
+                        long rmaCost = expectedRma >= rmaBudget ? rmaBudget : (long)Math.Round(expectedRma);
                         long netEarn = Math.Max(0L, grossRev - channelCost - rmaCost);
 
                         main.Earn(netEarn, 11);
 
                         p.revenue += grossRev;
                         catSt.totalRevenue += grossRev;
-                        catSt.lastWeekRevenue += grossRev;
-                        catSt.totalCost += (channelCost + rmaCost);
-                        catSt.lastWeekChannelCost += channelCost;
-                        catSt.lastWeekRmaCost += rmaCost;
-                        catSt.lastWeekCost += (channelCost + rmaCost);
+                        catSt.lastWeekRevenue = AddToLedger(catSt.lastWeekRevenue, grossRev);
+                        catSt.totalCost = AddToLedger(catSt.totalCost, channelCost + rmaCost);
+                        catSt.lastWeekChannelCost = AddToLedger(catSt.lastWeekChannelCost, channelCost);
+                        catSt.lastWeekRmaCost = AddToLedger(catSt.lastWeekRmaCost, rmaCost);
+                        catSt.lastWeekCost = AddToLedger(catSt.lastWeekCost, channelCost + rmaCost);
 
                         // Grow brand reputation slowly
                         float repGain = Mathf.Clamp(sold / (250000f * eraScale), 0.0002f, 0.015f) * (perfRatio >= 0.85f ? 1f : 0.35f);
@@ -832,7 +883,7 @@ namespace Mgt2HardwareSuite
             for (int c = 0; c < HardwareSuiteState.AllCategories.Length; c++)
             {
                 var st = state.GetCategory(HardwareSuiteState.AllCategories[c]);
-                totalInstalled += st.lifetimeSales;
+                totalInstalled = AddToLedger(totalInstalled, st.lifetimeSales);
             }
             if (totalInstalled <= 0) return 0f;
             // Smooth log curve up to +15% demand bonus for PC games

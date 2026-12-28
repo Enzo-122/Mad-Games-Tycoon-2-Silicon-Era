@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Mgt2HardwareNativeUI
 {
     // 100% Native Unity UGUI window for Industry Overview, AI Models / Compute Fleet & Acquisition Synergy.
-    internal static class NativeAiWindow
+    internal static partial class NativeAiWindow
     {
         private static GameObject _root;
         private static Func<long,string> _cashLabel;
@@ -22,8 +22,8 @@ namespace Mgt2HardwareNativeUI
         private static Text _noticeText;
         private static Button[] _tabBtns;
 
-        private static int _tab; // 0=Overview, 1=AI, 2=Acquisitions, 3=Enterprise
-        private static string _modelName = "新一代模型";
+        private static int _tab; // 0=Overview, 1=AI, 2=Acquisitions, 3=Enterprise, 4=Benchmarks
+        private static string _modelName = "";
         private static int _modelTier;
         private static string _notice = "";
         private static float _nextRefresh;
@@ -35,6 +35,8 @@ namespace Mgt2HardwareNativeUI
             _bannerBg = null;
             _noticeText = null;
             _tabBtns = null;
+            _tab = _modelTier = _architecture = _track = _awardPage = 0;
+            _modelName = _notice = ""; _nextRefresh = 0f;
         }
 
         internal static bool IsOpen { get { return _root != null && _root.activeSelf; } }
@@ -42,7 +44,7 @@ namespace Mgt2HardwareNativeUI
         internal static void Open(int initialTab)
         {
             if (!NativeThemeKit.EnsureReady()) return;
-            _tab = Math.Max(0, Math.Min(3, initialTab));
+            _tab = Math.Max(0, Math.Min(4, initialTab));
             _notice = "";
             EnsureShell();
             if (!_root.activeSelf)
@@ -87,8 +89,8 @@ namespace Mgt2HardwareNativeUI
             var tabRow = MakeRow(content, 6f);
             var tle = UiPool.Add<LayoutElement>(tabRow);
             tle.minHeight = 34f; tle.preferredHeight = 34f; tle.flexibleHeight = 0f;
-            _tabBtns = new Button[4];
-            string[] names = { "经营总览", "AI 模型与算力机房", "收购协同", "企业合同与伦理" };
+            _tabBtns = new Button[5];
+            string[] names = { "经营总览", "AI 模型与算力机房", "收购协同", "企业合同与伦理", L("AI 排行榜") };
             for (int i = 0; i < names.Length; i++)
             {
                 int idx = i;
@@ -123,7 +125,11 @@ namespace Mgt2HardwareNativeUI
         {
             if (!_root || !_bodyParent) return;
             var key = NativeHardwareKeys.Start(2);
-            key.Add(_tab); if ((_tab==3 || _tab==1) && Revision!=null) key.Add(Revision()); key.Add(_modelTier); key.Add(_notice);
+            key.Add(_tab); key.Add(_modelTier); key.Add(_notice);
+            key.Add(_architecture); key.Add(_track); key.Add(_awardPage);
+            if (_tab >= 1 && Expansion.Revision != null) key.Add(Expansion.Revision());
+            if ((_tab == 3 || _tab == 1 || _tab == 4) && Revision != null) key.Add(Revision());
+            if (_tab == 1 && Lab.Revision != null) key.Add(Lab.Revision());
             var cashMain=NativeThemeKit.Main;
             if (_hasUiKey && _lastUiKey == key.Value)
             {
@@ -137,7 +143,7 @@ namespace Mgt2HardwareNativeUI
             _shownCash=cashMain?cashMain.money:0L;
             var structure = NativeHardwareKeys.Structure(2);
             structure.Add(_tab);
-            bool sameStructure = _hasUiKey && _lastStructure == structure.Value;
+            bool sameStructure = _hasUiKey && _lastStructure == structure.Value && _tab != 1 && _tab != 2 && _tab != 4;
             _lastStructure = structure.Value;
             _lastUiKey = key.Value; _hasUiKey = true;
             for (int i = 0; i < _tabBtns.Length; i++)
@@ -161,14 +167,15 @@ namespace Mgt2HardwareNativeUI
                 snap.year, funds, snap.fleetCompute, snap.fleetOnline ? "在线" : "休眠", cyc);};
             UiPool.Label(_bannerText,_cashLabel(snap.cash));
             if (!string.IsNullOrEmpty(_notice)) _noticeText.text = _notice;
-            else if (!string.IsNullOrEmpty(snap.notice)) _noticeText.text = snap.notice;
+            else if (!string.IsNullOrEmpty(snap.notice)) _noticeText.text = L(snap.notice);
 
             using (UiPool.Begin(_bodyParent, _tab, sameStructure))
             {
                 if (_tab == 0) BuildOverviewTab(snap);
                 else if (_tab == 1) BuildAiTab(snap);
                 else if (_tab==2) BuildAcquisitionsTab(snap);
-                else BuildEnterpriseTab();
+                else if (_tab == 3) BuildEnterpriseTab();
+                else BuildRankingTab(snap.year);
             }
         }
 
@@ -178,7 +185,7 @@ namespace Mgt2HardwareNativeUI
         private static readonly Func<int,string> Command=Connect<Func<int,string>>("Execute");
         private static T Connect<T>(string method) where T:class
         {
-            return Enterprise==null ? null : Delegate.CreateDelegate(typeof(T), Enterprise,method,false,false) as T;
+            return Connect<T>(Enterprise, method);
         }
         private static void Choose(int id)
         {
@@ -216,7 +223,8 @@ namespace Mgt2HardwareNativeUI
                 int id=int.Parse(data[i]);
                 var row=MakeRow(panel.transform,8f);
                 var label=NativeThemeKit.CreateText(row.transform,data[i+1],14,FontStyle.Bold,NativeThemeKit.ColTextDark);
-                UiPool.Add<LayoutElement>(label).flexibleWidth=1;
+                var details = UiPool.Add<LayoutElement>(label);
+                details.flexibleWidth = 1; details.minHeight = 46;
                 var btn=NativeThemeKit.CreateButton(row.transform,id<0?"履行中":"签约",NativeThemeKit.ColBtnGreen,Color.white,
                     delegate{Choose(id);},108,40,14);
                 btn.interactable=id>=0 && data[1]=="1";
@@ -277,6 +285,7 @@ namespace Mgt2HardwareNativeUI
                     delegate { IndustryNativeApi.SetAiAssist(feat, !on); Rebuild(); }, -1f, 28f, 12);
             }
 
+            BuildLab();
             // Start Training Card
             var tCard = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
             var tv = UiPool.Add<VerticalLayoutGroup>(tCard);
@@ -286,7 +295,7 @@ namespace Mgt2HardwareNativeUI
             var nRow = MakeRow(tCard.transform, 6f);
             var nl = NativeThemeKit.CreateText(nRow.transform, "模型名称", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
             UiPool.Add<LayoutElement>(nl).preferredWidth = 68f;
-            var inp = NativeThemeKit.CreateInputField(nRow.transform, _modelName, "输入 AI 模型名称...", 240f, 28f);
+            var inp = NativeThemeKit.CreateInputField(nRow.transform, _modelName, L("输入 AI 模型名称..."), 240f, 28f);
             inp.onValueChanged.AddListener(delegate (string v) { _modelName = v; });
             string[] tiers = { "轻量模型", "通用大模型", "旗舰前沿模型" };
             for (int i = 0; i < 3; i++)
@@ -295,13 +304,17 @@ namespace Mgt2HardwareNativeUI
                 NativeThemeKit.CreateButton(nRow.transform, tiers[idx], act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
                     act ? Color.white : NativeThemeKit.ColTextDark, delegate { _modelTier = idx; Rebuild(); }, -1f, 28f, 12);
             }
-            long cost = IndustryNativeApi.TrainingCost(_modelTier + 1);
-            NativeThemeKit.CreateButton(tCard.transform, "启动 AI 模型训练 · 支付 $" + Math.Max(0L, cost).ToString("N0"), NativeThemeKit.ColBtnGreen, Color.white, delegate
+            RoutePicker(tCard.transform);
+            long cost = Lab.Ready ? Lab.Cost(_modelTier + 1, _architecture) : IndustryNativeApi.TrainingCost(_modelTier + 1);
+            var start = NativeThemeKit.CreateButton(tCard.transform, string.Format(L("启动训练 · 支付 ${0:N0}"), Math.Max(0L, cost)), NativeThemeKit.ColBtnGreen, Color.white, delegate
             {
                 _modelName = inp.text;
-                if (IndustryNativeApi.StartTraining(string.IsNullOrWhiteSpace(_modelName) ? "新一代模型" : _modelName, _modelTier + 1)) Rebuild();
-                else _noticeText.text = "训练启动失败，请检查年份、现金或算力。";
+                string name = string.IsNullOrWhiteSpace(_modelName) ? L("新一代模型") : _modelName;
+                if (Lab.Ready) _notice = Lab.Train(name, _modelTier + 1, _architecture);
+                else _notice = IndustryNativeApi.StartTraining(name, _modelTier + 1) ? "" : L("训练启动失败，请检查年份、现金或算力。");
+                Rebuild();
             }, -1f, 34f, 14);
+            start.interactable = s.year >= 2015 && NativeThemeKit.Main && !NativeThemeKit.Main.multiplayer && !NativeThemeKit.Main.mpLobbyOpen;
 
             // Existing Models
             for (int i = s.ai.models.Count - 1; i >= 0; i--)
@@ -313,8 +326,11 @@ namespace Mgt2HardwareNativeUI
                 if (UiPool.NeedsLayout(mv.gameObject)) mv.padding = new RectOffset(10, 10, 8, 8); mv.spacing = 5f;
                 mv.childControlWidth = true; mv.childControlHeight = true; mv.childForceExpandWidth = true;
 
-                NativeThemeKit.CreateText(mc.transform, string.Format("<b>{0}</b> · Tier {1} · {2} · 累计收入 ${3:N0}",
-                    m.name, m.sizeTier, m.researchWeeksLeft > 0 ? ("训练中 剩余 " + m.researchWeeksLeft + " 周") : "服务在线", m.totalRevenue), 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                string status = m.retired ? L("已归档") : m.researchWeeksLeft > 0 ? L("训练中") : L("服务在线");
+                NativeThemeKit.CreateText(mc.transform, string.Format(L("{0} · T{1} · {2} · 累计收入 ${3:N0}"),
+                    m.name, m.sizeTier, status, m.totalRevenue), 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                ModelStatus(mc.transform, m);
+                if (!m.retired && m.researchWeeksLeft == 0) BuildModelEvolution(mc.transform, m);
                 if (m.researchWeeksLeft <= 0)
                 {
                     var cr = MakeRow(mc.transform, 6f);
@@ -331,6 +347,7 @@ namespace Mgt2HardwareNativeUI
 
         private static void BuildAcquisitionsTab(IndustrySnapshot s)
         {
+            BuildSupply();
             var card = NativeThemeKit.CreatePanel(_bodyParent, NativeThemeKit.ColCardBg, true);
             var v = UiPool.Add<VerticalLayoutGroup>(card);
             if (UiPool.NeedsLayout(v.gameObject)) v.padding = new RectOffset(12, 12, 10, 10); v.spacing = 6f;

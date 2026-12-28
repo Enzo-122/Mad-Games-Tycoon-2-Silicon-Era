@@ -26,6 +26,7 @@ namespace Mgt2SiliconEraWorld
 
         private static int _activeTab;
         private static Text _heading;
+        private static Text _difficultyBadge;
         private static Button _workbenchButton;
         private static bool _focusedPage;
         private const string FullHeading = "硅谷纪元 · 行业生态中心（AI 评测 / 专利引擎评奖 / 宿敌狙击 / 动态事件 / 剧情工坊）";
@@ -226,9 +227,11 @@ namespace Mgt2SiliconEraWorld
             Close();
             if (_root) UnityEngine.Object.Destroy(_root);
             _root=null;_contentArea=null;_statusBanner=null;_heading=null;
+            _difficultyBadge = null;
             _tabImgs=null;_tabLbls=null;_workbenchButton=null;
             _bound = false;
             ResetFilmUi();
+            _openReputation = false;
             _leadId = -1;
             ResetSnipeChoice();
             _communityFilter = 0;
@@ -265,6 +268,7 @@ namespace Mgt2SiliconEraWorld
                 if (_activeTab == 0)
                 {
                     key = key * 31 + (_showWorldContextPreview ? 1 : 0);
+                    key = key * 31 + (StudioReputationEngine.Enabled ? 1 : 0);
                     key = key * 31 + (CommunityPromptStore.HasLegacyStylePatch ? 1 : 0);
                     key = key * 31 + WorldState.Feed.Count;
                     key = key * 31 + WorldState.AiReviews.Count;
@@ -309,6 +313,7 @@ namespace Mgt2SiliconEraWorld
             unchecked
             {
                 long key = (main.year * 13L + main.month) * 6L + main.week;
+                key = key * 31 + StudioDifficulty.Mode;
                 key = key * 31 + (_noticeText ?? "").GetHashCode();
                 key = key * 31 + (_threadNotice ?? "").GetHashCode();
                 key = key * 31 + FilmAdaptationEngine.Revision;
@@ -376,8 +381,12 @@ namespace Mgt2SiliconEraWorld
                 Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-482f, 0f));
 
             VanillaSkinKit.Title(_heading, "world");
+            GameObject badge = CreateBox(hdr.transform, "StudioDifficulty", ColMuted,
+                new Vector2(1f, .5f), new Vector2(1f, .5f), new Vector2(-470f, -13f), new Vector2(-305f, 13f));
+            _difficultyBadge = CreateText(badge.transform, StudioDifficulty.Label, 13, FontStyle.Bold, Color.white,
+                TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, new Vector2(3f, 0f), new Vector2(-3f, 0f));
             _workbenchButton = CreateButton(hdr.transform, NativeOptimizationWindow.TranslateForBridge("制作优化工作台 [Ctrl+Shift+O]"), ColBtnGreen, Color.white, 11,
-                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-470f, -14f), new Vector2(-90f, 14f),
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-296f, -14f), new Vector2(-90f, 14f),
                 delegate { Close(); NativeOptimizationWindow.Open(); });
 
             CreateButton(hdr.transform, "关闭", ColBtnDanger, Color.white, 13,
@@ -456,6 +465,7 @@ namespace Mgt2SiliconEraWorld
             _lastExactPreview = ExactPreview;
             _displayKey = ReadDisplayKey();
             if (_root == null || _contentArea == null) return;
+            RefreshDifficultyBadge();
 
             int pending = WorldState.CountPendingEvents() + CopycatUi.LegalCount;
             int blitzes = WorldState.CountActiveBlitzes();
@@ -508,6 +518,11 @@ namespace Mgt2SiliconEraWorld
             _bound=true;
         }
 
+        internal static void RefreshDifficultyBadge()
+        {
+            if (_difficultyBadge != null) _difficultyBadge.text = StudioDifficulty.Label;
+        }
+
         // =====================================================================
         // TAB 0: LIVE PLAYER COMMUNITY, WORLD-AWARE AI PRESS & BRIDGE CONTROL
         // =====================================================================
@@ -519,6 +534,7 @@ namespace Mgt2SiliconEraWorld
             // Put the latest opinions in view immediately. A long review must never
             // push the active filter or a freshly generated bulletin off screen.
             if (_communityFilter == 2) { BuildPostList(0, int.MaxValue); return; }
+            BuildReputationWall(mS);
             BuildPostList(0, 2);
             BuildPressControls(mS);
             BuildDossiers(mS);
@@ -895,6 +911,7 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         private static void BuildPatentsAndIpTab(mainScript mS)
         {
+            BuildBusinessAutoPilot(mS);
             CrossoverCards(mS);
             // =================================================================
             // v1.1.1: PROPRIETARY IN-HOUSE ENGINE ONBOARDING & MASTERY CARD
@@ -925,8 +942,12 @@ namespace Mgt2SiliconEraWorld
 
             AddSectionTitle("游戏专利局（开放授权收周版税 / 独家封锁品质护城河与维权）");
             float moatBonus = PatentAndIpEngine.GetExclusiveQualityBonus(mS.year) * 100f;
-            AddInfoCard(string.Format("游戏专利局：已注册有效专利 {0}/12 项 · 当前独家封锁护城河品质加成 +{1:0.0}%（开放授权可收周版税；独家封锁可提升自家游戏品质并发起维权诉讼）。",
-                PatentAndIpEngine.CountActivePatents(mS.year), moatBonus), ColCard, ColDark, 48f);
+            FilmTextCard(FilmAdaptationEngine.F("有效专利 {0}/{1} 项 · 独家专利品质加成 +{2:0.0}% · 维权胜率 {3}%",
+                PatentAndIpEngine.CountActivePatents(mS.year), PatentAndIpEngine.PatentLimit, moatBonus,
+                PatentAndIpEngine.PatentWinChance), ColCard, ColDark);
+            string filingReason;
+            bool canFile = PatentAndIpEngine.CanFile(mS, out filingReason);
+            if (!canFile) FilmTextCard(FilmAdaptationEngine.T(filingReason), ColWarnBg, ColWarnText);
 
             // File new patent bar (4 categories)
             var fileCard = CreateLayoutCard(ColCard, 66f);
@@ -949,7 +970,7 @@ namespace Mgt2SiliconEraWorld
                         PatentAndIpEngine.FileNewPatent(mS, cat, out msg);
                         _noticeText = msg;
                         RefreshUi();
-                    });
+                    }).interactable = canFile;
             }
 
             // Active patents list
@@ -961,14 +982,14 @@ namespace Mgt2SiliconEraWorld
                 string modeStr = pat.OpenLicensing
                     ? ("开放授权中（被授权厂商：" + pat.ActiveLicensees + " 家）")
                     : "独家封锁护城河（自家游戏品质 +3.5%）";
-                CreateText(card.transform, "《" + pat.Name + "》   ·   有效至 " + pat.ExpiresYear + " 年   ·   " + modeStr,
+                CreateText(card.transform, "《" + PatentAndIpEngine.DisplayPatentName(pat.Name) + "》   ·   有效至 " + pat.ExpiresYear + " 年   ·   " + modeStr,
                     13, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,
                     new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(12f, -28f), new Vector2(-280f, -6f));
                 CreateText(card.transform, "累计专利版税与维权收益：" + mS.GetMoney(pat.TotalRoyalties, true),
                     12, FontStyle.Normal, ColMuted, TextAnchor.LowerLeft,
                     new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(12f, 8f), new Vector2(-280f, 30f));
 
-                if (!expired)
+                if (!expired && OpinionEngine.CanWrite(mS))
                 {
                     var captured = pat;
                     CreateButton(card.transform, pat.OpenLicensing ? "改为独家封锁" : "改为开放授权",
@@ -976,8 +997,9 @@ namespace Mgt2SiliconEraWorld
                         new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-264f, -14f), new Vector2(-144f, 14f),
                         delegate
                         {
+                            if (!OpinionEngine.CanWrite(mS)) return;
                             captured.OpenLicensing = !captured.OpenLicensing;
-                            _noticeText = "专利《" + captured.Name + "》已切换为" + (captured.OpenLicensing ? "开放授权" : "独家封锁护城河");
+                            _noticeText = "专利《" + PatentAndIpEngine.DisplayPatentName(captured.Name) + "》已切换为" + (captured.OpenLicensing ? "开放授权" : "独家封锁护城河");
                             RefreshUi();
                         });
                     bool canSue = !pat.OpenLicensing && pat.EnforceCooldownWeeks <= 0;
@@ -1073,7 +1095,7 @@ namespace Mgt2SiliconEraWorld
         // =====================================================================
         private static void BuildRivalsTab(mainScript mS)
         {
-            AddInfoCard("行业宿敌与动态狙击：每家大厂都有独立审美与商业野心。关系 ≤ -30 会对你发动 8 周真实销量狙击（-22%~-32%）；若你的评分高于对手标杆 ≥ 4 分，将触发「口碑反杀」反向暴涨销量 +22%~+35%！", ColCard, ColDark, 52f);
+            AddInfoCard(StudioDifficulty.IsHardcore ? SplitLedger.T("硬核模式下，关系降至 −24 即可能遭狙击，销量下降 26% 至 36%。评分高出对手 4 分仍能反杀。") : "行业宿敌与动态狙击：每家大厂都有独立审美与商业野心。关系 ≤ -30 会对你发动 8 周真实销量狙击（-22%~-32%）；若你的评分高于对手标杆 ≥ 4 分，将触发「口碑反杀」反向暴涨销量 +22%~+35%！", ColCard, ColDark, 52f);
 
             // v1.1.1: Active Rival Sales Blitzes & Quality Counter-Crushes right at top!
             if (WorldState.CountActiveBlitzes() > 0)
@@ -1111,7 +1133,7 @@ namespace Mgt2SiliconEraWorld
                 Color bg = r.Relation >= 30 ? ColGoodBg : (r.Relation <= -25 ? ColBadBg : ColCard);
                 var card = CreateLayoutCard(bg, 68f);
 
-                string relBadge = r.Relation >= 35 ? "战略盟友" : (r.Relation >= 10 ? "友好" : (r.Relation <= -30 ? "头号宿敌" : (r.Relation < -10 ? "敌对" : "中立观察")));
+                string relBadge = r.Relation >= 35 ? "战略盟友" : (r.Relation >= 10 ? "友好" : (r.Relation <= LivingWorldAndAiEngine.HostileThreshold ? "头号宿敌" : (r.Relation < -10 ? "敌对" : "中立观察")));
                 CreateText(card.transform, string.Format("{0}   [{1}]   关系：{2}{3}（{4}）",
                     r.Name, LivingWorldAndAiEngine.ArchetypeName(r.Archetype), r.Relation >= 0 ? "+" : "", r.Relation, relBadge),
                     14, FontStyle.Bold, ColDark, TextAnchor.UpperLeft,

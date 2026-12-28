@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -22,6 +22,7 @@ namespace Mgt2SiliconEraWorld
 
     internal static class FilmAdaptationEngine
     {
+        internal const int MinPrestige = 80;
         private const int MaxActive = 8;
         private const int MaxArchive = 40;
         internal static readonly string[] Media = { "动画剧集", "流媒体真人剧", "院线大电影" };
@@ -115,16 +116,27 @@ namespace Mgt2SiliconEraWorld
                         conflicts++;
                 }
             }
-            float era = 1f + Mathf.Clamp((main.year - 1976) / 12f, 0f, 4f);
             return new Preview {
                 Story = story,
                 Fidelity = Score((source.Story == null ? 78 : 96) - changed * 4 - conflicts * 7 - route * 9 + (medium == 0 ? 5 : 0)),
                 Harmony = Score(45 + story.HarmonyLevel * 21 + Mathf.RoundToInt(story.QualityBonus * 75)),
-                Buzz = Score(28 + Mathf.RoundToInt(story.LaunchHypeBonus * 1.1f) + route * 11 + medium * 5 + budget * 4),
+                Buzz = Score(28 + Mathf.RoundToInt(story.LaunchHypeBonus * 1.1f) + route * 11 + medium * 5 + budget * 4 + AiEcosystemEngine.FilmBuzzBonus(main)),
                 Risk = Score(8 + medium * 8 + route * 10 + conflicts * 5 + story.ControversyLevel * 9 +
                     Math.Max(0, story.NarrativeDifficulty + (medium == 2 ? 1 : 0) - (budget + 1)) * 9 - budget * 4),
-                Cost = (long)Math.Round(BaseCosts[medium] * (1 + budget * .8) * era / 5000) * 5000
+                Cost = ProductionCost(main.year, medium, budget)
             };
+        }
+
+        internal static long ProductionCost(int year, int medium, int budget)
+        {
+            double era = 1 + Mathf.Clamp((year - 1976) / 12f, 0f, 4f);
+            return (long)Math.Round(BaseCosts[medium] * (1 + budget * .8) * era *
+                (StudioDifficulty.IsHardcore ? 1.15 : 1) / 5000) * 5000;
+        }
+
+        internal static double RevenueMultiplier()
+        {
+            return StudioDifficulty.IsHardcore ? .80 : (StudioDifficulty.Mode == 2 ? 1.15 : 1);
         }
 
         internal static bool CanStart(mainScript main, gameScript ip, out string message)
@@ -132,7 +144,7 @@ namespace Mgt2SiliconEraWorld
             message = "";
             if (!OpinionEngine.CanWrite(main)) message = "联机模式为只读。";
             else if (!FilmEnabled()) message = "影视制片功能已在配置中关闭。";
-            else if (!PatentAndIpEngine.CanLicense(main, ip)) message = "请选择一个具备声望的自有 IP（IP 声望 ≥ 80）。";
+            else if (!PatentAndIpEngine.IsOwnedIp(main, ip, MinPrestige)) message = "请选择一个具备声望的自有 IP（IP 声望 ≥ 80）。";
             else
             {
                 int active = 0;
@@ -153,6 +165,12 @@ namespace Mgt2SiliconEraWorld
 
         internal static bool Start(mainScript main, gameScript ip, int medium, int budget, int route, int[] tags,
             out FilmAdaptation film, out string message)
+        {
+            return Start(main, ip, medium, budget, route, tags, false, out film, out message);
+        }
+
+        internal static bool Start(mainScript main, gameScript ip, int medium, int budget, int route, int[] tags,
+            bool automated, out FilmAdaptation film, out string message)
         {
             film = null;
             if (!CanStart(main, ip, out message)) return false;
@@ -191,6 +209,8 @@ namespace Mgt2SiliconEraWorld
             };
             main.Pay(preview.Cost, 12);
             WorldState.FilmAdaptations.Insert(0, film);
+            if (automated) BusinessAutoPilot.MarkFilm(film.Id);
+            else BusinessAutoPilot.RememberFilm(medium, budget, route);
             Revision++;
             message = "制片合作已立项。";
             return true;
@@ -260,7 +280,7 @@ namespace Mgt2SiliconEraWorld
             film.FansDelta = outcome >= 78 ? 1400 + film.Medium * 1200 + film.Buzz * 23 : (outcome >= 61 ? 450 : -550 - shock * 25);
             film.SalesPercent = outcome >= 78 ? 12 + film.Medium * 3 : (outcome >= 61 ? 5 : -3);
             double opening = film.Medium == 2 ? .87 : (film.Medium == 1 ? .43 : .52);
-            film.WeeklyRevenue = (long)Math.Round(film.Contribution * opening *
+            film.WeeklyRevenue = (long)Math.Round(ProductionBaseCost(film) * RevenueMultiplier() * opening *
                 (.24 + outcome * outcome / 7200.0) * (.85 + film.Buzz / 190.0));
             if (ip != null)
             {
@@ -273,8 +293,25 @@ namespace Mgt2SiliconEraWorld
             {
                 film.PrestigeDelta = film.FansDelta = film.SalesPercent = 0;
             }
-            AiReviewEngine.DispatchFilmReview(main, film);
-            OpinionEngine.FilmRelease(main, film, outcome);
+            if (BusinessAutoPilot.FilmReleased(main, film))
+            {
+                film.Reviews = AiReviewEngine.BuildOfflineFilmReviews(film);
+                film.ReviewLanguage = AiReviewEngine.DetectActiveLang();
+            }
+            else
+            {
+                AiReviewEngine.DispatchFilmReview(main, film);
+                OpinionEngine.FilmRelease(main, film, outcome);
+            }
+        }
+
+        // Scale the receipts independently from the higher hardcore production cost.
+        private static long ProductionBaseCost(FilmAdaptation film)
+        {
+            double era = 1 + Mathf.Clamp((film.StartYear - 1976) / 12f, 0f, 4f);
+            long cost = (long)Math.Round(BaseCosts[film.Medium] * (1 + film.Budget * .8) * era / 5000) * 5000;
+            long hardcoreCost = (long)Math.Round(BaseCosts[film.Medium] * (1 + film.Budget * .8) * era * 1.15 / 5000) * 5000;
+            return film.Contribution == hardcoreCost ? cost : film.Contribution;
         }
 
         internal static float SaleFactor(gameScript game)

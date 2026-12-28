@@ -119,6 +119,7 @@ namespace Mgt2SiliconEraWorld
     {
         public int Id;
         public int EventTypeId;
+        internal int QuotePreset, DeliveryWeek = -1;
         public string Title = "";
         public string Description = "";
         public string ChoiceAText = "";
@@ -272,6 +273,11 @@ namespace Mgt2SiliconEraWorld
             CommercialSnipe.Reset();
             CopycatEngine.Reset();
             EarlyAccessEngine.Reset();
+            AiTrainingLabEngine.Reset();
+            StudioDifficulty.Reset();
+            BusinessAutoPilot.Reset();
+            AiExpansion.Reset();
+            StudioReputationEngine.Reset();
             EngineFamiliarity.Clear();
             AwardLobbies.Clear();
             AiReviews.Clear();
@@ -427,6 +433,11 @@ namespace Mgt2SiliconEraWorld
                 CommercialSnipe.Write(sb);
                 CopycatEngine.Write(sb);
                 EarlyAccessEngine.Write(sb);
+                AiTrainingLabEngine.Write(sb);
+                StudioDifficulty.Append(sb);
+                BusinessAutoPilot.Append(sb);
+                AiExpansion.Append(sb);
+                StudioReputationEngine.Write(sb);
                 var featureRows = new List<string>();
                 ForbesRankingEngine.Write(featureRows);
                 AiEcosystemEngine.Write(featureRows);
@@ -487,6 +498,7 @@ namespace Mgt2SiliconEraWorld
                       .Append(Esc(e.TargetName)).Append('\t').Append(e.ScaleAmount).Append('\t')
                       .Append(e.WeeksRemaining).Append('\t').Append(e.Resolved ? 1 : 0).Append('\t')
                       .Append(Esc(e.ResolutionText)).AppendLine();
+                    IndustryEventsEngine.SaveQuote(sb, e);
                 }
 
                 for (int i = 0; i < ActiveBlitzes.Count; i++)
@@ -590,6 +602,8 @@ namespace Mgt2SiliconEraWorld
                         if (OpinionEngine.ReadState(c) || CommunityLifecycle.Read(c)) continue;
                         if (c[0] == "V2SNIPE") { CommercialSnipe.Read(c); continue; }
                         if (c[0] == "V2COPYCAT") { CopycatEngine.Read(c); continue; }
+                        if (AiTrainingLabEngine.Read(c) || StudioReputationEngine.Read(c)) continue;
+                        if (StudioDifficulty.Read(c) || BusinessAutoPilot.Read(c) || AiExpansion.Read(c) || IndustryEventsEngine.Read(c)) continue;
                         if (c[0] == "V2EA") { EarlyAccessEngine.Read(c); continue; }
                         if (c[0] == "V2FORBES") { ForbesRankingEngine.Read(c); continue; }
                         if (c[0] == "V2SIGNAL") { BusinessSignals.Read(c); continue; }

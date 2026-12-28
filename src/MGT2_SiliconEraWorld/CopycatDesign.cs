@@ -344,6 +344,7 @@ namespace Mgt2SiliconEraWorld
             record.GameName = game.GetNameSimple();
             record.Started = Commerce.Week(__state.Main);
             WorldState.Copycats[record.GameId] = record;
+            StudioReputationEngine.Observe(__state.Main, "copycat.borrow", record.GameName, -1);
             _draft = null;
         }
 

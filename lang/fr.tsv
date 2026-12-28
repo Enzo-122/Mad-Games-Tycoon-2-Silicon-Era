@@ -2421,3 +2421,348 @@ F1 设置已暂停开启新的抢先体验，现有发行照常结算。	New Ear
 抢先体验失信 −50%	Abandon EA −50%
 商业狙击	Campagne rivale
 鉴抄争议	Plagiat présumé
+硬件套件·359	Processeur à chiplets et cache empilé
+硬件套件·360	Processeur hétérogène à liaison hybride
+硬件套件·361	Processeur hétérogène empilé en 3D
+硬件套件·362	Mémoire basse tension à canal large
+硬件套件·363	Mémoire DDR6 haute densité
+硬件套件·364	Mémoire unifiée empilée
+硬件套件·365	SSD NVMe haut de gamme à connexion directe
+硬件套件·366	SSD à mémoire 3D NAND multicouche
+硬件套件·367	SSD zoné de grande capacité
+硬件套件·368	Dalle OLED tandem à haute fréquence
+硬件套件·369	Dalle MicroLED à haute luminosité
+硬件套件·370	Dalle MicroLED adaptative à haute densité
+硬件套件·371	Batterie solide au lithium métal
+硬件套件·372	Cellule solide composite à couche mince
+硬件套件·373	Batterie solide multicouche longue durée
+硬件套件·374	Produire {0:N0}
+硬件套件·375	Transférer {0:N0} au parc IA
+硬件套件·376	Transférer un lot de {0:N0} à l’IA
+硬件套件·377	Transférer le lot maximal ({0:N0})
+硬件套件·378	{0:N0} cartes de calcul transférées au parc IA.
+硬件套件·379	Le parc IA ne peut plus accueillir de carte de calcul.
+多模态全能	Multimodal généraliste
+代码与逻辑推理专精	Spécialiste du code et du raisonnement
+图像与视频生成专精	Spécialiste de la génération d’images et de vidéos
+对话与剧情交互专精	Spécialiste du dialogue et de la narration
+竞技与风控识别专精	Spécialiste de l’esport et de la détection des risques
+综合总榜	Classement général
+代码推理榜	Classement du code et du raisonnement
+图像视频榜	Classement de l’image et de la vidéo
+对话剧情榜	Classement du dialogue et de la narration
+竞技风控榜	Classement de l’esport et de la détection des risques
+代码与引擎推理	Raisonnement sur le code et les moteurs
+视觉创意生成	Génération de visuels créatifs
+多模态企业平台	Plateforme multimodale d’entreprise
+请选择有效的模型架构。	Sélectionnez une architecture de modèle valide.
+模型训练未能启动。	Impossible de lancer l’entraînement du modèle.
+资金不足或账目已达上限，无法支付多模态训练费。	Fonds insuffisants ou plafond comptable atteint pour l’entraînement multimodal.
+资金不足或账目已达上限，无法支付模型训练启动费。	Fonds insuffisants ou plafond comptable atteint pour lancer l’entraînement du modèle.
+模型名称须为 1 至 64 个字符。	Le nom du modèle doit comporter entre 1 et 64 caractères.
+模型名称已存在。	Ce nom de modèle est déjà utilisé.
+模型规模必须为 1、2 或 3。	La taille du modèle doit être de niveau 1, 2 ou 3.
+最多保留 24 个模型，请先归档已完成且关闭服务的旧模型。	Vous pouvez conserver jusqu’à 24 modèles. Archivez un modèle entraîné après avoir désactivé ses services.
+AI 业务存档数据无效。	Les données sauvegardées de l’activité IA sont invalides.
+现代 AI 业务于 2015 年解锁。	L’activité d’IA moderne se débloque en 2015.
+请先进入游戏并完成联机校验。	Entrez en jeu et terminez d’abord la vérification multijoueur.
+请进入已载入的游戏后操作。	Chargez une partie avant d’utiliser cette fonction.
+新上榜	NOUVEAU
+玩家模型登顶全球 AI 排行榜	Les modèles du joueur prennent la tête du classement mondial de l’IA
+{0} 本季度登顶：{1}。	{0} prend la première place ce trimestre dans {1}.
+没有满足合同架构要求的已完成模型。	Aucun modèle entraîné ne respecte l’exigence d’architecture de ce contrat.
+偏好 {0}  ·  交付模型 {1}	Préférence {0}  ·  Modèle affecté {1}
+架构溢价 {0:P0}	Prime d’architecture {0:P0}
+公司风评墙	Réputation du studio
+公司风评	Réputation
+玩家记忆账本	Mémoire des joueurs
+目前还没有玩家记下的事迹。	Les joueurs n’ont encore rien consigné.
+刷新社区风评讨论	Actualiser la discussion sur la réputation
+距下次风评讨论还有 {0} 周	Prochaine discussion sur la réputation dans {0} semaine(s)
+本次会话仅可查看风评。	La réputation est en lecture seule dans cette session.
+作品良心	Soin apporté aux jeux
+商业吃相	Équité commerciale
+商战手段	Loyauté concurrentielle
+原创诚意	Originalité
+AI 与技术伦理	Éthique de l’IA et des technologies
+社区诚意	Relations avec la communauté
+广受信赖	Digne de confiance
+总体好评	Bien considéré
+信誉低迷	Mauvaise réputation
+争议缠身	Controversé
+评价分化	Réputation mitigée
+EA 跑路王	Roi de la fuite en accès anticipé
+裁缝大师	Studio du rafistolage
+档期刺客	Assassin des lancements
+AI 炼丹厂	Usine à IA
+赛博鹅厂	Gardien du marché numérique
+黑红流量王	Aimant à polémiques
+业界良心	Conscience du secteur
+慢工出细活	Perfectionniste patient
+纯手作匠人	Artisan du fait main
+开源圣人	Champion des licences ouvertes
+情怀守护神	Gardien des classiques
+技术极客	Passionné de technologie
+新锐工作室	Studio émergent
+稳健务实派	Studio pragmatique
+诚意更新并推出优质 EA 1.0	a livré une solide version 1.0 après des mises à jour régulières
+兑现 EA 转正承诺	a livré la version 1.0 promise
+EA 转正口碑失利	a reçu de mauvaises critiques pour la version 1.0
+抢先体验提桶跑路	a abandonné un jeu en accès anticipé
+商业狙击对手发售档期	a ciblé la fenêtre de lancement d’un rival
+商战狙击反噬	a vu son attaque commerciale se retourner contre elle
+卷入买奖丑闻	a été impliqué dans un scandale de prix truqué
+跨厂联动收获好评	a gagné l’estime du public grâce à un crossover
+以竞品为借鉴立项	a lancé un projet inspiré d’un jeu concurrent
+借鉴争议被玩家曝光	a été mis en cause pour avoir copié un rival
+版权纠纷败诉赔款	a perdu un litige de droits d’auteur et versé des dommages
+就借鉴争议支付和解金	a versé un règlement pour clore un litige de copie
+经典 IP 重启获好评	a relancé une licence classique avec de bonnes critiques
+兑现玩家复刻请愿	a donné suite à une pétition pour faire revenir un classique
+主动回应社区请愿	a répondu à une demande de la communauté
+错过经典作品回归承诺	n’a pas tenu sa promesse de ramener un classique
+首发引发玩家炎上	a suscité la colère des joueurs au lancement
+通过开放专利授权取得版税	a perçu des redevances grâce à des licences de brevet ouvertes
+独家专利维权引发争议	a été critiqué pour avoir défendu un brevet exclusif
+AI 使用遭创作者和玩家抵制	a suscité la colère des créateurs et des joueurs pour son usage de l’IA
+回应 AI 素材与伦理争议	a répondu à un litige sur les sources et l’éthique de l’IA
+采用透明署名并支付创作者分成	a crédité les créateurs et leur a versé leur part
+持续执行 12% 商店低抽成	a maintenu la commission de la boutique à 12 %
+持续执行 30% 商店高抽成	a maintenu la commission de la boutique à 30 %
+连续第三部作品获 90 分以上	a sorti son troisième jeu consécutif noté au moins 90
+推出高分作品	a sorti un jeu très bien noté
+首发评价低于 60 分	a sorti un jeu noté moins de 60
+通过制作优化工坊完成发行打磨	a peaufiné le jeu dans l’atelier d’optimisation
+剧情工坊原创作获得好评	a obtenu de bonnes critiques pour un projet original de l’atelier narratif
+作品获得人工匠心认证	a sorti un jeu certifié comme fait main
+【公司风评】大家怎么评价 {0} 的行事作风？	[Réputation] Que pensez-vous des pratiques de {0} ?
+聊聊这家公司的实际做法，欢迎拿旧账和新表现一起对照。	Comment agit vraiment ce studio ? Comparez ses anciennes décisions à ses actes récents.
+近期高光：{0}	Réussite récente : {0}
+近期旧账：{0}	Polémique récente : {0}
+先贴一条实绩：{0}	Je commence par un truc qu’ils ont vraiment fait : {0}
+我愿意等等，上架见真章。立项会先别给我发预购券。	J’attends la sortie pour juger. Gardez le bon de précommande tant qu’il n’y a pas de jeu.
+回 1L，旧账也贴全：{0}	Réponse au n° 1 : n’oublie pas de mettre ça au dossier : {0}
+回 1L，漂亮话我见多了。开卖之后更不更新才算数。	Réponse au n° 1 : j’en ai entendu, des beaux discours. Montrez-moi le suivi après la sortie.
+六项分开看才有意思。好游戏和好老板，打分的根本不是同一拨人。	Ces six notes racontent chacune autre chose. Aimer un jeu et faire confiance au studio, ça fait deux.
+回 2L，我先试玩。真要修了，多写点更新日志，比开三场发布会管用。	Réponse au n° 2 : je teste la démo d’abord. S’ils corrigent quelque chose, des notes de mise à jour valent mieux que trois conférences.
+刚看完你们吵架，关注倒是给了。转化率别算上我，钱包没动。	J’ai suivi toute votre dispute et je me suis abonné au fil. Pour les ventes, ne comptez pas sur mon portefeuille.
+回 3L，下季度回来翻楼。想让我改口，就把这次承诺兑现。	Réponse au n° 3 : on se retrouve ici au prochain trimestre. Je changerai d’avis quand cette promesse sera tenue.
+AI 排行榜	Classement IA
+AI 算法训练室	Labo d’entraînement IA
+AI 算法训练室与加速集群	Labo d’entraînement IA et grappe d’accélération
+{0} #{1} · {2} 人 · {3}	{0} nº {1} · Effectif {2} · {3}
+{0} · T{1} · {2} · 累计收入 ${3:N0}	{0} · T{1} · {2} · Revenus cumulés ${3:N0}
+{0} · {1} · 倍率 {2} · 额外算力 {3}（自有 {4}） · 约 ${5:N0}/周	{0} · {1} · Vitesse {2} · Calcul en plus {3} (interne {4}) · Env. ${5:N0}/sem.
+{0} · 团队调优 +{1:0.00}	{0} · Optimisation par l’équipe +{1:0.00}
+上周加速 · 算力 {0} · 支出 ${1:N0}	Accélération la semaine dernière · Calcul {0} · Coût ${1:N0}
+不指派房间	Aucune salle assignée
+专精 · 训练 +15%，本榜 +14，跨榜 −18，匹配合同 +18%。	Spécialiste · Entraînement +15 %, classement de spécialité +14, autres classements −18, contrats adaptés +18 %.
+估算算力	Calcul estimé
+全球 AI 榜单自 2015 年起发布。	Le classement mondial de l’IA débute en 2015.
+原版任务进行中	Occupée par une tâche du jeu
+启动训练 · 支付 ${0:N0}	Lancer l’entraînement · Payer ${0:N0}
+在训合计	Total en cours d’entraînement
+基准分	Score de référence
+基础剩余 {0} 周 · {1:0.00}× · 预计实需 {2} 周	{0} sem. de base restantes · {1:0.00}× · Env. {2} sem. nécessaires
+多模态 · 立项费 +25%，可参加全部榜单和竞标。	Multimodal · Coût de lancement +25 %. Accès à tous les classements et contrats.
+季变动	Évolution trimestrielle
+已归档	Archivé
+房间已拆除	Salle démolie
+房间已暂停	Salle en pause
+新一代模型	Modèle de nouvelle génération
+无在岗员工	Aucun employé en service
+极限超频	Surcadencement extrême
+架构	Architecture
+标准训练	Entraînement standard
+模型与机构	Modèle et organisme
+模型训练完成	Entraînement du modèle terminé
+硬件研发占用中	Occupée par la R&D matérielle
+科研部	Service de recherche
+空闲可用	Libre et disponible
+立项预估	Estimation de l’entraînement
+训练中	En cours d’entraînement
+训练启动失败，请检查年份、现金或算力。	L’entraînement n’a pas démarré. Vérifiez l’année, la trésorerie ou la puissance de calcul.
+训练暂停	Entraînement en pause
+训练设置已保存，下次周结算生效。	Paramètres d’entraînement enregistrés. Ils s’appliqueront au prochain bilan hebdomadaire.
+资金或容量不足，集群已自动降档。	La grappe est passée à un mode inférieur par manque de fonds ou de capacité.
+集群加速	Accélération par grappe
+输入 AI 模型名称...	Nom du modèle…
+模型训练已启动；随游戏存档保存。	Entraînement lancé. La progression sera sauvegardée avec la partie.
+AI 算力荒	Pénurie de calcul IA
+外部算力租金	Location de calcul
+晶圆产能紧缺	Pénurie de wafers
+显卡制造成本	Coût de fabrication GPU
+消费级去库存	Déstockage
+显存降价周期	Baisse du prix de la VRAM
+硅谷硬核	Silicon Valley – Hardcore
+硅谷爽游	Silicon Valley – Tycoon
+标准均衡	Standard
+难度：{0} · 点击切换	Difficulté : {0} · Cliquer pour changer
+难度：{0} · 只读	Difficulté : {0} · Lecture seule
+超前研发需要科研部。	La recherche anticipée exige un service de recherche.
+在岗科研人员：{0}/{1}	Chercheurs en poste : {0}/{1}
+技术消化冷却：剩余 {0} 周	Intégration technologique : {0} semaines restantes
+可超前研发 1–{0} 年的技术，同时只能进行一个项目。	Anticipez la recherche de 1 à {0} ans, à raison d’un projet à la fois.
+低内存精灵多层卷轴机制	Défilement multicouche de sprites à faible mémoire
+卡带图块数据压缩算法	Compression de tuiles sur cartouche
+伪3D透视缩放渲染管线	Pipeline de mise à l’échelle en pseudo-3D
+合成器多声道芯片混音协议	Protocole de mixage multicanal pour puce de synthèse
+磁带与软盘快速校验读盘协议	Lecture vérifiée rapide sur bande et disquette
+微机串口对战数据协议	Protocole multijoueur série pour micro-ordinateurs
+街机摇杆防抖微动编码	Antirebond des contacts de joystick d’arcade
+卡带存档电池保护电路	Circuit de protection de la pile de sauvegarde sur cartouche
+非线性多结局叙事树	Arbre narratif non linéaire à fins multiples
+光盘流式关卡预读取机制	Chargement anticipé des niveaux depuis un disque optique
+多边形贴图透视校正管线	Pipeline de texturage polygonal avec correction de perspective
+动态光影贴图烘焙架构	Architecture de précalcul des lightmaps dynamiques
+局域网帧同步低延迟协议	Synchronisation d’images à faible latence sur réseau local
+拨号多人房间握手协议	Négociation de connexion aux salons multijoueurs par modem
+双摇杆震动马达反馈架构	Retour vibratoire pour manettes à deux sticks
+光盘驱动缓存队列控制	Gestion de la file du cache du lecteur optique
+无缝开放世界流加载	Chargement continu d’un monde ouvert
+物理交互破坏引擎机制	Moteur de destruction physique
+屏幕空间环境光遮蔽管线	Pipeline d’occlusion ambiante en espace écran
+高动态范围光照合成	Composition d’éclairage à grande plage dynamique
+大规模分片云服务器架构	Serveurs cloud partitionnés à grande échelle
+智能自适应 NPC 行为树	Arbre de comportement adaptatif des PNJ
+行为特征反作弊检测内核	Détection comportementale de la triche
+跨平台云存档与联机中继协议	Sauvegardes cloud et relais multijoueurs multiplateformes
+体感控制器姿态校准	Étalonnage de l’orientation de la manette de mouvement
+立体声耳机虚拟环绕定位	Spatialisation virtuelle pour casques stéréo
+自适应叙事节奏调度	Rythme narratif adaptatif
+动态物理材质破坏映射	Cartographie dynamique des fractures de matériau
+硬件级路径追踪降噪架构	Architecture matérielle de débruitage du path tracing
+神经超分辨率帧生成技术	Génération d’images neuronale avec super-résolution
+微多边形纳米级几何着色	Ombrage géométrique de micropolygones à l’échelle nanométrique
+分布式 NPC 行为推理	Inférence distribuée du comportement des PNJ
+语义化对话状态压缩协议	Compression sémantique de l’état du dialogue
+自适应线性扳机力反馈	Retour de force linéaire adaptatif pour gâchettes
+空间音频头部追踪定位协议	Protocole de suivi de la tête pour son spatial
+专利与 IP 商务已在配置中关闭。	Les brevets et les accords de PI sont désactivés dans la configuration.
+申报专利需要至少一间科研部。	Un dépôt de brevet nécessite au moins un service de recherche.
+硅谷硬核需要先发售至少一款自研游戏。	Le mode Silicon Hardcore exige la sortie d’au moins un jeu développé en interne.
+有效专利已达上限（{0} 项）。	La limite de {0} brevets actifs est atteinte.
+专利注册成功：《{0}》	Brevet accordé : {0}
+商务合作需要自有 IP 声望 ≥ {0}。	Les accords commerciaux exigent une PI possédée d’un prestige ≥ {0}.
+此 IP 的商务合作冷却还剩 {0} 周。	Cette PI pourra signer un nouvel accord commercial dans {0} semaines.
+有效专利 {0}/{1} 项 · 独家专利品质加成 +{2:0.0}% · 维权胜率 {3}%	Brevets actifs {0}/{1} · Bonus de qualité exclusif +{2:0.0}% · Chances de gagner un litige {3}%
+IP 商务合作 · 声望 ≥ {0} · 合作结束后冷却 {1} 周	Accords de PI · Prestige ≥ {0} · {1} semaines d’attente après un accord
+累计自有 IP 声望至 {0} 可进入影视工坊。	Portez le prestige d’une PI possédée à {0} pour accéder à l’atelier d’adaptation.
+商务与法务托管	Automatisation commerciale et juridique
+专利自动维护	Gestion automatique des brevets
+IP 联动与联名自动续签	Renouvellement automatique des collaborations et co-marquages
+影视改编自动排片	Planification automatique des adaptations
+托管已开启	Activé
+托管已关闭	Désactivé
+资金低于三倍注册费，专利托管暂停。	Automatisation des brevets en pause tant que la trésorerie ne couvre pas trois fois les frais de dépôt.
+资金低于三倍制片费，影视托管暂停。	Automatisation des adaptations en pause tant que la trésorerie ne couvre pas trois fois le coût de production.
+暂无托管记录。	Aucune activité automatique pour le moment.
+自动登记专利 · {0}	Brevet déposé automatiquement · {0}
+自动签订跨厂联动 · {0}	Crossover signé automatiquement · {0}
+自动签订硬件与周边联名 · {0}	Accord de matériel et produits dérivés signé automatiquement · {0}
+自动立项影视改编 · {0}	Adaptation lancée automatiquement · {0}
+托管影视已上映 · {0}	Sortie de l’adaptation automatisée · {0}
+开放供货	Approvisionnement ouvert
+限额配给	Quotas de livraison
+全面断供	Embargo total
+算力政策：{0}。替代芯片已抵消 {1:P0} 的压制。	Politique de calcul : {0}. Les puces de remplacement compensent {1:P0} du malus.
+定向重点断供：{0}。	Embargo ciblé : {0}.
+收购并控股 Nvidia 或 AMD 后，即可调整全球算力供货。	Prenez le contrôle de Nvidia ou d’AMD pour régler l’approvisionnement mondial en puissance de calcul.
+竞争实验室 −{0} 分 · 外销需求 {1:P0} · 替代芯片抵消 {2:P0}	Labos concurrents −{0} pts · Demande externe {1:P0} · Compensation par les puces alternatives {2:P0}
+请选择有效的供货策略和竞争实验室。	Choisissez une politique d’approvisionnement et un laboratoire concurrent valides.
+算力供货策略已更新。	Politique d’approvisionnement en calcul mise à jour.
+算力卡限额配给引发客户不满。	Les quotas de GPU de calcul mécontentent les clients.
+全球算力断供引来反垄断审视。	L’embargo mondial sur le calcul attire l’attention des autorités de la concurrence.
+全球算力供货	Approvisionnement mondial en calcul
+定向重点断供（追加 −6 分）	Embargo ciblé (−6 pts supplémentaires)
+不指定目标	Aucune cible
+我方子公司实验室	Laboratoire de notre filiale
+该模型已在微调中或已达到最高版本。	Ce modèle est déjà en affinage ou a atteint sa dernière version.
+迭代微调已启动，模型继续提供服务。	Affinage lancé. Le modèle reste disponible.
+发布策略每八周可切换一次。	La politique de publication peut changer une fois toutes les huit semaines.
+模型发布策略已更新。	Politique de publication du modèle mise à jour.
+微调剩余基础进度 {0:0.0} 周	Affinage : {0:0.0} sem. de base restantes
+模型已完成三次迭代。	Le modèle a terminé ses trois révisions.
+迭代微调 · ${0:N0} · {1} 周	Affiner · ${0:N0} · {1} sem.
+策略冷却还剩 {0} 周	Changement dans {0} sem.
+迭代微调完成	Affinage terminé
+开放模型权重获得开发者社区认可。	L’ouverture des poids du modèle est saluée par les développeurs.
+闭源商业独占 · 企业 +6%	Propriétaire · Entreprises +6 %
+开源权重生态 · 企业 −8% · 榜单 +4	Poids ouverts · Entreprises −8 % · Classement +4
+发布策略溢价 {0:P0}	Ajustement lié à la publication {0:P0}
+年度 AI 大模型评奖	Prix annuels des modèles d’IA
+年度旗舰大模型	Modèle phare de l’année
+年度最佳代码推理	Meilleur modèle de code et de raisonnement
+年度最佳图像视频	Meilleur modèle d’image et vidéo
+年度最佳对话剧情	Meilleur modèle de dialogue et de récit
+年度最佳竞技风控	Meilleure intégrité compétitive
+{0} 荣获年度 AI 奖项：{1}。	{0} remporte ces prix annuels d’IA : {1}.
+每年第 48 周公布五项年度 AI 大奖。	Cinq prix annuels d’IA sont annoncés en semaine 48.
+较早一届	Édition précédente
+较新一届	Édition suivante
+本地电脑展邀请试玩	Invitation à une démo au salon informatique local
+杂志社征集评测版	Un magazine demande une version de test
+首批游戏介质出现次品	Des défauts dans le premier lot
+区域经销商洽谈铺货	Négociation avec un distributeur régional
+附近有个面向玩家的小展会，最后一个摊位还空着。	Un petit salon du jeu près d’ici a encore un stand libre.
+编辑愿意留出一期版面，截稿前还能寄去试玩版。	La rédaction peut réserver de la place dans un numéro si la démo arrive avant le bouclage.
+首批出货抽检发现读盘故障。经销商在等处理方案。	Des contrôles du premier envoi ont révélé des erreurs de lecture. Les distributeurs attendent une solution.
+当地经销商愿意铺货，前提是拿到更高的分成。	Un distributeur local mettra le jeu en rayon en échange d’une part plus importante des recettes.
+租摊位，现场试玩	Louer un stand et présenter le jeu
+免费派发试玩版	Distribuer gratuitement des démos
+省下经费，继续开发	Économiser et poursuivre le développement
+寄样并接受专访	Envoyer une copie et accorder un entretien
+寄送普通评测版	Envoyer une version de test standard
+婉拒本期邀请	Décliner l’invitation pour ce numéro
+整批返工，保住口碑	Refaire tout le lot pour préserver sa réputation
+挑拣出货，承担差评风险	Trier et livrer au risque d’avis négatifs
+补货延后一周，附赠贴纸手册	Réapprovisionner une semaine plus tard avec des autocollants et des livrets gratuits
+让利换取更多货架	Céder une part des recettes pour être mieux placé en rayon
+维持直营毛利	Maintenir la marge de la vente directe
+先在几家店试卖	Lancer un essai dans quelques magasins
+热度 {0} · 粉丝 {1}	Engouement {0} · Fans {1}
+补货到店，热度 +4，粉丝 +240。	Les magasins sont réapprovisionnés. Engouement +4, fans +240.
+现金不足，请选择其他方案。	Fonds insuffisants. Choisissez une autre option.
+硬核模式下，关系降至 −24 即可能遭狙击，销量下降 26% 至 36%。评分高出对手 4 分仍能反杀。	En mode Hardcore, une relation de −24 peut déclencher une attaque qui réduit les ventes de 26 à 36 %. Une note supérieure de 4 points à celle du rival permet de riposter.
+算力霸主	Maître de la puissance de calcul
+收紧了芯片供应	A restreint l’approvisionnement en puces
+开放了模型权重	A publié les poids du modèle
+获得年度模型奖	A remporté un prix annuel de modèle
+接触了本地玩家	A rencontré des joueurs locaux
+回应了杂志邀约	A répondu à l’invitation d’un magazine
+为首批产品返工	A refait le premier lot
+压低了质检成本	A réduit les coûts du contrôle qualité
+调整了零售渠道	A modifié la distribution en magasin
+芯片限供引发反垄断争议	Les restrictions sur les puces inquiètent la concurrence
+开发者担心买不到算力卡。	Les studios craignent de manquer de cartes de calcul.
+少卖的卡，靠榜单第一能赚回来吗？	La première place compensera-t-elle les ventes perdues ?
+上次排队半小时，只玩到了教学关。	La dernière fois, trente minutes de queue pour le tuto.
+能让制作人亲自听听反馈吗？	On peut parler directement au créateur ?
+小展会最容易发现冷门好游戏。	Je déniche mes pépites dans les petits salons.
+试玩版留个双人关吧。	Un niveau à deux dans la démo, ça serait bien.
+这届展会的摊位费可不便宜。	Cette année, les stands coûtent une fortune.
+现场玩家能一眼挑出操作问题。	Regarder les gens jouer révèle les soucis de maniabilité.
+编辑玩到最后一关再打分吧。	Allez jusqu’au dernier niveau avant de noter.
+这本杂志的攻略救过我。	Les astuces de ce magazine m’ont sauvé.
+评测版和零售版差多少？	Quelles différences entre la copie de presse et la version finale ?
+别只登宣传图，想看实际画面。	Je veux voir des images du jeu dans le magazine.
+截稿前别把测试时间挤没了。	Gardez du temps pour tester avant le bouclage.
+我买游戏前习惯先翻杂志。	Je lis les magazines avant d’acheter un jeu.
+这批货读到一半会卡住吗？	Ce lot risque de bloquer au chargement ?
+坏了能直接回店换吗？	On échange les exemplaires défectueux en magasin ?
+包装上标一下批次吧。	Indiquez le numéro du lot sur la boîte.
+宁可多等几天，也要能玩。	Je veux bien attendre pour une copie qui marche.
+返工费和退货费总得付一样。	Retouches ou retours, il faudra payer.
+希望他们公布抽检结果。	J’espère qu’ils publieront les résultats du contrôle.
+小地方的店也能进货吗？	Les boutiques des petites villes seront livrées ?
+多给渠道分成会涨价吗？	Une plus grosse marge en boutique fera monter les prix ?
+我这边一直买不到现货。	Chez moi c’est toujours en rupture.
+先看看第一批卖得怎么样。	Voyons les ventes du premier envoi.
+直营的售后有人管吗？	Qui assure le SAV des ventes directes ?
+货架位置好，路过就能看到。	Un bon emplacement en rayon attire l’œil.
+小实验室上哪儿买卡？	Où un petit labo peut-il acheter des cartes ?
+把芯片都留给自己，谁还敢合作？	Qui va coopérer avec eux s’ils gardent les puces ?
+我持有股票也怕监管找上门。	Même en tant qu’actionnaire, je crains le régulateur.
+对手迟早会自己造芯片。	La concurrence finira par fabriquer ses puces.
+销量让给别人，值得吗？	Ça vaut le coup de céder les ventes aux autres ?
+等开源替代方案成熟就换。	Je changerai dès que l’alternative ouverte sera prête.

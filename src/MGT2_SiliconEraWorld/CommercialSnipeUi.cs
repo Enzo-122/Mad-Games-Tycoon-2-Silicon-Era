@@ -75,7 +75,7 @@ namespace Mgt2SiliconEraWorld
                 }
             AddSectionTitle(Commerce.T("主动狙击  /  主力对标作品","Counter-campaign  /  Your lead title"));
             AddInfoCard(Commerce.T("投放 8 周，单厂冷却 12 周。高出 4 分能吸引对手客流，落后 6 分会让对手反涨。未发售作品最多预留 8 周，撤项或错过档期不退费。",
-                "8 weeks of ads, 12-week studio cooldown. Lead by 4 to draw buyers, trail by 6 and the rival gains sales. Upcoming games have 8 weeks to launch. No refunds."),ColInfoBg,ColInfoText,52f);
+                "8 weeks of ads, 12-week studio cooldown. Lead by 4 to draw buyers, trail by 6 and the rival gains sales. Upcoming games have 8 weeks to launch. No refunds.").Replace("6", StudioDifficulty.IsHardcore ? "4" : "6"),ColInfoBg,ColInfoText,52f);
             if(leads.Count==0)
             {
                 AddInfoCard(Commerce.T("需要一款在售、开发进度达 85% 或 8 周内发售的自研本篇。","You need a self-developed title on sale, at 85% progress or due within 8 weeks."),ColWarnBg,ColWarnText,44f);
@@ -144,7 +144,7 @@ namespace Mgt2SiliconEraWorld
                         else
                         {
                             _confirmStudio=studio;_confirmTarget=id;_confirmLead=player;_confirmFee=fee;_confirmTier=tier;
-                            _noticeText=Commerce.T("再次点击同一档位确认扣款。与对方关系 ","Click the same tier again to pay. Rival relations ")+(tier==1?"−25":"−40");
+                            _noticeText=Commerce.T("再次点击同一档位确认扣款。与对方关系 ","Click the same tier again to pay. Rival relations ")+(StudioDifficulty.IsHardcore ? (tier==1?"−29":"−46") : (tier==1?"−25":"−40"));
                         }
                         RefreshUi();
                     });

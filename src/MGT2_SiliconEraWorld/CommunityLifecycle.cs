@@ -60,6 +60,7 @@ namespace Mgt2SiliconEraWorld
                 }
 
                 if (PendingLaunches.Contains(game.myID) && game.releaseDate <= 0) OnReleased(game);
+                if (game.weeksOnMarket <= 1) StudioReputationEngine.OnReleased(game);
 
                 if (game.isOnMarket && game.releaseDate <= 0 && game.weeksOnMarket >= 2 &&
                     game.weeksOnMarket <= 6 && game.reviewTotal >= 75 && !Eggs.Contains(game.myID))
@@ -165,6 +166,7 @@ namespace Mgt2SiliconEraWorld
                 WorldState.PlayerSentiment = OpinionEngine.ClampSentiment(WorldState.PlayerSentiment + 5);
             }
             post.ActionTaken = true;
+            StudioReputationEngine.Observe(m, "classic.respond", game.GetNameSimple(), 1);
             OpinionEngine.AddOfficialReply(post);
             OpinionEngine.Touch();
             return true;

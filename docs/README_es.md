@@ -16,6 +16,12 @@ Todas las ventanas clave están reconstruidas en **Unity UGUI 100 % nativo**, co
 
 ---
 
+## v2.3.1 · Mercado de cómputo y reputación del estudio
+
+El séptimo nivel está disponible en partidas nuevas y en el modo libre. El menú rápido permite cambiar el perfil económico. Ctrl+Shift+W ofrece automatización para patentes, licencias y adaptaciones, desactivada por defecto. Los eventos y la investigación dependen de la época y la dificultad. En el terminal de IA puedes afinar modelos, abrir o cerrar sus pesos y consultar los premios anuales. Controla Nvidia o AMD para gestionar el suministro.
+
+Pulsa Ctrl+Shift+Ins y entra en el terminal de IA desde la ventana de tarjetas gráficas. Asigna un equipo libre de investigación o hardware, elige la velocidad y la arquitectura y consulta cinco clasificaciones. Acelerar consume más potencia de cálculo. Con Ctrl+Shift+W verás tu reputación y tus decisiones en la comunidad.
+
 ## Novedades principales
 
 - **Laboratorio de Hardware · Portátiles propios (desde 1985)**: I+D dirigida por ingenieros, **6 chasis de marca** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), integración total como plataforma PC con ventas, ingresos, reputación, RMA, mejoras y sinergia con tus GPUs.

@@ -20,17 +20,18 @@ namespace Mgt2SiliconEraWorld
     //  4. In-House Proprietary Engine Onboarding Curve vs. Mastery Tradeoffs (v1.1.1)
     //  5. Annual Mad Games Awards Lobbying & Bribery Scandal Backlash (v1.1.1)
     //  6. Live Player Community & Press Reviews (+ optional async OpenAI/Ollama BYOK LLM)
-    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.2.0")]
+    [BepInPlugin("mgt2.siliconeraworld", "MGT2 Silicon Era Living World & Patents", "2.3.1")]
     public sealed class SiliconEraWorldPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log;
-        internal static ConfigEntry<bool> CfgEnableCommercialSnipe, CfgEnableCopycat, CfgEnableEarlyAccess;
+        internal static ConfigEntry<bool> CfgEnableCommercialSnipe, CfgEnableCopycat, CfgEnableEarlyAccess, CfgEnableStudioReputation;
         internal static ConfigEntry<int> CfgEarlyAccessStartYear;
         internal static ConfigEntry<bool> CfgEnablePatentsAndIp;
         internal static ConfigEntry<bool> CfgEnableRandomEvents;
         internal static ConfigEntry<bool> CfgEnableLivingWorld;
         internal static ConfigEntry<bool> CfgEnableHudAlerts;
         internal static ConfigEntry<bool> CfgEnableEngineTradeoffs;
+        internal static ConfigEntry<int> CfgStudioDifficulty;
         internal static ConfigEntry<bool> CfgEnableAwardLobbying;
         internal static ConfigEntry<bool> CfgEnableGameStory;
         internal static ConfigEntry<bool> CfgShowExactStoryNumbers;
@@ -80,6 +81,8 @@ namespace Mgt2SiliconEraWorld
                 "Allow new campaigns from the World Hub. Existing bookings still settle. Single player with limited funds.");
             CfgEnableCopycat = Config.Bind("Commerce", "EnableCopycat", true,
                 "Allow new reverse-engineering projects. Existing liabilities and contracts remain in force.");
+            CfgEnableStudioReputation = Config.Bind("Community", "EnableStudioReputation", true,
+                "Remember studio decisions, publish reputation threads and apply bounded trust effects.");
             CfgEnableEarlyAccess = Config.Bind("Commerce", "EnableEarlyAccess", true,
                 "Allow new Early Access campaigns. Existing campaigns still settle.");
             CfgEarlyAccessStartYear = Config.Bind("Commerce", "EarlyAccessStartYear", 2005,
@@ -94,6 +97,9 @@ namespace Mgt2SiliconEraWorld
                 "v1.1.1: Displays non-intrusive floating screen-level HUD alert banners and a persistent pending-event pill so you never miss Dynamic Events or Rival Blitzes.");
             CfgEnableEngineTradeoffs = Config.Bind("Gameplay", "EnableProprietaryEngineTradeoffs", true,
                 "v1.1.1: Private in-house engines start with an onboarding curve (slower dev + more bugs on Games 0-1) and unlock exclusive Mastery bonuses on Games 3+. Sold/3rd-party engines are neutral.");
+            CfgStudioDifficulty = Config.Bind("Gameplay", "StudioDifficulty", 0,
+                new ConfigDescription("Silicon Era economy for older saves without a saved preset: 0 Standard, 1 Hardcore, 2 Tycoon. For new games choose Hardcore in the native menu; Tycoon may be the default for original difficulty choices.",
+                    new AcceptableValueRange<int>(0, 2)));
             CfgEnableAwardLobbying = Config.Bind("Gameplay", "EnableAwardLobbyingAndBacklash", true,
                 "v1.1.1: Enables annual Mad Games Awards lobbying/bribery with real scandal backlash when lobbying low-scoring games.");
             CfgShowExactStoryNumbers = Config.Bind("Gameplay", "ShowExactStoryNumbers", false,
@@ -153,6 +159,7 @@ namespace Mgt2SiliconEraWorld
             EarlyAccessEngine.Install(_harmony);
             DeepEvents.Install();
             AiEcosystemEngine.Install(_harmony);
+            StudioDifficulty.Install(_harmony);
             PortMenuIntegration.Install(_harmony);
             patched += PatchPreAndFinalizer(typeof(gameScript).GetMethod("CalcReview", bf),
                 "Prefix_GameCalcReview", "Finalizer_GameCalcReview", sbf);
@@ -195,7 +202,7 @@ namespace Mgt2SiliconEraWorld
             NpcOnlineLiveOps.Install();
             LicensedReleaseBridge.Install(_harmony);
 
-            Log.LogInfo("MGT2 Silicon Era Living World 2.2.0 active (patched " + patched
+            Log.LogInfo("MGT2 Silicon Era Living World 2.3.1 active (patched " + patched
                 + " hooks; Hotkeys: Ctrl+Shift+W = Living World Hub, Ctrl+Shift+G = Story Workshop, Ctrl+Shift+O = Production Workbench; HUDAlerts="
                 + CfgEnableHudAlerts.Value + "; EscGuard=" + EscapeKeyGuard.IsInstalled
                 + "; AiBridge=True; StoryWorkshop=" + CfgEnableGameStory.Value + "; LiveLLM=" + CfgLlmEnabled.Value + ").");
@@ -416,6 +423,8 @@ namespace Mgt2SiliconEraWorld
                 try { EarlyAccessEngine.Tick(__instance); }
                 catch (Exception ex) { Log.LogWarning("Early Access week: " + ex.Message); }
             }
+            try { StudioReputationEngine.Tick(__instance); }
+            catch (Exception ex) { Log.LogWarning("Studio reputation: " + ex.Message); }
             try { CrossoverEngine.Tick(__instance); }
             catch (Exception ex) { Log.LogWarning("Crossover weekly: " + ex.Message); }
             try { WorkbenchIntegration.TickResearch(__instance); }
@@ -426,8 +435,10 @@ namespace Mgt2SiliconEraWorld
                 try { PatentAndIpEngine.TickWeekly(__instance); }
                 catch (Exception ex) { Log.LogWarning("PatentAndIp TickWeekly: " + ex.Message); }
             }
-            if (CfgEnableRandomEvents.Value)
+            if (OpinionEngine.CanWrite(__instance))
             {
+                try { BusinessAutoPilot.Tick(__instance); }
+                catch (Exception ex) { Log.LogWarning("Business automation: " + ex.Message); }
                 try { IndustryEventsEngine.TickWeekly(__instance); }
                 catch (Exception ex) { Log.LogWarning("IndustryEvents TickWeekly: " + ex.Message); }
             }
@@ -740,7 +751,7 @@ namespace Mgt2SiliconEraWorld
                 {
                     _cachedMain = loadedMain;
                     UpdateOnlineWeek(loadedMain);
-                    if (single) NextGenResearch.Restore(loadedMain);
+                    if (single) { StudioDifficulty.Restore(loadedMain); NextGenResearch.Restore(loadedMain); }
                 }
                 if (single) GameStoryEngine.TryImportLegacyGameLoreJsonIfPresent(Paths.GameRootPath);
                 WorldAlertHud.HideAll();

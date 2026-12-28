@@ -35,7 +35,9 @@ namespace Mgt2SiliconEraWorld
 
         public static double CrowdfundingConversion(mainScript main)
         {
-            return EarlyAccessEngine.CrowdfundingConversion(main);
+            // Ops v2.2 reads this as a binary credit flag. A normal trust modifier (e.g. 0.98)
+            // must never be mistaken for the 96-week default penalty. EA sales use the full curve.
+            return Commerce.CanAct(main) && EarlyAccessEngine.CreditWeeksRemaining(main) > 0 ? .5d : 1d;
         }
 
         public static string GetLastWorldContext()
@@ -99,6 +101,9 @@ namespace Mgt2SiliconEraWorld
                 if (mS != null)
                 {
                     sb.AppendLine(OpinionEngine.WorldMood(mS));
+                    StudioReputationEngine.AppendContext(sb, mS, AiReviewEngine.DetectActiveLang().StartsWith("zh", StringComparison.OrdinalIgnoreCase));
+                    string supplyPolicy = AiExpansion.Context(mS);
+                    if (!string.IsNullOrEmpty(supplyPolicy)) sb.AppendLine(supplyPolicy);
                     CrossoverEngine.AppendContext(sb);
                     Commerce.AppendContext(sb, mS, AiReviewEngine.DetectActiveLang().StartsWith("zh",StringComparison.OrdinalIgnoreCase));
                     sections++;
@@ -137,7 +142,7 @@ namespace Mgt2SiliconEraWorld
                     for (int i = 0; i < take; i++)
                     {
                         var r = rList[i];
-                        string stance = r.Relation >= 35 ? "战略盟友" : (r.Relation >= 10 ? "友好" : (r.Relation <= -30 ? "敌对宿敌" : (r.Relation < -10 ? "紧张" : "中立")));
+                        string stance = r.Relation >= 35 ? "战略盟友" : (r.Relation >= 10 ? "友好" : (r.Relation <= LivingWorldAndAiEngine.HostileThreshold ? "敌对宿敌" : (r.Relation < -10 ? "紧张" : "中立")));
                         sb.AppendFormat("  · {0}（{1}，关系 {2}{3}·{4}）{5}",
                             r.Name,
                             LivingWorldAndAiEngine.ArchetypeName(r.Archetype),

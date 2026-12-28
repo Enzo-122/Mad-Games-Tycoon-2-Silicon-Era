@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Mgt2SiliconEraWorld
 {
-    // Era-Accurate Gaming History & Tech Benchmark Knowledge Base (1952 - 2025+)
+    // Era-Accurate Gaming History & Tech Benchmark Knowledge Base (1952 - 2035+)
     // Adapted and curated from the AI Review Bridge prototype by NexusMods: shiqian114.
     // Strictly filters by releaseYear so era-locked critics NEVER reference future games or anachronistic tech!
     internal static class EraKnowledgeBase
@@ -67,7 +67,18 @@ namespace Mgt2SiliconEraWorld
             { 2022, "UE5 Lumen/Nanite与帧生成技术（DLSS 3）；PC掌机与VR一体机普及" },
             { 2023, "4K光追与UE5大型作品成熟；AI辅助管线萌芽、空间计算设备亮相" },
             { 2024, "4K光追、AI超分（PSSR/DLSS/FSR）与120Hz普及；高性能掌机与AI PC兴起" },
-            { 2025, "4K+全路径光追、神经渲染与实时全局光照；云游戏与跨端生态高度成熟" }
+            { 2025, "4K+全路径光追、神经渲染与实时全局光照；云游戏与跨端生态高度成熟" },
+            // 2026 onward describes the simulation's technology scenario.
+            { 2026, "重建式实时光追与 AI 着色器试点、工具链引入生成式资产校验 / Reconstructed real-time ray tracing and experimental AI shaders, with generative-asset validation in toolchains" },
+            { 2027, "全路径神经渲染进入高端作品，端侧模型开始分担材质和动画推理 / Full-path neural rendering in high-end games, with on-device material and animation inference" },
+            { 2028, "AI 实时资产管线串联生成、验证与流式加载，交互式角色具有受控的本地推理 / Real-time AI asset pipelines link generation, validation and streaming, with bounded local inference for characters" },
+            { 2029, "路径追踪和神经缓存并行，统一引擎支持空间计算与跨设备界面 / Path tracing works alongside neural caches, with spatial computing and cross-device interfaces in unified engines" },
+            { 2030, "主流机型采用混合神经渲染，空间计算/XR 在多人社交与创作游戏中普及 / Hybrid neural rendering reaches mainstream hardware, with spatial computing and XR popular in social and creation games" },
+            { 2031, "云端原生游戏架构分离模拟节点、资产服务与按需渲染 / Cloud-native games split simulation, asset services and on-demand rendering" },
+            { 2032, "全路径神经渲染覆盖动态光照、反射与透明介质，XR 使用区域自适应连帧 / Full-path neural rendering covers dynamic lights, reflections and transparent media, while XR uses region-adaptive frame synthesis" },
+            { 2033, "实时资产管线支持 AI 生成内容的来源追溯、版本控制和人工审核 / Real-time AI asset pipelines support provenance, versioning and human review" },
+            { 2034, "空间计算/XR 设备跨端共享持久世界，云边协同降低大规模场景的同步延迟 / Spatial and XR devices share persistent worlds across platforms, with cloud and edge computing lowering simulation latency" },
+            { 2035, "端侧神经渲染与云端原生模拟协作，AI 实时资产管线与空间交互成为成熟能力 / On-device neural rendering works with cloud-native simulation, with mature real-time AI pipelines and spatial interactions" }
         };
 
         private static readonly Milestone[] Milestones = new Milestone[]
@@ -124,9 +135,7 @@ namespace Mgt2SiliconEraWorld
             if (year < 1976) return TechByYear[1976];
             string line;
             if (TechByYear.TryGetValue(year, out line)) return line;
-            if (year > 2025)
-                return "超高清光追、神经渲染与生成式AI实时交互管线；云端算力与跨端生态高度融合（" + year + "年次世代水准）";
-            return TechByYear[2025];
+            return TechByYear[2035];
         }
 
         // Returns contemporary real-world milestones STRICTLY <= releaseYear so critics never break era immersion!
@@ -179,11 +188,23 @@ namespace Mgt2SiliconEraWorld
                 magazine = "《互动艺术评论》";
                 forum = "玩家热议主贴吧";
             }
-            else
+            else if (year <= 2025)
             {
                 tabloid = "《尖刻游评台》";
                 magazine = "《硅谷游研社》";
                 forum = "全球玩家实机社区";
+            }
+            else if (year <= 2030)
+            {
+                tabloid = "《空间交互快报》";
+                magazine = "《神经渲染评论》";
+                forum = "跨端与空间游戏社区";
+            }
+            else
+            {
+                tabloid = "《云游评测台》";
+                magazine = "《云端世界观测志》";
+                forum = "云端原生游戏社区";
             }
         }
     }

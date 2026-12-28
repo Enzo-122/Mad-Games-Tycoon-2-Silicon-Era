@@ -10,6 +10,52 @@
 ---
 
 
+## v2.3.1 · 硅谷硬核、创业经济与 AI 竞赛 / Silicon Hardcore, studio economics and the AI race
+
+### 中文
+
+- 新游戏和沙盒的难度列表增加第 7 档「硅谷硬核」。它保留原版传奇的基础难度，额外增加 28% 的开发期 Bug，不直接扣减玩法、画面、音效或技术点。旧档可从「硅谷纪元」快捷菜单切换标准均衡、硅谷硬核、硅谷爽游三种经济规则；切入硬核时自动启用原版传奇并记忆原存档难度（切回标准/爽游即自动恢复），不会重算历史收入。
+- 工作室早期可以租试玩摊位、向杂志送测、处理压盘良率和洽谈地区铺货。12 种事件先核对年份、作品和经营条件。1976 年新团队不会收到经典复刻或头部主播邀约。事件金额随年代和难度变化。
+- 申请专利需要科研部，硬核还要求发售过自研游戏。四个时代各有一套专利题材。标准、硬核、爽游可同时生效 10、6、12 项专利。IP 联动有声望门槛，结束后该 IP 分别冷却 24、40、12 周。
+- 超前研发需要科研部，三档分别需要至少 1、3、0 名在岗科研员工。超前 1、2、3 年的基础报价约为常规基数的 3.5、8、16 倍。硬核最多超前两年。攻克后分别等待 12、24、4 周才能再次挑战。
+- 按 Ctrl+Shift+W，在「专利与 IP 联动」和「影视工坊」分别开启专利维护、IP 续签、影视排片。三项默认关闭，最近六次处理结果只记在托管栏。自动申请专利和开拍前至少保留本次费用三倍的现金，拍摄沿用上次选择。
+- 收购 Nvidia 或 AMD 后，可从「收购协同」或「AI 排行榜」选择开放、限额或断供，并可指定一家重点对手。两家同时控股时全面断供会损失 45% 的外部算力卡需求。持续限制供货会损害风评，对手从第 16 周起逐步转向替代芯片。
+- 已上线模型最多可微调三次，升级至 v1.5、v2.0、v2.5。每次基础工期 3 至 5 周，微调与新模型共享训练室人手。闭源合同加价 6%，开源合同降价 8%，换取榜单加分和最高 10% 的算力卡需求提升。切换后冷却 8 周。2015 年起每年第 48 周颁发五项 AI 奖，荣誉墙保留最近 15 届。
+- 硬核下宿敌更容易发起狙击，负面风评加重 35%，正面恢复减少 20%，训练室超频周费提高 30%。2025 年旗舰算力卡的标准、硬核、爽游基准周需求分别为 700、525、840 张，实际销量还取决于售价、备货和供货策略。
+
+- 算力显卡的市场需求终于会随年代增长。2012 年前后的旗舰卡目标周销仍为 10 张，到 2025 年为 700 张，档内周容量为 840 张。价格、库存和竞争依然会影响实际销量。游戏显卡的需求规则保持不变。
+- 显卡设计页会列出当年已解锁的全部厂商，游戏显卡与算力卡各用自己的显存选项。生产和机房调拨可选动态批量。处理器、内存、存储、屏幕和电池新增 2027 至 2034 年参考硬件，远期设计支持 2050 年以后。
+- 在显卡窗口选择「打开完整 AI/运营终端」，进入「AI 模型与算力机房」。可指派一间空闲科研部或硬件工程部。员工技能决定提速幅度，房间另有任务时自动让出。全程有人参与的团队能在完工时调优品质，最高 0.98。
+- 标准、算力集群、极限超频三档可切换。加速先用闲置算力，不足时付费租用，冲刺另计电费。现金不够会自动降档。窗口会显示预计周数、上周开销和暂停原因。
+- 2015 年起可选多模态或代码、图像、对话、竞技风控四种专精。多模态新立项加收 25%，旧模型不补扣。专精训练效率提高 15%，匹配企业合同溢价 18%。在「AI 排行榜」查看五条赛道、季度名次变化和全球对手。冲进前三会影响合同和科技估值。
+- 按 Ctrl+Shift+W 打开社区，展开「公司风评墙」。六项评价决定工作室外号，玩家会在重大事件后或每隔 12 至 16 周翻出旧账。系统记住最近 12 件事，墙上显示最近 8 件。风评影响抢先体验转化和首发口碑，失信处罚单独计时。
+- 修复抢先体验（Early Access）在 `MiyoMods.dll`（`SummerSalePatch` 等）与其他修改 `gameScript.SellGame` 的插件共存时，因最终销量 IL 锚点校验过严而误报「原版结算接口未能加载」并关闭报名入口的问题：新增多形态指令/局部变量兼容、`gamePass_AbosLetzteWoche` 唯一字段第二锚点与 `SalesLink` 安全回退通道。
+- 已有存档随进度继续，旧模型默认按多模态处理。联机期间新增经营操作只读。F1 可分别关闭 EnableComputeGpuEraScaling 与 EnableStudioReputation。联机玩家请保持版本和算力市场设置一致。
+
+感谢 NexusMods: shiqian114 持续分享游戏体验。
+
+### English
+
+- New Game and Sandbox gain a seventh option, Silicon Hardcore. It uses the base game's highest difficulty and generates 28% more development bugs without cutting gameplay, graphics, sound or tech points. The Silicon Era shortcut menu lets existing saves switch between Standard, Hardcore and Tycoon economic rules: entering Hardcore applies Legendary base difficulty while remembering your original difficulty (restored automatically when switching back), without recalculating past income.
+- Book a demo booth, send a build to a magazine, deal with a faulty production run or negotiate regional distribution. All 12 events check the year and the studio's circumstances before selection. A new team in 1976 will no longer get streamer or nostalgia windfalls. Money scales with the era and mode.
+- Patents require a research department. Hardcore also requires a released in-house game. Patent topics change over four eras. Standard, Hardcore and Tycoon allow 10, 6 and 12 active patents. IP deals require reputation and have a 24, 40 or 12 week cooldown per IP.
+- Researching ahead needs a research department with at least 1, 3 or 0 staff respectively. The base quote rises to about 3.5, 8 or 16 times the reference cost for one, two or three years ahead. Hardcore caps the lead at two years. Breakthroughs trigger a 12, 24 or 4 week cooldown.
+- Press Ctrl+Shift+W to automate patent filing, IP deals or adaptation scheduling in the IP and film tabs. Each switch starts off. The six most recent results stay in the automation log. Automatic filing and film production require cash of at least three times the cost. New adaptations reuse your last production choices.
+- Acquire Nvidia or AMD to ration supply or impose an embargo from the acquisition or AI rankings tab. Single out a rival at the cost of external sales and reputation. A full embargo with both suppliers cuts external compute card demand by 45%. Rivals start developing alternatives after 16 weeks.
+- Fine-tune a live model up to three times, reaching v1.5, v2.0 and v2.5. Each round takes 3 to 5 base weeks and shares lab staff with new training runs. Closed models earn a 6% enterprise premium. Open weights trade 8% of enterprise revenue for ranking points and up to 10% more compute card demand. Switching takes an eight-week cooldown. Starting in 2015, five awards are presented in week 48. The rankings retain 15 years of winners.
+- Hardcore rivals strike sooner. Reputation losses rise by 35%, recovery falls by 20% and weekly overclock charges rise by 30%. A 2025 flagship compute card has weekly base demand of 700, 525 or 840 units in Standard, Hardcore or Tycoon. Prices, stock and supply policies still matter.
+
+- Compute card demand now grows with the market. A flagship targets 10 units a week through 2012 and 700 in 2025, when the segment can absorb 840. Price, stock and competition still matter. Gaming GPU demand is unchanged.
+- GPU design shows all unlocked vendors and filters memory by market. Production and server transfers support batch sizes. Five component lines gain 2027–2034 references, and hardware designs extend beyond 2050.
+- Open the full AI and operations terminal from the GPU window. Assign an idle research or hardware department to training. Staff skills affect speed. Existing projects take priority. A team present throughout training can fine-tune final quality up to 0.98.
+- Choose standard training, cluster boost or extreme overclock. Boosts draw on spare capacity before renting more. Overclocking also costs extra power. The lab scales back when cash runs short and shows its estimated finish, last bill and any pause reason.
+- From 2015, choose multimodal, code, image, dialogue or competitive security. New multimodal projects cost 25% more. Specialists train 15% more efficiently and earn an 18% premium on matching contracts. Compare quarterly moves across five leaderboards. Top-three finishes affect contracts and technology valuation.
+- Open Community with Ctrl+Shift+W and expand Studio Reputation. Six traits shape your nicknames. Players revisit your decisions after major events or every 12–16 weeks. The wall shows eight of twelve remembered events. Reputation affects Early Access conversion and launch reception. The breach-of-trust penalty has a separate timer.
+- Fixed an Early Access compatibility issue where coexisting `gameScript.SellGame` transpilers (such as `MiyoMods.dll`'s `SummerSalePatch`) or runtime IL variations could trigger "The game's sales or cancellation hook is unavailable" and lock out enrolment: hardened `SalesLink` / `EarlyAccessSales` with multi-form local/branch matching, a unique `gamePass_AbosLetzteWoche` secondary anchor, and a safe `SalesLink` fallback channel.
+- Existing saves continue with legacy models treated as multimodal at no extra charge. New management actions are read-only in multiplayer. F1 exposes EnableComputeGpuEraScaling and EnableStudioReputation. Use matching versions and market settings in multiplayer.
+
+Thanks to NexusMods: shiqian114 for continued player feedback.
+
 ## v2.2.0 · 商战狙击、逆向借鉴与抢先体验 / Rival campaigns, reverse engineering and Early Access
 
 ### 中文

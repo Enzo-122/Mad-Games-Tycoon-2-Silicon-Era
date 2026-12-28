@@ -281,7 +281,7 @@ namespace Mgt2HardwareSuite
             if (lap == null || _fLapDesignWeek == null) return HardwareSuitePlugin.CurrentYear;
             int dw = Convert.ToInt32(_fLapDesignWeek.GetValue(lap));
             if (dw <= 0) return HardwareSuitePlugin.CurrentYear;
-            return Mathf.Clamp(1976 + dw / 48, 1976, 2050);
+            return Mathf.Clamp(1976 + dw / 48, 1976, 9999);
         }
 
         private static LaptopPartLinks GetLinksForRawLaptop(object lap)

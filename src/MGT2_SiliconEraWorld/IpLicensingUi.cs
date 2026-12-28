@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using FilmEngine = Mgt2SiliconEraWorld.FilmAdaptationEngine;
 
 namespace Mgt2SiliconEraWorld
 {
@@ -31,8 +32,9 @@ namespace Mgt2SiliconEraWorld
         {
             _filmSubmit = null;
             _filmInsufficientFunds = null;
-            AddSectionTitle("IP 授权与跨厂联动合作（需自有 IP 声望 ≥ 80）");
-            List<gameScript> ips = PatentAndIpEngine.GetLicensableIps(main);
+            AddSectionTitle(FilmEngine.F("IP 商务合作 · 声望 ≥ {0} · 合作结束后冷却 {1} 周",
+                PatentAndIpEngine.IpMinimum, PatentAndIpEngine.IpCooldown));
+            List<gameScript> ips = PatentAndIpEngine.GetIps(main, FilmEngine.MinPrestige);
             int selected = ips.FindIndex(delegate(gameScript g) { return g.myID == _selectedIpGameId; });
             if (selected < 0 && ips.Count > 0)
             {
@@ -42,7 +44,7 @@ namespace Mgt2SiliconEraWorld
             if (selected < 0)
             {
                 _selectedIpGameId = -1;
-                AddInfoCard("暂无声望达标的旗舰 IP（发售高分原创游戏积累 IP 声望 ≥ 80 后即可开启影视授权与大厂跨界联动）。", ColWarnBg, ColWarnText, 44f);
+                FilmTextCard(FilmEngine.F("累计自有 IP 声望至 {0} 可进入影视工坊。", FilmEngine.MinPrestige), ColWarnBg, ColWarnText);
                 return;
             }
 
@@ -136,8 +138,14 @@ namespace Mgt2SiliconEraWorld
                         _noticeText = message;
                         RefreshUi();
                     });
-                action.interactable = type == IpDealType.AnimeFilmAdaptation || (OpinionEngine.CanWrite(main) && (type != IpDealType.CrossStudioCrossover || chosenPartner != null));
+                string reason;
+                action.interactable = type == IpDealType.AnimeFilmAdaptation ||
+                    ((type != IpDealType.CrossStudioCrossover || chosenPartner != null) &&
+                    PatentAndIpEngine.CanSignIpDeal(main, chosen, type, out reason));
             }
+            string eligibility;
+            if (!PatentAndIpEngine.CanSignIpDeal(main, chosen, IpDealType.CrossStudioCrossover, out eligibility))
+                FilmTextCard(FilmEngine.T(eligibility), ColSubtle, ColDark);
             BuildFilmWorkshop(main, chosen);
         }
 

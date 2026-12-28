@@ -26,13 +26,16 @@ namespace Mgt2SiliconEraWorld
         private static NextGenRoute _route;
         private static int _year;
         private static long _key = long.MinValue, _statusKey=long.MinValue;
-        private static long ListKey(mainScript main)
+        private static long ListKey(mainScript main, bool hasRoom, int staff, int cooldown)
         {
             unchecked {
                 long k = ((long)UiPool.LanguageKey*401+main.year)*7+(int)_route;
                 k=k*31+WorldState.NextGenCompleted.Count;
                 k=k*31+(WorldState.NextGenProject==null?0:1);
-                k=k*31+(OptimizationEngine.CanWrite(main)?1:0);
+                k=k*31+(OpinionEngine.CanWrite(main)?1:0);
+                k=k*31+StudioDifficulty.Mode;
+                k=k*31+(hasRoom ? staff + 1 : 0);
+                k=k*31+cooldown;
                 return k*31+(OptimizationEngine.HasAiCompute(main)?1:0);
             }
         }
@@ -155,7 +158,10 @@ namespace Mgt2SiliconEraWorld
         internal static void UpdateCalendar(mainScript main)
         {
             if (!IsOpen) return;
-            if (_year != main.year || _key!=ListKey(main)) RefreshIfOpen(main, "");
+            int staff;
+            bool hasRoom = NextGenResearch.ResearchStaff(main, out staff);
+            if (_year != main.year || _key != ListKey(main, hasRoom, staff, NextGenResearch.CooldownLeft(main)))
+                RefreshIfOpen(main, "");
             else if (WorldState.NextGenProject != null) SetStatus(main, "");
         }
 
@@ -167,14 +173,22 @@ namespace Mgt2SiliconEraWorld
                 Close();
                 return;
             }
-            long next=ListKey(main);
+            int staff;
+            bool hasRoom = NextGenResearch.ResearchStaff(main, out staff);
+            int cooldown = NextGenResearch.CooldownLeft(main);
+            long next = ListKey(main, hasRoom, staff, cooldown);
             if (_key==next) { SetStatus(main,notice);return; }
             _key=next;_statusKey=long.MinValue;
             _year = main.year;
-            _policy.text = NextGenResearch.Translate("仅可提前研发未来 1–3 年的技术，同时只能进行一个项目。")
+            string requirement = !hasRoom ? NextGenResearch.Translate("超前研发需要科研部。")
+                : NextGenResearch.Format("在岗科研人员：{0}/{1}", staff, NextGenResearch.RequiredStaff);
+            _policy.text = NextGenResearch.Format("可超前研发 1–{0} 年的技术，同时只能进行一个项目。", NextGenResearch.MaximumLead)
+                + "\n" + requirement
+                + (cooldown > 0 ? " · " + NextGenResearch.Format("技术消化冷却：剩余 {0} 周", cooldown) : "")
                 + "\n" + NextGenResearch.Translate(OptimizationEngine.HasAiCompute(main)
                     ? "AI 机房已将项目工期缩短 25%。" : "完成后将在原版研究菜单开放该技术。");
-            bool canStart = OptimizationEngine.CanWrite(main) && WorldState.NextGenProject == null;
+            bool canStart = OpinionEngine.CanWrite(main) && WorldState.NextGenProject == null
+                && hasRoom && staff >= NextGenResearch.RequiredStaff && cooldown == 0;
             for (int i = 0; i < Tabs.Length; i++)
             {
                 bool selected = i == (int)_route;
@@ -208,7 +222,7 @@ namespace Mgt2SiliconEraWorld
             if(next==_statusKey)return;
             _statusKey=next;
             var lines = new List<string>(2);
-            if (!OptimizationEngine.CanWrite(main)) lines.Add(NextGenResearch.Translate("联机模式：仅可浏览。"));
+            if (!OpinionEngine.CanWrite(main)) lines.Add(NextGenResearch.Translate("联机模式：仅可浏览。"));
             if (!string.IsNullOrEmpty(notice)) lines.Add(NextGenResearch.Translate(notice));
             NextGenProject project = WorldState.NextGenProject;
             if (project != null && lines.Count < 2)

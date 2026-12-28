@@ -117,10 +117,16 @@ namespace Mgt2SiliconEraWorld
             return best;
         }
 
+        internal static int HostileThreshold { get { return StudioDifficulty.IsHardcore ? -24 : -30; } }
+        private static int RelationChange(int delta)
+        {
+            return delta < 0 && StudioDifficulty.IsHardcore ? (int)Math.Floor(delta * 1.15) : delta;
+        }
+
         internal static void ShiftRelation(RivalProfile r, int delta, string newAgenda)
         {
             if (r == null) return;
-            r.Relation = Mathf.Clamp(r.Relation + delta, -100, 100);
+            r.Relation = Mathf.Clamp(r.Relation + RelationChange(delta), -100, 100);
             if (!string.IsNullOrEmpty(newAgenda))
                 r.Agenda = newAgenda;
         }
@@ -128,14 +134,14 @@ namespace Mgt2SiliconEraWorld
         internal static void ShiftAllRivals(int delta)
         {
             foreach (var kv in WorldState.Rivals)
-                kv.Value.Relation = Mathf.Clamp(kv.Value.Relation + delta, -100, 100);
+                kv.Value.Relation = Mathf.Clamp(kv.Value.Relation + RelationChange(delta), -100, 100);
         }
 
         internal static void ShiftArchetypeRelation(RivalArchetype arc, int delta)
         {
             foreach (var kv in WorldState.Rivals)
                 if (kv.Value.Archetype == arc)
-                    kv.Value.Relation = Mathf.Clamp(kv.Value.Relation + delta, -100, 100);
+                    kv.Value.Relation = Mathf.Clamp(kv.Value.Relation + RelationChange(delta), -100, 100);
         }
 
         // Player executive diplomacy actions in Tab 2
@@ -197,13 +203,13 @@ namespace Mgt2SiliconEraWorld
             WorldContextBridge.SyncExternalAiGameDescIfPresent(mS);
 
             // Every ~10 weeks, let an opinionated rival make an autonomous move based on their relation!
-            if ((mS.week + mS.year * 7) % 10 != 0) return;
+            if (StudioDifficulty.IsHardcore ? Commerce.Week(mS) % 8 != 0 : (mS.week + mS.year * 7) % 10 != 0) return;
 
             RivalProfile extreme = null;
             foreach (var kv in WorldState.Rivals)
             {
                 var r = kv.Value;
-                if (r.Relation <= -30 || r.Relation >= 45)
+                if (r.Relation <= HostileThreshold || r.Relation >= 45)
                 {
                     if (extreme == null || Math.Abs(r.Relation) > Math.Abs(extreme.Relation))
                         extreme = r;
@@ -211,7 +217,7 @@ namespace Mgt2SiliconEraWorld
             }
             if (extreme == null) return;
 
-            if (extreme.Relation <= -30)
+            if (extreme.Relation <= HostileThreshold)
             {
                 TriggerRivalBlitz(mS, extreme, null, -1);
             }
@@ -325,6 +331,7 @@ namespace Mgt2SiliconEraWorld
             {
                 int gap = Math.Max(0, rivalBar - playerScore);
                 mult = Mathf.Clamp(0.78f - gap * 0.006f, 0.68f, 0.78f);
+                if (StudioDifficulty.IsHardcore) mult -= .04f;
             }
 
             var rec = new ActiveBlitzRecord

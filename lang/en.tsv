@@ -2500,3 +2500,348 @@ F1 设置已暂停开启新的抢先体验，现有发行照常结算。	New Ear
 抢先体验失信 −50%	EA abandonment −50%
 商业狙击	Rival campaign
 鉴抄争议	Copying dispute
+硬件套件·359	Stacked-cache chiplet processor
+硬件套件·360	Hybrid-bonded heterogeneous processor
+硬件套件·361	3D-stacked heterogeneous processor
+硬件套件·362	Low-voltage wide-channel memory
+硬件套件·363	High-density DDR6 memory
+硬件套件·364	Stacked unified memory
+硬件套件·365	Direct-attached flagship NVMe SSD
+硬件套件·366	High-layer 3D NAND SSD
+硬件套件·367	High-capacity zoned SSD
+硬件套件·368	High-refresh tandem OLED panel
+硬件套件·369	High-brightness MicroLED panel
+硬件套件·370	Adaptive high-density MicroLED panel
+硬件套件·371	Solid-state lithium-metal battery
+硬件套件·372	Thin-layer solid-state composite cell
+硬件套件·373	Long-life multilayer solid-state battery
+硬件套件·374	Produce {0:N0}
+硬件套件·375	Transfer {0:N0} to AI fleet
+硬件套件·376	Transfer a batch of {0:N0} to AI
+硬件套件·377	Transfer max batch ({0:N0})
+硬件套件·378	Transferred {0:N0} compute cards to the AI fleet.
+硬件套件·379	The AI fleet has no capacity for another compute card.
+多模态全能	General multimodal
+代码与逻辑推理专精	Code and reasoning specialist
+图像与视频生成专精	Image and video specialist
+对话与剧情交互专精	Dialogue and narrative specialist
+竞技与风控识别专精	Esports and risk detection specialist
+综合总榜	Overall ranking
+代码推理榜	Code and reasoning ranking
+图像视频榜	Image and video ranking
+对话剧情榜	Dialogue and narrative ranking
+竞技风控榜	Esports and risk detection ranking
+代码与引擎推理	Code and engine reasoning
+视觉创意生成	Creative visual generation
+多模态企业平台	Multimodal enterprise platform
+请选择有效的模型架构。	Select a valid model architecture.
+模型训练未能启动。	Model training could not start.
+资金不足或账目已达上限，无法支付多模态训练费。	Insufficient funds or ledger limit reached for multimodal training.
+资金不足或账目已达上限，无法支付模型训练启动费。	Insufficient funds or ledger limit reached to start model training.
+模型名称须为 1 至 64 个字符。	Model names must be 1 to 64 characters.
+模型名称已存在。	This model name already exists.
+模型规模必须为 1、2 或 3。	Model size must be tier 1, 2, or 3.
+最多保留 24 个模型，请先归档已完成且关闭服务的旧模型。	You can keep up to 24 models. Archive a finished model with its services disabled.
+AI 业务存档数据无效。	The saved AI business data is invalid.
+现代 AI 业务于 2015 年解锁。	Modern AI operations unlock in 2015.
+请先进入游戏并完成联机校验。	Enter the game and complete multiplayer validation first.
+请进入已载入的游戏后操作。	Load a game before using this feature.
+新上榜	NEW
+玩家模型登顶全球 AI 排行榜	Player models lead the global AI rankings
+{0} 本季度登顶：{1}。	{0} takes first place this quarter in {1}.
+没有满足合同架构要求的已完成模型。	No trained model meets this contract’s architecture requirement.
+偏好 {0}  ·  交付模型 {1}	Prefers {0}  ·  Assigned model {1}
+架构溢价 {0:P0}	Architecture premium {0:P0}
+公司风评墙	Studio Reputation Wall
+公司风评	Studio Reputation
+玩家记忆账本	Player Memory Ledger
+目前还没有玩家记下的事迹。	Players have yet to record any deeds.
+刷新社区风评讨论	Refresh reputation discussion
+距下次风评讨论还有 {0} 周	Next reputation discussion in {0} week(s)
+本次会话仅可查看风评。	Reputation is read-only in this session.
+作品良心	Craft
+商业吃相	Fairness
+商战手段	Honor
+原创诚意	Originality
+AI 与技术伦理	AI and technology ethics
+社区诚意	Community
+广受信赖	Trusted
+总体好评	Well regarded
+信誉低迷	Poor reputation
+争议缠身	Controversial
+评价分化	Mixed reputation
+EA 跑路王	Early Access Runaway
+裁缝大师	Patchwork Studio
+档期刺客	Launch Day Assassin
+AI 炼丹厂	AI Factory
+赛博鹅厂	Digital Gatekeeper
+黑红流量王	Outrage Magnet
+业界良心	Industry Good Citizen
+慢工出细活	Polish Perfectionist
+纯手作匠人	Handcrafted Artisan
+开源圣人	Open Licensing Champion
+情怀守护神	Keeper of the Classics
+技术极客	Tech Enthusiast
+新锐工作室	Up-and-coming Studio
+稳健务实派	Steady Operator
+诚意更新并推出优质 EA 1.0	delivered a strong Early Access 1.0 after sustained updates
+兑现 EA 转正承诺	delivered the promised Early Access 1.0
+EA 转正口碑失利	received poor Early Access 1.0 reviews
+抢先体验提桶跑路	abandoned an Early Access release
+商业狙击对手发售档期	targeted a rival's launch window
+商战狙击反噬	saw its launch ambush backfire
+卷入买奖丑闻	was implicated in an awards bribery scandal
+跨厂联动收获好评	earned goodwill through a studio crossover
+以竞品为借鉴立项	started development based on a competing game
+借鉴争议被玩家曝光	faced public scrutiny for copying a rival
+版权纠纷败诉赔款	lost a copyright dispute and paid damages
+就借鉴争议支付和解金	paid to settle a copying dispute
+经典 IP 重启获好评	revived a classic IP to strong reviews
+兑现玩家复刻请愿	fulfilled a fan petition to revive a classic
+主动回应社区请愿	responded to a community request
+错过经典作品回归承诺	missed a promise to bring back a classic
+首发引发玩家炎上	faced player backlash at launch
+通过开放专利授权取得版税	earned royalties through open patent licensing
+独家专利维权引发争议	drew criticism over exclusive patent enforcement
+AI 使用遭创作者和玩家抵制	faced a player and creator backlash over AI use
+回应 AI 素材与伦理争议	responded to an AI sourcing and ethics dispute
+采用透明署名并支付创作者分成	credited creators and paid their share
+持续执行 12% 商店低抽成	maintained a 12% storefront commission
+持续执行 30% 商店高抽成	maintained a 30% storefront commission
+连续第三部作品获 90 分以上	released a third consecutive game scoring 90 or above
+推出高分作品	released a highly rated game
+首发评价低于 60 分	released a game that scored below 60
+通过制作优化工坊完成发行打磨	polished the release in the Optimization Workshop
+剧情工坊原创作获得好评	earned high reviews with an original Story Workshop project
+作品获得人工匠心认证	released a game with Artisan Certification
+【公司风评】大家怎么评价 {0} 的行事作风？	[Studio Reputation] What do you make of how {0} does business?
+聊聊这家公司的实际做法，欢迎拿旧账和新表现一起对照。	How does this studio actually do business? Compare its older decisions with its recent work.
+近期高光：{0}	Recent highlight: {0}
+近期旧账：{0}	Recent controversy: {0}
+先贴一条实绩：{0}	I'll start with something they actually did: {0}
+我愿意等等，上架见真章。立项会先别给我发预购券。	I'll give them time to ship. Keep the preorder coupon until there's a game.
+回 1L，旧账也贴全：{0}	Reply #1: put this on the record too: {0}
+回 1L，漂亮话我见多了。开卖之后更不更新才算数。	Reply #1: heard enough pitch decks. Show me what happens after release.
+六项分开看才有意思。好游戏和好老板，打分的根本不是同一拨人。	Those six scores tell different stories. Enjoying a game and trusting its publisher are separate calls.
+回 2L，我先试玩。真要修了，多写点更新日志，比开三场发布会管用。	Reply #2: demo first for me. If they fix something, patch notes beat three showcases.
+刚看完你们吵架，关注倒是给了。转化率别算上我，钱包没动。	Just watched the whole argument and followed the thread. Leave my wallet out of your conversion numbers.
+回 3L，下季度回来翻楼。想让我改口，就把这次承诺兑现。	Reply #3: see you here next quarter. I'll change my mind when they deliver on this one.
+AI 排行榜	AI Rankings
+AI 算法训练室	AI Training Lab
+AI 算法训练室与加速集群	AI Training Lab & Acceleration Cluster
+{0} #{1} · {2} 人 · {3}	{0} #{1} · {2} staff · {3}
+{0} · T{1} · {2} · 累计收入 ${3:N0}	{0} · T{1} · {2} · Revenue to date ${3:N0}
+{0} · {1} · 倍率 {2} · 额外算力 {3}（自有 {4}） · 约 ${5:N0}/周	{0} · {1} · Speed {2} · Extra compute {3} (owned {4}) · Approx. ${5:N0}/wk
+{0} · 团队调优 +{1:0.00}	{0} · Team tuning +{1:0.00}
+上周加速 · 算力 {0} · 支出 ${1:N0}	Last week’s acceleration · Compute {0} · Cost ${1:N0}
+不指派房间	No room assigned
+专精 · 训练 +15%，本榜 +14，跨榜 −18，匹配合同 +18%。	Specialist · Training +15%, own ranking +14, other rankings −18, matching contracts +18%.
+估算算力	Est. compute
+全球 AI 榜单自 2015 年起发布。	Global AI rankings start in 2015.
+原版任务进行中	Busy with a game task
+启动训练 · 支付 ${0:N0}	Start training · Pay ${0:N0}
+在训合计	Total in training
+基准分	Benchmark score
+基础剩余 {0} 周 · {1:0.00}× · 预计实需 {2} 周	{0} base weeks left · {1:0.00}× · About {2} weeks needed
+多模态 · 立项费 +25%，可参加全部榜单和竞标。	Multimodal · Launch cost +25%. Eligible for all rankings and contracts.
+季变动	Quarterly change
+已归档	Archived
+房间已拆除	Room demolished
+房间已暂停	Room paused
+新一代模型	Next-generation model
+无在岗员工	No staff on duty
+极限超频	Extreme overclock
+架构	Architecture
+标准训练	Standard training
+模型与机构	Model & organization
+模型训练完成	Model training complete
+硬件研发占用中	Busy with hardware R&D
+科研部	Research Department
+空闲可用	Idle and available
+立项预估	Training estimate
+训练中	Training
+训练启动失败，请检查年份、现金或算力。	Training failed to start. Check the year, available cash, or compute.
+训练暂停	Training paused
+训练设置已保存，下次周结算生效。	Training settings saved. They take effect at the next weekly settlement.
+资金或容量不足，集群已自动降档。	The cluster switched to a lower mode due to low funds or capacity.
+集群加速	Cluster acceleration
+输入 AI 模型名称...	Enter model name…
+模型训练已启动；随游戏存档保存。	Training started. Progress is saved with your game.
+AI 算力荒	AI capacity crunch
+外部算力租金	Compute rent
+晶圆产能紧缺	Wafer shortage
+显卡制造成本	GPU manufacturing cost
+消费级去库存	Retail destocking
+显存降价周期	VRAM price drop
+硅谷硬核	Silicon Valley Hardcore
+硅谷爽游	Silicon Valley Tycoon
+标准均衡	Standard
+难度：{0} · 点击切换	Difficulty: {0} · Click to switch
+难度：{0} · 只读	Difficulty: {0} · Read-only
+超前研发需要科研部。	Early research requires a research department.
+在岗科研人员：{0}/{1}	Researchers on duty: {0}/{1}
+技术消化冷却：剩余 {0} 周	Technology integration: {0} weeks left
+可超前研发 1–{0} 年的技术，同时只能进行一个项目。	Research technology 1–{0} years early, one project at a time.
+低内存精灵多层卷轴机制	Low-memory multilayer sprite scrolling
+卡带图块数据压缩算法	Cartridge tile compression
+伪3D透视缩放渲染管线	Pseudo-3D perspective scaling pipeline
+合成器多声道芯片混音协议	Synthesizer chip multichannel mixing protocol
+磁带与软盘快速校验读盘协议	Fast verified tape and floppy reads
+微机串口对战数据协议	Microcomputer serial multiplayer protocol
+街机摇杆防抖微动编码	Arcade joystick switch debouncing
+卡带存档电池保护电路	Cartridge save-battery protection circuit
+非线性多结局叙事树	Nonlinear branching story tree
+光盘流式关卡预读取机制	Optical-disc level streaming and preload
+多边形贴图透视校正管线	Perspective-correct polygon texturing pipeline
+动态光影贴图烘焙架构	Dynamic lightmap baking architecture
+局域网帧同步低延迟协议	Low-latency LAN frame synchronization
+拨号多人房间握手协议	Dial-up multiplayer lobby handshake
+双摇杆震动马达反馈架构	Twin-stick controller rumble feedback
+光盘驱动缓存队列控制	Optical-drive cache queue control
+无缝开放世界流加载	Seamless open-world streaming
+物理交互破坏引擎机制	Physics-driven destruction engine
+屏幕空间环境光遮蔽管线	Screen-space ambient occlusion pipeline
+高动态范围光照合成	High dynamic range lighting compositing
+大规模分片云服务器架构	Large-scale sharded cloud servers
+智能自适应 NPC 行为树	Adaptive NPC behavior tree
+行为特征反作弊检测内核	Behavior-based anti-cheat detection
+跨平台云存档与联机中继协议	Cross-platform cloud saves and multiplayer relay
+体感控制器姿态校准	Motion controller orientation calibration
+立体声耳机虚拟环绕定位	Virtual surround positioning for stereo headsets
+自适应叙事节奏调度	Adaptive narrative pacing
+动态物理材质破坏映射	Dynamic material fracture mapping
+硬件级路径追踪降噪架构	Hardware path-tracing denoising architecture
+神经超分辨率帧生成技术	Neural super-resolution frame generation
+微多边形纳米级几何着色	Nanoscale micropolygon geometry shading
+分布式 NPC 行为推理	Distributed NPC behavior inference
+语义化对话状态压缩协议	Semantic dialogue-state compression
+自适应线性扳机力反馈	Adaptive linear trigger force feedback
+空间音频头部追踪定位协议	Spatial audio head-tracking protocol
+专利与 IP 商务已在配置中关闭。	Patents and IP deals are disabled in the configuration.
+申报专利需要至少一间科研部。	Filing a patent requires at least one research department.
+硅谷硬核需要先发售至少一款自研游戏。	Silicon Hardcore requires at least one released in-house game.
+有效专利已达上限（{0} 项）。	The active patent limit of {0} has been reached.
+专利注册成功：《{0}》	Patent granted: {0}
+商务合作需要自有 IP 声望 ≥ {0}。	Business deals require an owned IP with prestige ≥ {0}.
+此 IP 的商务合作冷却还剩 {0} 周。	This IP can sign a new business deal in {0} weeks.
+有效专利 {0}/{1} 项 · 独家专利品质加成 +{2:0.0}% · 维权胜率 {3}%	Active patents {0}/{1} · Exclusive quality bonus +{2:0.0}% · Enforcement win chance {3}%
+IP 商务合作 · 声望 ≥ {0} · 合作结束后冷却 {1} 周	IP business deals · Prestige ≥ {0} · {1}-week wait after a deal ends
+累计自有 IP 声望至 {0} 可进入影视工坊。	Raise an owned IP’s prestige to {0} to access the adaptation studio.
+商务与法务托管	Business and legal automation
+专利自动维护	Automated patent management
+IP 联动与联名自动续签	Automated crossovers and co-branding
+影视改编自动排片	Automated adaptation scheduling
+托管已开启	On
+托管已关闭	Off
+资金低于三倍注册费，专利托管暂停。	Patent automation paused until cash covers three times the filing fee.
+资金低于三倍制片费，影视托管暂停。	Adaptation automation paused until cash covers three times the production cost.
+暂无托管记录。	No automated activity yet.
+自动登记专利 · {0}	Patent filed automatically · {0}
+自动签订跨厂联动 · {0}	Crossover signed automatically · {0}
+自动签订硬件与周边联名 · {0}	Hardware and merchandise deal signed automatically · {0}
+自动立项影视改编 · {0}	Adaptation approved automatically · {0}
+托管影视已上映 · {0}	Automated adaptation released · {0}
+开放供货	Open Supply
+限额配给	Supply Quotas
+全面断供	Full Embargo
+算力政策：{0}。替代芯片已抵消 {1:P0} 的压制。	Compute policy: {0}. Alternative chips offset {1:P0} of the penalty.
+定向重点断供：{0}。	Targeted embargo: {0}.
+收购并控股 Nvidia 或 AMD 后，即可调整全球算力供货。	Gain control of Nvidia or AMD to set global compute supply policy.
+竞争实验室 −{0} 分 · 外销需求 {1:P0} · 替代芯片抵消 {2:P0}	Rival labs −{0} pts · External demand {1:P0} · Alternative chip offset {2:P0}
+请选择有效的供货策略和竞争实验室。	Choose a valid supply policy and rival lab.
+算力供货策略已更新。	Compute supply policy updated.
+算力卡限额配给引发客户不满。	Compute GPU quotas frustrate customers.
+全球算力断供引来反垄断审视。	The global compute embargo draws antitrust scrutiny.
+全球算力供货	Global Compute Supply
+定向重点断供（追加 −6 分）	Targeted Embargo (extra −6 pts)
+不指定目标	No Target
+我方子公司实验室	Subsidiary Lab
+该模型已在微调中或已达到最高版本。	This model is already being fine-tuned or has reached its final revision.
+迭代微调已启动，模型继续提供服务。	Fine-tuning started. The model remains available.
+发布策略每八周可切换一次。	You can change the release strategy once every eight weeks.
+模型发布策略已更新。	Model release strategy updated.
+微调剩余基础进度 {0:0.0} 周	Fine-tuning: {0:0.0} base weeks left
+模型已完成三次迭代。	The model has completed all three revisions.
+迭代微调 · ${0:N0} · {1} 周	Fine-tune · ${0:N0} · {1} wk
+策略冷却还剩 {0} 周	Switch available in {0} wk
+迭代微调完成	Fine-tuning Complete
+开放模型权重获得开发者社区认可。	Open model weights earn recognition from developers.
+闭源商业独占 · 企业 +6%	Closed Commercial · Enterprise +6%
+开源权重生态 · 企业 −8% · 榜单 +4	Open Weights · Enterprise −8% · Rankings +4
+发布策略溢价 {0:P0}	Release strategy premium {0:P0}
+年度 AI 大模型评奖	AI Benchmark Awards
+年度旗舰大模型	Flagship Model of the Year
+年度最佳代码推理	Best Code and Reasoning
+年度最佳图像视频	Best Image and Video
+年度最佳对话剧情	Best Dialogue and Story
+年度最佳竞技风控	Best Competitive Integrity
+{0} 荣获年度 AI 奖项：{1}。	{0} wins these annual AI awards: {1}.
+每年第 48 周公布五项年度 AI 大奖。	Five annual AI awards are announced in week 48.
+较早一届	Older Edition
+较新一届	Newer Edition
+本地电脑展邀请试玩	Demo invitation from a local computer fair
+杂志社征集评测版	A magazine requests a review copy
+首批游戏介质出现次品	Defects in the first production run
+区域经销商洽谈铺货	Regional distribution talks
+附近有个面向玩家的小展会，最后一个摊位还空着。	A small gaming fair nearby has one booth left.
+编辑愿意留出一期版面，截稿前还能寄去试玩版。	The editor can make room in an issue if a preview copy arrives before the deadline.
+首批出货抽检发现读盘故障。经销商在等处理方案。	Spot checks found read errors in the first shipment. Distributors are waiting for a response.
+当地经销商愿意铺货，前提是拿到更高的分成。	A local distributor will stock the game in exchange for a larger cut.
+租摊位，现场试玩	Rent a booth and demo the game
+免费派发试玩版	Hand out free demo copies
+省下经费，继续开发	Save the money and keep developing
+寄样并接受专访	Send a copy and give an interview
+寄送普通评测版	Send a standard review copy
+婉拒本期邀请	Decline this issue’s invitation
+整批返工，保住口碑	Rework the whole batch to protect your reputation
+挑拣出货，承担差评风险	Sort and ship, risking bad reviews
+补货延后一周，附赠贴纸手册	Restock one week later with free stickers and manuals
+让利换取更多货架	Offer a bigger cut for more shelf space
+维持直营毛利	Keep direct-sales margins
+先在几家店试卖	Pilot sales in a few stores
+热度 {0} · 粉丝 {1}	Hype {0} · Fans {1}
+补货到店，热度 +4，粉丝 +240。	Stores are restocked. Hype +4, fans +240.
+现金不足，请选择其他方案。	Insufficient cash. Choose another option.
+硬核模式下，关系降至 −24 即可能遭狙击，销量下降 26% 至 36%。评分高出对手 4 分仍能反杀。	In Hardcore mode, relations of −24 can trigger a rival attack that cuts sales by 26% to 36%. A review score four points above the rival’s still beats the attack.
+算力霸主	Compute Overlord
+收紧了芯片供应	Restricted chip supply
+开放了模型权重	Released model weights
+获得年度模型奖	Won a model award
+接触了本地玩家	Reached local players
+回应了杂志邀约	Responded to a magazine’s invitation
+为首批产品返工	Reworked the first batch
+压低了质检成本	Cut quality-control costs
+调整了零售渠道	Adjusted retail distribution
+芯片限供引发反垄断争议	Chip restrictions spark antitrust concerns
+开发者担心买不到算力卡。	Developers worry they won’t get compute cards.
+少卖的卡，靠榜单第一能赚回来吗？	Can the top spot pay for all those lost card sales?
+上次排队半小时，只玩到了教学关。	Last time I waited half an hour just to play the tutorial.
+能让制作人亲自听听反馈吗？	Can the designer hear our feedback in person?
+小展会最容易发现冷门好游戏。	Small shows are where I find hidden gems.
+试玩版留个双人关吧。	Give us a two-player level in the demo.
+这届展会的摊位费可不便宜。	Booth space costs a fortune this year.
+现场玩家能一眼挑出操作问题。	You can spot control issues by watching someone play.
+编辑玩到最后一关再打分吧。	I hope the reviewer reaches the final level before scoring it.
+这本杂志的攻略救过我。	That magazine’s guides saved me more than once.
+评测版和零售版差多少？	How close is the review build to the retail version?
+别只登宣传图，想看实际画面。	Print some gameplay shots, not just promo art.
+截稿前别把测试时间挤没了。	Leave time to test before the print deadline.
+我买游戏前习惯先翻杂志。	I check the magazines before buying games.
+这批货读到一半会卡住吗？	Will this batch freeze halfway through loading?
+坏了能直接回店换吗？	Can I exchange a faulty copy at the shop?
+包装上标一下批次吧。	Please put the batch number on the box.
+宁可多等几天，也要能玩。	I’ll wait a few days for a copy that works.
+返工费和退货费总得付一样。	It’s either rework costs or return costs.
+希望他们公布抽检结果。	I hope they publish the inspection results.
+小地方的店也能进货吗？	Can shops in small towns get copies too?
+多给渠道分成会涨价吗？	Will a bigger retailer cut drive up prices?
+我这边一直买不到现货。	It’s never in stock where I live.
+先看看第一批卖得怎么样。	Let’s see how the first shipment sells.
+直营的售后有人管吗？	Who handles support for direct orders?
+货架位置好，路过就能看到。	A good shelf spot gets people’s attention.
+小实验室上哪儿买卡？	Where can a small lab even buy a card?
+把芯片都留给自己，谁还敢合作？	Who will partner with them if they keep the chips?
+我持有股票也怕监管找上门。	I own shares and even I’m worried about regulators.
+对手迟早会自己造芯片。	Rivals will make their own chips eventually.
+销量让给别人，值得吗？	Is it worth handing sales to someone else?
+等开源替代方案成熟就换。	I’ll switch once the open alternative is ready.

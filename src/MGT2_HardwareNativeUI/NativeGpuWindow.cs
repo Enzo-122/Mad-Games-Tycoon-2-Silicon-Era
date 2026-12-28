@@ -66,8 +66,19 @@ namespace Mgt2HardwareNativeUI
 
         internal static void ResetUi()
         {
+            if (_root)
+            {
+                Close();
+                UnityEngine.Object.Destroy(_root);
+            }
             BatchLabels.Clear(); _root = null; _bodyParent = null; _hasUiKey = false;
             _showInactiveProducts = false;
+            _preferredRoomId = -1;
+            _tab = _marketIndex = _refIndex = _vendorIndex = _vramIndex = 0;
+            _tierIndex = _selectedShellIndex = 1;
+            _cardName = "新一代显卡";
+            _priceStr = _notice = "";
+            _nextAutoRefresh = 0f;
             _noticeText = null;
             _tabBtns = null;
             _statusBanner = null;
@@ -96,6 +107,11 @@ namespace Mgt2HardwareNativeUI
 
         private static bool RunExecute(IndustryPlugin ind, LocalCashAction action, string successMsg, out string resultNotice)
         {
+            if (!CanWrite(NativeThemeKit.Main))
+            {
+                resultNotice = "";
+                return false;
+            }
             EnsureReflection();
             if (ind && _mExecute != null && _tCashAction != null && _mShimInvoke != null)
             {
@@ -105,17 +121,13 @@ namespace Mgt2HardwareNativeUI
                 resultNotice = _fNotice != null ? Convert.ToString(_fNotice.GetValue(ind)) : successMsg;
                 return resultNotice != null && resultNotice.IndexOf(successMsg, StringComparison.Ordinal) >= 0;
             }
-            var ms = NativeThemeKit.Main;
-            long cash = ms ? ms.money : 0L;
-            string err;
-            if (action(ref cash, out err))
-            {
-                if (ms) ms.money = cash;
-                resultNotice = successMsg;
-                return true;
-            }
-            resultNotice = err;
+            resultNotice = HardwareText.Get("游戏未就绪");
             return false;
+        }
+
+        private static bool CanWrite(mainScript main)
+        {
+            return main && main.officeLoaded && !main.multiplayer && !main.mpLobbyOpen;
         }
 
         internal static void Open(int roomId, int initialTab)
@@ -198,7 +210,7 @@ namespace Mgt2HardwareNativeUI
         {
             if (!_root || !_bodyParent) return;
             var key = NativeHardwareKeys.Start(0);
-            key.Add(_tab); key.Add(_preferredRoomId); key.Add(_marketIndex); key.Add(_refIndex);
+            key.Add(_tab); key.Add(CanWrite(NativeThemeKit.Main)); key.Add(_preferredRoomId); key.Add(_marketIndex); key.Add(_refIndex);
             key.Add(_vendorIndex); key.Add(_tierIndex); key.Add(_vramIndex); key.Add(_selectedShellIndex); key.Add(_showInactiveProducts); key.Add(_notice);
             var cashMain=NativeThemeKit.Main;
             if (_hasUiKey && _lastUiKey == key.Value)
@@ -227,7 +239,7 @@ namespace Mgt2HardwareNativeUI
             var ind = IndustryPlugin.Instance;
             var ms = NativeThemeKit.Main;
             var state = GetState(ind);
-            if (!ind || !ms || !ms.officeLoaded || state == null)
+            if (!ind || !ms || !ms.officeLoaded || state == null || state.gpu == null || state.gpu.products == null)
             {
                 _statusBannerBg.color = NativeThemeKit.ColWarnBg;
                 _statusBanner.color = NativeThemeKit.ColWarnText;
@@ -280,7 +292,8 @@ namespace Mgt2HardwareNativeUI
 
             CardMarket market = (CardMarket)_marketIndex;
             string[] vendors = GpuBusiness.Vendors(market, year);
-            int[] vrams = GpuBusiness.AvailableVram(year);
+            int[] vrams = GpuBusiness.AvailableVram(market, year);
+            _vramIndex = Mathf.Clamp(_vramIndex, 0, Math.Max(0, vrams.Length - 1));
             var refs = GpuBusiness.AvailableReferences(market, year);
             bool hasCustom = vendors.Length > 0 && vrams.Length > 0;
             if (!hasCustom && refs.Length == 0)
@@ -333,50 +346,21 @@ namespace Mgt2HardwareNativeUI
             int totalOpts = refs.Length + offset;
             _refIndex = Math.Max(0, Math.Min(_refIndex, totalOpts - 1));
 
-            var refRow = MakeRow(card.transform, 5f);
-            var rfl = NativeThemeKit.CreateText(refRow.transform, "研发方案", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
-            UiPool.Add<LayoutElement>(rfl).preferredWidth = 68f;
-            int showCount = Math.Min(4, totalOpts);
-            for (int i = 0; i < showCount; i++)
-            {
-                int idx = i;
-                bool act = _refIndex == idx;
-                string lbl = (idx < offset) ? "自定义技术路线" : (refs[idx - offset].Name + " · " + refs[idx - offset].Year);
-                NativeThemeKit.CreateButton(refRow.transform, lbl, act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
-                    act ? Color.white : NativeThemeKit.ColTextDark, delegate { _refIndex = idx; Rebuild(); }, -1f, 28f, 11);
-            }
-            if (totalOpts > 4)
-            {
-                var refRow2 = MakeRow(card.transform, 5f);
-                var sp = NativeThemeKit.CreateText(refRow2.transform, "", 12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
-                UiPool.Add<LayoutElement>(sp).preferredWidth = 68f;
-                for (int i = 4; i < Math.Min(8, totalOpts); i++)
-                {
-                    int idx = i;
-                    bool act = _refIndex == idx;
-                    string lbl = refs[idx - offset].Name + " · " + refs[idx - offset].Year;
-                    NativeThemeKit.CreateButton(refRow2.transform, lbl, act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
-                        act ? Color.white : NativeThemeKit.ColTextDark, delegate { _refIndex = idx; Rebuild(); }, -1f, 28f, 11);
-                }
-            }
+            BuildDesignChoices(card.transform, "研发方案", totalOpts, _refIndex, 4,
+                delegate(int i) { return i < offset ? "自定义技术路线" : refs[i - offset].Name + " · " + refs[i - offset].Year; },
+                delegate(int i) { _refIndex = i; });
 
             Func<string, GpuDesign> createDesign;
             GpuDesign draft;
             try
             {
-                string safeName = string.IsNullOrWhiteSpace(_cardName) ? "新一代显卡" : _cardName;
+                string safeName = string.IsNullOrWhiteSpace(_cardName) ? "新一代显卡" : _cardName.Trim();
+                safeName = safeName.Substring(0, Math.Min(safeName.Length, 60));
                 if (_refIndex < offset)
                 {
                     _vendorIndex = Math.Max(0, Math.Min(_vendorIndex, vendors.Length - 1));
-                    var vRow = MakeRow(card.transform, 5f);
-                    var vl = NativeThemeKit.CreateText(vRow.transform, "技术路线", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
-                    UiPool.Add<LayoutElement>(vl).preferredWidth = 68f;
-                    for (int i = 0; i < Math.Min(5, vendors.Length); i++)
-                    {
-                        int idx = i; bool act = _vendorIndex == idx;
-                        NativeThemeKit.CreateButton(vRow.transform, vendors[idx], act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
-                            act ? Color.white : NativeThemeKit.ColTextDark, delegate { _vendorIndex = idx; Rebuild(); }, -1f, 28f, 12);
-                    }
+                    BuildDesignChoices(card.transform, "技术路线", vendors.Length, _vendorIndex, 5,
+                        delegate(int i) { return vendors[i]; }, delegate(int i) { _vendorIndex = i; });
 
                     var tRow = MakeRow(card.transform, 5f);
                     var tl = NativeThemeKit.CreateText(tRow.transform, "产品档次", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
@@ -389,16 +373,8 @@ namespace Mgt2HardwareNativeUI
                             act ? Color.white : NativeThemeKit.ColTextDark, delegate { _tierIndex = idx; Rebuild(); }, -1f, 28f, 12);
                     }
 
-                    _vramIndex = Math.Max(0, Math.Min(_vramIndex, vrams.Length - 1));
-                    var rRow = MakeRow(card.transform, 5f);
-                    var rl = NativeThemeKit.CreateText(rRow.transform, "显存容量", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
-                    UiPool.Add<LayoutElement>(rl).preferredWidth = 68f;
-                    for (int i = 0; i < vrams.Length; i++)
-                    {
-                        int idx = i; bool act = _vramIndex == idx;
-                        NativeThemeKit.CreateButton(rRow.transform, vrams[idx] + " GB", act ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
-                            act ? Color.white : NativeThemeKit.ColTextDark, delegate { _vramIndex = idx; Rebuild(); }, -1f, 28f, 12);
-                    }
+                    BuildDesignChoices(card.transform, "显存容量", vrams.Length, _vramIndex, 8,
+                        delegate(int i) { return vrams[i] + " GB"; }, delegate(int i) { _vramIndex = i; });
 
                     string vendor = vendors[_vendorIndex];
                     int tier = _tierIndex + 1;
@@ -434,9 +410,11 @@ namespace Mgt2HardwareNativeUI
             {
                 _cardName = nInp.text;
                 _priceStr = pInp.text;
-                var design = createDesign(string.IsNullOrWhiteSpace(_cardName) ? "新一代显卡" : _cardName);
+                string name = string.IsNullOrWhiteSpace(_cardName) ? "新一代显卡" : _cardName.Trim();
+                var design = createDesign(name.Substring(0, Math.Min(name.Length, 60)));
                 long customPrice;
-                design.price = long.TryParse(_priceStr, out customPrice) && customPrice > 0 ? customPrice : suggestedPrice;
+                design.price = long.TryParse(_priceStr, out customPrice) && customPrice > 0
+                    ? Math.Min(GpuBusiness.MaxPrice, customPrice) : suggestedPrice;
                 return design;
             };
             var startBtn = NativeThemeKit.CreateButton(pCard.transform, "",
@@ -458,7 +436,7 @@ namespace Mgt2HardwareNativeUI
                     }
                     else { _notice = res; _noticeText.text = res; }
                 }, -1f, 38f, 15);
-            startBtn.interactable = readyRoom >= 0;
+            startBtn.interactable = readyRoom >= 0 && CanWrite(ms);
             var startLabel = startBtn.GetComponentInChildren<Text>();
             Action updatePreview = delegate
             {
@@ -475,6 +453,25 @@ namespace Mgt2HardwareNativeUI
             nInp.onEndEdit.AddListener(delegate { updatePreview(); });
             pInp.onEndEdit.AddListener(delegate { updatePreview(); });
             updatePreview();
+        }
+
+        private static void BuildDesignChoices(Transform parent, string label, int count, int selected, int columns,
+            Func<int, string> text, Action<int> select)
+        {
+            for (int start = 0; start < count; start += columns)
+            {
+                var row = MakeRow(parent, 5f);
+                var heading = NativeThemeKit.CreateText(row.transform, start == 0 ? label : "", 13, FontStyle.Bold, NativeThemeKit.ColTextDark);
+                UiPool.Add<LayoutElement>(heading).preferredWidth = 68f;
+                for (int i = start; i < Math.Min(start + columns, count); i++)
+                {
+                    int index = i;
+                    bool active = index == selected;
+                    NativeThemeKit.CreateButton(row.transform, text(index),
+                        active ? NativeThemeKit.ColBtnActive : NativeThemeKit.ColBtnNormal,
+                        active ? Color.white : NativeThemeKit.ColTextDark, delegate { select(index); Rebuild(); }, -1f, 28f, 12);
+                }
+            }
         }
 
         private static void BuildProductsTab(IndustryPlugin ind, mainScript ms, IndustryState state, int year)
@@ -528,10 +525,12 @@ namespace Mgt2HardwareNativeUI
                 return;
             }
 
+            int week = WeekGate.AbsoluteWeek(Mathf.Clamp(ms.year, 1976, 9999), Mathf.Clamp(ms.month, 1, 12), Mathf.Clamp(ms.week, 1, 5));
             int shownCount = 0;
             for (int i = s.products.Count - 1; i >= 0; i--)
             {
                 var p = s.products[i];
+                if (p == null || p.design == null) continue;
                 bool inDev = p.researchWeeksLeft > 0;
                 if (!_showInactiveProducts && !inDev && (p.discontinued || !p.onMarket))
                     continue;
@@ -604,31 +603,22 @@ namespace Mgt2HardwareNativeUI
 
                 var actRow = MakeRow(card.transform, 5f);
                 NativeThemeKit.CreateButton(actRow.transform, "降价 5%", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
-                { string e; GpuBusiness.SetPrice(s, idx, Math.Max(10L, (long)(p.design.price * 0.95)), out e); _notice = string.IsNullOrEmpty(e) ? "已更新售价。" : e; Rebuild(); }, 68f, 26f, 11);
+                { if (CanWrite(ms)) SetPrice(s, idx, Math.Max(10L, (long)(p.design.price * 0.95))); }, 68f, 26f, 11);
                 NativeThemeKit.CreateButton(actRow.transform, "涨价 5%", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
-                { string e; GpuBusiness.SetPrice(s, idx, (long)(p.design.price * 1.05), out e); _notice = string.IsNullOrEmpty(e) ? "已更新售价。" : e; Rebuild(); }, 68f, 26f, 11);
+                { if (CanWrite(ms)) SetPrice(s, idx, Math.Min(GpuBusiness.MaxPrice, (long)(p.design.price * 1.05))); }, 68f, 26f, 11);
 
-                int remCap = Math.Max(0, GpuBusiness.Capacity(s) - s.producedThisWeek);
-                bool isComp = p.design.market == CardMarket.Compute;
-                int batch1 = isComp ? 50 : 1000;
-                int batch2 = isComp ? 250 : 5000;
-                NativeThemeKit.CreateButton(actRow.transform, "生产 " + batch1.ToString("N0"), NativeThemeKit.ColBtnGreen, Color.white, delegate
+                int remCap = Math.Max(0, Math.Min(GpuBusiness.Capacity(s) - s.producedThisWeek, GpuBusiness.MaxStock - p.stock));
+                bool isCompute = p.design.market == CardMarket.Compute;
+                if (!p.discontinued && remCap > 0)
                 {
-                    string res;
-                    if (RunExecute(ind, delegate (ref long cash, out string err) { return GpuBusiness.Produce(s, idx, batch1, ref cash, bonus, out err); }, "显卡已入库", out res))
-                    { _notice = res; Rebuild(); }
-                    else { _notice = res; _noticeText.text = res; }
-                }, 86f, 26f, 11);
-                NativeThemeKit.CreateButton(actRow.transform, "生产 " + batch2.ToString("N0"), NativeThemeKit.ColBtnGreen, Color.white, delegate
+                    int batch1 = isCompute ? ComputeBatchSize(p, year, week, bonus, 1, remCap) : 1000;
+                    int batch2 = isCompute ? ComputeBatchSize(p, year, week, bonus, 4, remCap) : 5000;
+                    AddProductionButton(actRow.transform, ind, s, idx, batch1, bonus, ms);
+                    if (batch2 != batch1) AddProductionButton(actRow.transform, ind, s, idx, batch2, bonus, ms);
+                }
+                if (!p.discontinued && remCap > 0)
                 {
-                    string res;
-                    if (RunExecute(ind, delegate (ref long cash, out string err) { return GpuBusiness.Produce(s, idx, batch2, ref cash, bonus, out err); }, "显卡已入库", out res))
-                    { _notice = res; Rebuild(); }
-                    else { _notice = res; _noticeText.text = res; }
-                }, 86f, 26f, 11);
-                if (remCap > 0)
-                {
-                    long unitCost = Math.Max(1L, p.design.unitCost);
+                    long unitCost = Math.Max(1L, GpuBusiness.ProjectedUnitCost(p.design, bonus));
                     int maxAfford = (int)Math.Min(remCap, Math.Max(1L, ms.money / unitCost));
                     var batchLabel=new BatchLabel { Limit=remCap, UnitCost=unitCost, Units=maxAfford };
                     var batchButton=NativeThemeKit.CreateButton(actRow.transform, "满产 (" + maxAfford.ToString("N0") + ")", NativeThemeKit.ColBtnActive, Color.white, delegate
@@ -638,6 +628,7 @@ namespace Mgt2HardwareNativeUI
                         { _notice = res; Rebuild(); }
                         else { _notice = res; _noticeText.text = res; }
                     }, 106f, 26f, 11);
+                    batchButton.interactable = CanWrite(ms);
                     batchLabel.Label=batchButton.GetComponentInChildren<Text>(true);
                     BatchLabels.Add(batchLabel);
                 }
@@ -645,6 +636,7 @@ namespace Mgt2HardwareNativeUI
                 {
                     NativeThemeKit.CreateButton(actRow.transform, p.onMarket ? "暂停销售" : "恢复销售", NativeThemeKit.ColBtnNormal, NativeThemeKit.ColTextDark, delegate
                     {
+                        if (!CanWrite(ms)) return;
                         p.onMarket = !p.onMarket;
                         _notice = p.onMarket ? "已开放市场销售。" : "已暂停市场销售（已折叠至停售列表，可在顶部展开恢复）。";
                         Rebuild();
@@ -670,21 +662,29 @@ namespace Mgt2HardwareNativeUI
                     {
                         NativeThemeKit.CreateButton(actRow.transform, "驱动优化 · $" + dCost.ToString("N0"), NativeThemeKit.ColGoodBg, NativeThemeKit.ColGoodText, delegate
                         {
+                            if (!CanWrite(ms)) return;
                             if (IndustryNativeApi.OptimizeDriver(idx)) { _notice = "驱动优化已完成，性能口碑提升、返修率下降！"; Rebuild(); }
                             else _noticeText.text = "驱动优化未完成，请检查现金。";
                         }, 136f, 26f, 11);
                     }
                 }
 
-                if (p.design.market == CardMarket.Compute && year >= 2015 && p.stock > 0)
+                if (isCompute && year >= 2015 && p.stock > 0 && !p.discontinued)
                 {
-                    NativeThemeKit.CreateButton(actRow.transform, "调拨 10 张至 AI 机房", NativeThemeKit.ColGoodBg, NativeThemeKit.ColGoodText, delegate
+                    var transfers = MakeRow(card.transform, 5f);
+                    int maxTransfer = MaximumComputeTransfer(state, p, year);
+                    if (maxTransfer == 0)
+                        NativeThemeKit.CreateText(transfers.transform, HardwareText.Get("AI 机房没有可接收的算力容量。"),
+                            12, FontStyle.Normal, NativeThemeKit.ColTextMuted);
+                    else
                     {
-                        int qty = Math.Min(10, p.stock);
-                        string err;
-                        if (state.InstallCompute(idx, qty, year, out err)) { _notice = "已将 " + qty + " 张算力卡转入自用 AI 机房。"; Rebuild(); }
-                        else { _notice = err; _noticeText.text = err; }
-                    }, 148f, 26f, 11);
+                        AddTransferButton(transfers.transform, ind, ms, state, p, Math.Min(10, maxTransfer), "调拨 {0:N0} 张至 AI 机房");
+                        int batch = Math.Min(100, maxTransfer);
+                        if (year >= 2020 && batch > 10)
+                            AddTransferButton(transfers.transform, ind, ms, state, p, batch, "批量调拨 {0:N0} 张至 AI 机房");
+                        if (maxTransfer > (year >= 2020 ? 100 : 10))
+                            AddTransferButton(transfers.transform, ind, ms, state, p, maxTransfer, "调拨最大批次（{0:N0} 张）");
+                    }
                 }
             }
 
@@ -694,6 +694,85 @@ namespace Mgt2HardwareNativeUI
                     string.Format(HardwareText.Get("当前没有研发中或在售的自研显卡（另有 {0} 张已停售/停产显卡已折叠，点击上方按钮可展开查看或恢复销售）。"), inactiveCount),
                     NativeThemeKit.ColInfoBg, NativeThemeKit.ColInfoText);
             }
+        }
+
+        private static void SetPrice(GpuState state, int index, long price)
+        {
+            string error;
+            GpuBusiness.SetPrice(state, index, price, out error);
+            _notice = string.IsNullOrEmpty(error) ? "已更新售价。" : error;
+            Rebuild();
+        }
+
+        private static int ComputeBatchSize(GpuProduct product, int year, int week, GpuSynergy bonus, int weeks, int capacity)
+        {
+            int demand = GpuBusiness.EstimateProductDemand(product, year, week, bonus);
+            int segment = GpuBusiness.SegmentCapacity(product.design, year);
+            long target = Math.Max(1, Math.Min(demand, segment)) * (long)weeks;
+            int step = target < 25 ? 1 : target < 250 ? 10 : target < 1000 ? 25 : 50;
+            return (int)Math.Min(capacity, ((target + step - 1) / step) * step);
+        }
+
+        private static void AddProductionButton(Transform parent, IndustryPlugin ind, GpuState state, int index,
+            int quantity, GpuSynergy bonus, mainScript main)
+        {
+            var button = NativeThemeKit.CreateButton(parent, string.Format(HardwareText.Get("生产 {0:N0} 张"), quantity),
+                NativeThemeKit.ColBtnGreen, Color.white, delegate
+                {
+                    string notice;
+                    RunExecute(ind, delegate(ref long cash, out string error)
+                    {
+                        return GpuBusiness.Produce(state, index, quantity, ref cash, bonus, out error);
+                    }, "显卡已入库", out notice);
+                    _notice = notice;
+                    Rebuild();
+                }, 110f, 26f, 11);
+            button.interactable = CanWrite(main);
+        }
+
+        private static int MaximumComputeTransfer(IndustryState state, GpuProduct product, int year)
+        {
+            if (state.ai == null || product.stock <= 0) return 0;
+            double perCard = GpuBusiness.EffectivePerformance(product);
+            if (!(perCard > 0d)) return 0;
+
+            // The industry API validates this fleet limit before consuming inventory.
+            // Use the same installed-compute total and single-precision transfer amount.
+            var profile = state.ai.fleetProfile;
+            double installed = state.fleetCompute;
+            if (profile != null && profile.computeByMemory != null)
+            {
+                installed = profile.legacyCompute;
+                for (int i = 0; i < profile.computeByMemory.Length; i++) installed += profile.computeByMemory[i];
+            }
+            double spare = 1000000d - installed;
+            if (!(spare > 0d)) return 0;
+            int segment = GpuBusiness.SegmentCapacity(product.design, year);
+            int reasonableBatch = Math.Max(year >= 2020 ? 100 : 10, segment);
+            int quantity = (int)Math.Min(Math.Min(product.stock, reasonableBatch), Math.Floor(spare / perCard));
+            while (quantity > 0 && (float)(quantity * perCard) > spare) quantity--;
+            return quantity;
+        }
+
+        private static void AddTransferButton(Transform parent, IndustryPlugin industry, mainScript main, IndustryState state,
+            GpuProduct product, int quantity, string label)
+        {
+            var button = NativeThemeKit.CreateButton(parent, string.Format(HardwareText.Get(label), quantity),
+                NativeThemeKit.ColGoodBg, NativeThemeKit.ColGoodText, delegate
+                {
+                    if (!CanWrite(main) || !ReferenceEquals(GetState(industry), state)) return;
+                    int index = state.gpu.products.IndexOf(product);
+                    int currentYear = GetYear(industry);
+                    int count = Math.Min(quantity, MaximumComputeTransfer(state, product, currentYear));
+                    string error;
+                    if (index >= 0 && count > 0)
+                        _notice = state.InstallCompute(index, count, currentYear, out error)
+                            ? string.Format(HardwareText.Get("已将 {0:N0} 张算力卡转入自用 AI 机房。"), count) : error;
+                    else
+                        _notice = HardwareText.Get("AI 机房没有可接收的算力容量。");
+                    Rebuild();
+                }, -1f, 26f, 11);
+            button.interactable = CanWrite(main);
         }
 
         private static GameObject MakeRow(Transform parent, float spacing)

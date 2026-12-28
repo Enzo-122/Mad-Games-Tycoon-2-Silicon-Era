@@ -5,21 +5,24 @@ namespace Mgt2SiliconEraWorld
 {
     // System 2: Choice-Driven Dynamic Industry Random Events & Rival Autonomous Actions.
     // Gives late-game runs genuine unpredictability and strategic executive decisions.
-    internal static class IndustryEventsEngine
+    internal static partial class IndustryEventsEngine
     {
         private static readonly int[,] PlayerOpinion =
         {
             { 8, 13, 3 }, { 9, 3, -10 }, { 14, -11, -6 }, { 16, -13, -3 },
-            { 14, -3, 10 }, { 6, 10, 4 }, { 12, 10, -12 }, { 12, 6, -3 }
+            { 14, -3, 10 }, { 6, 10, 4 }, { 12, 10, -12 }, { 12, 6, -3 },
+            { 6, 8, 0 }, { 8, 4, 0 }, { 9, -8, 4 }, { 5, -1, 2 }
         };
         private static readonly int[,] InvestorOpinion =
         {
             { 9, 6, 5 }, { 4, -5, -11 }, { 9, 4, -7 }, { 9, -6, -3 },
-            { 11, -9, 9 }, { -4, 8, 2 }, { 10, 5, 11 }, { 7, 3, 2 }
+            { 11, -9, 9 }, { -4, 8, 2 }, { 10, 5, 11 }, { 7, 3, 2 },
+            { 3, 2, 0 }, { 5, 2, 0 }, { -2, -6, 2 }, { 7, 2, 4 }
         };
         internal static void TickWeekly(mainScript mS)
         {
-            if (mS == null) return;
+            if (!OpinionEngine.CanWrite(mS)) return;
+            Deliver(mS);
             bool randomEvents = SiliconEraWorldPlugin.CfgEnableRandomEvents.Value;
 
             // Tick pending event timers
@@ -47,23 +50,30 @@ namespace Mgt2SiliconEraWorld
 
         internal static IndustryEventDilemma SpawnRandomDilemma(mainScript mS)
         {
-            if (mS == null) return null;
+            if (!OpinionEngine.CanWrite(mS)) return null;
+            int type = Pick(mS);
+            if (type < 0)
+            {
+                WorldState.WeeksUntilNextEvent = UnityEngine.Random.Range(4, 7);
+                return null;
+            }
             LivingWorldAndAiEngine.EnsureRivalsSeeded(mS);
 
-            float era = 1f + Mathf.Clamp((mS.year - 1976) / 8f, 0f, 6.5f);
-            long scale = (long)(Math.Round((300000.0 * era) / 10000.0) * 10000.0);
+            long basis = EventBase(mS.year);
+            int mode = StudioDifficulty.Mode;
+            long scale = Quote(basis, mode, false);
             var rival = LivingWorldAndAiEngine.PickActiveRival(mS, false);
             string rName = rival != null ? rival.Name : "头部竞争大厂";
             int rId = rival != null ? rival.PublisherId : -1;
 
-            int type = UnityEngine.Random.Range(0, 8);
             var ev = new IndustryEventDilemma
             {
                 Id = WorldState.AllocId(),
                 EventTypeId = type,
                 TargetPublisherId = rId,
                 TargetName = rName,
-                ScaleAmount = scale,
+                ScaleAmount = basis,
+                QuotePreset = mode,
                 WeeksRemaining = 8
             };
 
@@ -73,7 +83,7 @@ namespace Mgt2SiliconEraWorld
                     ev.Title = "头部主播自来水爆红事件";
                     ev.Description = "全球顶流游戏主播在直播中疯狂安利你的代表作，全网切片播放量暴涨！公关部门请示下一步动作：";
                     ev.ChoiceAText = "顺势重金买量（-" + mS.GetMoney(scale, true) + "，全线在售热度 +18，大量增粉）";
-                    ev.ChoiceBText = "发放玩家社区福利与限时折扣（小额花费，口碑与粉丝稳健上涨）";
+                    ev.ChoiceBText = "发放玩家社区福利与限时折扣（小额花费，口碑与粉丝稳健上涨）" + "  −" + mS.GetMoney(ChoiceCost(ev, 1), true);
                     ev.ChoiceCText = "保持高冷不干预（零花费，自然热度小幅上升）";
                     break;
                 case 1:
@@ -116,14 +126,17 @@ namespace Mgt2SiliconEraWorld
                     ev.Description = "玩家社区掀起复古情怀浪潮，各大媒体纷纷盘点历代神作，你的老 IP 迎来破圈契机！";
                     ev.ChoiceAText = "举办官方周年纪念巡展（-" + mS.GetMoney(scale, true) + "，旗下旗舰 IP 声望 +40，大幅涨粉）";
                     ev.ChoiceBText = "发布免费高清壁纸与原声辑（免费，小幅提升粉丝与 IP 声望）";
-                    ev.ChoiceCText = "顺势推出高价情怀周边（+" + mS.GetMoney(scale, true) + "，但遭到硬核玩家吐槽掉粉）";
+                    ev.ChoiceCText = "顺势推出高价情怀周边（+" + mS.GetMoney(Quote(basis, mode, true), true) + "，但遭到硬核玩家吐槽掉粉）";
                     break;
-                default:
+                case 7:
                     ev.Title = "独立游戏联盟邀请联合主办展会";
                     ev.Description = "多家独立工作室希望你出资冠名「硅谷独立游戏节」，以此对抗传统大厂垄断声量：";
                     ev.ChoiceAText = "慷慨赞助冠名展会（-" + mS.GetMoney(scale, true) + "，独立阵营好感 +18，大量增粉）";
-                    ev.ChoiceBText = "仅以媒体合作伙伴名义出席（低成本，小幅增粉）";
+                    ev.ChoiceBText = "仅以媒体合作伙伴名义出席（低成本，小幅增粉）" + "  −" + mS.GetMoney(ChoiceCost(ev, 1), true);
                     ev.ChoiceCText = "拒绝邀请专注自家大作（无花销，独立派好感 -8）";
+                    break;
+                default:
+                    FillEarly(mS, ev);
                     break;
             }
 
@@ -149,15 +162,19 @@ namespace Mgt2SiliconEraWorld
 
         internal static string ResolveDilemma(mainScript mS, IndustryEventDilemma ev, int choiceIdx)
         {
+            if (!OpinionEngine.CanWrite(mS)) return SplitLedger.T("当前仅可查看。");
             if (ev != null && ev.EventTypeId >= 2002) return DeepEvents.Resolve(mS, ev, choiceIdx);
             if (ev != null && ev.EventTypeId == ForbesRankingEngine.InterviewEvent)
                 return ForbesInterview(mS, ev, choiceIdx);
             if (mS == null || ev == null || ev.Resolved) return "该事件已处理。";
+            if (ev.EventTypeId < 0 || ev.EventTypeId > 11 || choiceIdx < 0 || choiceIdx > 2) return "";
+            long cost = ChoiceCost(ev, choiceIdx);
+            if (cost > 0 && mS.money < cost) return SplitLedger.T("现金不足，请选择其他方案。");
+            if (cost > 0) mS.Pay(cost, ev.EventTypeId == 0 || ev.EventTypeId >= 6 ? 11 : 12);
             ev.Resolved = true;
-            choiceIdx = Mathf.Clamp(choiceIdx, 0, 2);
             bool injunction = false;
 
-            long s = Math.Max(50000L, ev.ScaleAmount);
+            long s = Quote(ev.ScaleAmount, ev.QuotePreset, false);
             int totalFans = mS.genres_ != null ? mS.genres_.GetAmountFans() : 0;
             int bigFans = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.04f) + 1800, 1800, 45000);
             int smallFans = Mathf.Clamp(Mathf.RoundToInt(totalFans * 0.015f) + 600, 600, 14000);
@@ -171,15 +188,12 @@ namespace Mgt2SiliconEraWorld
                 case 0: // Viral streamer
                     if (choiceIdx == 0)
                     {
-                        if (mS.money > s) mS.Pay(s, 11);
                         BoostPlayerGamesHype(mS, 18f, false);
                         PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "重金顺势推广引爆全网！在售作品热度 +18，新增粉丝 +" + bigFans.ToString("N0") + "。";
                     }
                     else if (choiceIdx == 1)
                     {
-                        long c = s / 4L;
-                        if (mS.money > c) mS.Pay(c, 11);
                         BoostPlayerGamesHype(mS, 9f, false);
                         PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "社区福利收获一致好评！热度 +9，新增粉丝 +" + smallFans.ToString("N0") + "。";
@@ -194,7 +208,6 @@ namespace Mgt2SiliconEraWorld
                 case 1: // Poaching raid
                     if (choiceIdx == 0)
                     {
-                        if (mS.money > s) mS.Pay(s, 12);
                         PatentAndIpEngine.SafeAddFans(mS, smallFans, -1);
                         summary = "留才奖金稳住全员军心，业内盛赞工作室待遇（粉丝 +" + smallFans.ToString("N0") + "）。";
                     }
@@ -214,14 +227,12 @@ namespace Mgt2SiliconEraWorld
                 case 2: // Antitrust
                     if (choiceIdx == 0)
                     {
-                        if (mS.money > s) mS.Pay(s, 12);
                         LivingWorldAndAiEngine.ShiftAllRivals(+10);
                         PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "主动倡导开放生态赢得监管与玩家一致赞誉（全体大厂关系 +10，粉丝 +" + bigFans.ToString("N0") + "）！";
                     }
                     else if (choiceIdx == 1)
                     {
-                        if (mS.money > s * 2L) mS.Pay(s * 2L, 12);
                         PatentAndIpEngine.SafeAddFans(mS, -smallFans, -1);
                         summary = "律所成功驳回限制条款，但强硬姿态引发玩家争议（掉粉 -" + smallFans.ToString("N0") + "）。";
                     }
@@ -241,8 +252,6 @@ namespace Mgt2SiliconEraWorld
                     }
                     else if (choiceIdx == 1)
                     {
-                        long c = s / 2L;
-                        if (mS.money > c) mS.Pay(c, 12);
                         PatentAndIpEngine.SafeAddFans(mS, -smallFans, -1);
                         summary = "全网法务下架引发社区逆反情绪，掉粉 -" + smallFans.ToString("N0") + "。";
                     }
@@ -256,14 +265,12 @@ namespace Mgt2SiliconEraWorld
                 case 4: // Patent troll
                     if (choiceIdx == 0)
                     {
-                        if (mS.money > s) mS.Pay(s, 12);
                         LivingWorldAndAiEngine.ShiftAllRivals(+14);
                         PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "联手各大厂彻底击溃专利流氓！全行业关系 +14，粉丝 +" + bigFans.ToString("N0") + "！";
                     }
                     else if (choiceIdx == 1)
                     {
-                        if (mS.money > s * 2L) mS.Pay(s * 2L, 12);
                         summary = "破财消灾迅速结案，开发节奏未受干扰。";
                     }
                     else
@@ -277,7 +284,7 @@ namespace Mgt2SiliconEraWorld
                         {
                             injunction = true;
                             long fine = s * 3L;
-                            if (mS.money > fine) mS.Pay(fine, 12);
+                            mS.Pay(fine, 12);
                             summary = "法院判处临时禁令并赔偿 " + mS.GetMoney(fine, true) + "，舆论博弈失利。";
                         }
                     }
@@ -307,29 +314,28 @@ namespace Mgt2SiliconEraWorld
                 case 6: // Retro boom
                     if (choiceIdx == 0)
                     {
-                        if (mS.money > s) mS.Pay(s, 11);
-                        BoostTopPlayerIp(mS, 40f);
+                        BoostClassicIp(mS, 40f);
                         PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "周年纪念巡展大获成功！旗舰 IP 声望 +40，粉丝 +" + bigFans.ToString("N0") + "！";
                     }
                     else if (choiceIdx == 1)
                     {
-                        BoostTopPlayerIp(mS, 14f);
+                        BoostClassicIp(mS, 14f);
                         PatentAndIpEngine.SafeAddFans(mS, smallFans / 2, -1);
                         summary = "免费纪念数字特典暖心圈粉，IP 声望 +14，粉丝 +" + (smallFans / 2).ToString("N0") + "。";
                     }
                     else
                     {
+                        s = Quote(ev.ScaleAmount, ev.QuotePreset, true);
                         mS.Earn(s, 11);
                         PatentAndIpEngine.SafeAddFans(mS, -smallFans, -1);
                         summary = "高价情怀周边大赚 " + mS.GetMoney(s, true) + "，但遭到硬核玩家吐槽（掉粉 -" + smallFans.ToString("N0") + "）。";
                     }
                     break;
 
-                default: // Indie showcase
+                case 7: // Indie showcase
                     if (choiceIdx == 0)
                     {
-                        if (mS.money > s) mS.Pay(s, 11);
                         LivingWorldAndAiEngine.ShiftArchetypeRelation(RivalArchetype.IndiePurist, +18);
                         PatentAndIpEngine.SafeAddFans(mS, bigFans, -1);
                         summary = "赞助独立游戏节收获极佳行业口碑！独立阵营关系 +18，粉丝 +" + bigFans.ToString("N0") + "！";
@@ -345,11 +351,14 @@ namespace Mgt2SiliconEraWorld
                         summary = "婉拒展会专注自家研发（独立阵营好感 -8）。";
                     }
                     break;
+                default:
+                    summary = ResolveStartup(mS, ev, choiceIdx);
+                    break;
             }
 
             ev.ResolutionText = summary;
-            int type = Mathf.Clamp(ev.EventTypeId, 0, 7);
-            string subject = type == 0 ? OpinionEngine.FeaturedGame(mS) :
+            int type = ev.EventTypeId;
+            string subject = type >= 8 ? mS.GetCompanyName() : type == 0 ? OpinionEngine.FeaturedGame(mS) :
                 OpinionEngine.RivalName(ev.TargetPublisherId, ev.TargetPublisherId >= 0 ? ev.TargetName : "");
             OpinionEngine.Pulse(mS, "event." + type + "." + (injunction ? 3 : choiceIdx), subject, "",
                 injunction ? -15 : PlayerOpinion[type, choiceIdx], injunction ? -19 : InvestorOpinion[type, choiceIdx]);
@@ -361,7 +370,7 @@ namespace Mgt2SiliconEraWorld
                 Author = "决策结果快报",
                 Title = "【已执行】" + ev.Title,
                 Body = summary,
-                Sentiment = summary.Contains("掉粉") || summary.Contains("失利") ? -1 : 1,
+                Sentiment = injunction ? -1 : Math.Sign(PlayerOpinion[type, choiceIdx]),
                 Upvotes = UnityEngine.Random.Range(600, 3500)
             });
             return summary;
@@ -403,6 +412,20 @@ namespace Mgt2SiliconEraWorld
                 if (inDev && g.inDevelopment) g.AddHype(delta);
                 else if (!inDev && g.isOnMarket) g.AddHype(delta);
             }
+        }
+
+        private static void BoostClassicIp(mainScript main, float delta)
+        {
+            if (main.games_ == null || main.games_.arrayGamesScripts == null) return;
+            gameScript best = null;
+            foreach (gameScript game in main.games_.arrayGamesScripts)
+            {
+                if (!PatentAndIpEngine.IsRootIpGame(game) || game.ownerID != main.myID || game.inDevelopment || game.schublade ||
+                    game.typ_contractGame || game.auftragsspiel || game.ipPunkte < 80 || game.date_year < 1976 ||
+                    main.year - game.date_year < 5 || (!game.isOnMarket && game.weeksOnMarket <= 0)) continue;
+                if (best == null || game.ipPunkte > best.ipPunkte) best = game;
+            }
+            if (best != null) best.ipPunkte = Mathf.Clamp(best.ipPunkte + delta, 0f, 1000f);
         }
 
         private static void BoostTopPlayerIp(mainScript mS, float delta)

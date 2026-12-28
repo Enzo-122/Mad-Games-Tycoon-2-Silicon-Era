@@ -44,10 +44,72 @@ namespace Mgt2SiliconEraWorld
     {
         private const int ResearchAccount = 2;
         private const int MinimumBasePrice = 25000;
-        private const int MaximumLead = 3;
+        private const int MaximumSavedLead = 3;
+        private static int _cooldownUntil;
         private const string BreakthroughTitle = "【次世代突破】";
         private const string EarlyBreakthrough = "工作室领先行业 {0} 年率先攻克 {1}！";
         private const string Breakthrough = "工作室已攻克 {0}！";
+
+        internal static int MaximumLead { get { return StudioDifficulty.IsHardcore ? 2 : 3; } }
+
+        internal static int RequiredStaff
+        {
+            get { return StudioDifficulty.IsHardcore ? 3 : StudioDifficulty.Mode == 2 ? 0 : 1; }
+        }
+
+        internal static int RecoveryWeeks
+        {
+            get { return StudioDifficulty.IsHardcore ? 24 : StudioDifficulty.Mode == 2 ? 4 : 12; }
+        }
+
+        internal static int CooldownLeft(mainScript main)
+        {
+            return main == null ? 0 : Math.Max(0, _cooldownUntil - AbsoluteWeek(main));
+        }
+
+        internal static void ResetCooldown() { _cooldownUntil = 0; }
+
+        internal static void AppendCooldown(StringBuilder builder)
+        {
+            if (_cooldownUntil > 0) builder.Append("V2NEXTGEN\t").Append(_cooldownUntil).AppendLine();
+        }
+
+        internal static bool ReadCooldown(string[] columns)
+        {
+            if (columns[0] != "V2NEXTGEN") return false;
+            int last;
+            if (columns.Length == 2 && int.TryParse(columns[1], out last) && last >= 1900 * 48 && last <= 10000 * 48)
+                _cooldownUntil = last;
+            return true;
+        }
+
+        internal static bool ResearchStaff(mainScript main, out int staff)
+        {
+            staff = 0;
+            if (main == null || main.arrayRoomScripts == null) return false;
+            bool hasResearch = false;
+            foreach (roomScript room in main.arrayRoomScripts)
+            {
+                if (room == null || room.typ != 2 || room.myID < 0) continue;
+                hasResearch = true;
+                if (room.pause || main.arrayCharactersScripts == null) continue;
+                foreach (var person in main.arrayCharactersScripts)
+                {
+                    if (person != null && person.mS_ == main && person.roomID == room.myID &&
+                        !person.picked && person.krank <= 0)
+                        staff++;
+                }
+            }
+            return hasResearch;
+        }
+
+        internal static long QuoteCost(int year, int nativePrice, int lead)
+        {
+            double floor = MinimumBasePrice * PatentAndIpEngine.EraEconomyMultiplier(year) / .12d;
+            double premium = lead == 1 ? 3.5d : lead == 2 ? 8d : 16d;
+            double difficulty = StudioDifficulty.IsHardcore ? 1.8d : StudioDifficulty.Mode == 2 ? .85d : 1d;
+            return (long)Math.Round(Math.Max(floor, nativePrice) * premium * difficulty, MidpointRounding.AwayFromZero);
+        }
 
         private struct Catalog
         {
@@ -138,15 +200,16 @@ namespace Mgt2SiliconEraWorld
         private static NextGenCandidate Quote(Catalog catalog, int year, NextGenRoute route, int index, bool hasAi)
         {
             int lead = catalog.Years[index] - year;
-            int weeks = 4 + 4 * lead;
+            double duration = StudioDifficulty.IsHardcore ? 1.35d : StudioDifficulty.Mode == 2 ? .85d : 1d;
+            int weeks = (int)Math.Round((4 + 4 * lead) * duration * (hasAi ? .75d : 1d), MidpointRounding.AwayFromZero);
             return new NextGenCandidate
             {
                 Route = route,
                 Index = index,
                 Name = Name(catalog, index),
                 ScheduledYear = catalog.Years[index],
-                Cost = (long)Math.Max(MinimumBasePrice, catalog.Prices[index]) * (lead + 2),
-                Weeks = hasAi ? weeks * 3 / 4 : weeks
+                Cost = QuoteCost(year, catalog.Prices[index], lead),
+                Weeks = weeks
             };
         }
 
@@ -173,12 +236,29 @@ namespace Mgt2SiliconEraWorld
             if (main == null || main.finanzenMonat == null || main.finanzenJahr == null
                 || main.finanzenMonat.Length <= 3 || main.finanzenJahr.Length <= 3)
                 notice = "当前存档尚未就绪。";
-            else if (!OptimizationEngine.CanWrite(main))
+            else if (!OpinionEngine.CanWrite(main))
                 notice = "联机模式：仅可浏览。";
             else if (WorldState.NextGenProject != null)
                 notice = "已有次世代研发项目在进行。";
             else
             {
+                int staff;
+                int remaining = CooldownLeft(main);
+                if (!ResearchStaff(main, out staff))
+                {
+                    notice = "超前研发需要科研部。";
+                    return false;
+                }
+                if (staff < RequiredStaff)
+                {
+                    notice = Format("在岗科研人员：{0}/{1}", staff, RequiredStaff);
+                    return false;
+                }
+                if (remaining > 0)
+                {
+                    notice = Format("技术消化冷却：剩余 {0} 周", remaining);
+                    return false;
+                }
                 Catalog catalog = GetCatalog(main, route);
                 if (!IsEligible(catalog, main.year, index))
                     notice = "该技术已不符合超前研发条件。";
@@ -218,7 +298,11 @@ namespace Mgt2SiliconEraWorld
 
         internal static void TickWeekly(mainScript main)
         {
-            if (!OptimizationEngine.CanWrite(main)) return;
+            if (!OpinionEngine.CanWrite(main))
+            {
+                if (main != null) NextGenResearchWindow.UpdateCalendar(main);
+                return;
+            }
             NextGenProject project = WorldState.NextGenProject;
             if (project == null)
             {
@@ -248,13 +332,14 @@ namespace Mgt2SiliconEraWorld
             catalog.Unlocked[project.Index] = true;
             WorldState.NextGenCompleted.Add(project);
             WorldState.NextGenProject = null;
+            _cooldownUntil = week + RecoveryWeeks;
             PublishBreakthrough(main, project);
             NextGenResearchWindow.RefreshIfOpen(main, "");
         }
 
         internal static void Restore(mainScript main)
         {
-            if (!OptimizationEngine.CanWrite(main)) return;
+            if (!OpinionEngine.CanWrite(main)) return;
             foreach (NextGenTechnology tech in WorldState.NextGenCompleted)
             {
                 Catalog catalog = GetCatalog(main, tech.Route);
@@ -331,12 +416,12 @@ namespace Mgt2SiliconEraWorld
             {
                 int start, remaining, total, last;
                 long cost;
-                if (!int.TryParse(columns[5], out start) || start < year - MaximumLead || start >= year
+                if (!int.TryParse(columns[5], out start) || start < year - MaximumSavedLead || start >= year
                     || !int.TryParse(columns[6], out remaining) || remaining < 1
-                    || !int.TryParse(columns[7], out total) || total < remaining || total > 16
+                    || !int.TryParse(columns[7], out total) || total < remaining || total > 17
                     || !int.TryParse(columns[8], out last) || last < start * 48
                     || !long.TryParse(columns[9], out cost) || cost < MinimumBasePrice
-                    || cost > (long)int.MaxValue * (MaximumLead + 2)) return true;
+                    || cost > (long)int.MaxValue * 16) return true;
                 WorldState.NextGenProject = new NextGenProject
                 {
                     Route = (NextGenRoute)route, Index = index, ScheduledYear = year, EnglishName = name,

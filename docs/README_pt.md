@@ -16,6 +16,12 @@ Todas as janelas principais foram recriadas em **Unity UGUI 100% nativo**, com *
 
 ---
 
+## v2.3.1 · Mercado de computação e reputação do estúdio
+
+A sétima dificuldade está disponível em novos jogos e no modo livre. O menu rápido permite trocar o perfil econômico. Ctrl+Shift+W oferece automação de patentes, licenças e adaptações, desativada por padrão. Eventos e pesquisa acompanham a época e a dificuldade. No terminal de IA, ajuste os modelos, escolha se os pesos serão abertos e confira os prêmios anuais. Controle a Nvidia ou a AMD para gerenciar o fornecimento.
+
+Pressione Ctrl+Shift+Ins para abrir as placas de vídeo e entrar no terminal de IA. Escolha uma equipe livre de pesquisa ou hardware, a velocidade e a arquitetura. Consulte as cinco classificações. Acelerar o treino exige mais capacidade de computação. Use Ctrl+Shift+W para ver sua reputação e decisões anteriores na comunidade.
+
 ## Principais Recursos e Mudanças
 
 - **Laboratório de Hardware · Notebooks (a partir de 1985)**: P&D conduzida por engenheiros, **6 chassis de marca** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), integração nativa como plataforma PC com vendas, receita, reputação, RMA, upgrades e sinergia com suas GPUs.

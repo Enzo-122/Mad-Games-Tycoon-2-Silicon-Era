@@ -143,6 +143,9 @@ namespace Mgt2SiliconEraWorld
                     sb.Append(i + 1).Append("L ").Append(r.Author).Append('(').Append(r.Role).Append("): ").AppendLine(r.Body);
                 }
             }
+            if (post.OpinionAction == StudioReputationEngine.DiscussionAction)
+                sb.AppendLine(StudioReputationEngine.ThreadBody(post.OpinionDetail, isZh,
+                    string.Equals(langCode, AiReviewEngine.DetectActiveLang(), StringComparison.OrdinalIgnoreCase)));
             sb.Append(ThreadTopicRule(post, langCode));
             sb.AppendLine(isZh ? "只引用与主题相关的旧楼。旧楼若跑题，可在回复对象栏留空并直接回应首帖。"
                 : "Only reference earlier replies that are relevant. If they drift off-topic, leave ReplyTo empty and respond directly to the opening post.");
@@ -160,6 +163,10 @@ namespace Mgt2SiliconEraWorld
                 rule += zh
                     ? "本帖是反垄断听证。围绕工作室在标题中的实际回应、听证材料、平台规则和竞争影响。请律师或参与听证不等于已有裁决。"
                     : "This is an antitrust hearing. Discuss the studio response in the headline, hearing evidence, platform terms, and effects on competition. Hiring counsel or attending a hearing does not establish a ruling.";
+            if (action == StudioReputationEngine.DiscussionAction)
+                rule += zh
+                    ? "本帖是公司风评讨论。请用首帖列出的年份、实际事迹和六项评分互相举证，避免凭空补充没发生的黑历史或成就。"
+                    : "This is a studio reputation thread. Debate the six scores and cite specific dated deeds from the opening post. Do not invent scandals or accomplishments.";
             return rule + "\n";
         }
 

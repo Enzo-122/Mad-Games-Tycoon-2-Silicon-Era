@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 
 namespace Mgt2HardwareNativeUI
 {
-    [BepInPlugin("mgt2.hardware.nativeui", "MGT2 Hardware Native UI", "2.0.3")]
+    [BepInPlugin("mgt2.hardware.nativeui", "MGT2 Hardware Native UI", "2.3.1")]
     [BepInDependency("mgt2.laptopbiz", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("mgt2.industrybusiness", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("mgt2.subscription", BepInDependency.DependencyFlags.SoftDependency)]
@@ -39,6 +39,10 @@ namespace Mgt2HardwareNativeUI
             EsportsPlugin.OnOpenNativeSponsorshipUi = HandleOpenEsports;
 
             _harmony = new Harmony("mgt2.hardware.nativeui");
+            // A save may be opened without a Single scene transition.
+            var reset = new HarmonyMethod(typeof(HardwareNativeUiPlugin), "ResetHardwareUi");
+            _harmony.Patch(AccessTools.Method(typeof(mainScript), "InitNewGame"), postfix: reset);
+            _harmony.Patch(AccessTools.Method(typeof(savegameScript), "Load", new Type[] { typeof(int) }), postfix: reset);
             _harmony.PatchAll(typeof(Patch_KonsoleMainPolish));
             _harmony.PatchAll(typeof(Patch_SuppressLegacyHud));
             _harmony.PatchAll(typeof(Patch_LaptopPlatformShellIcon));

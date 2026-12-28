@@ -88,6 +88,7 @@ namespace Mgt2SiliconEraWorld
             hook.after = new[] { "mgt2.realstock", "mgt2.siliconerabalance.stockrepair" };
             var target = AccessTools.Method(typeof(StockMarketManager), "UpdateStocks");
             if (target != null) h.Patch(target, postfix: hook);
+            StudioReputationEngine.InstallStoreObserver(h);
         }
 
         private static void AfterStockUpdate(StockMarketManager __instance, mainScript ___mS_, bool ___loadSessionPending)
@@ -151,6 +152,7 @@ namespace Mgt2SiliconEraWorld
         internal static void OnReleased(gameScript g)
         {
             var m = g == null ? null : g.mS_;
+            StudioReputationEngine.OnReleased(g);
             if (!CanWrite(m) || !OptimizationEngine.IsPlayerProject(m, g) || !g.isOnMarket ||
                 !EvaluatedLaunches.Add(g.myID)) return;
             int hype = GetLaunchHypeAdjustment();
@@ -188,7 +190,8 @@ namespace Mgt2SiliconEraWorld
             }
 
             _nextBrief = Time.realtimeSinceStartup + 3f;
-            CommunityPost latest = WorldState.Feed.Find(p => !string.IsNullOrEmpty(p.OpinionAction) && !p.OpinionBrief);
+            CommunityPost latest = WorldState.Feed.Find(p => !string.IsNullOrEmpty(p.OpinionAction) && !p.OpinionBrief &&
+                p.OpinionAction != StudioReputationEngine.DiscussionAction);
             AddPair(m, latest == null ? "brief" : latest.OpinionAction,
                 latest == null ? m.GetCompanyName() : latest.OpinionSubject,
                 latest == null ? "" : latest.OpinionDetail, 0, 0, true, null, true);
@@ -221,6 +224,7 @@ namespace Mgt2SiliconEraWorld
             investorDelta = ClampSentiment(investorDelta);
             WorldState.PlayerSentiment = ClampSentiment(WorldState.PlayerSentiment + playerDelta);
             WorldState.InvestorSentiment = ClampSentiment(WorldState.InvestorSentiment + investorDelta);
+            StudioReputationEngine.Observe(m, action, subject, playerDelta);
             AddPair(m, action, subject, detail, playerDelta, investorDelta, false, voice);
         }
 
@@ -289,6 +293,8 @@ namespace Mgt2SiliconEraWorld
             Article a;
             if (!Articles.TryGetValue(p.OpinionAction, out a)) return p.Title;
             if (p.FromLlm && GeneratedLanguageMatches(p)) return p.Title;
+            if (p.OpinionAction == StudioReputationEngine.DiscussionAction)
+                return StudioReputationEngine.ThreadTitle(ResolveName(p.OpinionSubject), IsChineseActive());
             InvestorVoice voice;
             if (TryGetInvestorVoice(p, out voice) && voice.Title != null)
                 return Copy(voice.Title, voice.EnglishTitle, p.OpinionCompany);
@@ -303,6 +309,8 @@ namespace Mgt2SiliconEraWorld
             if (!Articles.TryGetValue(p.OpinionAction, out a)) return p.Body;
             if (p.FromLlm && GeneratedLanguageMatches(p)) return p.Body;
             InvestorVoice voice;
+            if (p.OpinionAction == StudioReputationEngine.DiscussionAction)
+                return StudioReputationEngine.ThreadBody(p.OpinionDetail, IsChineseActive(), true);
             if (TryGetInvestorVoice(p, out voice)) return InvestorBody(p, voice);
             bool forum = p.Kind == PostKind.InvestorForum;
             string body;
@@ -341,6 +349,10 @@ namespace Mgt2SiliconEraWorld
 
         internal static string ReviewMood()
         {
+            var main = SiliconEraWorldPlugin.GetMainCached();
+            if (StudioReputationEngine.Enabled && CanWrite(main) && StudioReputationEngine.Overall <= 45)
+                return Copy("公司风评拖累了首发信任，媒体更愿意翻出旧账，讨论热度也因此回升。",
+                    "The studio's reputation has weakened launch trust. Old disputes are drawing fresh attention from the press.");
             if (WorldState.PlayerSentiment <= -35 || WorldState.InvestorSentiment <= -35)
                 return Copy("玩家对工作室的承诺越来越挑剔，媒体也要求它拿出打磨到位的实绩。",
                     "Players are holding the studio to a higher standard, and the press wants to see its promises reflected in a polished release.");

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using FilmEngine = Mgt2SiliconEraWorld.FilmAdaptationEngine;
@@ -35,8 +35,7 @@ namespace Mgt2SiliconEraWorld
             _filmSubmit = null;
             _filmInsufficientFunds = null;
             _filmIp = _filmOpenSlot = _filmArchiveExpanded = _filmCommunityExpanded = -1;
-            _filmMedium = _filmRoute = _filmArchivePage = _filmCommunityPage = 0;
-            _filmBudget = 1;
+            _filmArchivePage = _filmCommunityPage = 0;
             Array.Clear(_filmTags, 0, _filmTags.Length);
         }
 
@@ -45,6 +44,7 @@ namespace Mgt2SiliconEraWorld
             unchecked
             {
                 long key = _filmWorkshop ? 1L : 0L;
+                if (_activeTab == 1) key = key * 31 + BusinessAutoPilot.Revision;
                 key = key * 31 + _filmOpenSlot;
                 key = key * 31 + _filmArchiveExpanded;
                 key = key * 31 + _filmCommunityExpanded;
@@ -75,6 +75,7 @@ namespace Mgt2SiliconEraWorld
         private static void BuildFilmWorkshop(mainScript main, gameScript ip)
         {
             if (!_filmWorkshop) return;
+            BuildBusinessAutoPilot(main);
             var source = FilmEngine.FindSource(main, ip);
             int[] baseline = FilmEngine.Baseline(source);
             for (int i = 0; i < baseline.Length; i++)
@@ -82,6 +83,12 @@ namespace Mgt2SiliconEraWorld
             if (_filmIp != ip.myID || _filmSession != WorldState.SessionGeneration)
             {
                 _filmIp = ip.myID;
+                if (_filmSession != WorldState.SessionGeneration)
+                {
+                    _filmMedium = BusinessAutoPilot.Medium;
+                    _filmBudget = BusinessAutoPilot.Budget;
+                    _filmRoute = BusinessAutoPilot.Route;
+                }
                 _filmSession = WorldState.SessionGeneration;
                 _filmOpenSlot = -1;
                 _filmTags = (int[])baseline.Clone();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
@@ -13,28 +14,88 @@ namespace Mgt2SiliconEraWorld
         internal static bool InsertSales(List<CodeInstruction> code)
         {
             SalesInstalled = false;
+            if (code == null || code.Count < 10) return false;
             var round = AccessTools.Method(typeof(Mathf), "RoundToInt", new[] { typeof(float) });
             var addFans = AccessTools.Method(typeof(gameScript), "AddFans", new[] { typeof(int) });
-            int insertion = -1;
-            for (int i = 0; i + 8 < code.Count; i++)
+            var isMyGame = AccessTools.Method(typeof(gameScript), "IsMyGame", Type.EmptyTypes);
+            var gamePassLastWeek = AccessTools.Field(typeof(gamepassScript), "gamePass_AbosLetzteWoche");
+
+            int primaryInsertion = -1;
+            int primaryMatches = 0;
+            for (int r = 1; r + 6 < code.Count; r++)
             {
-                if (code[i].opcode != OpCodes.Ldloc_1 || code[i + 1].opcode != OpCodes.Call ||
-                    !Equals(code[i + 1].operand, round) || !StoreLocal(code[i + 2]) ||
-                    !LoadLocal(code[i + 3]) || LocalIndex(code[i + 2]) != LocalIndex(code[i + 3]) ||
-                    code[i + 4].opcode != OpCodes.Ldc_I4_0 ||
-                    (code[i + 5].opcode != OpCodes.Bge && code[i + 5].opcode != OpCodes.Bge_S) ||
-                    code[i + 6].opcode != OpCodes.Ldc_I4_0 || !StoreLocal(code[i + 7]) ||
-                    LocalIndex(code[i + 2]) != LocalIndex(code[i + 7])) continue;
-                int nearby = Math.Min(i + 50, code.Count);
-                for (int j = i + 8; j < nearby; j++)
+                if (!IsCall(code[r], round)) continue;
+                int clampedLocal = StoreLocalIndex(code[r + 1]);
+                if (clampedLocal < 0 ||
+                    LoadLocalIndex(code[r + 2]) != clampedLocal ||
+                    code[r + 3].opcode != OpCodes.Ldc_I4_0 ||
+                    !IsNonNegativeBranch(code[r + 4].opcode) ||
+                    code[r + 5].opcode != OpCodes.Ldc_I4_0 ||
+                    StoreLocalIndex(code[r + 6]) != clampedLocal) continue;
+
+                bool loadsVolume = false;
+                int backStart = Math.Max(0, r - 6);
+                for (int b = r - 1; b >= backStart; b--)
                 {
-                    if (code[j].opcode != OpCodes.Call || !Equals(code[j].operand, addFans)) continue;
-                    if (insertion >= 0) return false;
-                    insertion = i + 1;
-                    break;
+                    if (LoadLocalIndex(code[b]) == 1) { loadsVolume = true; break; }
+                    if (StoreLocalIndex(code[b]) >= 0) break;
+                }
+                if (!loadsVolume) continue;
+
+                bool confirmed = false;
+                int nearby = Math.Min(r + 120, code.Count);
+                for (int j = r + 7; j < nearby; j++)
+                {
+                    if (IsCall(code[j], addFans) || IsCall(code[j], isMyGame))
+                    {
+                        confirmed = true;
+                        break;
+                    }
+                }
+                if (!confirmed) continue;
+
+                primaryMatches++;
+                primaryInsertion = r;
+            }
+
+            int insertion = primaryMatches == 1 ? primaryInsertion : -1;
+            bool usedSecondary = false;
+            int secondaryMatches = 0;
+
+            // Secondary anchor: unique gamepassScript.gamePass_AbosLetzteWoche store immediately preceding final RoundToInt.
+            if (insertion < 0 && gamePassLastWeek != null)
+            {
+                int secondaryInsertion = -1;
+                for (int i = 0; i + 3 < code.Count; i++)
+                {
+                    if (code[i].opcode != OpCodes.Stfld || !Equals(code[i].operand, gamePassLastWeek)) continue;
+                    int limit = Math.Min(i + 24, code.Count - 1);
+                    for (int r = i + 1; r < limit; r++)
+                    {
+                        if (!IsCall(code[r], round)) continue;
+                        if (StoreLocalIndex(code[r + 1]) < 0) continue;
+                        secondaryMatches++;
+                        secondaryInsertion = r;
+                        break;
+                    }
+                }
+                if (secondaryMatches == 1)
+                {
+                    insertion = secondaryInsertion;
+                    usedSecondary = true;
                 }
             }
-            if (insertion < 0) return false;
+
+            if (insertion < 0)
+            {
+                if (SiliconEraWorldPlugin.Log != null)
+                {
+                    SiliconEraWorldPlugin.Log.LogWarning(
+                        "Early Access: no unique final volume anchor (primary=" + primaryMatches +
+                        ", secondary=" + secondaryMatches + ").");
+                }
+                return false;
+            }
 
             // The native value is now past platform reach and Game Pass, before channel splits.
             var game = new CodeInstruction(OpCodes.Ldarg_0);
@@ -43,25 +104,65 @@ namespace Mgt2SiliconEraWorld
             code.Insert(insertion, game);
             code.Insert(insertion + 1, new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(EarlyAccessEngine), "Scale")));
             SalesInstalled = true;
+            if (usedSecondary && SiliconEraWorldPlugin.Log != null)
+                SiliconEraWorldPlugin.Log.LogInfo("Early Access: bound final volume via secondary GamePass anchor.");
             return true;
         }
 
-        private static bool StoreLocal(CodeInstruction instruction)
+        private static bool IsCall(CodeInstruction instruction, MethodInfo method)
         {
-            return instruction.opcode == OpCodes.Stloc || instruction.opcode == OpCodes.Stloc_S;
+            return instruction != null && method != null &&
+                (instruction.opcode == OpCodes.Call || instruction.opcode == OpCodes.Callvirt) &&
+                Equals(instruction.operand, method);
         }
 
-        private static bool LoadLocal(CodeInstruction instruction)
+        private static bool IsNonNegativeBranch(OpCode op)
         {
-            return instruction.opcode == OpCodes.Ldloc || instruction.opcode == OpCodes.Ldloc_S;
+            return op == OpCodes.Bge || op == OpCodes.Bge_S ||
+                op == OpCodes.Bge_Un || op == OpCodes.Bge_Un_S ||
+                op == OpCodes.Blt || op == OpCodes.Blt_S ||
+                op == OpCodes.Blt_Un || op == OpCodes.Blt_Un_S;
+        }
+
+        internal static int StoreLocalIndex(CodeInstruction instruction)
+        {
+            if (instruction == null) return -1;
+            if (instruction.opcode == OpCodes.Stloc_0) return 0;
+            if (instruction.opcode == OpCodes.Stloc_1) return 1;
+            if (instruction.opcode == OpCodes.Stloc_2) return 2;
+            if (instruction.opcode == OpCodes.Stloc_3) return 3;
+            if (instruction.opcode == OpCodes.Stloc || instruction.opcode == OpCodes.Stloc_S)
+                return LocalIndex(instruction);
+            return -1;
+        }
+
+        internal static int LoadLocalIndex(CodeInstruction instruction)
+        {
+            if (instruction == null) return -1;
+            if (instruction.opcode == OpCodes.Ldloc_0) return 0;
+            if (instruction.opcode == OpCodes.Ldloc_1) return 1;
+            if (instruction.opcode == OpCodes.Ldloc_2) return 2;
+            if (instruction.opcode == OpCodes.Ldloc_3) return 3;
+            if (instruction.opcode == OpCodes.Ldloc || instruction.opcode == OpCodes.Ldloc_S)
+                return LocalIndex(instruction);
+            return -1;
         }
 
         private static int LocalIndex(CodeInstruction instruction)
         {
-            var local = instruction.operand as LocalBuilder;
+            if (instruction == null || instruction.operand == null) return -1;
+            var local = instruction.operand as LocalVariableInfo;
             if (local != null) return local.LocalIndex;
-            if (instruction.operand is int || instruction.operand is byte || instruction.operand is short)
+            if (instruction.operand is int || instruction.operand is byte || instruction.operand is sbyte ||
+                instruction.operand is short || instruction.operand is ushort)
                 return Convert.ToInt32(instruction.operand, Invariant);
+            try
+            {
+                var prop = instruction.operand.GetType().GetProperty("Index");
+                if (prop != null && prop.PropertyType == typeof(int))
+                    return (int)prop.GetValue(instruction.operand, null);
+            }
+            catch { }
             return -1;
         }
 

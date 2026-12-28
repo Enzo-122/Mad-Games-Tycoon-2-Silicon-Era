@@ -156,10 +156,11 @@ namespace Mgt2SiliconEraWorld
         internal static void OnTaskGameWorkPrefix(taskGame task, ref float f, int what)
         {
             if (task == null || task.gS_ == null || !OpinionEngine.CanWrite(task.gS_.mS_)) return;
-            if (SiliconEraWorldPlugin.CfgEnableEngineTradeoffs != null && !SiliconEraWorldPlugin.CfgEnableEngineTradeoffs.Value) return;
             var g = task.gS_;
-            if (g.developerID != g.mS_.myID || g.typ_contractGame) return;
-
+            if (g.developerID != g.mS_.myID) return;
+            if (StudioDifficulty.IsHardcore && what == 4 && f > 0f) f *= 1.28f;
+            if (g.typ_contractGame) return;
+            if (SiliconEraWorldPlugin.CfgEnableEngineTradeoffs != null && !SiliconEraWorldPlugin.CfgEnableEngineTradeoffs.Value) return;
             var mod = EvaluateGameEngine(g);
             if (!mod.IsProprietary) return;
 

@@ -26,6 +26,8 @@ namespace Mgt2SiliconEraWorld
         private static GameObject _quickMenuRoot;
         private static Text _strategicCaption;
         private static Text _optimizationCaption;
+        private static Button _difficultyButton;
+        private static Text _difficultyCaption;
         private static RectTransform _canvasRect;
         private static RectTransform _dockRect;
         private static RectTransform _menuRect;
@@ -47,7 +49,7 @@ namespace Mgt2SiliconEraWorld
         private const float MenuGap = 6f;
         private static readonly Vector2 DefaultDockPosition = new Vector2(-168f, -58f);
         private static readonly Vector2 DockSize = new Vector2(106f, 30f);
-        private static readonly Vector2 MenuSize = new Vector2(360f, 679f);
+        private static readonly Vector2 MenuSize = new Vector2(360f, 703f);
         private static MethodInfo _openParts;
 
         private static readonly Color ColHeader = new Color32(34, 118, 190, 245);
@@ -89,6 +91,8 @@ namespace Mgt2SiliconEraWorld
             if (_quickMenuRoot != null) UnityEngine.Object.Destroy(_quickMenuRoot);
             _dockBtnGo = null;
             _quickMenuRoot = null;
+            _difficultyButton = null;
+            _difficultyCaption = null;
             _dockRect = null;
             _menuRect = null;
             _nextDockCheck = 0f;
@@ -228,6 +232,7 @@ namespace Mgt2SiliconEraWorld
             if (_strategicCaption != null) _strategicCaption.text = NativeOptimizationWindow.TranslateForBridge("战略股东与入股");
             if (_scaleCaption != null)
                 _scaleCaption.text = NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel();
+            RefreshDifficultyShortcut();
             RefreshDockLayout(false);
             PositionQuickMenu(GetSafeCanvasBounds(_canvasRect.rect, Screen.safeArea));
             _quickMenuRoot.transform.SetAsLastSibling();
@@ -344,9 +349,31 @@ namespace Mgt2SiliconEraWorld
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 14, SplitLedger.T("福布斯全球财富榜"), ColBtn, ForbesRankingWindow.Open);
                 AddLauncherRow(_quickMenuRoot.transform, font, sprite, 13, NativeOptimizationWindow.TranslateForBridge("界面缩放：") + WorldUiScale.GetPercentLabel(), ColBtnMuted, CycleUiScale);
                 _scaleCaption = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponentInChildren<Text>(true);
+                AddLauncherRow(_quickMenuRoot.transform, font, sprite, 15, "", ColBtnMuted, CycleDifficulty);
+                _difficultyButton = _quickMenuRoot.transform.GetChild(_quickMenuRoot.transform.childCount - 1).GetComponent<Button>();
+                _difficultyCaption = _difficultyButton.GetComponentInChildren<Text>(true);
 
                 _quickMenuRoot.SetActive(false);
             }
+        }
+
+        private static void CycleDifficulty()
+        {
+            var main = SiliconEraWorldPlugin.GetMainCached();
+            if (IsInActiveGameplay(main) && StudioDifficulty.TrySetMode(main, (StudioDifficulty.Mode + 1) % 3))
+            {
+                RefreshDifficultyShortcut();
+                NativeWorldHubWindow.RefreshDifficultyBadge();
+                NextGenResearchWindow.UpdateCalendar(main);
+            }
+        }
+
+        private static void RefreshDifficultyShortcut()
+        {
+            if (_difficultyButton == null || _difficultyCaption == null) return;
+            bool writable = OpinionEngine.CanWrite(SiliconEraWorldPlugin.GetMainCached());
+            _difficultyButton.interactable = writable;
+            _difficultyCaption.text = NextGenResearch.Format(writable ? "难度：{0} · 点击切换" : "难度：{0} · 只读", StudioDifficulty.Label);
         }
 
         private static Vector2 ReadDockPosition()

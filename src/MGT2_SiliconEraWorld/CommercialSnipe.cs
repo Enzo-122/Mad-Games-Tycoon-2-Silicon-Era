@@ -167,7 +167,7 @@ namespace Mgt2SiliconEraWorld
             if (s.Closed || s.Activated >= 0 || !Live(lead) || !Live(target) || lead.reviewTotal <= 0) return;
             s.Activated=Commerce.Week(m);
             int gap=lead.reviewTotal-target.reviewTotal;
-            s.Outcome=gap>=4 ? 1 : gap<=-6 ? -1 : 0;
+            s.Outcome=gap>=4 ? 1 : gap<=(StudioDifficulty.IsHardcore ? -4 : -6) ? -1 : 0;
             if (s.Outcome<0) Report(m,s,"snipe.backfire",-12,-8);
             else
             {

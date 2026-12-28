@@ -147,6 +147,7 @@ namespace Mgt2SiliconEraWorld
             result.Add("creator.invest", new Article { Title = "创作者合作升至 {0} 级", EnglishTitle = "Creator partnership reaches level {0}", Perspectives = new[] { "希望小主播也有机会试到新作。", "Hope the smaller channels get early access too.", "{0} 把直播合作升到 {1} 级。会员分成快点到账，我先把计算器拿出来！", "{0} took streaming to level {1}. Bring on that membership money. I’ve got my calculator ready!" } });
             AddCommunityArticles(result);
             AddCommerceArticles(result);
+            AddStudioArticles(result);
             return result;
         }
 

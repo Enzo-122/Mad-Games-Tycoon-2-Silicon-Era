@@ -39,7 +39,7 @@ namespace Mgt2SiliconEraWorld
         private static bool _cancelInstalled;
 
         internal static int Revision { get { return _revision; } }
-        internal static bool SalesAvailable { get { return SalesInstalled && SalesLink.Installed; } }
+        internal static bool SalesAvailable { get { return SalesInstalled || SalesLink.Installed; } }
 
         internal static bool Enabled
         {
@@ -146,7 +146,9 @@ namespace Mgt2SiliconEraWorld
 
         public static double CrowdfundingConversion(mainScript main)
         {
-            return Commerce.CanAct(main) && CreditWeeksRemaining(main) > 0 ? .5d : 1d;
+            if (!Commerce.CanAct(main)) return 1d;
+            if (CreditWeeksRemaining(main) > 0) return .5d;
+            return StudioReputationEngine.EaConversion(main);
         }
 
         internal static string ReviewContext(mainScript main, gameScript game, bool zh)

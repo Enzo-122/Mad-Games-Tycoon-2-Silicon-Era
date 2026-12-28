@@ -16,6 +16,12 @@ Tutte le finestre principali sono state ricostruite in **Unity UGUI 100% nativo*
 
 ---
 
+## v2.3.1 · Mercato del calcolo e reputazione dello studio
+
+La settima difficoltà è disponibile nelle nuove partite e nella modalità sandbox. Il menu rapido permette di cambiare profilo economico. Con Ctrl+Shift+W puoi automatizzare brevetti, licenze e adattamenti. Le tre opzioni sono inizialmente disattivate. Eventi e ricerca variano con epoca e difficoltà. Nel terminale IA puoi affinare i modelli, decidere se aprire i pesi e vedere i premi annuali. Controlla Nvidia o AMD per gestire le forniture.
+
+Premi Ctrl+Shift+Ins per aprire le schede video e accedi al terminale IA. Assegna un reparto di ricerca o hardware libero, scegli velocità e architettura e consulta le cinque classifiche. Accelerare richiede più potenza di calcolo. Con Ctrl+Shift+W puoi vedere la tua reputazione e le scelte passate nella comunità.
+
 ## Funzionalità Principali
 
 - **Laboratorio Hardware · Laptop (dal 1985)**: R&S guidata dagli ingegneri, **6 scocche di marca** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), integrazione nativa come piattaforma PC con vendite, ricavi, reputazione, RMA, upgrade e sinergia GPU.

@@ -25,6 +25,20 @@
 
 ## ✨ Highlights / 核心特色
 
+### v2.3.1 · 硅谷硬核、创业经济与 AI 竞赛 / Silicon Hardcore, studio economics and the AI race
+
+- 新游戏和沙盒可选第 7 档「硅谷硬核」，旧档可在「硅谷纪元」快捷菜单切换经济规则。按 Ctrl+Shift+W 管理专利、IP 联动和影视排片，三个托管开关默认关闭。事件、专利和超前研发随年代与难度变化。在 AI 终端微调模型、选择开源或闭源、查看年度奖项。控股 Nvidia 或 AMD 后还能控制全球算力卡供货。
+- Choose Silicon Hardcore in New Game or Sandbox, or change the economic preset in the Silicon Era shortcut menu. Ctrl+Shift+W lets you automate patents, IP deals and film scheduling. All three start off. Events, patents and early research scale with era and difficulty. Fine-tune live models, choose open or closed weights and view annual awards in the AI terminal. Control Nvidia or AMD to set supply policy.
+
+- **Ctrl+Shift+Ins** 打开显卡窗口，进入 AI/运营终端。随时代扩大的算力市场支持批量排产。把空闲科研部或硬件工程部借给训练团队，权衡电费、档期与质量，在五条赛道上争取企业订单。
+- **Ctrl+Shift+W** 打开社区的公司风评墙。六种作风、动态外号和最近的事迹会影响玩家对下一款作品的态度。
+- 修复抢先体验（Early Access）与 `MiyoMods.dll`（`SummerSalePatch` 等）共存时误报「原版结算接口未能加载」的问题。
+- **Ctrl+Shift+Ins** opens GPUs and gives access to the AI terminal. Plan production around demand, put idle engineers to work, weigh power costs against training time, and compete across five AI tracks.
+- **Ctrl+Shift+W** opens the community hub. Check the reputation wall for six traits, nicknames and the decisions players remember.
+- Fixed Early Access compatibility with `MiyoMods.dll` (`SummerSalePatch`) and other coexisting `SellGame` transpilers.
+
+感谢 NexusMods: shiqian114 持续分享游戏体验。
+
 ### v2.2.0 · 商战狙击、逆向借鉴与抢先体验 / Rival campaigns, reverse engineering and Early Access
 
 - 在「开发新游戏」中拆解 NPC 爆款。借鉴可以缩短工期，也会引发原创性质疑与版权纠纷。

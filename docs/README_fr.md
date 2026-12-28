@@ -16,6 +16,12 @@ L'ensemble des fenêtres a été reconstruit en **Unity UGUI 100 % natif**, avec
 
 ---
 
+## v2.3.1 · Puissance de calcul et réputation du studio
+
+Le septième niveau est disponible en nouvelle partie et en mode bac à sable. Le menu rapide permet de changer de profil économique. Ctrl+Shift+W propose trois automatismes désactivés par défaut pour les brevets, les licences et les adaptations. Les événements et la recherche varient selon l’époque et la difficulté. Le terminal IA permet d’affiner les modèles, de choisir le partage des poids et de consulter le palmarès annuel. Contrôlez Nvidia ou AMD pour gérer les livraisons.
+
+Ouvrez les cartes graphiques avec Ctrl+Shift+Ins, puis le terminal IA. Affectez une équipe de recherche ou de matériel disponible, choisissez la vitesse et l’architecture, puis consultez les cinq classements. Accélérer la formation consomme davantage de calcul. Ctrl+Shift+W ouvre la communauté où figurent votre réputation et vos décisions passées.
+
 ## Nouveautés principales
 
 - **Laboratoire matériel · PC portables (dès 1985)** : Conception en laboratoire avec ingénieurs, **6 châssis de marque** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), intégration native comme plateforme PC concurrente, réputation, RMA, upgrades et synergie GPU.

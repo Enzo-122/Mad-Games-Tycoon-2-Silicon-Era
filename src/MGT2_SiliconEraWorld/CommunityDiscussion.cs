@@ -9,6 +9,9 @@ namespace Mgt2SiliconEraWorld
     {
         private static void AddCommunityArticles(Dictionary<string, Article> articles)
         {
+            AddCommunityArticle(articles, StudioReputationEngine.DiscussionAction,
+                StudioReputationEngine.ThreadTitleLabel, "[Studio Reputation] What do you make of how {0} does business?",
+                "玩家翻出工作室的近期实绩和旧账。", "Players compare the studio's recent work and its older decisions.");
             AddCommunityArticle(articles, "license.start", "《{0}》交给 {1} 制作外传", "{1} takes on a spin-off of {0}",
                 "原班人马没有接手。老玩家想知道，这个系列换了工作室还会保留哪些招牌设计？",
                 "A new studio is taking over. Fans are asking which parts of the original will survive the handover.");
@@ -128,6 +131,7 @@ namespace Mgt2SiliconEraWorld
         private static string ThreadTag(CommunityPost post)
         {
             string key = post.OpinionAction ?? "";
+            if (key == StudioReputationEngine.DiscussionAction) return "公司风评";
             if (key.StartsWith("snipe.", StringComparison.Ordinal)) return "商业狙击";
             if (key.StartsWith("copycat.", StringComparison.Ordinal)) return "鉴抄争议";
             if (key.StartsWith("ea.", StringComparison.Ordinal)) return "抢先体验";
@@ -158,7 +162,11 @@ namespace Mgt2SiliconEraWorld
             int[] sentiments = investor ? OfflineInvestorSentiments : OfflinePlayerSentiments;
             string[] lines;
             int commerce = CommerceIndex(key);
-            if (commerce >= 0)
+            int studioTopic = StudioTopic(key);
+            if (studioTopic >= 0) lines = StudioReplies(studioTopic, investor, isZh, false);
+            else if (key == StudioReputationEngine.DiscussionAction)
+                lines = StudioReputationEngine.ThreadReplies(post.OpinionDetail, isZh, false);
+            else if (commerce >= 0)
                 lines = TopicDiscussionLines(post, isZh);
             else if (key.StartsWith("license.", StringComparison.Ordinal))
                 lines = LicensedReleaseBridge.Replies(key, investor, isZh, out sentiments);
@@ -191,7 +199,7 @@ namespace Mgt2SiliconEraWorld
             if (post.FromLlm || (post.Kind != PostKind.CommunityThread && post.Kind != PostKind.InvestorForum)) return;
             string key = post.OpinionAction ?? "";
             bool investor = post.Kind == PostKind.InvestorForum;
-            if (CommerceIndex(key) >= 0 || UsesExistingPlayerCopy(key) || key.StartsWith("license.", StringComparison.Ordinal) ||
+            if (StudioTopic(key) >= 0 || key == StudioReputationEngine.DiscussionAction || CommerceIndex(key) >= 0 || UsesExistingPlayerCopy(key) || key.StartsWith("license.", StringComparison.Ordinal) ||
                 (investor && key.StartsWith("stock.", StringComparison.Ordinal))) return;
 
             string[] zhLines = investor ? InvestorThreadLines(key, true) : PlayerThreadLines(key, true);
@@ -565,6 +573,20 @@ namespace Mgt2SiliconEraWorld
             bool isZh = IsChineseActive();
             var localizedSeeds = BuildSeedReplies(post, isZh);
             var otherSeeds = BuildSeedReplies(post, !isZh);
+            List<CommunityReply> original = localizedSeeds;
+            int special = StudioTopic(post.OpinionAction);
+            if (special >= 0)
+            {
+                string[] values = StudioReplies(special, post.Kind == PostKind.InvestorForum, isZh, true);
+                localizedSeeds = BuildSeedReplies(post, isZh);
+                for (int i = 0; i < values.Length; i++) localizedSeeds[i].Body = values[i];
+            }
+            else if (post.OpinionAction == StudioReputationEngine.DiscussionAction)
+            {
+                string[] lines = StudioReputationEngine.ThreadReplies(post.OpinionDetail, isZh, true);
+                localizedSeeds = BuildSeedReplies(post, isZh);
+                for (int i = 0; i < lines.Length; i++) localizedSeeds[i].Body = lines[i];
+            }
             string language = AiReviewEngine.DetectActiveLang();
             bool canReadHan = isZh || language.StartsWith("ja", StringComparison.OrdinalIgnoreCase);
             bool mismatch = post.FromLlm && !GeneratedLanguageMatches(post);
@@ -586,7 +608,7 @@ namespace Mgt2SiliconEraWorld
                 }
                 if (mismatch) continue;
 
-                if (!post.FromLlm && (MatchesSeedAt(reply, i, localizedSeeds, otherSeeds) || IsLegacyInvestorSeed(reply, i, legacyZh, legacyEn)))
+                if (!post.FromLlm && (MatchesSeedAt(reply, i, original, otherSeeds) || IsLegacyInvestorSeed(reply, i, legacyZh, legacyEn)))
                 {
                     var localized = localizedSeeds[i];
                     localized.Likes = reply.Likes;

@@ -16,6 +16,12 @@ Alle Kernfenster wurden in **100 % nativem Unity UGUI** neu gebaut – inklusive
 
 ---
 
+## v2.3.1 · Rechenleistung und Studioruf
+
+Die siebte Stufe ist im neuen Spiel und im Sandbox-Modus verfügbar. In alten Spielständen lässt sich das Wirtschaftsprofil im Schnellmenü wechseln. Mit Ctrl+Shift+W lassen sich Patente, Lizenzverträge und Verfilmungen automatisieren. Alle drei Optionen sind zunächst aus. Ereignisse und Forschung hängen von Epoche und Schwierigkeit ab. Im KI-Terminal gibt es Modellpflege, offene oder geschlossene Gewichte und Jahrespreise. Wer Nvidia oder AMD kontrolliert, kann die Lieferpolitik ändern.
+
+Mit Ctrl+Shift+Ins öffnest du die Grafikkarten und von dort das KI-Terminal. Weise ein freies Forschungs- oder Hardwareteam zu, wähle Tempo und Architektur und vergleiche fünf Ranglisten. Schnelleres Training braucht mehr Rechenleistung. Unter Ctrl+Shift+W zeigt die Community deinen Ruf und frühere Entscheidungen.
+
 ## Wichtigste Features & Änderungen
 
 - **Hardware-Labor · Eigene Laptops (ab 1985)**: Entwicklung im Hardware-Labor durch Ingenieure, **6 Marken-Gehäuse** (ROG, Apple, Lenovo, ASUS, Huawei, Mechrevo), vollständige Integration als native PC-Spieleplattform inkl. Umsatz-, Kosten-, Ruf-, RMA- und GPU-Synergie-System.
